@@ -1,0 +1,559 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM I", "assunto": "Conjuntos", "parte": "Parte 1 de 3", "titulo": "Pertinência e inclusão", "scripts": ["animacoes-conjuntos-pism.js"]}
+-->
+<!-- Fonte: apostila PISM I, Matemática, cap. 1 (Conjuntos e números), 1.1 Conjuntos, blocos "Teoria: Representação e pertinência" (sala, luas de Saturno, pasta do computador; conceitos primitivos; fundamental "Pertinência"; representações tabular (com ponto e vírgula nos decimais, alturas C), diagrama de Venn (figura conj-vogais) e propriedade, com o "todos"; B = {2, 4, 6, 8}; exemplo "Da propriedade à lista" {x ∈ N | 2 ≤ x < 6}; o caminho contrário {0, 5, 10, 15, 20, …}), "Teoria: Vazio, unitário, finito e universo" (os três estojos; definição de unitário e vazio; {x | x · 5 = 15} e {x | x · 0 = 15}; finito e infinito; N e Z; universo; exemplo "O universo muda a resposta" 2x = 3) e "Teoria: Subconjuntos e inclusão" (B, H, M e T; fundamental "Subconjunto"; ⊃; os quatro casos; propriedades P1 e P2; igualdade, ordem e repetição; exemplo "Igualdade com incógnitas"; atenção "Pertence ou está contido"). Resumo: as duas primeiras linhas do "O essencial" de 1.1. Questões: Modelo PISM I, lote pism1-matematica-conjuntos, m001 (MAT-1241, B) e m002 (MAT-1242, E); lote pism1-matematica-conjuntos-n1-a, a10 (MAT-9937, C; o lote não traz "erradas": escritas aqui). Gabaritos conferidos em Python. Animações: cj-venn (os números voam para dentro ou para fora de B) e cj-inclusao (H e M entram em B; T fica com um elemento de fora), em animacoes-conjuntos-pism.js; em CSS, os naturais de 2 a 5 acendendo na reta. -->
+<style>
+  .caixa, .linha-ex, .painel { box-sizing: border-box; }
+  .linha-ex { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 12px 26px; font-size: 32px; line-height: 1.3; }
+  .linha-ex b { color: var(--roxo-titulo); }
+  .painel { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 30px; padding: 18px 26px; }
+  .painel h3 { margin: 0 0 6px; font: 800 36px var(--fonte-titulo); letter-spacing: -.02em; color: var(--roxo-titulo); }
+  .painel p { margin: 6px 0 0; font-size: 28px; line-height: 1.32; }
+  .grande { font-size: 48px; }
+  .marca-ok { color: var(--certo); font-weight: 800; }
+  .marca-x { color: var(--erro); font-weight: 800; }
+  .el-txt { font: 800 34px Figtree, sans-serif; fill: #3F2FA0; }
+  .rot-a { font: 800 40px "Bricolage Grotesque", Figtree, sans-serif; fill: #1E4FD8; }
+  .cj-ponto { transition: fill .6s, r .6s; }
+  .slide.ativo .mostra .cj-acende { animation: cjAcende .6s ease both; animation-delay: var(--atraso, 0s); }
+  @keyframes cjAcende { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
+  .cj-acende { transform-box: fill-box; transform-origin: center; }
+  .slide.ativo .mostra .cj-voa2 { animation: cjVoa 2s cubic-bezier(.5,0,.3,1) both; }
+  @keyframes cjVoa { from { transform: translate(var(--dx), var(--dy)); } to { transform: none; } }
+  .estojo rect.corpo { fill: #fff; stroke: #4B39B3; stroke-width: 4; }
+  .resumo > div { font-size: 30px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">Conjuntos · Parte 1 de 3</p>
+    <h1 style="font-size:120px">Pertinência e inclusão</h1>
+    <p class="sub">Quem entra, quem fica de fora</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <circle cx="300" cy="330" r="210" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-opacity=".8" stroke-width="5"/>
+    <ellipse cx="250" cy="380" rx="105" ry="85" fill="#fff" fill-opacity=".14" stroke="#FFD10C" stroke-width="5"/>
+    <g fill="#fff"><circle cx="220" cy="370" r="14"/><circle cx="285" cy="400" r="14"/><circle cx="380" cy="230" r="14"/><circle cx="410" cy="360" r="14"/><circle cx="300" cy="200" r="14"/></g>
+    <circle cx="575" cy="170" r="18" fill="#FFD10C"/>
+    <text x="90" y="160" font-family="Bricolage Grotesque,Figtree,sans-serif" font-size="70" font-weight="800" fill="#fff">A</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira das três partes de Conjuntos: representação e pertinência; vazio, unitário, finito e universo; subconjuntos e inclusão. A Parte 2 traz o conjunto das partes, a união e a interseção; a Parte 3, diferença, complementar e os problemas com diagrama de Venn.</p>
+    <p>O emblema é um conjunto A: os pontos brancos dentro são elementos, o amarelo de fora não pertence, e a linha amarela de dentro é um subconjunto.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Coleções com uma regra</h2>
+    <div style="position:absolute;left:0;right:0;top:150px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
+      <div class="painel"><h3>Sua sala</h3><p>Os alunos formam um conjunto; você é um <b>elemento</b>.</p></div>
+      <div class="painel" data-passo="1"><h3>Luas de Saturno</h3><p>Titã, a maior delas, é um elemento.</p></div>
+      <div class="painel" data-passo="2"><h3>Uma pasta</h3><p>Cada arquivo salvo nela é um elemento.</p></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:0;right:0;top:390px;padding:22px 34px">
+      <span class="rotulo">Conceitos primitivos (não se definem)</span>
+      <div class="texto" style="font-size:36px"><b>conjunto</b>, <b>elemento</b> e <b>pertinência</b> ("pertence a")</div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:560px;right:0;top:600px;padding:20px 32px">
+      <div class="texto" style="font-size:31px">Exigência: para <b>qualquer</b> objeto, dá para dizer sem dúvida se ele está ou não na coleção.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os três exemplos do gancho da apostila, um por clique. Clique 3: como ponto, reta e plano na Geometria, conjunto, elemento e pertinência são aceitos sem definição; a ideia de conjunto é a de coleção.</p>
+    <p>Clique 4: o que se exige da coleção. "Os bons alunos da sala" não serve, porque "bom" não decide sem dúvida.</p>
+  </aside>
+</section>
+
+<!-- 3. Pertinência -->
+<section class="slide" data-nome="Pertinência">
+  <div class="conteudo">
+    <p class="olho">Pertinência</p>
+    <h2 class="titulo">Pertence ou não pertence</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:820px;top:150px;padding:22px 32px">
+      <span class="rotulo">Liga elemento a conjunto</span>
+      <div class="grande">\(x \in A\) <span style="font-size:30px;color:var(--cinza)">"x pertence a A"</span></div>
+      <div class="grande">\(x \notin A\) <span style="font-size:30px;color:var(--cinza)">"x não pertence a A"</span></div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:820px;top:420px;margin:0;font-size:32px">Conjunto: letra <b>maiúscula</b> (\(A\), \(B\)). Elemento: <b>minúscula</b> ou número.</p>
+    <div data-anima="cj-venn" data-anima-passo="2" role="img" aria-label="Diagrama de B: os números 2, 4, 6 e 8 voam para dentro; o 5 fica do lado de fora"
+      data-v='{"w":780,"h":460,"c":[{"x":330,"y":220,"r":190,"n":"B","lx":120,"ly":70}],"el":[{"t":"2","x":270,"y":180},{"t":"4","x":390,"y":170},{"t":"6","x":270,"y":290},{"t":"8","x":390,"y":285},{"t":"5","x":660,"y":230,"fora":true}],"seq":[{"r":["a"],"leg":"2 ∈ B   e   5 ∉ B"}],"ly":456}'
+      style="position:absolute;left:900px;right:0;top:140px;height:500px"></div>
+    <div class="linha-ex" data-passo="2" style="position:absolute;left:900px;right:0;top:670px;text-align:center;font-size:34px">\(B = \{2, 4, 6, 8\}\)</div>
+  </div>
+  <aside class="notas">
+    <p>O fundamental "Pertinência" da apostila: ∈ e ∉ ligam sempre um elemento a um conjunto. Clique 1: a convenção das letras.</p>
+    <p>Clique 2 (animação): os números voam; 2, 4, 6 e 8 entram em B = {2, 4, 6, 8} e o 5 fica de fora. Peça à turma: "e o 10?". Não pertence.</p>
+  </aside>
+</section>
+
+<!-- 4. Três representações -->
+<section class="slide" data-nome="Três representações">
+  <div class="conteudo">
+    <p class="olho">Três formas</p>
+    <h2 class="titulo">O mesmo conjunto, três escritas</h2>
+    <div style="position:absolute;left:0;right:0;top:150px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px">
+      <div class="painel" style="height:380px">
+        <h3>Tabular</h3>
+        <p class="grande" style="margin-top:20px;font-size:44px">\(B = \{2, 4, 6, 8\}\)</p>
+        <p style="margin-top:22px">Decimais: separe com <b>ponto e vírgula</b>.</p>
+        <p style="font-size:26px">\(C = \{1{,}75;\ 1{,}81;\ 1{,}79;\ 1{,}82;\ 1{,}70\}\)</p>
+      </div>
+      <div class="painel" data-passo="1" style="height:380px;padding-bottom:0">
+        <h3>Diagrama de Venn</h3>
+        <svg viewBox="0 0 500 250" style="width:100%;height:260px" aria-label="As vogais a, e, i, o, u dentro de uma linha fechada chamada V">
+          <ellipse cx="240" cy="130" rx="190" ry="105" fill="#E8F0FF" stroke="#4B39B3" stroke-width="4"/>
+          <text x="40" y="44" class="rot-a">V</text>
+          <g class="el-txt" text-anchor="middle"><text x="160" y="120">a</text><text x="250" y="100">e</text><text x="330" y="135">i</text><text x="190" y="185">o</text><text x="280" y="190">u</text></g>
+        </svg>
+      </div>
+      <div class="painel" data-passo="2" style="height:380px">
+        <h3>Propriedade</h3>
+        <p style="font-size:34px;margin-top:20px">\(A = \{x \mid x \text{ tem } p\}\)</p>
+        <p style="margin-top:22px">"<b>Todos</b> os \(x\) tais que \(x\) tem a propriedade \(p\)": todos, não alguns.</p>
+      </div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:560px;right:0;top:600px;padding:18px 32px;display:flex;gap:60px;justify-content:center">
+      <div class="grande" style="font-size:44px">\(1{,}81 \in C\)</div><div class="grande" style="font-size:44px">\(2 \notin C\)</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As três representações da apostila. Tabular: elementos entre chaves; com decimais, ponto e vírgula, para a vírgula decimal não se confundir (C são as alturas de um time). Clique 1: o diagrama de Venn, uma linha fechada que não se cruza (John Venn, 1834-1923); aqui, as vogais.</p>
+    <p>Clique 2: a propriedade. {x | x é um país da América do Sul} são todos os países, não alguns. Clique 3: pertinência no conjunto das alturas.</p>
+  </aside>
+</section>
+
+<!-- 5. Exemplo: da propriedade à lista -->
+<section class="slide" data-nome="Exemplo: da propriedade à lista">
+  <div class="conteudo">
+    <p class="olho">Exemplo · da propriedade à lista</p>
+    <h2 class="titulo">\(A = \{x \in \mathbb{N} \mid 2 \leq x < 6\}\)</h2>
+    <svg viewBox="0 0 1760 150" style="position:absolute;left:0;top:170px;width:1760px;height:150px" aria-label="Os naturais de 0 a 7 numa reta; acendem 2, 3, 4 e 5">
+      <line x1="60" y1="60" x2="1700" y2="60" stroke="#C9C0F0" stroke-width="5" stroke-linecap="round"/>
+      <g font-family="Figtree,sans-serif" font-size="38" font-weight="800" text-anchor="middle" fill="#8C83B0">
+        <circle cx="140" cy="60" r="12" fill="#C9C0F0"/><text x="140" y="125">0</text>
+        <circle cx="350" cy="60" r="12" fill="#C9C0F0"/><text x="350" y="125">1</text>
+        <circle cx="560" cy="60" r="12" fill="#C9C0F0"/><text x="560" y="125">2</text>
+        <circle cx="770" cy="60" r="12" fill="#C9C0F0"/><text x="770" y="125">3</text>
+        <circle cx="980" cy="60" r="12" fill="#C9C0F0"/><text x="980" y="125">4</text>
+        <circle cx="1190" cy="60" r="12" fill="#C9C0F0"/><text x="1190" y="125">5</text>
+        <circle cx="1400" cy="60" r="12" fill="#C9C0F0"/><text x="1400" y="125">6</text>
+        <circle cx="1610" cy="60" r="12" fill="#C9C0F0"/><text x="1610" y="125">7</text>
+      </g>
+      <g data-passo="1" fill="#2F6BFF" stroke="#fff" stroke-width="4">
+        <circle class="cj-acende" cx="560" cy="60" r="22"/><circle class="cj-acende" style="--atraso:.4s" cx="770" cy="60" r="22"/><circle class="cj-acende" style="--atraso:.8s" cx="980" cy="60" r="22"/><circle class="cj-acende" style="--atraso:1.2s" cx="1190" cy="60" r="22"/>
+      </g>
+      <g data-passo="3"><path d="M1382 42 L1418 78 M1418 42 L1382 78" stroke="#C2384F" stroke-width="7" stroke-linecap="round"/></g>
+    </svg>
+    <div class="contas" style="position:absolute;left:0;top:380px;font-size:44px">
+      <div class="eq final" data-passo="1"><span>\(A\)</span><span>\(=\)</span><span>\(\{2, 3, 4, 5\}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(2\)</span><span>\(\in\)</span><span>\(A\) <small style="font-size:28px;color:var(--cinza)">(o sinal é \(\leq\))</small></span></div>
+      <div class="eq" data-passo="3"><span>\(6\)</span><span>\(\notin\)</span><span>\(A\) <small style="font-size:28px;color:var(--cinza)">(o sinal é \(<\))</small></span></div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:760px;right:0;top:400px;padding:20px 30px">
+      <span class="rotulo">O caminho contrário</span>
+      <div class="texto" style="font-size:34px">\(\{0, 5, 10, 15, 20, \ldots\}\) \(= \{x \mid x \text{ é múltiplo natural de } 5\}\)</div>
+      <div class="texto" style="font-size:28px;margin-top:6px">As <b>reticências</b>: a lista segue o mesmo padrão.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Da propriedade à lista" da apostila. Clique 1: acendem os naturais de 2 a 5 e aparece A = {2, 3, 4, 5}. Clique 2: o 2 entra, porque o sinal é ≤. Clique 3: o 6 fica de fora, porque o sinal é &lt;.</p>
+    <p>Clique 4: o caminho contrário, da lista para a propriedade, com as reticências.</p>
+  </aside>
+</section>
+
+<!-- 6. Vazio e unitário -->
+<section class="slide" data-nome="Vazio e unitário">
+  <div class="conteudo">
+    <p class="olho">Casos com nome próprio</p>
+    <h2 class="titulo">Unitário e vazio</h2>
+    <svg viewBox="0 0 1760 210" style="position:absolute;left:0;top:140px;width:1760px;height:210px" aria-label="Três estojos: um com doze canetas, outro com uma caneta e um vazio">
+      <g class="estojo">
+        <rect class="corpo" x="40" y="40" width="480" height="130" rx="40"/>
+        <g stroke-width="10" stroke-linecap="round" stroke="#2F6BFF"><path d="M80 75 H250 M80 105 H250 M80 135 H250 M290 75 H460 M290 105 H460 M290 135 H460"/></g>
+        <g stroke-width="10" stroke-linecap="round" stroke="#6551D1"><path d="M110 88 H240 M110 120 H240 M310 88 H440 M310 120 H440 M180 152 H230 M360 152 H410"/></g>
+        <text x="280" y="205" text-anchor="middle" font-family="Figtree,sans-serif" font-size="30" font-weight="800" fill="#3F2FA0">12 elementos</text>
+      </g>
+      <g class="estojo" data-passo="1">
+        <rect class="corpo" x="640" y="40" width="480" height="130" rx="40"/>
+        <path d="M760 105 H1000" stroke="#2F6BFF" stroke-width="12" stroke-linecap="round"/>
+        <text x="880" y="205" text-anchor="middle" font-family="Figtree,sans-serif" font-size="30" font-weight="800" fill="#3F2FA0">1 elemento: unitário</text>
+      </g>
+      <g class="estojo" data-passo="2">
+        <rect class="corpo" x="1240" y="40" width="480" height="130" rx="40"/>
+        <text x="1480" y="125" text-anchor="middle" font-family="Figtree,sans-serif" font-size="60" font-weight="800" fill="#C9C0F0">∅</text>
+        <text x="1480" y="205" text-anchor="middle" font-family="Figtree,sans-serif" font-size="30" font-weight="800" fill="#3F2FA0">nenhum: vazio</text>
+      </g>
+    </svg>
+    <div style="position:absolute;left:0;right:0;top:400px;display:grid;grid-template-columns:1fr 1fr;gap:30px">
+      <div class="caixa caixa-fundamental" data-passo="1" style="padding:18px 30px">
+        <span class="rotulo">Unitário</span>
+        <div class="texto" style="font-size:30px">Um único elemento.</div>
+        <div class="grande" style="font-size:38px">\(\{x \mid x \cdot 5 = 15\} = \{3\}\)</div>
+      </div>
+      <div class="caixa caixa-fundamental" data-passo="2" style="padding:18px 30px">
+        <span class="rotulo">Vazio: \(\varnothing\) ou \(\{\ \}\)</span>
+        <div class="texto" style="font-size:30px">Nenhum elemento.</div>
+        <div class="grande" style="font-size:38px">\(\{x \mid x \cdot 0 = 15\} = \varnothing\)</div>
+      </div>
+    </div>
+    <p class="texto" data-passo="3" style="position:absolute;left:880px;right:0;top:660px;margin:0;font-size:30px">Qualquer número vezes zero dá <b>zero</b>, nunca 15.</p>
+  </div>
+  <aside class="notas">
+    <p>O gancho dos três estojos da apostila. Clique 1: o conjunto unitário; o único número que multiplicado por 5 dá 15 é o 3. Clique 2: o vazio, com os dois símbolos.</p>
+    <p>Clique 3: por que o segundo é vazio. Cuidado: {0} não é vazio (tem o elemento 0), nem {∅} (tem um elemento, que é um conjunto).</p>
+  </aside>
+</section>
+
+<!-- 7. Finito, infinito e universo -->
+<section class="slide" data-nome="Finito, infinito e universo">
+  <div class="conteudo">
+    <p class="olho">A contagem termina?</p>
+    <h2 class="titulo">Finito, infinito e universo</h2>
+    <div style="position:absolute;left:0;width:820px;top:150px;display:flex;flex-direction:column;gap:18px">
+      <div class="painel"><h3>Finito</h3><p>Vazio, ou a contagem <b>chega ao fim</b>: \(\{a, b, c, d, e, f\}\); as pessoas brasileiras; \(\varnothing\).</p></div>
+      <div class="painel" data-passo="1"><h3>Infinito</h3><p>O que não é finito: \(\mathbb{N} = \{0, 1, 2, 3, \ldots\}\) e \(\mathbb{Z} = \{\ldots, -2, -1, 0, 1, 2, \ldots\}\).</p></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:900px;right:0;top:150px;padding:22px 30px">
+      <span class="rotulo">Conjunto universo \(U\)</span>
+      <div class="texto" style="font-size:32px">Reúne <b>todos</b> os elementos ligados ao estudo.</div>
+    </div>
+    <div style="position:absolute;left:900px;right:0;top:370px;display:flex;flex-direction:column;gap:12px">
+      <div class="linha-ex" data-passo="3"><b>Contagem:</b> \(U = \{0, 1, 2, 3, \ldots\}\)</div>
+      <div class="linha-ex" data-passo="4"><b>Geometria plana:</b> \(U\) é o plano</div>
+      <div class="linha-ex" data-passo="4"><b>Geometria espacial:</b> \(U\) é o espaço</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As definições da apostila. O conjunto das pessoas brasileiras é enorme, mas finito: a contagem é longa e termina. O vazio é finito por definição. Clique 1: N e Z são infinitos (eles voltam em Conjuntos numéricos).</p>
+    <p>Clique 2: o universo, como no dia a dia (o universo da Biologia são os seres vivos). Cliques 3 e 4: os universos mais comuns.</p>
+  </aside>
+</section>
+
+<!-- 8. Exemplo: o universo muda a resposta -->
+<section class="slide" data-nome="Exemplo: o universo muda a resposta">
+  <div class="conteudo">
+    <p class="olho">Exemplo · o universo muda a resposta</p>
+    <h2 class="titulo">\(2x = 3\)</h2>
+    <div class="contas" style="position:absolute;left:0;top:170px;font-size:46px">
+      <div class="eq" data-passo="1"><span>\(x\)</span><span>\(=\)</span><span>\(\dfrac{3}{2}\)</span></div>
+      <div class="eq" data-passo="1"><span>\(x\)</span><span>\(=\)</span><span>\(1{,}5\)</span></div>
+    </div>
+    <div style="position:absolute;left:640px;right:0;top:160px;display:grid;grid-template-columns:1fr 1fr;gap:30px">
+      <div class="painel" data-passo="2" style="height:300px">
+        <h3>\(U = \mathbb{N}\)</h3>
+        <p>1,5 não é natural.</p>
+        <p class="grande" style="margin-top:30px">\(S = \varnothing\)</p>
+      </div>
+      <div class="painel" data-passo="3" style="height:300px">
+        <h3>\(U\): os racionais</h3>
+        <p>1,5 é fração de inteiros.</p>
+        <p class="grande" style="margin-top:30px">\(S = \left\{\dfrac{3}{2}\right\}\)</p>
+      </div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="4" style="position:absolute;left:640px;right:0;top:520px;padding:20px 30px">
+      <div class="texto" style="font-size:31px">Mesma equação, respostas diferentes: o enunciado precisa dizer <b>qual é o universo</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "O universo muda a resposta" da apostila. Clique 1: o único número que dobrado dá 3 é 3/2 = 1,5. A pergunta é se ele está no universo.</p>
+    <p>Clique 2: em N não está; conjunto solução vazio. Clique 3: nos racionais está; conjunto solução unitário. Clique 4: a conclusão.</p>
+  </aside>
+</section>
+
+<!-- 9. Subconjunto -->
+<section class="slide" data-nome="Subconjunto">
+  <div class="conteudo">
+    <p class="olho">Subconjuntos e inclusão</p>
+    <h2 class="titulo">Inteiro dentro do outro</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:760px;top:150px;padding:22px 30px">
+      <span class="rotulo">Subconjunto</span>
+      <div class="texto" style="font-size:30px"><b>Todo</b> elemento de \(B\) está em \(A\):</div>
+      <div class="grande">\(B \subset A\) <span style="font-size:28px;color:var(--cinza)">"B está contido em A"</span></div>
+      <div class="texto" style="font-size:30px">Algum de fora: \(B \not\subset A\).</div>
+    </div>
+    <div class="linha-ex" data-passo="2" style="position:absolute;left:0;width:760px;top:460px;font-size:30px">\(B \subset A\) é o mesmo que \(A \supset B\): "A <b>contém</b> B".</div>
+    <div data-anima="cj-inclusao" data-anima-passo="1" role="img" aria-label="O conjunto B das pessoas que moram no Brasil; H e M entram inteiros nele; T entra com um elemento de fora"
+      style="position:absolute;left:840px;right:0;top:140px;height:580px"></div>
+  </div>
+  <aside class="notas">
+    <p>O fundamental "Subconjunto" da apostila. Clique 1 (animação): B são as pessoas que moram no Brasil; H (homens) e M (mulheres) que moram no Brasil entram inteiros em B: H ⊂ B e M ⊂ B. Depois entra um grupo T de turistas com uma pessoa que não mora no Brasil: ela fica do lado de fora, e T ⊄ B.</p>
+    <p>Clique 2: a escrita lida "ao contrário", ⊃ ("contém").</p>
+  </aside>
+</section>
+
+<!-- 10. Casos e propriedades -->
+<section class="slide" data-nome="Casos e propriedades da inclusão">
+  <div class="conteudo">
+    <p class="olho">Inclusão</p>
+    <h2 class="titulo">Casos e propriedades</h2>
+    <div style="position:absolute;left:0;width:960px;top:150px;display:flex;flex-direction:column;gap:12px">
+      <div class="linha-ex" data-passo="1" style="display:flex;justify-content:space-between">\(\{2, 5, 3\} \subset \{2, 5, 3, 8, 9\}\)<span class="marca-ok">contido</span></div>
+      <div class="linha-ex" data-passo="2" style="display:flex;justify-content:space-between">\(\{2, 5, 3\} \subset \{2, 5, 3\}\)<span class="marca-ok">contido</span></div>
+      <div class="linha-ex" data-passo="3" style="display:flex;justify-content:space-between">\(\{2, 5, 3\} \not\subset \{2, 5, 7, 9\}\)<span class="marca-x">o 3 falta</span></div>
+      <div class="linha-ex" data-passo="4" style="display:flex;justify-content:space-between;font-size:28px">\(\{\text{golfinho}, \text{baleia}\} \subset \{x \mid x \text{ é animal marinho}\}\)<span class="marca-ok">contido</span></div>
+    </div>
+    <div style="position:absolute;left:1040px;right:0;top:150px;display:flex;flex-direction:column;gap:20px">
+      <div class="caixa caixa-fundamental" data-passo="5" style="padding:18px 28px">
+        <span class="rotulo">P1</span>
+        <div class="grande" style="font-size:44px">\(\varnothing \subset A\)</div>
+        <div class="texto" style="font-size:27px">O vazio não tem elemento que fique fora de \(A\).</div>
+      </div>
+      <div class="caixa caixa-fundamental" data-passo="6" style="padding:18px 28px">
+        <span class="rotulo">P2</span>
+        <div class="grande" style="font-size:44px">\(A \subset A\)</div>
+        <div class="texto" style="font-size:27px">Todo conjunto é subconjunto de si mesmo.</div>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os quatro casos da apostila, um por clique. No terceiro, basta um elemento de fora (o 3) para não estar contido.</p>
+    <p>Cliques 5 e 6: as propriedades. A definição não exige que B tenha elementos: diz só que, se tiver algum, ele precisa estar em A. Por isso o vazio é subconjunto de qualquer conjunto.</p>
+  </aside>
+</section>
+
+<!-- 11. Igualdade -->
+<section class="slide" data-nome="Igualdade de conjuntos">
+  <div class="conteudo">
+    <p class="olho">Igualdade</p>
+    <h2 class="titulo">Quando dois conjuntos são iguais</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:860px;top:150px;padding:22px 30px">
+      <span class="rotulo">Igualdade</span>
+      <div class="grande" style="font-size:42px">\(A = B \iff A \subset B \text{ e } B \subset A\)</div>
+      <div class="texto" style="font-size:28px">Se não são iguais: \(A \neq B\).</div>
+    </div>
+    <div class="linha-ex" data-passo="1" style="position:absolute;left:0;width:860px;top:390px;font-size:36px;text-align:center">\(\{2, 7, 3\} = \{7, 2, 3\}\)</div>
+    <div style="position:absolute;left:960px;right:0;top:150px;display:flex;flex-direction:column;gap:20px">
+      <div class="painel" data-passo="2"><h3>A ordem não importa</h3><p class="grande" style="font-size:40px">\(\{1, 2, 3, 4\} = \{4, 3, 2, 1\}\)</p></div>
+      <div class="painel" data-passo="3"><h3>A repetição também não</h3><p class="grande" style="font-size:40px">\(\{4, 5\} = \{4, 4, 5, 5\}\)</p></div>
+      <div class="caixa" data-passo="4" style="padding:16px 26px"><div class="texto" style="font-size:28px">Combinado: não repetir. "\(n\) elementos" são \(n\) elementos <b>distintos</b>.</div></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A igualdade da apostila: todo elemento de cada um está no outro (dupla inclusão). Clique 1: {2, 7, 3} e {7, 2, 3} são o mesmo conjunto.</p>
+    <p>Cliques 2 e 3: as duas consequências. Clique 4: por isso se combina não repetir elementos.</p>
+  </aside>
+</section>
+
+<!-- 12. Exemplo: igualdade com incógnitas -->
+<section class="slide" data-nome="Exemplo: igualdade com incógnitas">
+  <div class="conteudo">
+    <p class="olho">Exemplo · igualdade com incógnitas</p>
+    <h2 class="titulo">\(\{x, 5, 7\} = \{7, 2, y\}\)</h2>
+    <svg viewBox="0 0 400 330" style="position:absolute;left:0;top:160px;width:533px;height:440px;overflow:visible" aria-label="O 2 do segundo conjunto vai para o lugar do x; o 5 do primeiro vai para o lugar do y">
+      <g font-family="Figtree,sans-serif" font-size="54" font-weight="800" text-anchor="middle">
+        <text x="40" y="80" fill="#3F2FA0">{</text><text x="110" y="80" fill="#C2384F" font-style="italic" data-em="1:some">x</text><text x="200" y="80" fill="#3F2FA0">5</text><text x="290" y="80" fill="#3F2FA0">7</text><text x="350" y="80" fill="#3F2FA0">}</text>
+        <text x="40" y="280" fill="#3F2FA0">{</text><text x="110" y="280" fill="#3F2FA0">7</text><text x="200" y="280" fill="#3F2FA0">2</text><text x="290" y="280" fill="#C2384F" font-style="italic" data-em="2:some">y</text><text x="350" y="280" fill="#3F2FA0">}</text>
+      </g>
+      <g data-passo="1">
+        <path d="M200 225 C200 160 110 160 110 110" fill="none" stroke="#2F6BFF" stroke-width="4" stroke-dasharray="9 8"/>
+        <g class="cj-voa2" style="--dx:90px;--dy:200px"><circle cx="110" cy="62" r="34" fill="#FFD10C" opacity=".5"/><text x="110" y="78" text-anchor="middle" font-family="Figtree,sans-serif" font-size="46" font-weight="800" fill="#1E4FD8">2</text></g>
+      </g>
+      <g data-passo="2">
+        <path d="M200 100 C200 170 290 170 290 230" fill="none" stroke="#2F6BFF" stroke-width="4" stroke-dasharray="9 8"/>
+        <g class="cj-voa2" style="--dx:-90px;--dy:-200px"><circle cx="290" cy="262" r="34" fill="#FFD10C" opacity=".5"/><text x="290" y="278" text-anchor="middle" font-family="Figtree,sans-serif" font-size="46" font-weight="800" fill="#1E4FD8">5</text></g>
+      </g>
+    </svg>
+    <div style="position:absolute;left:700px;right:0;top:190px;display:flex;flex-direction:column;gap:14px">
+      <div class="linha-ex" data-passo="1">O 2 está no 2º; \(5 \neq 2\) e \(7 \neq 2\): <b>\(x = 2\)</b></div>
+      <div class="linha-ex" data-passo="2">O 5 está no 1º; \(7 \neq 5\) e \(2 \neq 5\): <b>\(y = 5\)</b></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="3" style="position:absolute;left:700px;top:460px">Confira: os dois ficam \(\{2, 5, 7\}\)</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Igualdade com incógnitas" da apostila. Conjuntos iguais têm exatamente os mesmos elementos. Clique 1: o 2 do segundo conjunto precisa estar no primeiro; só pode ser o x.</p>
+    <p>Clique 2: o 5 do primeiro precisa estar no segundo; só pode ser o y. Clique 3: a conferência.</p>
+  </aside>
+</section>
+
+<!-- 13. Atenção: pertence ou está contido -->
+<section class="slide" data-nome="Atenção: pertence ou está contido">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Pertence ou está contido?</h2>
+    <div style="position:absolute;left:0;width:760px;top:160px;display:flex;flex-direction:column;gap:22px">
+      <div class="caixa"><span class="rotulo">\(\in\) liga</span><div class="texto"><b>elemento</b> → conjunto</div></div>
+      <div class="caixa"><span class="rotulo">\(\subset\) liga</span><div class="texto"><b>conjunto</b> → conjunto</div></div>
+    </div>
+    <p class="texto" style="position:absolute;left:860px;top:150px;margin:0;font-size:36px">\(A = \{1, 2, 3\}\)</p>
+    <div style="position:absolute;left:860px;right:0;top:230px;display:grid;grid-template-columns:1fr 1fr;gap:18px">
+      <div class="linha-ex" data-passo="1" style="font-size:50px;display:flex;justify-content:space-between;align-items:center">\(3 \in A\)<span class="marca-ok" style="font-size:30px">certo</span></div>
+      <div class="linha-ex" data-passo="2" style="font-size:50px;display:flex;justify-content:space-between;align-items:center">\(\{3\} \subset A\)<span class="marca-ok" style="font-size:30px">certo</span></div>
+      <div class="linha-ex" data-passo="3" style="font-size:50px;display:flex;justify-content:space-between;align-items:center"><span class="riscado">\(3 \subset A\)</span><span class="marca-x" style="font-size:30px">errado</span></div>
+      <div class="linha-ex" data-passo="4" style="font-size:50px;display:flex;justify-content:space-between;align-items:center"><span class="riscado">\(\{3\} \in A\)</span><span class="marca-x" style="font-size:30px">errado</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="5" style="position:absolute;left:860px;top:520px">O 3 é elemento; o \(\{3\}\) é conjunto</span>
+  </div>
+  <aside class="notas">
+    <p>Frase-armadilha desta parte: trocar ∈ por ⊂. É a atenção "Pertence ou está contido" da apostila, e a Questão 1 a seguir é exatamente isso.</p>
+    <p>Cliques 1 a 4: as duas escritas certas e as duas erradas. Clique 5: o porquê.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · pertinência ou inclusão">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Considere o conjunto \(A = \{2, 4, 6\}\). Assinale a alternativa que apresenta uma afirmação <b>verdadeira</b>.</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>\(4 \subset A\)</span></li>
+        <li data-em="2:certo"><b>B</b><span>\(\varnothing \subset A\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(\{4\} \in A\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(6 \notin A\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(\{2, 4, 6, 8\} \subset A\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(A = \{2, 4, 6\}\).</p>
+    <ol class="passos">
+      <li>\(\in\): elemento → conjunto</li>
+      <li>\(\subset\): conjunto → conjunto</li>
+      <li>\(\varnothing\) não tem elemento fora de \(A\)</li>
+      <li>Logo \(\varnothing \subset A\) é verdadeira</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(\varnothing \subset A\). <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> 4 é elemento: \(4 \in A\). \(\{4\}\) é conjunto: \(\{4\} \subset A\).</p>
+    <ul class="erros">
+      <li><b>A</b> 4 é elemento: o certo é \(4 \in A\).</li>
+      <li><b>C</b> \(\{4\}\) é conjunto: o certo é \(\{4\} \subset A\).</li>
+      <li><b>D</b> O 6 está listado em \(A\): \(6 \in A\).</li>
+      <li><b>E</b> O 8 não está em \(A\); vale o contrário, \(A \subset \{2, 4, 6, 8\}\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B. Testa a frase-armadilha da parte (∈ ou ⊂) e a propriedade P1.</p>
+    <p>Modelo PISM I, lote pism1-matematica-conjuntos, m001, MAT-1241.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · da propriedade à lista">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">O conjunto \(P = \{x \in \mathbb{N} \mid 2x + 1 < 12\}\), escrito por enumeração dos seus elementos, é:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>\(\{1, 2, 3, 4, 5\}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(\{1, 3, 5, 7, 9, 11\}\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(\{0, 1, 2, 3, 4, 5, 6\}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(\{6, 7, 8, 9, \ldots\}\)</span></li>
+        <li data-em="2:certo"><b>E</b><span>\(\{0, 1, 2, 3, 4, 5\}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(x \in \mathbb{N}\) e \(2x + 1 < 12\).</p>
+    <ol class="passos">
+      <li>\(2x + 1 < 12\)</li>
+      <li>\(2x < 11\)</li>
+      <li>\(x < 5{,}5\)</li>
+      <li>Naturais: 0, 1, 2, 3, 4, 5</li>
+      <li>O 6 não: \(2 \cdot 6 + 1 = 13\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(P = \{0, 1, 2, 3, 4, 5\}\). <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> \(\mathbb{N}\) começa no 0, e \(2 \cdot 0 + 1 = 1 < 12\).</p>
+    <ul class="erros">
+      <li><b>A</b> Esquece que o zero é natural.</li>
+      <li><b>B</b> Lista os valores de \(2x + 1\), não os de \(x\).</li>
+      <li><b>C</b> Arredonda 5,5 para 6 e inclui o 6.</li>
+      <li><b>D</b> Inverte a desigualdade.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito E. É o exemplo "Da propriedade à lista" com uma desigualdade a resolver antes; teste na hora x = 0 e x = 6.</p>
+    <p>Modelo PISM I, lote pism1-matematica-conjuntos, m002, MAT-1242.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · qual é o vazio">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado">Qual dos conjuntos abaixo é o conjunto vazio?</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>\(\{x \in \mathbb{Z} \mid x + 5 = 5\}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(\{x \in \mathbb{Z} \mid x^2 = 9\}\)</span></li>
+        <li data-em="2:certo"><b>C</b><span>\(\{x \in \mathbb{N} \mid 2 < x < 3\}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(\{x \in \mathbb{Z} \mid -1 < x < 1\}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(\{x \in \mathbb{N} \mid x \text{ é par e primo}\}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> procure o conjunto sem elemento.</p>
+    <ol class="passos">
+      <li>A: \(x + 5 = 5\) dá \(\{0\}\)</li>
+      <li>B: \(x^2 = 9\) dá \(\{-3, 3\}\)</li>
+      <li>C: natural entre 2 e 3: nenhum</li>
+      <li>D: inteiro entre −1 e 1: \(\{0\}\)</li>
+      <li>E: par e primo: \(\{2\}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> o conjunto da alternativa C é \(\varnothing\). <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> \(\{0\}\) não é vazio: tem o elemento 0.</p>
+    <ul class="erros">
+      <li><b>A</b> É \(\{0\}\): unitário, não vazio.</li>
+      <li><b>B</b> É \(\{-3, 3\}\): dois elementos.</li>
+      <li><b>D</b> É \(\{0\}\): o zero está entre −1 e 1.</li>
+      <li><b>E</b> É \(\{2\}\): o 2 é par e primo.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito C. Quem confunde "zero" com "vazio" marca A ou D.</p>
+    <p>Modelo PISM I, lote pism1-matematica-conjuntos-n1-a, a10, MAT-9937. O lote não traz o porquê das erradas: as linhas de erro foram escritas aqui.</p>
+  </aside>
+</section>
+
+<!-- 17. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Conceitos primitivos:</b> conjunto, elemento e pertinência. \(x \in A\) liga elemento a conjunto.</div>
+      <div><b>Três formas:</b> tabular, diagrama de Venn e propriedade ("todos" os \(x\) tais que…).</div>
+      <div><b>Unitário:</b> um elemento. <b>Vazio:</b> \(\varnothing\). Finito: a contagem termina. O <b>universo</b> muda a resposta.</div>
+      <div><b>\(B \subset A\):</b> todo elemento de \(B\) está em \(A\). \(\varnothing \subset A\) e \(A \subset A\).</div>
+      <div><b>\(A = B\):</b> \(A \subset B\) e \(B \subset A\). Ordem e repetição não importam.</div>
+      <div><b>Cuidado:</b> \(\in\) para elemento, \(\subset\) para conjunto: \(3 \in A\), \(\{3\} \subset A\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As duas primeiras linhas do "O essencial" de Conjuntos, mais o vazio, o universo e a armadilha da parte. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 18. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">A seguir · Conjuntos · Parte 2 de 3</p>
+    <h1 style="font-size:110px">Conjunto das partes, união e interseção</h1>
+    <p class="sub">Juntar e cruzar conjuntos</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <defs><clipPath id="cj1Prox"><circle cx="250" cy="320" r="170"/></clipPath></defs>
+    <circle cx="390" cy="320" r="170" fill="#FFD10C" clip-path="url(#cj1Prox)"/>
+    <circle cx="250" cy="320" r="170" fill="none" stroke="#fff" stroke-width="6"/>
+    <circle cx="390" cy="320" r="170" fill="none" stroke="#fff" stroke-width="6"/>
+    <g font-family="Bricolage Grotesque,Figtree,sans-serif" font-size="64" font-weight="800" fill="#fff"><text x="90" y="150">A</text><text x="510" y="150">B</text></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: Conjuntos · Parte 2 de 3, com o conjunto das partes (2ⁿ subconjuntos), a união e a interseção. O emblema é a interseção de A e B, em amarelo.</p></aside>
+</section>

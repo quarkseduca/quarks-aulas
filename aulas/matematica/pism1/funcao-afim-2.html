@@ -1,0 +1,540 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM I", "assunto": "Função afim", "parte": "Parte 2 de 4", "titulo": "Taxa de variação e retas paralelas", "scripts": ["animacoes-afim.js"]}
+-->
+<!-- Fonte: apostila PISM I, Matemática, cap. 3 (Funções), 3.2 Função afim, blocos "Teoria: Taxa de variação" (gancho da manhã de inverno na serra do sul de Minas, y = 2x − 4 de 6 h ao meio-dia; Δx e Δy; os trechos das 7 h às 9 h e das 9 h ao meio-dia, lado a lado; figura afim-taxa; a dedução Δy/Δx = a; fundamental "Taxa de variação"; Δy = a·Δx, "variam linearmente", 3 minutos de forno = 48 °C; os casos y = 2x − 3 (4 → 7) e y = −2x + 7 (1 → 2); exemplo "Lei a partir de dois valores" f(1) = 5 e f(3) = 11; exemplo "A caixa-d'água" (900 L aos 2 min, 700 L aos 6 min); atenção "Mesma ordem em cima e embaixo") e "Teoria: Crescimento e retas paralelas" (definição "Crescimento da função afim" e a volta; a prova com as regras de Inequações; figura afim-coeficientes, três retas com b = 1 e a = 2, 0 e −1; quanto mais longe de zero, mais inclinada; figura afim-paralelas, y = 3x + 2, y = 3x e y = 3x − 2; mesma taxa: paralelas ou coincidentes; taxas diferentes: um ponto de encontro; a paralela a y = 2x − 5 por (1, 7); colineares; exemplo "Três pontos na mesma reta" A(−1, 4), B(1, 0), C(4, k); atenção "Desenho não prova alinhamento"). Questões: Modelo PISM I, lote pism1-matematica-funcao-afim, m007 (MAT-0957, gabarito E; figura refeita), m013 (MAT-0963, B) e m014 (MAT-0964, C; figura refeita, sem escala, com f(x) = −x + 4 e g(x) = 2x − 2 da conferência); gabaritos conferidos em Python com a conferência do lote. Animações: af-taxa, af-reta-a, af-reta-b e af-figura (colineares) em animacoes-afim.js. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .af-dois { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .af-dois > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px 20px; font-size: 28px; line-height: 1.32; }
+  .af-dois h3 { margin: 0 0 8px; font: 800 32px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+  .af-dois p { margin: 0; }
+  .af-dois b { color: var(--roxo-titulo); }
+  .af-linhas { display: flex; flex-direction: column; gap: 20px; }
+  .af-linhas > div { font-size: 31px; line-height: 1.35; }
+  .af-linhas b { color: var(--roxo-titulo); }
+  .af-errado { color: #C2384F; font-weight: 800; }
+  .painel-questao .af-afirm { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 23px; line-height: 1.3; }
+  .painel-questao .af-afirm b { color: var(--roxo-titulo); }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">Função afim · Parte 2 de 4</p>
+    <h1>Taxa de variação e retas paralelas</h1>
+    <p class="sub">O mesmo degrau em qualquer trecho</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M90 560 V80 M90 560 H590" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <g class="gira-lento"><ellipse cx="330" cy="320" rx="280" ry="120" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" transform="rotate(-12 330 320)"/></g>
+    <line x1="100" y1="470" x2="520" y2="190" stroke="#FFD10C" stroke-width="9" stroke-linecap="round"/>
+    <line x1="160" y1="540" x2="580" y2="260" stroke="#fff" stroke-opacity=".7" stroke-width="6" stroke-linecap="round" stroke-dasharray="14 12"/>
+    <path d="M190 410 H280 V350 M370 290 H460 V230" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="10 9"/>
+    <text x="235" y="450" fill="#fff" font-family="Figtree,'Segoe UI',sans-serif" font-size="32" font-weight="800" text-anchor="middle">Δx</text>
+    <text x="296" y="392" fill="#fff" font-family="Figtree,'Segoe UI',sans-serif" font-size="32" font-weight="800">Δy</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda parte de Função afim: a taxa de variação Δy/Δx, a lei a partir de dois pontos, crescimento pelo sinal de a, retas paralelas e pontos colineares.</p>
+    <p>O emblema: dois degraus iguais na mesma reta (a mesma taxa em qualquer trecho) e uma paralela tracejada.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar: a manhã na serra">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Uma manhã de inverno na serra</h2>
+    <div class="af-linhas" style="position:absolute;left:0;width:820px;top:150px">
+      <div>\(x\): horas depois das 6 h &nbsp;·&nbsp; \(y\): temperatura (°C)</div>
+      <div style="font-size:56px">\(y = 2x - 4\), \(0 \leq x \leq 6\)</div>
+      <div data-passo="1">6 h: <b>−4 °C</b> &nbsp;·&nbsp; meio-dia: <b>8 °C</b></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:0;width:820px;top:470px;padding:20px 30px">
+      <span class="rotulo">\(\Delta\) (delta): variação</span>
+      <div class="texto" style="font-size:32px">\(\Delta x = x_2 - x_1\) &nbsp;e&nbsp; \(\Delta y = y_2 - y_1\)</div>
+    </div>
+    <div data-anima="af-taxa" data-anima-passo="3" role="img" aria-label="A reta y = 2x − 4 de 0 a 6 horas; um degrau amarelo escorrega por trechos diferentes e a razão Δy/Δx dá sempre 2" style="position:absolute;left:900px;right:0;top:110px;height:750px"></div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila: numa cidade da serra, no sul de Minas, a temperatura subiu de forma regular entre 6 h e meio-dia. Clique 1: x = 0 dá −4 °C; x = 6 dá 2 · 6 − 4 = 8 °C.</p>
+    <p>Clique 2: o símbolo Δ. Clique 3 (animação): a reta se desenha e um degrau amarelo escorrega por vários trechos (1 a 3, 3 a 6, 0 a 1, 2 a 5). A razão Δy/Δx dá sempre 2. A próxima tela faz as contas.</p>
+  </aside>
+</section>
+
+<!-- 3. Dois trechos -->
+<section class="slide" data-nome="Dois trechos, a mesma razão">
+  <div class="conteudo">
+    <p class="olho">Taxa de variação</p>
+    <h2 class="titulo">Dois trechos, a mesma razão</h2>
+    <div style="position:absolute;left:0;width:800px;top:150px">
+      <p class="texto" style="margin:0 0 10px;font-size:30px"><b>7 h às 9 h</b> (\(x\) de 1 a 3): de −2 °C a 2 °C</p>
+      <div class="contas" style="font-size:44px">
+        <div class="eq" data-passo="1"><span>\(\dfrac{\Delta y}{\Delta x}\)</span><span>\(=\)</span><span>\(\dfrac{2 - (-2)}{3 - 1}\)</span></div>
+        <div class="eq" data-passo="2"><span>\(\dfrac{\Delta y}{\Delta x}\)</span><span>\(=\)</span><span>\(\dfrac{4}{2}\)</span></div>
+        <div class="eq final" data-passo="3"><span>\(\dfrac{\Delta y}{\Delta x}\)</span><span>\(=\)</span><span>\(2\)</span></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:920px;right:0;top:150px">
+      <p class="texto" style="margin:0 0 10px;font-size:30px" data-passo="4"><b>9 h ao meio-dia</b> (\(x\) de 3 a 6): de 2 °C a 8 °C</p>
+      <div class="contas" style="font-size:44px">
+        <div class="eq" data-passo="4"><span>\(\dfrac{\Delta y}{\Delta x}\)</span><span>\(=\)</span><span>\(\dfrac{8 - 2}{6 - 3}\)</span></div>
+        <div class="eq" data-passo="5"><span>\(\dfrac{\Delta y}{\Delta x}\)</span><span>\(=\)</span><span>\(\dfrac{6}{3}\)</span></div>
+        <div class="eq final" data-passo="6"><span>\(\dfrac{\Delta y}{\Delta x}\)</span><span>\(=\)</span><span>\(2\)</span></div>
+      </div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="7" style="position:absolute;right:0;top:740px">+2 °C por hora: o coeficiente de \(x\) em \(y = 2x - 4\)</span>
+  </div>
+  <aside class="notas">
+    <p>As contas da apostila, lado a lado, um clique por linha. Cuidado com o −(−2) no primeiro trecho.</p>
+    <p>Clique 7: nos dois trechos, a temperatura subiu 2 °C por hora, e 2 é exatamente o coeficiente de x. A próxima tela mostra que isso vale para toda função afim.</p>
+  </aside>
+</section>
+
+<!-- 4. Dedução -->
+<section class="slide" data-nome="Por que dá sempre a">
+  <div class="conteudo">
+    <p class="olho">Taxa de variação</p>
+    <h2 class="titulo">Por que dá sempre \(a\)</h2>
+    <p class="texto" style="position:absolute;left:0;top:130px;margin:0;font-size:30px">Dois valores quaisquer \(x_1 \neq x_2\) em \(y = ax + b\):</p>
+    <div class="contas" style="position:absolute;left:0;top:190px;font-size:36px;row-gap:6px">
+      <div class="eq" data-passo="1"><span>\(\dfrac{\Delta y}{\Delta x}\)</span><span>\(=\)</span><span>\(\dfrac{(ax_2 + b) - (ax_1 + b)}{x_2 - x_1}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\dfrac{\Delta y}{\Delta x}\)</span><span>\(=\)</span><span>\(\dfrac{ax_2 - ax_1}{x_2 - x_1}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(\dfrac{\Delta y}{\Delta x}\)</span><span>\(=\)</span><span>\(\dfrac{a(x_2 - x_1)}{x_2 - x_1}\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(\dfrac{\Delta y}{\Delta x}\)</span><span>\(=\)</span><span>\(a\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="5" style="position:absolute;left:1000px;right:0;top:200px;padding:22px 32px">
+      <span class="rotulo">Taxa de variação</span>
+      <div class="texto" style="font-size:44px;text-align:center;margin:8px 0">\(a = \dfrac{\Delta y}{\Delta x} = \dfrac{y_2 - y_1}{x_2 - x_1}\)</div>
+      <div class="texto" style="font-size:28px">A variação de \(y\) é <b>proporcional</b> à de \(x\). Vale o mesmo em <b>qualquer trecho</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A dedução da apostila, um clique por linha: os b se cancelam (clique 2) e o a sai em evidência (clique 3). Como x1 ≠ x2, dá para simplificar.</p>
+    <p>Clique 5: o quadro "Taxa de variação". É a razão entre as variações, a mesma em qualquer trecho, e é o coeficiente angular.</p>
+  </aside>
+</section>
+
+<!-- 5. Varia linearmente e mais dois casos -->
+<section class="slide" data-nome="Variam linearmente">
+  <div class="conteudo">
+    <p class="olho">Taxa de variação</p>
+    <h2 class="titulo">\(\Delta y = a \cdot \Delta x\)</h2>
+    <div class="af-linhas" style="position:absolute;left:0;width:820px;top:150px">
+      <div><b>\(x\) e \(y\) variam linearmente.</b></div>
+      <div data-passo="1">Forno (\(a = 16\)): 3 minutos a mais rendem sempre \(16 \cdot 3 = 48\) °C a mais, comece de onde for.</div>
+    </div>
+    <div class="af-dois" style="position:absolute;left:560px;right:0;top:400px">
+      <div data-passo="2">
+        <h3>\(y = 2x - 3\)</h3>
+        <p>\(x\) de 4 a 7; \(y\) de 5 a 11.</p>
+        <p style="font-size:36px;margin-top:8px">\(a = \dfrac{11 - 5}{7 - 4} = 2\)</p>
+      </div>
+      <div data-passo="3">
+        <h3>\(y = -2x + 7\)</h3>
+        <p>\(x\) de 1 a 2; \(y\) de 5 a 3.</p>
+        <p style="font-size:36px;margin-top:8px">\(a = \dfrac{3 - 5}{2 - 1} = -2\)</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Da igualdade a = Δy/Δx sai Δy = a · Δx. Clique 1: o forno da Parte 1, em qualquer trecho de 3 minutos.</p>
+    <p>Cliques 2 e 3: os dois casos da apostila. As taxas batem com os coeficientes de x, e a taxa negativa diz que y diminui.</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo: lei por dois valores -->
+<section class="slide" data-nome="Exemplo: lei a partir de dois valores">
+  <div class="conteudo">
+    <p class="olho">Exemplo · lei a partir de dois valores</p>
+    <h2 class="titulo">\(f(1) = 5\) e \(f(3) = 11\): qual é a lei?</h2>
+    <div style="position:absolute;left:0;width:760px;top:150px">
+      <p class="texto" style="margin:0 0 12px;font-size:30px"><b>Taxa</b> entre os dois pontos</p>
+      <div class="contas" style="font-size:44px">
+        <div class="eq" data-passo="1"><span>\(a\)</span><span>\(=\)</span><span>\(\dfrac{f(x_2) - f(x_1)}{x_2 - x_1}\)</span></div>
+        <div class="eq" data-passo="2"><span>\(a\)</span><span>\(=\)</span><span>\(\dfrac{11 - 5}{3 - 1}\)</span></div>
+        <div class="eq final" data-passo="3"><span>\(a\)</span><span>\(=\)</span><span>\(3\)</span></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:900px;right:0;top:150px">
+      <p class="texto" style="margin:0 0 12px;font-size:30px" data-passo="4"><b>\(b\)</b> com o ponto \(f(1) = 5\)</p>
+      <div class="contas" style="font-size:44px">
+        <div class="eq" data-passo="4"><span>\(f(1)\)</span><span>\(=\)</span><span>\(3 \cdot 1 + b\)</span></div>
+        <div class="eq" data-passo="5"><span>\(5\)</span><span>\(=\)</span><span>\(3 + b\)</span></div>
+        <div class="eq final" data-passo="6"><span>\(b\)</span><span>\(=\)</span><span>\(2\)</span></div>
+      </div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="7" style="position:absolute;left:900px;top:600px;font-size:40px">\(f(x) = 3x + 2\)</span>
+    <p class="texto" data-passo="8" style="position:absolute;left:900px;top:700px;margin:0;font-size:30px">Confira: \(f(3) = 3 \cdot 3 + 2 = 11\) ✓</p>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Lei a partir de dois valores" da apostila. Com a taxa, dois pontos bastam para descobrir a lei. Cliques 1 a 3: o coeficiente angular. Cliques 4 a 6: o coeficiente linear pelo ponto f(1) = 5.</p>
+    <p>Clique 7: a lei. Clique 8: a conferência no outro ponto, que a apostila pede sempre.</p>
+  </aside>
+</section>
+
+<!-- 7. Exemplo: a caixa-d'água -->
+<section class="slide" data-nome="Exemplo: a caixa-d'água">
+  <div class="conteudo">
+    <p class="olho">Exemplo · a caixa-d'água</p>
+    <h2 class="titulo" style="font-size:62px">900 L aos 2 min; 700 L aos 6 min</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:100px;margin:0;font-size:29px;color:var(--cinza)">Ritmo constante. Escreva \(V(t)\) e diga quanto havia no início.</p>
+    <div style="position:absolute;left:0;width:760px;top:170px">
+      <p class="texto" style="margin:0 0 10px;font-size:30px"><b>Taxa</b> de \(t = 2\) a \(t = 6\)</p>
+      <div class="contas" style="font-size:42px;row-gap:10px">
+        <div class="eq" data-passo="1"><span>\(a\)</span><span>\(=\)</span><span>\(\dfrac{700 - 900}{6 - 2}\)</span></div>
+        <div class="eq" data-passo="2"><span>\(a\)</span><span>\(=\)</span><span>\(\dfrac{-200}{4}\)</span></div>
+        <div class="eq final" data-passo="3"><span>\(a\)</span><span>\(=\)</span><span>\(-50\ \text{L/min}\)</span></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:900px;right:0;top:170px">
+      <p class="texto" style="margin:0 0 10px;font-size:30px" data-passo="4"><b>Valor inicial</b> com \(V(2) = 900\)</p>
+      <div class="contas" style="font-size:42px;row-gap:10px">
+        <div class="eq" data-passo="4"><span>\(900\)</span><span>\(=\)</span><span>\(-50 \cdot 2 + b\)</span></div>
+        <div class="eq" data-passo="5"><span>\(900\)</span><span>\(=\)</span><span>\(-100 + b\)</span></div>
+        <div class="eq final" data-passo="6"><span>\(b\)</span><span>\(=\)</span><span>\(1000\)</span></div>
+      </div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="7" style="position:absolute;right:0;top:720px;font-size:34px">\(V(t) = -50t + 1000\): <b>1000 L</b> no início</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "A caixa-d'água" da apostila, um clique por linha. A taxa sai negativa: a caixa perde 50 L por minuto.</p>
+    <p>Clique 7: havia 1000 L no início (t = 0). Confira: V(6) = −300 + 1000 = 700 ✓.</p>
+  </aside>
+</section>
+
+<!-- 8. Atenção: mesma ordem -->
+<section class="slide" data-nome="Atenção: mesma ordem em cima e embaixo">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Mesma ordem em cima e embaixo</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:120px;padding:16px 30px">
+      <div class="texto" style="font-size:30px">As duas diferenças do ponto 1 para o 2, <b>ou</b> as duas do 2 para o 1.</div>
+    </div>
+    <div class="af-dois" style="position:absolute;left:0;right:0;top:290px">
+      <div data-passo="1">
+        <h3>Certo</h3>
+        <p style="font-size:46px;text-align:center;margin:10px 0">\(\dfrac{700 - 900}{6 - 2} = -50\)</p>
+        <p>A caixa <b>esvazia</b>.</p>
+      </div>
+      <div data-passo="2">
+        <h3 style="color:#C2384F">Ordens trocadas</h3>
+        <p style="font-size:46px;text-align:center;margin:10px 0">\(\dfrac{700 - 900}{2 - 6} = +50\ \)<span class="af-errado">✗</span></p>
+        <p>Diria que a caixa está <b>enchendo</b>.</p>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:560px;right:0;top:660px;padding:18px 30px">
+      <div class="texto" style="font-size:30px">O <b>sinal</b> da taxa é informação: não o perca.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Frase-armadilha desta parte. Atenção "Mesma ordem em cima e embaixo" da apostila. Clique 1: a conta certa da caixa-d'água. Clique 2: em cima do 1 para o 2, embaixo do 2 para o 1: o sinal sai trocado.</p>
+    <p>Clique 3: o sinal decide se a função cresce ou decresce (próxima tela). A Questão 2 cobra a taxa com cuidado (5 cm a cada 2 dias).</p>
+  </aside>
+</section>
+
+<!-- 9. Crescimento -->
+<section class="slide" data-nome="Crescente ou decrescente">
+  <div class="conteudo">
+    <p class="olho">Crescimento</p>
+    <h2 class="titulo">O sinal de \(a\) decide</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:820px;top:140px;padding:20px 30px">
+      <span class="rotulo">Na função afim \(f(x) = ax + b\)</span>
+      <div class="texto" style="font-size:31px;line-height:1.5">\(a > 0\): <b>crescente</b> &nbsp;·&nbsp; \(a < 0\): <b>decrescente</b><br>\(a = 0\): <b>constante</b></div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:820px;top:350px;margin:0;font-size:29px">E a volta: crescente obriga \(a > 0\); decrescente, \(a < 0\).</p>
+    <p class="texto" data-passo="2" style="position:absolute;left:940px;top:140px;margin:0;font-size:29px"><b>Prova</b> (\(x_2 > x_1\) e \(a > 0\)):</p>
+    <div class="contas" style="position:absolute;left:940px;top:200px;font-size:42px;row-gap:10px">
+      <div class="eq" data-passo="2"><span>\(x_2\)</span><span>\(>\)</span><span>\(x_1\)</span></div>
+      <div class="eq" data-passo="3"><span>\(ax_2\)</span><span>\(>\)</span><span>\(ax_1\)</span></div>
+      <div class="eq" data-passo="4"><span>\(ax_2 + b\)</span><span>\(>\)</span><span>\(ax_1 + b\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(f(x_2)\)</span><span>\(>\)</span><span>\(f(x_1)\)</span></div>
+    </div>
+    <div class="caixa" data-passo="6" style="position:absolute;left:940px;right:0;top:560px;padding:18px 28px">
+      <div class="texto" style="font-size:28px">Com \(a < 0\), a 2ª linha <b>inverte</b>: \(ax_2 < ax_1\). Então \(f(x_2) < f(x_1)\): decrescente.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A definição "Crescimento da função afim" da apostila, com a volta (clique 1). No forno, a = 16 > 0 e a temperatura só aumenta; na caixa-d'água, a = −50 < 0 e o volume só diminui.</p>
+    <p>Cliques 2 a 5: a prova com as regras de Inequações (multiplicar por positivo mantém o sinal; somar b também). Clique 6: multiplicar por negativo inverte a desigualdade.</p>
+  </aside>
+</section>
+
+<!-- 10. A reta gira com a -->
+<section class="slide" data-nome="No gráfico: a reta gira com a">
+  <div class="conteudo">
+    <p class="olho">Crescimento</p>
+    <h2 class="titulo">No gráfico: sobe, desce ou fica</h2>
+    <div class="af-linhas" style="position:absolute;left:0;width:800px;top:170px">
+      <div>\(a > 0\): a reta <b>sobe</b> da esquerda para a direita.</div>
+      <div>\(a < 0\): a reta <b>desce</b>.</div>
+      <div>\(a = 0\): <b>horizontal</b>.</div>
+      <div data-passo="1">Quanto mais longe de zero estiver \(a\), <b>mais inclinada</b>.</div>
+    </div>
+    <div data-anima="af-reta-a" data-b="1" data-lista="2,1,0,-1,-2" role="img" aria-label="A reta y = ax + 1 gira enquanto a passa por 2, 1, 0, −1 e −2; o degrau amarelo mostra a taxa e o ponto (0, 1) não sai do lugar" style="position:absolute;left:900px;right:0;top:110px;height:740px"></div>
+  </div>
+  <aside class="notas">
+    <p>A animação é a figura afim-coeficientes da apostila em movimento: a reta y = ax + 1 gira enquanto a passa por 2, 1, 0, −1 e −2 (a apostila mostra a = 2, 0 e −1). O degrau amarelo "anda 1, sobe a" mostra a taxa. O ponto (0, 1) não sai do lugar: é o b.</p>
+    <p>Clique 1: compare a = 2 com a = 1: a reta com a = 2 é mais inclinada; o mesmo vale para −2 e −1.</p>
+  </aside>
+</section>
+
+<!-- 11. Mexendo no b: paralelas -->
+<section class="slide" data-nome="Mexendo no b: retas paralelas">
+  <div class="conteudo">
+    <p class="olho">Retas paralelas</p>
+    <h2 class="titulo">Mexa só no \(b\)</h2>
+    <div class="af-linhas" style="position:absolute;left:0;width:820px;top:160px">
+      <div>\(y = 3x + 2\): é a reta \(y = 3x\) <b>2 para cima</b>; \(y = 3x - 2\) é a mesma reta <b>2 para baixo</b>.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:820px;top:290px;padding:18px 30px">
+      <div class="texto" style="font-size:30px"><b>Mesma taxa:</b> retas paralelas (ou coincidentes, se o \(b\) também é igual). <b>Taxas diferentes:</b> cruzam num só ponto.</div>
+    </div>
+    <p class="texto" data-passo="2" style="position:absolute;left:0;width:820px;top:480px;margin:0;font-size:29px">Paralela a \(y = 2x - 5\) por \((1, 7)\): \(a = 2\).</p>
+    <div class="contas" style="position:absolute;left:560px;top:540px;font-size:38px;row-gap:8px">
+      <div class="eq" data-passo="3"><span>\(7\)</span><span>\(=\)</span><span>\(2 \cdot 1 + b\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(b\)</span><span>\(=\)</span><span>\(5\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="5" style="position:absolute;left:560px;top:720px">\(y = 2x + 5\)</span>
+    <div data-anima="af-reta-b" data-a="3" data-bs="2,0,-2" role="img" aria-label="As retas tracejadas y = 3x + 2, y = 3x e y = 3x − 2; a reta azul sobe e desce entre elas com a = 3 o tempo todo" style="position:absolute;left:940px;right:0;top:110px;height:740px"></div>
+  </div>
+  <aside class="notas">
+    <p>A figura afim-paralelas da apostila em movimento: as tracejadas são y = 3x + 2, y = 3x e y = 3x − 2; a reta azul sobe e desce entre elas, sempre com a = 3. Deslocar não muda a inclinação. Clique 1: a propriedade.</p>
+    <p>Cliques 2 a 5: a paralela a y = 2x − 5 que passa por (1, 7) tem a mesma taxa, e o b sai do ponto.</p>
+  </aside>
+</section>
+
+<!-- 12. Exemplo: colineares -->
+<section class="slide" data-nome="Exemplo: três pontos na mesma reta">
+  <div class="conteudo">
+    <p class="olho">Exemplo · três pontos na mesma reta</p>
+    <h2 class="titulo" style="font-size:60px">\(A(-1, 4)\), \(B(1, 0)\), \(C(4, k)\) colineares</h2>
+    <p class="texto" style="position:absolute;left:0;top:110px;margin:0;font-size:29px;color:var(--cinza)">Colineares: a taxa de A para B é igual à de B para C.</p>
+    <div class="contas" style="position:absolute;left:0;top:180px;font-size:40px;row-gap:10px">
+      <div class="eq" data-passo="1"><span>\(a_{AB}\)</span><span>\(=\)</span><span>\(\dfrac{0 - 4}{1 - (-1)}\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(a_{AB}\)</span><span>\(=\)</span><span>\(-2\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:480px;top:180px;font-size:40px;row-gap:10px">
+      <div class="eq" data-passo="3"><span>\(\dfrac{k - 0}{4 - 1}\)</span><span>\(=\)</span><span>\(-2\)</span></div>
+      <div class="eq" data-passo="4"><span>\(\dfrac{k}{3}\)</span><span>\(=\)</span><span>\(-2\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(k\)</span><span>\(=\)</span><span>\(-6\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="6" style="position:absolute;left:560px;top:560px">\(k = -6\)</span>
+    <div data-anima="af-figura" data-anima-passo="6" role="img" aria-label="Os pontos A(−1, 4), B(1, 0) e C(4, −6) numa mesma reta"
+      data-fig='{"anima":true,"xmin":-2,"xmax":5,"ymin":-7,"ymax":5,"dx":1,"lx":1,"dy":1,"ly":2,"pl":40,"pr":40,"pt":24,"pb":20,"fs":20,"curvas":[{"f":"-2*x+2","de":-1.5,"ate":4.5}],"pontos":[{"x":-1,"y":4,"t":"A(−1, 4)","dx":18,"dy":0},{"x":1,"y":0,"t":"B(1, 0)","dx":18,"dy":-6},{"x":4,"y":-6,"cor":"#FFD10C","t":"C(4, −6)","dx":-18,"dy":-6,"anc":"end"}]}'
+      style="position:absolute;left:1080px;right:0;top:120px;height:740px"></div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Três pontos na mesma reta" da apostila. Cliques 1 e 2: a taxa de A para B. Cliques 3 a 5: a taxa de B para C igual à anterior.</p>
+    <p>Clique 6: k = −6, e a reta se desenha pelos três pontos. As retas AB e BC têm a mesma taxa e o ponto B em comum: são a mesma reta.</p>
+  </aside>
+</section>
+
+<!-- 13. Atenção: desenho não prova -->
+<section class="slide" data-nome="Atenção: desenho não prova alinhamento">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Desenho não prova alinhamento</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:820px;top:170px;padding:20px 30px">
+      <div class="texto" style="font-size:31px">Três pontos podem <b>parecer</b> alinhados e não estar: uma diferença pequena some no traço.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:820px;top:400px;padding:20px 30px">
+      <div class="texto" style="font-size:31px">A prova é a <b>conta das taxas</b>.</div>
+    </div>
+    <svg viewBox="0 0 800 600" width="800" height="600" style="position:absolute;left:960px;top:150px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-label="Três pontos que parecem alinhados; ampliando o trecho, o do meio fica um pouco fora da reta">
+      <line x1="40" y1="520" x2="760" y2="80" stroke="var(--d)" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="100" cy="483" r="12" fill="#3F2FA0"/><circle cx="400" cy="306" r="12" fill="#3F2FA0"/><circle cx="700" cy="117" r="12" fill="#3F2FA0"/>
+      <g data-passo="1">
+        <circle cx="400" cy="300" r="70" fill="#fff" fill-opacity=".85" stroke="#FFD10C" stroke-width="5"/>
+        <line x1="335" y1="340" x2="465" y2="260" stroke="var(--d)" stroke-width="4"/>
+        <circle cx="400" cy="310" r="9" fill="#C2384F"/>
+        <text x="400" y="410" text-anchor="middle" font-size="26" font-weight="800" fill="#C2384F">de perto, fora da reta</text>
+      </g>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>Atenção "Desenho não prova alinhamento" da apostila. O desenho à direita é só ilustração (não está na apostila): o ponto do meio parece estar na reta; ampliando, está um pouco abaixo.</p>
+    <p>Clique 1: em questão de colineares, faça sempre a conta das taxas (de A para B e de B para C).</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · f(10) por dois pontos">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">O gráfico a seguir representa uma função afim \(f\), de \(\mathbb{R}\) em \(\mathbb{R}\). Os pontos destacados são \((2, 7)\) e \((4, 10)\).</p>
+      <div data-anima="af-figura" role="img" aria-label="Reta crescente com os pontos (2, 7) e (4, 10) destacados e tracejados até os eixos"
+        data-fig='{"xmin":-1,"xmax":6,"ymin":-1,"ymax":13,"dx":1,"lx":1,"dy":1,"ly":2,"pl":40,"pr":34,"pt":20,"pb":30,"fs":18,"numeros":false,"segs":[{"x1":2,"y1":0,"x2":2,"y2":7,"tr":true,"cor":"#8C7BEA","w":3},{"x1":0,"y1":7,"x2":2,"y2":7,"tr":true,"cor":"#8C7BEA","w":3},{"x1":4,"y1":0,"x2":4,"y2":10,"tr":true,"cor":"#8C7BEA","w":3},{"x1":0,"y1":10,"x2":4,"y2":10,"tr":true,"cor":"#8C7BEA","w":3}],"curvas":[{"f":"1.5*x+4","de":-1,"ate":6,"w":5}],"pontos":[{"x":2,"y":7,"r":9},{"x":4,"y":10,"r":9}],"textos":[{"x":2,"y":-1.1,"t":"2","fs":20},{"x":4,"y":-1.1,"t":"4","fs":20},{"x":-0.45,"y":6.7,"t":"7","fs":20},{"x":-0.5,"y":9.7,"t":"10","fs":20}]}'
+        style="width:420px;height:300px;align-self:center"></div>
+      <p class="enunciado">O valor de \(f(10)\) é</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>22</span></li>
+        <li data-em="2:apaga"><b>B</b><span>15</span></li>
+        <li data-em="2:apaga"><b>C</b><span>35</span></li>
+        <li data-em="2:apaga"><b>D</b><span>25</span></li>
+        <li data-em="2:certo"><b>E</b><span>19</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \((2, 7)\) e \((4, 10)\) na reta.</p>
+    <ol class="passos">
+      <li>\(a = \dfrac{10 - 7}{4 - 2} = \dfrac{3}{2} = 1{,}5\)</li>
+      <li>\(7 = 1{,}5 \cdot 2 + b\)</li>
+      <li>\(7 = 3 + b \Rightarrow b = 4\)</li>
+      <li>\(f(x) = 1{,}5x + 4\)</li>
+      <li>\(f(10) = 15 + 4 = 19\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(f(10) = 19\). <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Nenhum ponto está no eixo \(y\): o \(b\) não se lê direto.</p>
+    <ul class="erros">
+      <li><b>A</b> Toma \(b = 7\), a ordenada do 1º ponto.</li>
+      <li><b>B</b> Acerta \(a\), mas esquece o \(b\).</li>
+      <li><b>C</b> Regra de três com \((2, 7)\): \(\tfrac{7}{2} \cdot 10\).</li>
+      <li><b>D</b> Regra de três com \((4, 10)\): \(\tfrac{10}{4} \cdot 10\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito E. É o exemplo "Lei a partir de dois valores" lido num gráfico.</p>
+    <p>Modelo PISM I, lote pism1-matematica-funcao-afim, m007, MAT-0957. Figura refeita a partir da do lote.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · régua do reservatório">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Durante uma estiagem, a altura da água num reservatório, medida numa régua fixa, diminuiu de forma constante, isto é, foi uma função afim do tempo. No 3º dia após o início das medições, a régua marcava 70 cm, e a cada 2 dias a altura baixava 5 cm.</p>
+      <p class="enunciado">Mantido esse ritmo, a água chegaria à marca zero da régua quantos dias após o início das medições?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>17</span></li>
+        <li data-em="2:certo"><b>B</b><span>31</span></li>
+        <li data-em="2:apaga"><b>C</b><span>178</span></li>
+        <li data-em="2:apaga"><b>D</b><span>28</span></li>
+        <li data-em="2:apaga"><b>E</b><span>29</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(h(3) = 70\) cm; −5 cm a cada 2 dias.</p>
+    <ol class="passos">
+      <li>\(a = \dfrac{-5}{2} = -2{,}5\) cm por dia</li>
+      <li>\(70 = -2{,}5 \cdot 3 + b\)</li>
+      <li>\(70 = -7{,}5 + b \Rightarrow b = 77{,}5\)</li>
+      <li>Zero: \(-2{,}5t + 77{,}5 = 0\)</li>
+      <li>\(t = \dfrac{77{,}5}{2{,}5} = 31\)</li>
+      <li>Confere: \(28 \cdot 2{,}5 = 70\) cm</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 31 dias. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Taxa = \(\Delta h / \Delta t\): 5 cm em 2 dias, não 5 por dia.</p>
+    <ul class="erros">
+      <li><b>A</b> Usa −5 cm por dia: \(b = 85\), \(t = 17\).</li>
+      <li><b>C</b> Inverte a razão: \(a = -0{,}4\).</li>
+      <li><b>D</b> \(70/2{,}5 = 28\) conta a partir do 3º dia.</li>
+      <li><b>E</b> Trata os 70 cm como do 1º dia.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B. O ponto dado não está em t = 0: primeiro a taxa, depois o b, depois o zero (o zero vem na Parte 3, mas aqui é só uma equação do 1º grau).</p>
+    <p>Modelo PISM I, lote pism1-matematica-funcao-afim, m013, MAT-0963.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · duas retas sem escala">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:24px">O gráfico abaixo, sem escala nos eixos, representa as funções afins \(f(x) = ax + b\) e \(g(x) = cx + d\).</p>
+      <div data-anima="af-figura" role="img" aria-label="Duas retas sem números nos eixos: f desce e corta o eixo y acima da origem; g sobe e corta o eixo y abaixo da origem; elas se cruzam no primeiro quadrante"
+        data-fig='{"xmin":-1.2,"xmax":5.2,"ymin":-3,"ymax":5.5,"grade":false,"numeros":false,"pl":20,"pr":34,"pt":20,"pb":16,"fs":18,"curvas":[{"f":"-x+4","de":-1.2,"ate":5.2,"w":5,"cor":"#3F2FA0"},{"f":"2*x-2","de":-0.5,"ate":3.5,"w":5}],"textos":[{"x":-0.7,"y":3.6,"t":"f","fs":24,"it":true,"cor":"#3F2FA0"},{"x":3.75,"y":5.1,"t":"g","fs":24,"it":true,"cor":"#1E4FD8"}]}'
+        style="width:400px;height:250px;align-self:center"></div>
+      <ul class="af-afirm">
+        <li><b>I.</b> \(a \cdot c < 0\).</li>
+        <li><b>II.</b> \(b \cdot d > 0\).</li>
+        <li><b>III.</b> Para valores de \(x\) menores que a abscissa do ponto de encontro das retas, \(f(x) > g(x)\).</li>
+        <li><b>IV.</b> O zero de \(g\) é maior que o zero de \(f\).</li>
+      </ul>
+      <p class="enunciado" style="font-size:24px">Está correto o que se afirma em</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>I</span></li>
+        <li data-em="2:apaga"><b>B</b><span>II e IV</span></li>
+        <li data-em="2:certo"><b>C</b><span>I e III</span></li>
+        <li data-em="2:apaga"><b>D</b><span>I, III e IV</span></li>
+        <li data-em="2:apaga"><b>E</b><span>todas</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(f\) desce, corta \(y\) acima de 0; \(g\) sobe, corta \(y\) abaixo.</p>
+    <ol class="passos">
+      <li>I: \(a < 0\) e \(c > 0\): \(ac < 0\). V</li>
+      <li>II: \(b > 0\) e \(d < 0\): \(bd < 0\). F</li>
+      <li>III: à esquerda, \(f\) está acima. V</li>
+      <li>IV: \(g\) corta \(x\) antes de \(f\). F</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> só I e III. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Sinal de \(a\): sobe ou desce. \(b\): corte em \(y\). Zero: corte em \(x\).</p>
+    <ul class="erros">
+      <li><b>A</b> Descarta a III, que se lê no gráfico.</li>
+      <li><b>B</b> Troca os sinais de \(b\) e \(d\) e a ordem dos zeros.</li>
+      <li><b>D</b> Aceita a IV: confunde a posição dos zeros.</li>
+      <li><b>E</b> Aceita a II e a IV.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C. Tudo pelo desenho: sinal de a e de c, cortes no eixo y (b e d) e no eixo x (zeros).</p>
+    <p>Modelo PISM I, lote pism1-matematica-funcao-afim, m014, MAT-0964. Figura refeita sem escala, com as retas da conferência do lote (f(x) = −x + 4 e g(x) = 2x − 2). As alternativas do lote dizem "I, apenas", "II e IV, apenas" etc.; aqui, encurtadas.</p>
+  </aside>
+</section>
+
+<!-- 17. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Taxa:</b> \(a = \dfrac{\Delta y}{\Delta x} = \dfrac{y_2 - y_1}{x_2 - x_1}\), igual em qualquer trecho.</div>
+      <div><b>\(\Delta y = a \cdot \Delta x\):</b> as variações são proporcionais.</div>
+      <div><b>Lei por dois pontos:</b> primeiro \(a\), depois \(b\) por um ponto; confira no outro.</div>
+      <div><b>Mesma ordem</b> em cima e embaixo: o sinal da taxa é informação.</div>
+      <div><b>\(a > 0\)</b> crescente, <b>\(a < 0\)</b> decrescente, <b>\(a = 0\)</b> constante.</div>
+      <div><b>Mesma taxa:</b> paralelas. Colineares: taxa AB = taxa BC.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O essencial dos blocos Taxa de variação e Crescimento e retas paralelas. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 18. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">A seguir · Função afim · Parte 3 de 4</p>
+    <h1>Zero, sinal, linear e por partes</h1>
+    <p class="sub">Quando chega a zero e quando muda a regra</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M70 360 H590" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M70 360 H280" stroke="#FF9AAE" stroke-width="12"/>
+    <path d="M280 360 H580" stroke="#FFD10C" stroke-width="12"/>
+    <line x1="120" y1="520" x2="520" y2="120" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="280" cy="360" r="18" fill="#FFD10C" stroke="#fff" stroke-width="5"/>
+    <text x="150" y="330" fill="#fff" font-family="Figtree,'Segoe UI',sans-serif" font-size="54" font-weight="800">−</text>
+    <text x="430" y="420" fill="#fff" font-family="Figtree,'Segoe UI',sans-serif" font-size="54" font-weight="800">+</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: o zero e o estudo do sinal, a função linear e a proporcionalidade, e a função definida por partes (conta de luz). O emblema: a reta cortando o eixo x no zero, com o lado negativo e o positivo.</p></aside>
+</section>

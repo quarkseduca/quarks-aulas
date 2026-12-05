@@ -1,0 +1,465 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM I", "assunto": "Função afim", "parte": "Parte 1 de 4", "titulo": "Coeficientes e gráfico", "scripts": ["animacoes-afim.js"]}
+-->
+<!-- Fonte: apostila PISM I, Matemática, cap. 3 (Funções), 3.2 Função afim, blocos "Teoria: Função afim e coeficientes" (gancho do forno de pão de queijo y = 20 + 16x com a tabela 0, 1, 2, 5 e 10 min; fundamental "Função afim": coeficiente angular = taxa de variação, coeficiente linear = valor inicial f(0) = b; função polinomial do 1º grau (a ≠ 0) e função constante (a = 0), com a nota sobre os livros; tabela das seis leis y = 5x − 6, y = 4x, y = 3x/2 + 1/5, y = 7 − 2x, y = 4 e y = x; função linear e função identidade; termômetro y = 12 + 0,2x; exemplo "Usando a lei nos dois sentidos" (17 cm e 40 °C); atenção "Quem é a e quem é b") e "Teoria: Gráfico da função afim" (pontos do forno alinhados, degraus 16 em 1 e 80 em 5; o gráfico de toda função afim é uma reta; dois pontos bastam; domínio limitado: segmento de (0, 20) a (10, 180); cortes nos eixos (0, b) e −b/a; os cortes de y = 2x + 4 lado a lado; y = −3x + 5 corta o eixo y em (0, 5); função constante y = 4 (horizontal, sem raiz) e a reta vertical x = 3 (não é função); atenção "O b não é o corte no eixo x"). Figuras refeitas: afim-forno e afim-intersecoes (plotador af-figura). Questões: Modelo PISM I, lote pism1-matematica-funcao-afim, m001 (MAT-0951, gabarito B), m005 (MAT-0955, D) e m002 (MAT-0952, C; figura refeita em SVG a partir de figuras/pism1-matematica-funcao-afim-m002.png, f(x) = −2x + 4); gabaritos conferidos em Python com a conferência do lote. Animações: af-forno, af-figura (os cortes de y = 2x + 4 e a constante) em animacoes-afim.js; em CSS, as linhas da tabela das leis entrando. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .af-leis td, .af-leis th { padding: 7px 34px; font-size: 34px; }
+  .af-leis td:last-child { font-size: 28px; color: var(--cinza); font-weight: 700; }
+  .af-dois { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .af-dois > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px 20px; font-size: 28px; line-height: 1.32; }
+  .af-dois h3 { margin: 0 0 8px; font: 800 32px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+  .af-dois p { margin: 0; }
+  .af-dois b { color: var(--roxo-titulo); }
+  .af-linhas { display: flex; flex-direction: column; gap: 20px; }
+  .af-linhas > div { font-size: 31px; line-height: 1.35; }
+  .af-linhas b { color: var(--roxo-titulo); }
+  .slide.ativo .mostra .af-brilho { animation: afBrilho 2.6s ease-in-out 1 both; }
+  @keyframes afBrilho { 0%, 100% { background: transparent; } 40% { background: #FFF3B0; } }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">Função afim · Parte 1 de 4</p>
+    <h1>Coeficientes e gráfico</h1>
+    <p class="sub">Um valor inicial e um tanto fixo por unidade</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M90 560 V80 M90 560 H590" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <g class="gira-lento"><ellipse cx="330" cy="320" rx="280" ry="120" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" transform="rotate(-12 330 320)"/></g>
+    <line x1="90" y1="440" x2="560" y2="140" stroke="#FFD10C" stroke-width="9" stroke-linecap="round"/>
+    <path d="M247 340 H357 V270" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="10 9"/>
+    <text x="302" y="385" fill="#fff" font-family="Figtree,'Segoe UI',sans-serif" font-size="38" font-weight="800" text-anchor="middle">1</text>
+    <text x="375" y="318" fill="#fff" font-family="Figtree,'Segoe UI',sans-serif" font-size="38" font-weight="800" font-style="italic">a</text>
+    <circle cx="90" cy="440" r="17" fill="#fff"/>
+    <text x="70" y="452" fill="#fff" font-family="Figtree,'Segoe UI',sans-serif" font-size="38" font-weight="800" font-style="italic" text-anchor="end">b</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Começa Função afim (4 partes): nesta, o que são a e b e por que o gráfico é uma reta. Depois: taxa de variação e retas paralelas (Parte 2), zero, sinal, função linear e por partes (Parte 3), imposto por faixas e modelagem (Parte 4).</p>
+    <p>O emblema é a reta y = ax + b: o ponto branco no eixo y é o b, e o degrau "anda 1, sobe a" é a taxa.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar: o forno -->
+<section class="slide" data-nome="Para começar: o forno">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">O forno: 20 °C e +16 °C por minuto</h2>
+    <table class="tabela" style="position:absolute;left:0;top:150px">
+      <tr><th>x (min)</th><th>y (°C)</th></tr>
+      <tr><td>0</td><td>20</td></tr>
+      <tr data-passo="1"><td>1</td><td>36</td></tr>
+      <tr data-passo="1"><td>2</td><td>52</td></tr>
+      <tr data-passo="2"><td>5</td><td>100</td></tr>
+      <tr data-passo="2"><td>10</td><td>180</td></tr>
+    </table>
+    <div data-em="3:some" style="position:absolute;left:600px;right:0;top:220px;text-align:center;font-size:88px">\(y = 20 + 16x\)</div>
+    <div data-passo="3" style="position:absolute;left:600px;right:0;top:190px;text-align:center;font-size:88px">\(y = \underbrace{\color{#1E4FD8}{20}}_{\text{inicial}} + \underbrace{\color{#1E4FD8}{16}x}_{\text{por minuto}}\)</div>
+    <p class="texto" style="position:absolute;left:600px;right:0;top:420px;margin:0;text-align:center;font-size:32px">para \(0 \leq x \leq 10\)</p>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:600px;right:0;top:540px;padding:22px 34px">
+      <div class="texto" style="font-size:33px">Um valor fixo <b>mais</b> o mesmo tanto por unidade: o retrato da <b>função afim</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila: o forno de pão de queijo desligado está a 20 °C e, ligado, sobe 16 °C por minuto até os 180 °C de trabalho. Cliques 1 e 2: a tabela (36, 52, 100, 180). Pergunte: quanto aos 5 minutos? 20 + 16 · 5 = 100.</p>
+    <p>Clique 3: a lei, com as duas partes. Clique 4: a ideia que define a função afim.</p>
+  </aside>
+</section>
+
+<!-- 3. Definição -->
+<section class="slide" data-nome="Função afim: a e b">
+  <div class="conteudo">
+    <p class="olho">Definição</p>
+    <h2 class="titulo">Função afim</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:330px;right:330px;top:140px;text-align:center;font-size:92px;padding:14px">\(f(x) = ax + b\)</div>
+    <p class="texto" style="position:absolute;left:0;right:0;top:320px;margin:0;text-align:center;font-size:31px">\(f: \mathbb{R} \to \mathbb{R}\), com \(a\) e \(b\) reais</p>
+    <div class="af-dois" style="position:absolute;left:0;right:0;top:410px">
+      <div data-passo="1">
+        <h3>\(a\): coeficiente angular</h3>
+        <p>É a <b>taxa de variação</b>: quanto \(f(x)\) muda quando \(x\) aumenta 1.</p>
+      </div>
+      <div data-passo="2">
+        <h3>\(b\): coeficiente linear</h3>
+        <p>O termo independente, o <b>valor inicial</b>: \(f(0) = a \cdot 0 + b = b\).</p>
+      </div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="3" style="position:absolute;right:0;top:700px">Forno: \(a = 16\) °C por minuto e \(b = 20\) °C</span>
+  </div>
+  <aside class="notas">
+    <p>O quadro "Função afim" da apostila. Clique 1: a, o coeficiente angular, é a taxa. Clique 2: b, o coeficiente linear, é o valor em x = 0.</p>
+    <p>Clique 3: no forno, a = 16 (°C por minuto) e b = 20 (°C no instante zero).</p>
+  </aside>
+</section>
+
+<!-- 4. Nomes -->
+<section class="slide" data-nome="Polinomial do 1º grau e constante">
+  <div class="conteudo">
+    <p class="olho">Nomes</p>
+    <h2 class="titulo">Depende do \(a\)</h2>
+    <div class="af-dois" style="position:absolute;left:0;right:0;top:160px">
+      <div data-passo="1">
+        <h3>\(a \neq 0\)</h3>
+        <p>Função <b>polinomial do 1º grau</b>.</p>
+        <p style="margin-top:12px;font-size:40px">\(y = 5x - 6\)</p>
+      </div>
+      <div data-passo="2">
+        <h3>\(a = 0\)</h3>
+        <p>\(f(x) = b\): função <b>constante</b>, o mesmo valor para toda entrada.</p>
+        <p style="margin-top:12px;font-size:40px">\(y = 4\)</p>
+      </div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:560px;right:0;top:560px;padding:20px 32px">
+      <div class="texto" style="font-size:29px">Alguns livros só chamam de afim o caso \(a \neq 0\). Aqui a constante entra: o gráfico dela também é uma <b>reta</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: com a ≠ 0, a afim também se chama função polinomial do 1º grau. Clique 2: com a = 0, a lei vira f(x) = b, a função constante (exemplo da apostila: uma mensalidade fixa, que não depende do uso).</p>
+    <p>Clique 3: a nota da apostila sobre os livros. No PISM, o que importa é reconhecer a e b.</p>
+  </aside>
+</section>
+
+<!-- 5. Lendo a e b -->
+<section class="slide" data-nome="Lendo a e b na lei">
+  <div class="conteudo">
+    <p class="olho">Lendo os coeficientes</p>
+    <h2 class="titulo">Forma \(ax + b\), com o sinal</h2>
+    <table class="tabela af-leis" style="position:absolute;left:0;top:150px">
+      <tr><th>lei</th><th>\(a\)</th><th>\(b\)</th><th></th></tr>
+      <tr data-passo="1"><td>\(y = 5x - 6\)</td><td>\(5\)</td><td>\(-6\)</td><td>afim</td></tr>
+      <tr data-passo="2"><td>\(y = 4x\)</td><td>\(4\)</td><td>\(0\)</td><td>linear</td></tr>
+      <tr data-passo="3"><td>\(y = \tfrac{3x}{2} + \tfrac{1}{5}\)</td><td>\(\tfrac{3}{2}\)</td><td>\(\tfrac{1}{5}\)</td><td>afim</td></tr>
+      <tr data-passo="4"><td class="af-brilho">\(y = 7 - 2x\)</td><td class="af-brilho">\(-2\)</td><td class="af-brilho">\(7\)</td><td>afim</td></tr>
+      <tr data-passo="5"><td>\(y = 4\)</td><td>\(0\)</td><td>\(4\)</td><td>constante</td></tr>
+      <tr data-passo="6"><td>\(y = x\)</td><td>\(1\)</td><td>\(0\)</td><td>identidade</td></tr>
+    </table>
+    <div class="af-linhas" style="position:absolute;left:1060px;right:0;top:170px">
+      <div data-passo="2"><b>Linear:</b> \(b = 0\). Tem um bloco próprio na Parte 3.</div>
+      <div data-passo="6"><b>Identidade:</b> \(y = x\). Cada número vai nele mesmo; a reta corta ao meio o 1º e o 3º quadrantes.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A tabela da apostila, uma lei por clique. Peça à turma o a e o b antes de mostrar. No clique 3, a = 3/2 porque 3x/2 = (3/2)x.</p>
+    <p>Clique 4 (acende): 7 − 2x tem a = −2 e b = 7, mesmo com o 7 escrito antes. Cliques 2 e 6: a função linear (b = 0) e a identidade (a = 1, b = 0).</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo: o termômetro -->
+<section class="slide" data-nome="Exemplo: usando a lei nos dois sentidos">
+  <div class="conteudo">
+    <p class="olho">Exemplo · usando a lei nos dois sentidos</p>
+    <h2 class="titulo" style="font-size:64px">Termômetro: \(y = 12 + 0{,}2x\)</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:110px;margin:0;font-size:29px;color:var(--cinza)">coluna \(y\) em cm; temperatura \(x\) em °C (12 cm a 0 °C, +0,2 cm por grau)</p>
+    <div style="position:absolute;left:0;width:760px;top:190px">
+      <p class="texto" style="margin:0 0 12px;font-size:31px"><b>a)</b> A 25 °C, quanto mede?</p>
+      <div class="contas" style="font-size:44px">
+        <div class="eq" data-passo="1"><span>\(y\)</span><span>\(=\)</span><span>\(12 + 0{,}2 \cdot 25\)</span></div>
+        <div class="eq" data-passo="2"><span>\(y\)</span><span>\(=\)</span><span>\(12 + 5\)</span></div>
+        <div class="eq final" data-passo="3"><span>\(y\)</span><span>\(=\)</span><span>\(17\ \text{cm}\)</span></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:880px;right:0;top:190px">
+      <p class="texto" style="margin:0 0 12px;font-size:31px" data-passo="4"><b>b)</b> Mede 20 cm: que temperatura?</p>
+      <div class="contas" style="font-size:44px">
+        <div class="eq" data-passo="4"><span>\(12 + 0{,}2x\)</span><span>\(=\)</span><span>\(20\)</span></div>
+        <div class="eq" data-passo="5"><span>\(0{,}2x\)</span><span>\(=\)</span><span>\(8\)</span></div>
+        <div class="eq" data-passo="6"><span>\(x\)</span><span>\(=\)</span><span>\(\dfrac{8}{0{,}2}\)</span></div>
+        <div class="eq final" data-passo="7"><span>\(x\)</span><span>\(=\)</span><span>\(40\ ^\circ\text{C}\)</span></div>
+      </div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="8" style="position:absolute;right:0;top:740px">a) dá o \(x\), acha o \(y\) · b) dá o \(y\), acha o \(x\)</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Usando a lei nos dois sentidos" da apostila, um clique por linha. a) Substitui x por 25. b) Agora o dado é y = 20 e a incógnita é x: equação do 1º grau (20 − 12 = 8; 8/0,2 = 40).</p>
+    <p>Clique 8: os dois sentidos de usar a lei. O PISM cobra os dois (na discursiva das torres de 2019, o item A é do primeiro tipo e o B, do segundo).</p>
+  </aside>
+</section>
+
+<!-- 7. Atenção: quem é a e quem é b -->
+<section class="slide" data-nome="Atenção: quem é a e quem é b">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Quem é \(a\) e quem é \(b\)</h2>
+    <div style="position:absolute;left:0;right:0;top:170px;text-align:center;font-size:110px">\(f(x) = \color{#1E4FD8}{7} \color{#C2384F}{\;-\;2x}\)</div>
+    <div class="af-dois" style="position:absolute;left:0;right:0;top:390px">
+      <div data-passo="1"><h3 style="color:#C2384F">\(a = -2\)</h3><p>O número que <b>multiplica o \(x\)</b>, com o sinal.</p></div>
+      <div data-passo="2"><h3>\(b = 7\)</h3><p>O termo <b>sem \(x\)</b>, e não "o último número".</p></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:560px;right:0;top:640px;padding:20px 32px">
+      <div class="texto" style="font-size:30px">A ordem em que a lei está escrita <b>não muda</b> quem é quem.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Frase-armadilha desta parte: "b é o último número". Atenção "Quem é a e quem é b" da apostila. Clique 1: a = −2, com o sinal. Clique 2: b = 7. Clique 3: reescreva como −2x + 7, se ajudar.</p>
+    <p>A Questão 1 testa exatamente isto (a alternativa A lê os números na ordem da escrita).</p>
+  </aside>
+</section>
+
+<!-- 8. O gráfico é uma reta -->
+<section class="slide" data-nome="O gráfico é uma reta">
+  <div class="conteudo">
+    <p class="olho">Gráfico da função afim</p>
+    <h2 class="titulo">Os pontos ficam alinhados</h2>
+    <div class="af-linhas" style="position:absolute;left:0;width:800px;top:150px;gap:14px">
+      <div>A cada minuto, <b>+16 °C</b>: o mesmo degrau.</div>
+      <div data-passo="1">16 em 1 &nbsp;·&nbsp; 80 em 5: \(\tfrac{16}{1} = \tfrac{80}{5}\)</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:0;width:800px;top:300px;padding:18px 30px">
+      <div class="texto" style="font-size:32px">O gráfico de <b>toda</b> função afim é uma <b>reta</b>.</div>
+    </div>
+    <div class="af-linhas" style="position:absolute;left:0;width:800px;top:430px;gap:14px">
+      <div data-passo="3" style="font-size:30px"><b>Dois pontos bastam</b> para traçar.</div>
+      <div data-passo="4" style="font-size:30px"><b>Domínio limitado:</b> só um pedaço. Forno: de \((0, 20)\) a \((10, 180)\).</div>
+    </div>
+    <div data-anima="af-forno" role="img" aria-label="Os pontos da tabela do forno aparecem alinhados, a reta y = 20 + 16x passa por eles e dois degraus, de 1 para 16 e de 5 para 80, mostram a mesma proporção" style="position:absolute;left:860px;right:0;top:110px;height:740px"></div>
+  </div>
+  <aside class="notas">
+    <p>A animação marca os pontos da tabela, traça o segmento e desenha os dois degraus da apostila: de 0 para 1 minuto, sobe 16; de 5 para 10 minutos, sobe 80 em 5, a mesma razão. Depois um ponto percorre o segmento com a leitura.</p>
+    <p>Clique 2: a conclusão (variação de y sempre proporcional à de x dá pontos numa reta). Cliques 3 e 4: as duas consequências práticas. A prova desta proporção vem na Parte 2 (taxa de variação).</p>
+  </aside>
+</section>
+
+<!-- 9. Cortes nos eixos -->
+<section class="slide" data-nome="Os cortes nos eixos">
+  <div class="conteudo">
+    <p class="olho">Gráfico da função afim</p>
+    <h2 class="titulo">Os cortes nos eixos</h2>
+    <div class="af-linhas" style="position:absolute;left:0;width:880px;top:140px">
+      <div data-passo="1"><b>Eixo \(y\):</b> \(x = 0\), e \(f(0) = b\). Corta em \((0, b)\).</div>
+      <div data-passo="2"><b>Eixo \(x\):</b> \(y = 0\). Com \(a \neq 0\), um só ponto, em \(x = -\dfrac{b}{a}\): a <b>raiz</b> (ou zero).</div>
+    </div>
+    <p class="texto" data-passo="3" style="position:absolute;left:0;top:350px;margin:0;font-size:31px"><b>\(y = 2x + 4\)</b></p>
+    <div class="contas" style="position:absolute;left:0;top:410px;font-size:40px;row-gap:10px">
+      <div class="eq" data-passo="3"><span>\(y\)</span><span>\(=\)</span><span>\(2 \cdot 0 + 4\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(y\)</span><span>\(=\)</span><span>\(4\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:400px;top:410px;font-size:40px;row-gap:10px">
+      <div class="eq" data-passo="5"><span>\(0\)</span><span>\(=\)</span><span>\(2x + 4\)</span></div>
+      <div class="eq" data-passo="6"><span>\(-2x\)</span><span>\(=\)</span><span>\(4\)</span></div>
+      <div class="eq final" data-passo="7"><span>\(x\)</span><span>\(=\)</span><span>\(-2\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="8" style="position:absolute;left:560px;top:760px">\((0, 4)\) e \((-2, 0)\)</span>
+    <div data-anima="af-figura" data-anima-passo="8" role="img" aria-label="A reta y = 2x + 4 se desenha e marca os cortes (0, 4) no eixo y e (−2, 0) no eixo x"
+      data-fig='{"anima":true,"xmin":-4,"xmax":3,"ymin":-2,"ymax":8,"dx":1,"lx":1,"dy":1,"ly":2,"pl":40,"pr":40,"pt":30,"pb":40,"curvas":[{"f":"2*x+4","de":-3,"ate":2}],"pontos":[{"x":0,"y":4,"cor":"#FFD10C","t":"(0, 4)","dx":18,"dy":10},{"x":-2,"y":0,"cor":"#FFD10C","t":"(−2, 0)","dx":-16,"dy":-18,"anc":"end"}],"textos":[{"x":1.6,"y":7.3,"t":"y = 2x + 4","fs":30,"it":true}]}'
+      style="position:absolute;left:1000px;right:0;top:140px;height:720px"></div>
+  </div>
+  <aside class="notas">
+    <p>Os pontos mais úteis para traçar a reta. Clique 1: no eixo y, x = 0, e sobra b. Clique 2: no eixo x, y = 0; a abscissa −b/a é a raiz (assunto da Parte 3).</p>
+    <p>Cliques 3 a 7: os dois cortes de y = 2x + 4, lado a lado, como na apostila. Clique 8: a reta se desenha pelos dois pontos. Do mesmo jeito, y = −3x + 5 corta o eixo y em (0, 5), porque b = 5 (pergunte à turma).</p>
+  </aside>
+</section>
+
+<!-- 10. Constante e vertical -->
+<section class="slide" data-nome="Reta horizontal e reta vertical">
+  <div class="conteudo">
+    <p class="olho">Gráfico da função afim</p>
+    <h2 class="titulo">Horizontal sim, vertical não</h2>
+    <div class="af-dois" style="position:absolute;left:0;right:0;top:150px">
+      <div data-passo="1">
+        <h3>\(y = 4\): constante</h3>
+        <div data-anima="af-figura" data-anima-passo="1" role="img" aria-label="A reta horizontal y = 4, paralela ao eixo x, passando por (0, 4)"
+          data-fig='{"anima":true,"xmin":-4,"xmax":4,"ymin":-1,"ymax":6,"dx":1,"lx":2,"dy":1,"ly":2,"pl":40,"pr":40,"pt":24,"pb":36,"fs":20,"curvas":[{"f":"4"}],"pontos":[{"x":0,"y":4,"cor":"#FFD10C","t":"(0, 4)","dx":16,"dy":-16}]}'
+          style="width:100%;height:290px"></div>
+        <p>Reta <b>horizontal</b>. Nunca corta o eixo \(x\): <b>sem raiz</b>.</p>
+      </div>
+      <div data-passo="2">
+        <h3>\(x = 3\): não é função</h3>
+        <div data-anima="af-figura" data-anima-passo="2" role="img" aria-label="A reta vertical formada pelos pontos com x = 3, que liga um só x a infinitos valores de y"
+          data-fig='{"anima":true,"xmin":-1,"xmax":5,"ymin":-1,"ymax":6,"dx":1,"lx":1,"dy":1,"ly":2,"pl":40,"pr":40,"pt":24,"pb":36,"fs":20,"segs":[{"x1":3,"y1":-1.2,"x2":3,"y2":6.2,"cor":"#C2384F","w":7}],"pontos":[{"x":3,"y":1,"cor":"#C2384F","r":9},{"x":3,"y":3,"cor":"#C2384F","r":9},{"x":3,"y":5,"cor":"#C2384F","r":9}]}'
+          style="width:100%;height:290px"></div>
+        <p>Um só \(x\) com <b>infinitos</b> \(y\): não é gráfico de função.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a função constante y = 4 (a = 0) tem gráfico horizontal, paralelo ao eixo x, passando por (0, 4). Ela nunca corta o eixo x, então não tem raiz.</p>
+    <p>Clique 2: a reta vertical dos pontos com x = 3 não é gráfico de função nenhuma: liga um único x a infinitos valores de y (o teste da reta vertical, de Conceito de função).</p>
+  </aside>
+</section>
+
+<!-- 11. Atenção: b não é o corte no eixo x -->
+<section class="slide" data-nome="Atenção: o b não é o corte no eixo x">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">O \(b\) não é o corte no eixo \(x\)</h2>
+    <div class="af-linhas" style="position:absolute;left:0;width:820px;top:170px">
+      <div data-passo="1">\(b\): onde a reta corta o eixo <b>\(y\)</b>.</div>
+      <div data-passo="2">O corte no eixo <b>\(x\)</b> é outro: a <b>raiz</b>, \(-\dfrac{b}{a}\).</div>
+      <div data-passo="3">Em \(y = 2x + 4\): eixo \(y\) em <b>4</b>; eixo \(x\) em <b>−2</b>.</div>
+    </div>
+    <div data-anima="af-figura" role="img" aria-label="A reta y = 2x + 4 com o corte no eixo y, b = 4, em amarelo, e o corte no eixo x, a raiz −2, em roxo"
+      data-fig='{"xmin":-4,"xmax":3,"ymin":-2,"ymax":8,"dx":1,"lx":1,"dy":1,"ly":2,"pl":40,"pr":40,"pt":30,"pb":40,"curvas":[{"f":"2*x+4","de":-3,"ate":2}],"pontos":[{"x":0,"y":4,"cor":"#FFD10C","t":"b = 4","dx":18,"dy":10,"passo":1},{"x":-2,"y":0,"cor":"#3F2FA0","t":"raiz −2","dx":-16,"dy":-18,"anc":"end","passo":2}]}'
+      style="position:absolute;left:1000px;right:0;top:140px;height:720px"></div>
+  </div>
+  <aside class="notas">
+    <p>Atenção "O b não é o corte no eixo x" da apostila. A figura é parada; os rótulos aparecem nos cliques 1 e 2.</p>
+    <p>É o erro da alternativa B da Questão 3: ler o corte no eixo x como se fosse o b.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · coeficientes da vela">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Uma vela de 12 cm de altura é acesa e queima de modo uniforme. A sua altura \(h\), em centímetros, \(t\) horas depois de acesa, é dada por</p>
+      <p class="enunciado" style="text-align:center;font-size:32px">\(h(t) = 12 - 3t\)</p>
+      <p class="enunciado">Os coeficientes angular e linear dessa função afim são, respectivamente,</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(12\) e \(-3\)</span></li>
+        <li data-em="2:certo"><b>B</b><span>\(-3\) e \(12\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(3\) e \(12\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(12\) e \(3\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(-3\) e \(4\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(h(t) = 12 - 3t\).</p>
+    <ol class="passos">
+      <li>Reescreva: \(h(t) = -3t + 12\)</li>
+      <li>Angular: o que multiplica \(t\): \(-3\)</li>
+      <li>Linear: o termo sem \(t\): \(12\)</li>
+      <li>Confere: \(h(0) = 12\), altura inicial</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(-3\) e \(12\). <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> \(b\) é o termo sem \(t\), não "o primeiro número".</p>
+    <ul class="erros">
+      <li><b>A</b> Lê os números na ordem em que aparecem.</li>
+      <li><b>C</b> Perde o sinal: a vela diminui, \(a < 0\).</li>
+      <li><b>D</b> Troca a ordem e perde o sinal.</li>
+      <li><b>E</b> 4 é o zero (\(12 - 3t = 0\)), não o \(b\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B. Testa a frase-armadilha da parte (a ordem da escrita não muda quem é quem).</p>
+    <p>Modelo PISM I, lote pism1-matematica-funcao-afim, m001, MAT-0951.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · o 1,8 de Fahrenheit">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">A temperatura \(F\), em graus Fahrenheit (°F), correspondente a uma temperatura \(C\), em graus Celsius (°C), é dada pela função afim \(F = 1{,}8C + 32\). Nessa lei, o coeficiente \(1{,}8\) indica que</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>a temperatura em °F é sempre 1,8 vez a temperatura em °C.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>quando a temperatura é 0 °C, ela vale 1,8 °F.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>a cada aumento de 1 °F, a temperatura em °C aumenta 1,8 °C.</span></li>
+        <li data-em="2:certo"><b>D</b><span>a cada aumento de 1 °C, a temperatura em °F aumenta 1,8 °F.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>a cada aumento de 1 °C, a temperatura em °F aumenta 32 °F.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(F = 1{,}8C + 32\): \(a = 1{,}8\); \(b = 32\).</p>
+    <ol class="passos">
+      <li>\(a\) é a taxa: quanto \(F\) muda por 1 °C</li>
+      <li>\(F(10) = 18 + 32 = 50\)</li>
+      <li>\(F(11) = 19{,}8 + 32 = 51{,}8\)</li>
+      <li>\(51{,}8 - 50 = 1{,}8\) °F</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> +1 °C dá +1,8 °F. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> \(a\): quanto \(y\) muda por 1 de \(x\). \(b\): o \(y\) em \(x = 0\).</p>
+    <ul class="erros">
+      <li><b>A</b> Trata como proporcional e esquece o 32.</li>
+      <li><b>B</b> Em 0 °C, \(F = 32\): esse é o \(b\).</li>
+      <li><b>C</b> Inverte as variáveis.</li>
+      <li><b>E</b> Usa o \(b\) (32) como taxa.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito D. O significado dos coeficientes, sem conta pesada.</p>
+    <p>Modelo PISM I, lote pism1-matematica-funcao-afim, m005, MAT-0955.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · a e b no gráfico">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado">O gráfico abaixo representa a função afim \(f(x) = ax + b\).</p>
+      <div data-anima="af-figura" role="img" aria-label="Reta que desce da esquerda para a direita, corta o eixo y em 4 e o eixo x em 2"
+        data-fig='{"xmin":-1,"xmax":4,"ymin":-2,"ymax":6,"dx":1,"lx":1,"dy":1,"ly":1,"pl":34,"pr":34,"pt":20,"pb":30,"fs":18,"curvas":[{"f":"-2*x+4","w":5}]}'
+        style="width:420px;height:300px;align-self:center"></div>
+      <p class="enunciado">Sobre os coeficientes \(a\) e \(b\), é correto afirmar que</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(a > 0\) e \(b = 4\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(a < 0\) e \(b = 2\)</span></li>
+        <li data-em="2:certo"><b>C</b><span>\(a < 0\) e \(b = 4\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(a > 0\) e \(b = 2\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(a = 0\) e \(b = 4\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> a reta desce; corta \(y\) em 4 e \(x\) em 2.</p>
+    <ol class="passos">
+      <li>Desce da esquerda para a direita</li>
+      <li>Decrescente: \(a < 0\)</li>
+      <li>\(f(0) = b\): corte no eixo \(y\)</li>
+      <li>Corta \(y\) em 4: \(b = 4\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(a < 0\) e \(b = 4\). <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> O 2 é a raiz (corte no eixo \(x\)), não o \(b\).</p>
+    <ul class="erros">
+      <li><b>A</b> Reta que desce vem de \(a < 0\).</li>
+      <li><b>B</b> 2 é o zero, não o \(b\).</li>
+      <li><b>D</b> Os dois erros juntos.</li>
+      <li><b>E</b> \(a = 0\) seria reta horizontal.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C. Testa a atenção "O b não é o corte no eixo x" (alternativa B).</p>
+    <p>Modelo PISM I, lote pism1-matematica-funcao-afim, m002, MAT-0952. Figura refeita a partir da do lote (reta f(x) = −2x + 4, com a grade).</p>
+  </aside>
+</section>
+
+<!-- 15. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Função afim:</b> \(f(x) = ax + b\), com \(a\) e \(b\) reais.</div>
+      <div><b>\(a\), angular:</b> a taxa, quanto \(y\) muda por 1 de \(x\).</div>
+      <div><b>\(b\), linear:</b> o valor inicial, \(f(0) = b\). É o termo sem \(x\).</div>
+      <div><b>\(a = 0\):</b> constante (horizontal). \(b = 0\): linear. \(y = x\): identidade.</div>
+      <div><b>Gráfico:</b> sempre uma reta; dois pontos bastam.</div>
+      <div><b>Cortes:</b> eixo \(y\) em \((0, b)\); eixo \(x\) na raiz \(-\dfrac{b}{a}\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O essencial dos dois blocos da apostila (Função afim e coeficientes; Gráfico da função afim). Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 16. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">A seguir · Função afim · Parte 2 de 4</p>
+    <h1>Taxa de variação e retas paralelas</h1>
+    <p class="sub">O mesmo degrau em qualquer trecho</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M90 560 V80 M90 560 H590" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <line x1="100" y1="470" x2="520" y2="190" stroke="#FFD10C" stroke-width="9" stroke-linecap="round"/>
+    <line x1="160" y1="540" x2="580" y2="260" stroke="#fff" stroke-opacity=".7" stroke-width="6" stroke-linecap="round" stroke-dasharray="14 12"/>
+    <path d="M190 410 H280 V350 M370 290 H460 V230" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="10 9"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: a taxa de variação Δy/Δx, por que ela vale o mesmo em qualquer trecho, a lei por dois pontos, crescimento e retas paralelas. O emblema: dois degraus iguais na mesma reta e uma paralela tracejada.</p></aside>
+</section>

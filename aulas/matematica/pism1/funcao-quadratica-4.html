@@ -1,0 +1,524 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM I", "assunto": "Função quadrática", "parte": "Parte 4 de 5", "titulo": "Inequações do 2º grau e otimização", "scripts": ["animacoes-quadratica.js"]}
+-->
+<!-- Fonte: apostila PISM I, Matemática, cap. 3 (Funções), 3.3 Função quadrática, blocos "Teoria: Inequações do 2º grau" (gancho da folha de papelão, x² − 4 < 45, figura quad-papelao; definição; solução 2 < x < 7; passo "Resolver a inequação"; exemplo "Duas inequações" x² − x − 6 > 0 e −x² + 3x ≥ 0, com o teste x = 4; os casos com Δ ≤ 0; o sistema x + 1 > 2x − 3 e x² − 3x ≥ 0, figura quad-sistema; atenção "Não resolva como equação" x² < 9; a inequação escondida: domínio de √(x² − 4x), parâmetro, problemas) e "Teoria: Problemas de otimização" (gancho da horta de Rafael; passo "Máximo ou mínimo"; exemplo "A horta de Rafael", figura quad-horta; a bola h(t) = 20t − 5t²; exemplo "Preço do ingresso"; atenção "Vértice fora do intervalo" C(x) = x² − 4x + 10 em [3, 6], figura quad-intervalo; dica "Como a prova cobra"). Os blocos "Inequação-produto" e "Inequação-quociente" ficam para a Parte 5. Questões: Modelo PISM I, lote pism1-matematica-funcao-quadratica, m011 (MAT-0706, gabarito B) e m018 (MAT-0713, D); oficial PISM I 2018 discursiva 1 (MAT-0096, custo mínimo: não; 15 unidades), sobra do capítulo em planejamento/questoes-pism1.md. Gabaritos conferidos em Python (sympy). Animações em animacoes-quadratica.js: fq-papelao, fq-horta e fq-figura. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .lado { display: grid; grid-template-columns: 1fr 1fr; column-gap: 60px; }
+  .fq-cartoes { display: grid; gap: 26px; }
+  .fq-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px 20px; font-size: 28px; line-height: 1.32; }
+  .fq-cartoes h3 { margin: 0 0 8px; font: 800 32px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+  .fq-cartoes p { margin: 0; }
+  .fq-cartoes b { color: var(--roxo-titulo); }
+  .fq-lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px; }
+  .fq-lista li { display: flex; align-items: baseline; gap: 18px; font-size: 31px; line-height: 1.3; }
+  .fq-lista li b.n { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--d); color: #fff; font: 800 26px var(--fonte-titulo); transform: translateY(6px); }
+  .fq-lista li b { color: var(--roxo-titulo); }
+  .painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 24px; line-height: 1.35; }
+  .painel-questao .itens b { color: var(--roxo-titulo); }
+  .slide.ativo .mostra .fq-pinta { animation: fqPinta 1.4s ease both; }
+  @keyframes fqPinta { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">Função quadrática · Parte 4 de 5</p>
+    <h1>Inequações do 2º grau e otimização</h1>
+    <p class="sub">O sinal resolve; o vértice otimiza</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M60 540 H600 M100 580 V80" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <g class="gira-lento"><ellipse cx="330" cy="360" rx="270" ry="110" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" transform="rotate(-10 330 360)"/></g>
+    <path d="M110 540 Q330 -60 550 540" fill="none" stroke="#FFD10C" stroke-width="9" stroke-linecap="round"/>
+    <path d="M330 240 V540 M100 240 H330" stroke="#fff" stroke-width="4" stroke-dasharray="12 10" stroke-opacity=".7"/>
+    <circle cx="330" cy="240" r="17" fill="#6551D1" stroke="#fff" stroke-width="6"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Quarta parte da Função quadrática: inequações do 2º grau (pelo estudo do sinal da Parte 3) e problemas de otimização (pelo vértice da Parte 2). Parte 5: inequação-produto e inequação-quociente.</p>
+    <p>O emblema é a parábola de área máxima, com o vértice no alto.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar: o papelão -->
+<section class="slide" data-nome="Para começar: a folha de papelão">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Menos de 45 dm² de sobra</h2>
+    <p class="texto" style="position:absolute;left:0;width:700px;top:160px;margin:0;font-size:30px">Folha quadrada de lado \(x\) dm (\(x > 2\)); tira-se um quadradinho de 1 dm em cada canto.</p>
+    <div class="contas" style="position:absolute;left:0;top:320px;font-size:42px">
+      <div class="eq" data-passo="1"><span>\(A(x)\)</span><span>\(=\)</span><span>\(x^2 - 4\)</span></div>
+      <div class="eq" data-passo="2"><span>\(x^2 - 4\)</span><span>\(<\)</span><span>\(45\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(x^2 - 49\)</span><span>\(<\)</span><span>\(0\)</span></div>
+    </div>
+    <div data-anima="fq-papelao" role="img" aria-label="A folha de lado x muda de tamanho, sempre sem os quatro cantos; a sobra x² − 4 anda na curva e fica abaixo de 45 dm² enquanto x é menor que 7" style="position:absolute;left:780px;right:0;top:110px;height:760px"></div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila (figura quad-papelao). A animação muda o lado da folha; à direita, a sobra x² − 4 anda na curva e é comparada com a linha de 45 dm² (azul quando é menor, vermelho quando passa).</p>
+    <p>Cliques 1 a 3: a folha tem área x² e os quatro quadradinhos somam 4 dm². A pergunta vira x² − 49 &lt; 0: uma inequação do 2º grau.</p>
+  </aside>
+</section>
+
+<!-- 3. Definição -->
+<section class="slide" data-nome="Inequação do 2º grau">
+  <div class="conteudo">
+    <p class="olho">Definição</p>
+    <h2 class="titulo">Inequação do 2º grau</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:140px;text-align:center;padding:18px">
+      <div class="texto" style="font-size:44px">\(ax^2 + bx + c > 0,\ < 0,\ \geq 0,\ \leq 0\ \text{ou}\ \neq 0\), com \(a \neq 0\)</div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:860px;top:310px;margin:0;font-size:31px">Resolver = <b>estudar o sinal</b> de \(f(x) = ax^2 + bx + c\) e escolher os trechos pedidos.</p>
+    <div style="position:absolute;left:0;width:860px;top:430px;display:flex;flex-direction:column;gap:12px">
+      <p class="texto" data-passo="2" style="margin:0;font-size:29px">\(x^2 - 49\): zeros \(-7\) e 7, \(a > 0\): negativa entre eles.</p>
+      <p class="texto" data-passo="3" style="margin:0;font-size:29px">Com \(x > 2\): <b>\(2 < x < 7\)</b>.</p>
+    </div>
+    <svg viewBox="0 0 800 220" width="800" height="220" style="position:absolute;left:960px;top:360px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-label="Reta real: o trecho entre −7 e 7 pintado; depois só entre 2 e 7, com bolinhas vazias">
+      <g data-passo="2">
+        <line x1="20" y1="60" x2="780" y2="60" stroke="#292B2C" stroke-width="4"/><path d="M770 50 L790 60 L770 70Z" fill="#292B2C"/>
+        <line class="fq-pinta" x1="120" y1="60" x2="680" y2="60" stroke="#C9C0F0" stroke-width="11" stroke-dasharray="1000"/>
+        <circle cx="120" cy="60" r="13" fill="#fff" stroke="#7F7A99" stroke-width="4"/><circle cx="680" cy="60" r="13" fill="#fff" stroke="#7F7A99" stroke-width="4"/>
+        <g font-size="26" font-weight="800" fill="#3F2FA0" text-anchor="middle"><text x="120" y="104">−7</text><text x="680" y="104">7</text></g>
+      </g>
+      <g data-passo="3">
+        <line x1="20" y1="170" x2="780" y2="170" stroke="#292B2C" stroke-width="4"/><path d="M770 160 L790 170 L770 180Z" fill="#292B2C"/>
+        <line class="fq-pinta" x1="480" y1="170" x2="680" y2="170" stroke="var(--d)" stroke-width="11" stroke-dasharray="1000"/>
+        <circle cx="480" cy="170" r="13" fill="#fff" stroke="#292B2C" stroke-width="4"/><circle cx="680" cy="170" r="13" fill="#fff" stroke="#292B2C" stroke-width="4"/>
+        <g font-size="26" font-weight="800" fill="#3F2FA0" text-anchor="middle"><text x="480" y="214">2</text><text x="680" y="214">7</text></g>
+      </g>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>A definição da apostila (inclui o ≠ 0). Clique 1: a ideia central: é estudo do sinal. Cliques 2 e 3: a folha de papelão. A função é negativa entre −7 e 7; como o problema exige x > 2, o lado fica entre 2 dm e 7 dm.</p>
+  </aside>
+</section>
+
+<!-- 4. Passo a passo -->
+<section class="slide" data-nome="Resolver a inequação">
+  <div class="conteudo">
+    <p class="olho">Passo a passo</p>
+    <h2 class="titulo">Resolver a inequação</h2>
+    <ol class="fq-lista" style="position:absolute;left:0;right:0;top:160px">
+      <li data-passo="1"><b class="n">1</b><span>Passe tudo para um lado: <b>zero</b> do outro.</span></li>
+      <li data-passo="2"><b class="n">2</b><span>Ache os <b>zeros</b> de \(f(x) = ax^2 + bx + c\).</span></li>
+      <li data-passo="3"><b class="n">3</b><span>Esboce a parábola só com a <b>concavidade</b> e os zeros.</span></li>
+      <li data-passo="4"><b class="n">4</b><span>\(> 0\) acima do eixo, \(< 0\) abaixo; com \(\geq\) ou \(\leq\), <b>os zeros entram</b>.</span></li>
+      <li data-passo="5"><b class="n">5</b><span>Escreva \(S\) e confira com um <b>número de teste</b>.</span></li>
+    </ol>
+  </div>
+  <aside class="notas">
+    <p>O passo "Resolver a inequação" da apostila, um item por clique. O teste do item 5 pega a maioria dos erros de sinal.</p>
+  </aside>
+</section>
+
+<!-- 5. Exemplo: duas inequações -->
+<section class="slide" data-nome="Exemplo: duas inequações">
+  <div class="conteudo">
+    <p class="olho">Exemplo · duas inequações</p>
+    <h2 class="titulo">\(x^2 - x - 6 > 0\) e \(-x^2 + 3x \geq 0\)</h2>
+    <div class="fq-cartoes" style="position:absolute;left:0;right:0;top:150px;grid-template-columns:1fr 1fr">
+      <div data-passo="1"><h3>\(x^2 - x - 6 > 0\)</h3>
+        <div data-anima="fq-figura" role="img" aria-label="Parábola para cima com zeros −2 e 3; positiva fora deles" style="width:100%;height:240px" data-fig='{"xmin":-4,"xmax":5,"ymin":-7,"ymax":7,"numeros":false,"grade":false,"pl":10,"pr":30,"pt":20,"pb":8,"segs":[{"x1":-4.2,"y1":0,"x2":-2,"y2":0,"w":10,"cor":"#2F6BFF"},{"x1":3,"y1":0,"x2":5.2,"y2":0,"w":10,"cor":"#2F6BFF"}],"curvas":[{"f":"x*x-x-6","de":-3.3,"ate":4.3,"w":5}],"pontos":[{"x":-2,"y":0,"t":"−2","oco":true,"dx":-10,"dy":-14,"anc":"end"},{"x":3,"y":0,"t":"3","oco":true,"dx":12,"dy":-14}]}'></div>
+        <p data-passo="2">Soma 1, produto \(-6\): zeros \(-2\) e 3. \(a > 0\): <b>positiva fora</b>. O \(>\) não aceita os zeros.</p></div>
+      <div data-passo="3"><h3>\(-x^2 + 3x \geq 0\)</h3>
+        <div data-anima="fq-figura" role="img" aria-label="Parábola para baixo com zeros 0 e 3; positiva entre eles" style="width:100%;height:240px" data-fig='{"xmin":-2,"xmax":5,"ymin":-5,"ymax":4,"numeros":false,"grade":false,"pl":10,"pr":30,"pt":20,"pb":8,"segs":[{"x1":0,"y1":0,"x2":3,"y2":0,"w":10,"cor":"#2F6BFF"}],"curvas":[{"f":"-x*x+3*x","de":-1,"ate":4,"w":5}],"pontos":[{"x":0,"y":0,"t":"0","dx":-10,"dy":-14,"anc":"end"},{"x":3,"y":0,"t":"3","dx":12,"dy":-14}]}'></div>
+        <p data-passo="4">\(x(-x + 3)\): zeros 0 e 3. \(a < 0\): <b>positiva entre</b>; o \(\geq\) aceita os zeros.</p></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="5" style="position:absolute;left:560px;top:700px">\(S = \{x \mid x < -2 \text{ ou } x > 3\}\) e \(S = [0, 3]\)</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Duas inequações" da apostila. Na primeira, bolinhas vazias em −2 e 3 (círculo branco no desenho); na segunda, cheias em 0 e 3.</p>
+    <p>Teste da apostila na primeira: x = 4 dá 16 − 4 − 6 = 6, positivo, e 4 está em S.</p>
+  </aside>
+</section>
+
+<!-- 6. Δ ≤ 0 -->
+<section class="slide" data-nome="Quando Δ ≤ 0">
+  <div class="conteudo">
+    <p class="olho">Sem cortar o eixo</p>
+    <h2 class="titulo">Quando \(\Delta \leq 0\), a resposta sai direto</h2>
+    <div class="fq-cartoes" style="position:absolute;left:0;right:0;top:160px;grid-template-columns:1fr 1fr 1fr">
+      <div data-passo="1"><h3>\(x^2 + x + 2 < 0\)</h3><p>\(\Delta = -7\), \(a > 0\): sempre positiva.</p><p style="margin-top:12px;font-size:34px;color:var(--d-forte);font-weight:800">\(S = \varnothing\)</p></div>
+      <div data-passo="2"><h3>\(x^2 - 6x + 9 \leq 0\)</h3><p>\(\Delta = 0\), raiz dupla 3: nunca negativa, zero só em 3.</p><p style="margin-top:12px;font-size:34px;color:var(--d-forte);font-weight:800">\(S = \{3\}\)</p></div>
+      <div data-passo="3"><h3>\(x^2 - 6x + 9 > 0\)</h3><p>Positiva para todo \(x\), menos o 3.</p><p style="margin-top:12px;font-size:34px;color:var(--d-forte);font-weight:800">\(S = \mathbb{R} - \{3\}\)</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os três casos da apostila, um por clique. Nenhum precisa de quadro: o sinal de a já diz tudo. Repare que x² − 6x + 9 = (x − 3)².</p>
+  </aside>
+</section>
+
+<!-- 7. Sistema -->
+<section class="slide" data-nome="Sistema de inequações">
+  <div class="conteudo">
+    <p class="olho">Sistema</p>
+    <h2 class="titulo">Resolva cada uma e faça a interseção</h2>
+    <div style="position:absolute;left:0;width:760px;top:160px;display:flex;flex-direction:column;gap:14px">
+      <p class="texto" data-passo="1" style="margin:0;font-size:30px">\(x + 1 > 2x - 3\) dá <b>\(x < 4\)</b>.</p>
+      <p class="texto" data-passo="2" style="margin:0;font-size:30px">\(x^2 - 3x \geq 0\): zeros 0 e 3, \(a > 0\): <b>\(x \leq 0\) ou \(x \geq 3\)</b>.</p>
+    </div>
+    <svg viewBox="0 0 1000 380" width="1000" height="380" style="position:absolute;left:760px;top:180px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-label="Três retas: x menor que 4; x até 0 ou a partir de 3; a interseção: até 0 e de 3 até 4, com bolinha vazia no 4">
+      <g font-size="26" font-weight="800" fill="#3F2FA0" text-anchor="middle">
+        <g data-passo="1"><text x="0" y="40" text-anchor="start">1ª</text>
+          <line x1="60" y1="50" x2="980" y2="50" stroke="#292B2C" stroke-width="4"/>
+          <line class="fq-pinta" x1="60" y1="50" x2="760" y2="50" stroke="#8C7BEA" stroke-width="11" stroke-dasharray="1000"/>
+          <circle cx="760" cy="50" r="13" fill="#fff" stroke="#292B2C" stroke-width="4"/><text x="760" y="94">4</text></g>
+        <g data-passo="2"><text x="0" y="160" text-anchor="start">2ª</text>
+          <line x1="60" y1="170" x2="980" y2="170" stroke="#292B2C" stroke-width="4"/>
+          <line class="fq-pinta" x1="60" y1="170" x2="360" y2="170" stroke="#8C7BEA" stroke-width="11" stroke-dasharray="1000"/>
+          <line class="fq-pinta" x1="660" y1="170" x2="980" y2="170" stroke="#8C7BEA" stroke-width="11" stroke-dasharray="1000"/>
+          <circle cx="360" cy="170" r="13" fill="#8C7BEA"/><circle cx="660" cy="170" r="13" fill="#8C7BEA"/><text x="360" y="214">0</text><text x="660" y="214">3</text></g>
+        <g data-passo="3"><text x="0" y="300" text-anchor="start" fill="var(--d-forte)">S</text>
+          <line x1="60" y1="310" x2="980" y2="310" stroke="#292B2C" stroke-width="4"/>
+          <line class="fq-pinta" x1="60" y1="310" x2="360" y2="310" stroke="var(--d)" stroke-width="11" stroke-dasharray="1000"/>
+          <line class="fq-pinta" x1="660" y1="310" x2="760" y2="310" stroke="var(--d)" stroke-width="11" stroke-dasharray="1000"/>
+          <circle cx="360" cy="310" r="13" fill="var(--d)"/><circle cx="660" cy="310" r="13" fill="var(--d)"/><circle cx="760" cy="310" r="13" fill="#fff" stroke="#292B2C" stroke-width="4"/>
+          <text x="360" y="354">0</text><text x="660" y="354">3</text><text x="760" y="354">4</text></g>
+      </g>
+    </svg>
+    <span class="pilula pilula-resposta" data-passo="3" style="position:absolute;left:760px;top:620px">\(S = \mathopen{]}-\infty, 0] \cup [3, 4[\)</span>
+  </div>
+  <aside class="notas">
+    <p>O sistema da apostila (figura quad-sistema). Cada inequação separada (clique 1 e 2); depois a parte comum (clique 3), como em Inequações. As faixas se pintam na reta.</p>
+    <p>O 4 fica de fora (bolinha vazia), porque a primeira inequação é estrita.</p>
+  </aside>
+</section>
+
+<!-- 8. Atenção: não resolva como equação -->
+<section class="slide" data-nome="Atenção: não resolva como equação">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Não resolva como equação</h2>
+    <p style="position:absolute;left:0;width:760px;top:170px;margin:0;font-size:64px;color:var(--carvao)">\(x^2 < 9\)</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:760px;top:300px;margin:0;font-size:31px">"Só \(x < 3\)"? O \(-4\) é menor que 3, mas \((-4)^2 = 16\). <span style="color:#C2384F;font-weight:800">✗</span></p>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:0;width:760px;top:430px;padding:18px 28px">
+      <div class="texto" style="font-size:30px">\(x^2 - 9\) é negativa <b>entre</b> os zeros \(-3\) e 3: \(S = \mathopen{]}-3, 3[\).</div>
+    </div>
+    <div data-anima="fq-figura" data-anima-passo="2" data-passo="2" role="img" aria-label="y = x² − 9: abaixo do eixo só entre −3 e 3" style="position:absolute;left:900px;right:0;top:120px;height:640px"
+      data-fig='{"anima":true,"xmin":-5,"xmax":5,"ymin":-10,"ymax":8,"dy":2,"ly":4,"fs":20,"pl":44,"pr":40,"pt":30,"pb":14,"segs":[{"x1":-3,"y1":0,"x2":3,"y2":0,"cor":"#2F6BFF","w":12}],"curvas":[{"f":"x*x-9","de":-4.2,"ate":4.2}],"pontos":[{"x":-3,"y":0,"t":"−3","oco":true,"dx":-12,"dy":-14,"anc":"end"},{"x":3,"y":0,"t":"3","oco":true,"dx":14,"dy":-14},{"x":-4,"y":7,"t":"x = −4: 16 − 9 > 0","cor":"#C2384F","dx":20,"dy":4}]}'></div>
+  </div>
+  <aside class="notas">
+    <p>Frase-armadilha desta parte. Atenção da apostila "Não resolva como equação": tirar a raiz dos dois lados perde a metade negativa. Clique 2: o gráfico de x² − 9 mostra o trecho negativo entre −3 e 3; o ponto vermelho é o x = −4 do contraexemplo.</p>
+  </aside>
+</section>
+
+<!-- 9. A inequação escondida -->
+<section class="slide" data-nome="A inequação escondida">
+  <div class="conteudo">
+    <p class="olho">Na prova</p>
+    <h2 class="titulo">A inequação aparece escondida</h2>
+    <div class="fq-cartoes" style="position:absolute;left:0;right:0;top:160px;grid-template-columns:1fr 1fr 1fr">
+      <div data-passo="1"><h3>Domínio de raiz</h3><p>\(\sqrt{x^2 - 4x}\) pede \(x^2 - 4x \geq 0\): <b>\(x \leq 0\) ou \(x \geq 4\)</b>.</p></div>
+      <div data-passo="2"><h3>Parâmetro</h3><p>"Para que \(m\) a função é <b>sempre positiva</b>?" pede \(a > 0\) e \(\Delta < 0\).</p></div>
+      <div data-passo="3"><h3>Problemas</h3><p>Limite de <b>área</b> ou de <b>custo</b>, como a folha de papelão.</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O último parágrafo do bloco Inequações do 2º grau da apostila, um caso por clique. No domínio: zeros 0 e 4, a > 0, positiva fora (com os zeros, porque a raiz de zero existe).</p>
+  </aside>
+</section>
+
+<!-- 10. Otimização: a horta -->
+<section class="slide" data-nome="Otimização: a horta de Rafael">
+  <div class="conteudo">
+    <p class="olho">Otimização</p>
+    <h2 class="titulo">40 m de cerca: qual a maior horta?</h2>
+    <p class="texto" style="position:absolute;left:0;width:620px;top:160px;margin:0;font-size:30px">Um lado mede \(x\); o outro, \(20 - x\) (dois lados usam metade da cerca).</p>
+    <ol class="fq-lista" style="position:absolute;left:0;width:640px;top:300px;gap:10px">
+      <li data-passo="1" style="font-size:26px"><b class="n">1</b><span>Grandeza como função quadrática de \(x\).</span></li>
+      <li data-passo="2" style="font-size:26px"><b class="n">2</b><span>\(a < 0\): <b>máximo</b>; \(a > 0\): <b>mínimo</b>.</span></li>
+      <li data-passo="3" style="font-size:26px"><b class="n">3</b><span>\(x_V\): <b>onde</b> acontece.</span></li>
+      <li data-passo="4" style="font-size:26px"><b class="n">4</b><span>\(y_V\) (ou \(f(x_V)\)): <b>quanto</b> vale.</span></li>
+      <li data-passo="5" style="font-size:26px"><b class="n">5</b><span>\(x_V\) está entre os valores <b>permitidos</b>?</span></li>
+    </ol>
+    <div data-anima="fq-horta" role="img" aria-label="O retângulo de 40 m de contorno muda de forma e a área anda na parábola A = −x² + 20x, com máximo 100 m² em x = 10" style="position:absolute;left:720px;right:0;top:110px;height:600px"></div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila e o passo "Máximo ou mínimo". A animação muda o retângulo, sempre com 40 m de contorno, e o ponto anda na parábola da área; o vértice V(10, 100) fica destacado quando o ponto passa por ele.</p>
+    <p>Cliques 1 a 5: o roteiro de qualquer problema de otimização.</p>
+  </aside>
+</section>
+
+<!-- 11. Exemplo: a horta -->
+<section class="slide" data-nome="Exemplo: a horta de Rafael">
+  <div class="conteudo">
+    <p class="olho">Exemplo · a horta de Rafael</p>
+    <h2 class="titulo">\(A(x) = x(20 - x)\), com \(0 < x < 20\)</h2>
+    <div class="contas" style="position:absolute;left:0;top:170px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(A(x)\)</span><span>\(=\)</span><span>\(-x^2 + 20x\)</span></div>
+    </div>
+    <p class="texto" data-passo="2" style="position:absolute;left:0;top:260px;margin:0;font-size:30px">\(a = -1 < 0\): o vértice é ponto de <b>máximo</b>.</p>
+    <div class="lado" style="position:absolute;left:0;width:1300px;top:350px">
+      <div class="contas" style="font-size:40px">
+        <div class="eq" data-passo="3"><span>\(x_V\)</span><span>\(=\)</span><span>\(-\dfrac{20}{2 \cdot (-1)}\)</span></div>
+        <div class="eq final" data-passo="4"><span>\(x_V\)</span><span>\(=\)</span><span>\(10\ \text{m}\)</span></div>
+      </div>
+      <div class="contas" style="font-size:40px">
+        <div class="eq" data-passo="5"><span>\(A(10)\)</span><span>\(=\)</span><span>\(-10^2 + 20 \cdot 10\)</span></div>
+        <div class="eq final" data-passo="6"><span>\(A(10)\)</span><span>\(=\)</span><span>\(100\ \text{m}^2\)</span></div>
+      </div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="7" style="position:absolute;left:560px;top:680px">Área máxima de 100 m², com lados de 10 m: um quadrado</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "A horta de Rafael" da apostila (figura quad-horta), um clique por linha. Clique 2: a concavidade para baixo garante que o vértice é máximo. O x_V = 10 está entre 0 e 20: vale.</p>
+  </aside>
+</section>
+
+<!-- 12. A bola -->
+<section class="slide" data-nome="A bola: altura máxima">
+  <div class="conteudo">
+    <p class="olho">Fora da Geometria</p>
+    <h2 class="titulo">A bola: \(h(t) = 20t - 5t^2\)</h2>
+    <div class="lado" style="position:absolute;left:0;width:960px;top:170px;column-gap:40px">
+      <div class="contas" style="font-size:38px">
+        <div class="eq" data-passo="1"><span>\(t_V\)</span><span>\(=\)</span><span>\(-\dfrac{20}{2 \cdot (-5)}\)</span></div>
+        <div class="eq final" data-passo="2"><span>\(t_V\)</span><span>\(=\)</span><span>\(2\ \text{s}\)</span></div>
+      </div>
+      <div class="contas" style="font-size:38px">
+        <div class="eq" data-passo="3"><span>\(h(2)\)</span><span>\(=\)</span><span>\(20 \cdot 2 - 5 \cdot 2^2\)</span></div>
+        <div class="eq final" data-passo="4"><span>\(h(2)\)</span><span>\(=\)</span><span>\(20\ \text{m}\)</span></div>
+      </div>
+    </div>
+    <div class="caixa" data-passo="5" style="position:absolute;left:0;width:900px;top:420px;padding:16px 26px">
+      <div class="texto" style="font-size:29px">Passava por 15 m em \(t = 1\) e \(t = 3\): o 2 fica <b>no meio</b>, pela simetria.</div>
+    </div>
+    <div data-anima="fq-figura" data-anima-passo="1" data-passo="1" role="img" aria-label="h(t) = 20t − 5t² de 0 a 4 s, com máximo de 20 m em t = 2 s e os pontos de 15 m em t = 1 e t = 3" style="position:absolute;left:1040px;right:0;top:120px;height:600px"
+      data-fig='{"anima":true,"xmin":0,"xmax":4.4,"ymin":0,"ymax":24,"dx":0.5,"lx":1,"dy":5,"ly":5,"fs":20,"pl":54,"pr":40,"pt":30,"pb":44,"rx":"t (s)","ry":"h (m)","curvas":[{"f":"20*x-5*x*x","de":0,"ate":4}],"segs":[{"x1":1,"y1":15,"x2":3,"y2":15,"cor":"#8C7BEA","tr":true,"w":4,"passo":5}],"pontos":[{"x":2,"y":20,"t":"(2, 20)","cor":"#FFD10C","dx":16,"dy":-12},{"x":1,"y":15,"r":9,"passo":5},{"x":3,"y":15,"r":9,"passo":5}]}'></div>
+  </div>
+  <aside class="notas">
+    <p>A bola de Equações do 2º grau, como na apostila: a = −5 &lt; 0, a altura tem máximo. Cliques 1 a 4: sobe até 20 m, 2 s depois do chute.</p>
+    <p>Clique 5: a simetria; h(1) = h(3) = 15 m, e o vértice está no meio.</p>
+  </aside>
+</section>
+
+<!-- 13. Exemplo: preço do ingresso -->
+<section class="slide" data-nome="Exemplo: preço do ingresso">
+  <div class="conteudo">
+    <p class="olho">Exemplo · preço do ingresso</p>
+    <h2 class="titulo">Que preço dá a maior arrecadação?</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:28px">20 reais, 300 ingressos; cada 1 real de aumento perde 10 ingressos. Com \(x\) reais de aumento:</p>
+    <div class="contas" style="position:absolute;left:0;top:230px;font-size:36px;row-gap:10px">
+      <div class="eq" data-passo="1"><span>\(R(x)\)</span><span>\(=\)</span><span>\((20 + x)(300 - 10x)\)</span></div>
+      <div class="eq" data-passo="2"><span>\(R(x)\)</span><span>\(=\)</span><span>\(6000 - 200x + 300x - 10x^2\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(R(x)\)</span><span>\(=\)</span><span>\(-10x^2 + 100x + 6000\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:1000px;top:230px;font-size:36px;row-gap:10px">
+      <div class="eq" data-passo="4"><span>\(x_V\)</span><span>\(=\)</span><span>\(-\dfrac{100}{2 \cdot (-10)} = 5\)</span></div>
+      <div class="eq" data-passo="5"><span>\(R(5)\)</span><span>\(=\)</span><span>\((20 + 5)(300 - 50)\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(R(5)\)</span><span>\(=\)</span><span>\(25 \cdot 250 = 6250\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="7" style="position:absolute;left:560px;top:620px">Ingresso a 25 reais: 250 vendidos, 6250 reais</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Preço do ingresso" da apostila, um clique por linha. A variável é o aumento, não o preço: o x_V = 5 dá o preço 20 + 5 = 25 reais. É o mesmo tipo da Questão 2 (lá é desconto).</p>
+  </aside>
+</section>
+
+<!-- 14. Atenção: vértice fora do intervalo -->
+<section class="slide" data-nome="Atenção: vértice fora do intervalo">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Vértice fora do intervalo</h2>
+    <p style="position:absolute;left:0;width:800px;top:160px;margin:0;font-size:40px;color:var(--carvao)">\(C(x) = x^2 - 4x + 10\), \(3 \leq x \leq 6\)</p>
+    <div style="position:absolute;left:0;width:800px;top:260px;display:flex;flex-direction:column;gap:14px">
+      <p class="texto" data-passo="1" style="margin:0;font-size:30px">Vértice em \(x = 2\): <b>fora</b> do intervalo.</p>
+      <p class="texto" data-passo="2" style="margin:0;font-size:30px">De 3 a 6 a função só cresce.</p>
+      <p class="texto" data-passo="3" style="margin:0;font-size:30px">Mínimo \(C(3) = 7\); máximo \(C(6) = 22\): <b>nas pontas</b>.</p>
+    </div>
+    <div data-anima="fq-figura" data-anima-passo="1" data-passo="1" role="img" aria-label="C(x) = x² − 4x + 10: o vértice (2, 6) fica fora do trecho de 3 a 6, que está destacado; mínimo em (3, 7) e máximo em (6, 22)" style="position:absolute;left:900px;right:0;top:120px;height:640px"
+      data-fig='{"anima":true,"xmin":0,"xmax":7,"ymin":0,"ymax":25,"dy":5,"ly":5,"fs":20,"pl":50,"pr":40,"pt":30,"pb":40,"areas":[{"x1":3,"x2":6,"y1":0,"y2":25,"cor":"#FFD10C","op":0.18,"fixo":true}],"curvas":[{"f":"x*x-4*x+10","de":0,"ate":6.6,"w":4,"cor":"#C9C0F0","fixo":true},{"f":"x*x-4*x+10","de":3,"ate":6}],"pontos":[{"x":2,"y":6,"t":"V(2, 6)","cor":"#8C7BEA","dx":-14,"dy":34,"anc":"end"},{"x":3,"y":7,"t":"(3, 7)","dx":16,"dy":24,"passo":3},{"x":6,"y":22,"t":"(6, 22)","dx":-16,"dy":-10,"anc":"end","passo":3}]}'></div>
+  </div>
+  <aside class="notas">
+    <p>Atenção da apostila "Vértice fora do intervalo" (figura quad-intervalo). O passo 5 do roteiro: conferir se x_V está entre os valores permitidos. Aqui não está, e os extremos ficam nas pontas: C(3) = 9 − 12 + 10 = 7 e C(6) = 36 − 24 + 10 = 22.</p>
+  </aside>
+</section>
+
+<!-- 15. Como a prova cobra -->
+<section class="slide" data-nome="Como a prova cobra">
+  <div class="conteudo">
+    <p class="olho">Na prova</p>
+    <h2 class="titulo">Como a prova cobra</h2>
+    <div class="fq-cartoes" style="position:absolute;left:0;right:0;top:160px;grid-template-columns:1fr 1fr 1fr">
+      <div data-passo="1"><h3>Área máxima</h3><p>Com <b>perímetro fixo</b>.</p></div>
+      <div data-passo="2"><h3>Lucro ou arrecadação</h3><p>Preço vezes <b>quantidade</b>.</p></div>
+      <div data-passo="3"><h3>Altura máxima</h3><p>De um <b>lançamento</b>.</p></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:560px;right:0;top:470px;padding:20px 32px">
+      <div class="texto" style="font-size:31px">Monte a função, confira o sinal de \(a\) e vá ao <b>vértice</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A dica "Como a prova cobra" da apostila. O enunciado descreve a situação e pede o valor máximo ou onde ele ocorre: de novo, onde (x_V) e quanto (y_V).</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · tempo acima de 35 m">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Um sinalizador é disparado verticalmente para cima, a partir do chão. A sua altura, em metros, é dada por \(h(t) = -5t^2 + 40t\), em que \(t\) é o tempo, em segundos, contado a partir do disparo. O sinalizador só é visto de longe quando está acima de 35 metros de altura.</p>
+      <p class="enunciado">Durante quanto tempo o sinalizador fica acima de 35 metros?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>1 s</span></li>
+        <li data-em="2:certo"><b>B</b><span>6 s</span></li>
+        <li data-em="2:apaga"><b>C</b><span>7 s</span></li>
+        <li data-em="2:apaga"><b>D</b><span>8 s</span></li>
+        <li data-em="2:apaga"><b>E</b><span>4 s</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(h(t) = -5t^2 + 40t\); pede \(h(t) > 35\).</p>
+    <ol class="passos">
+      <li>\(-5t^2 + 40t - 35 > 0\)</li>
+      <li>÷ \((-5)\), inverte: \(t^2 - 8t + 7 < 0\)</li>
+      <li>Soma 8, produto 7: zeros 1 e 7</li>
+      <li>\(a > 0\): negativa entre: \(1 < t < 7\)</li>
+      <li>Duração: \(7 - 1 = 6\ \text{s}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 6 s. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Dividir por negativo inverte a desigualdade.</p>
+    <ul class="erros">
+      <li><b>A</b> 1 s é quando chega a 35 m, subindo.</li>
+      <li><b>C</b> 7 s é quando volta a 35 m; falta tirar o 1.</li>
+      <li><b>D</b> 8 s é o tempo total de voo (zeros 0 e 8).</li>
+      <li><b>E</b> 4 s é o instante da altura máxima.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B. Inequação do 2º grau num problema; a resposta é o comprimento do intervalo, não um dos zeros.</p>
+    <p>Modelo PISM I, lote pism1-matematica-funcao-quadratica, m011, MAT-0706.</p>
+  </aside>
+</section>
+
+<!-- 17. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · preço da marmita">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Um restaurante de Juiz de Fora vende 120 marmitas por dia ao preço de R$ 20,00 cada. O dono percebeu que, para cada R$ 1,00 de desconto no preço, são vendidas 10 marmitas a mais por dia.</p>
+      <p class="enunciado">Para que a receita diária com as marmitas seja a maior possível, o preço de cada marmita deve ser</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>R$ 4,00</span></li>
+        <li data-em="2:apaga"><b>B</b><span>R$ 10,00</span></li>
+        <li data-em="2:apaga"><b>C</b><span>R$ 20,00</span></li>
+        <li data-em="2:certo"><b>D</b><span>R$ 16,00</span></li>
+        <li data-em="2:apaga"><b>E</b><span>R$ 24,00</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> desconto \(x\): preço \(20 - x\); \(120 + 10x\) marmitas.</p>
+    <ol class="passos">
+      <li>\(R(x) = (20 - x)(120 + 10x)\)</li>
+      <li>\(R(x) = -10x^2 + 80x + 2400\)</li>
+      <li>\(a < 0\): máximo no vértice</li>
+      <li>\(x_V = -\dfrac{80}{2 \cdot (-10)} = 4\)</li>
+      <li>Preço: \(20 - 4 = 16\) reais</li>
+      <li>Confere: \(16 \cdot 160 = 2560 > 2400\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> R$ 16,00. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> \(x_V\) é o desconto; a pergunta é o preço.</p>
+    <ul class="erros">
+      <li><b>A</b> R$ 4,00 é o desconto, não o preço.</li>
+      <li><b>B</b> Preço pela metade: receita de R$ 2 200,00.</li>
+      <li><b>C</b> Sem desconto: R$ 2 400,00, menor.</li>
+      <li><b>E</b> Erra o sinal do \(x_V\) e soma 4.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito D. É o exemplo do ingresso ao contrário (desconto no lugar de aumento). Testa "onde e quanto" de outro jeito: o x_V não é a resposta.</p>
+    <p>Modelo PISM I, lote pism1-matematica-funcao-quadratica, m018, MAT-0713.</p>
+  </aside>
+</section>
+
+<!-- 18. Questão 3 (discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · custo mínimo">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · PISM I 2018 · discursiva</p>
+      <p class="enunciado" style="font-size:25px">Uma empresa confecciona um certo produto A. O custo, em reais, para se produzir uma quantidade \(x\) desse produto é dado pela seguinte função:</p>
+      <p class="enunciado" style="font-size:25px;text-align:center">\(C(x) = (x^2 - 30x + 1000) \cdot 1000\),</p>
+      <p class="enunciado" style="font-size:25px">onde \(x\) é a quantidade produzida do produto A.</p>
+      <ul class="itens">
+        <li><b>a)</b> É possível produzir uma certa quantidade deste produto a um custo zero? Justifique.</li>
+        <li><b>b)</b> Encontre a quantidade que deverá ser produzida para que o custo seja mínimo.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) Não: \(\Delta = -3100 < 0\) · b) 15 unidades</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(C(x) = (x^2 - 30x + 1000) \cdot 1000\); o fator 1000 é positivo.</p>
+    <ol class="passos">
+      <li>a) \(C = 0\) pede \(x^2 - 30x + 1000 = 0\)</li>
+      <li>\(\Delta = 900 - 4000 = -3100\)</li>
+      <li>\(\Delta < 0\): sem raiz real. Não</li>
+      <li>b) \(a = 1 > 0\): mínimo no vértice</li>
+      <li>\(x_V = -\dfrac{-30}{2 \cdot 1} = 15\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) não, pois \(\Delta < 0\); b) 15 unidades. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> O fator 1000 não muda zeros nem vértice.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: responder "não" sem calcular o \(\Delta\) (a justificativa vale ponto).</li>
+      <li><b>b)</b> Erro comum: dar o custo mínimo, R$ 775 000, no lugar da quantidade.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os dois itens na área. Clique 2: as respostas finais. Discursiva: escreva o desenvolvimento. Junta Δ (Parte 2) e otimização: é custo mínimo, com a > 0.</p>
+    <p>Para conferir: C(15) = (225 − 450 + 1000) · 1000 = 775 000 reais. Questão oficial do PISM I 2018, discursiva 1 (mat-a1), MAT-0096 (sobra do capítulo Funções). A UFJF não publicou a pontuação; o critério sugerido pelo Quarks dá metade a cada item.</p>
+  </aside>
+</section>
+
+<!-- 19. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Inequação do 2º grau:</b> zero de um lado; estude o sinal.</div>
+      <div><b>Trechos:</b> \(> 0\) acima, \(< 0\) abaixo; com \(\geq\), \(\leq\), os zeros entram.</div>
+      <div><b>Não é equação:</b> \(x^2 < 9\) dá \(\mathopen{]}-3, 3[\).</div>
+      <div><b>Sistema:</b> resolva cada uma e faça a interseção.</div>
+      <div><b>Otimização:</b> monte a função, confira \(a\), vá ao vértice.</div>
+      <div><b>Intervalo:</b> vértice fora dele? O extremo está nas pontas.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O essencial dos blocos Inequações do 2º grau e Problemas de otimização da apostila. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 20. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">A seguir · Função quadrática · Parte 5 de 5</p>
+    <h1>Inequação-produto e inequação-quociente</h1>
+    <p class="sub">O quadro de sinais resolve produtos e frações</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="70" y="150" width="500" height="340" rx="34" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-opacity=".55" stroke-width="3"/>
+    <path d="M237 170 V470 M403 170 V470" stroke="#fff" stroke-opacity=".75" stroke-width="4" stroke-dasharray="12 10"/>
+    <path d="M90 250 H550 M90 330 H550" stroke="#fff" stroke-opacity=".6" stroke-width="3"/>
+    <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="54" text-anchor="middle" fill="#fff">
+      <text x="154" y="228">−</text><text x="320" y="228">+</text><text x="486" y="228">+</text>
+      <text x="154" y="308">+</text><text x="320" y="308">+</text><text x="486" y="308">−</text>
+      <text x="154" y="408">−</text><text x="320" y="408" fill="#FFD10C">+</text><text x="486" y="408">−</text>
+    </g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma, que fecha a Função quadrática: inequação-produto e inequação-quociente. O emblema é o quadro de sinais de (2x − 4)(5 − x) > 0, o gancho da Parte 5.</p></aside>
+</section>

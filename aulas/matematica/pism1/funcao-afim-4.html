@@ -1,0 +1,486 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM I", "assunto": "Função afim", "parte": "Parte 4 de 4", "titulo": "Imposto por faixas e modelagem", "scripts": ["animacoes-afim.js"]}
+-->
+<!-- Fonte: apostila PISM I, Matemática, cap. 3 (Funções), 3.2 Função afim, blocos "Teoria: Imposto por faixas" (tabela simplificada: isento até 2 000, 10% do que passa de 2 000 até 4 000, 200 reais mais 20% do que passa de 4 000; a lei de três sentenças; formas 0,1x − 200 e 0,2x − 600 e a parcela a deduzir; figura afim-imposto; exemplo "Quem ganha 5 mil reais" com a conferência e os 8%; atenção "Mudar de faixa não derruba a renda", de 4 000 para 4 100 reais) e "Teoria: Problemas e modelagem com função afim" (o mergulhador, p(h) = 1 + 0,1h; passo "Do texto à função"; p(18) = 2,8 atm e 3 atm a 20 m, lado a lado; exemplo "Qual plano compensa", A(x) = 0,5x + 20 e B(x) = 0,2x + 35, empate em 50 min e 45 reais; o gráfico dos planos e A(30) = 35, B(30) = 41; figura afim-planos; dica "Como a prova cobra"; resumo "O essencial" do subcapítulo). Questões: Modelo PISM I, lote pism1-matematica-funcao-afim, m009 (MAT-0959, gabarito D) e m018 (MAT-0968, discursiva: hA = 30 − 2t, hB = 20 − t; 10 h e 10 cm; A acaba antes, 5 h); oficial do PISM I 2019, discursiva 1 (mat-a1), MAT-0089, sobra de Função afim (planejamento/questoes-pism1.md), com as figuras refeitas em SVG (respostas 193,8 mm; 52 peças; a = 9,6 mm; 328,2 mm). Contas conferidas em Python. Animações: af-percorre (imposto, mergulho e planos) em animacoes-afim.js; em CSS (af-desenha), a parábola que se desenha no slide "A seguir". -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .af-linhas { display: flex; flex-direction: column; gap: 20px; }
+  .af-linhas > div { font-size: 31px; line-height: 1.35; }
+  .af-linhas b { color: var(--roxo-titulo); }
+  .af-faixas td, .af-faixas th { padding: 10px 30px; font-size: 30px; }
+  .af-lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .af-lista li { display: flex; align-items: baseline; gap: 18px; font-size: 30px; line-height: 1.3; }
+  .af-lista li b.n { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--d); color: #fff; font: 800 25px var(--fonte-titulo); transform: translateY(6px); }
+  .af-lista li b { color: var(--roxo-titulo); }
+  .af-cartoes { display: grid; gap: 24px; }
+  .af-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 24px 20px; font-size: 27px; line-height: 1.32; }
+  .af-cartoes h3 { margin: 0 0 8px; font: 800 30px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+  .af-cartoes p { margin: 0; }
+  .af-cartoes b { color: var(--roxo-titulo); }
+  .painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 22px; line-height: 1.33; }
+  .painel-questao .itens b { color: var(--roxo-titulo); }
+  .questao .conteudo.larga .painel-questao { left: 900px; }
+  .questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+  .questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+  .slide.ativo .af-desenha { stroke-dasharray: 900; stroke-dashoffset: 900; animation: afDesenha 3.5s ease-out .6s forwards; }
+  @keyframes afDesenha { to { stroke-dashoffset: 0; } }
+  .af-resumo > div { padding: 17px 28px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">Função afim · Parte 4 de 4</p>
+    <h1>Imposto por faixas e modelagem</h1>
+    <p class="sub">Do texto à função</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="330" cy="330" rx="290" ry="120" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" transform="rotate(-12 330 330)"/></g>
+    <path d="M90 560 V80 M90 560 H590" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M90 540 H230 L370 450 L560 230" fill="none" stroke="#FFD10C" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="230" cy="540" r="13" fill="#fff"/><circle cx="370" cy="450" r="13" fill="#fff"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Última parte de Função afim: o imposto por faixas (outra função por partes) e a modelagem de problemas, com o roteiro "Do texto à função" e a comparação de planos. Fecha com a discursiva oficial das torres de peças (PISM I 2019).</p>
+    <p>O emblema é o imposto em três faixas: isento, depois cada pedaço mais inclinado, sem salto.</p>
+  </aside>
+</section>
+
+<!-- 2. Imposto: a tabela -->
+<section class="slide" data-nome="Imposto por faixas: a tabela">
+  <div class="conteudo">
+    <p class="olho">Imposto por faixas</p>
+    <h2 class="titulo">Cada faixa com a sua alíquota</h2>
+    <table class="tabela af-faixas" style="position:absolute;left:0;top:150px">
+      <tr><th>renda mensal (reais)</th><th>imposto</th></tr>
+      <tr data-passo="1"><td>até 2 000</td><td>isento</td></tr>
+      <tr data-passo="2"><td>de 2 000 a 4 000</td><td>10% do que passa de 2 000</td></tr>
+      <tr data-passo="3"><td>acima de 4 000</td><td>200 + 20% do que passa de 4 000</td></tr>
+    </table>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:560px;right:0;top:500px;padding:20px 30px">
+      <div class="texto" style="font-size:30px">A alíquota vale <b>só para a parte</b> da renda que está naquela faixa. Os 200 reais: 10% de 2 mil, o imposto cheio da faixa do meio.</div>
+    </div>
+    <p class="texto" style="position:absolute;left:1240px;right:0;top:150px;margin:0;font-size:24px;color:var(--cinza)">Tabela simplificada, só para entender o mecanismo: os valores reais mudam com o tempo.</p>
+  </div>
+  <aside class="notas">
+    <p>O Imposto de Renda de pessoa física funciona por faixas, como a conta de luz da Parte 3. Cliques 1 a 3: a tabela simplificada da apostila. Clique 4: de onde vêm os 200 reais.</p>
+  </aside>
+</section>
+
+<!-- 3. A lei e a parcela a deduzir -->
+<section class="slide" data-nome="A lei e a parcela a deduzir">
+  <div class="conteudo">
+    <p class="olho">Imposto por faixas</p>
+    <h2 class="titulo">A lei e a parcela a deduzir</h2>
+    <div style="position:absolute;left:0;width:960px;top:150px;font-size:36px">\(I(x) = \begin{cases} 0, & 0 \leq x \leq 2000 \\ 0{,}1(x - 2000), & 2000 < x \leq 4000 \\ 200 + 0{,}2(x - 4000), & x > 4000 \end{cases}\)</div>
+    <div class="contas" style="position:absolute;left:1040px;top:150px;font-size:38px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(0{,}1(x - 2000)\)</span><span>\(=\)</span><span>\(0{,}1x - 200\)</span></div>
+      <div class="eq" data-passo="2"><span>\(200 + 0{,}2(x - 4000)\)</span><span>\(=\)</span><span>\(0{,}2x - 600\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:560px;right:0;top:470px;padding:20px 30px">
+      <span class="rotulo">Parcela a deduzir</span>
+      <div class="texto" style="font-size:30px">Alíquota vezes a <b>renda inteira</b>, menos um valor fixo: é a forma das tabelas oficiais.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A lei da apostila, com x a renda e I(x) o imposto, em reais. Cliques 1 e 2: desenvolvendo, a segunda sentença fica 0,1x − 200 e a terceira, 0,2x − 600 (200 − 800 = −600).</p>
+    <p>Clique 3: esse valor fixo (200, 600) é a parcela a deduzir que aparece nas tabelas oficiais.</p>
+  </aside>
+</section>
+
+<!-- 4. O gráfico do imposto -->
+<section class="slide" data-nome="O gráfico do imposto">
+  <div class="conteudo">
+    <p class="olho">Imposto por faixas</p>
+    <h2 class="titulo">Cada faixa, mais inclinada</h2>
+    <div class="af-linhas" style="position:absolute;left:0;width:600px;top:170px">
+      <div>Três pedaços de reta: inclinação <b>0</b>, depois <b>0,1</b>, depois <b>0,2</b>.</div>
+      <div data-passo="1">Nas emendas (2 000 e 4 000), as sentenças dão o mesmo valor: <b>sem salto</b>.</div>
+    </div>
+    <div data-anima="af-percorre" role="img" aria-label="Gráfico do imposto: zero até 2 000 reais, depois uma reta com inclinação 0,1 até 4 000 e outra mais inclinada; um ponto percorre o gráfico com a renda, o imposto e a porcentagem da renda"
+      data-fig='{"xmin":0,"xmax":7000,"ymin":0,"ymax":900,"dx":500,"lx":1000,"dy":100,"ly":200,"pl":80,"pr":70,"pt":20,"pb":54,"rx":"renda","ry":"imposto","fs":20,"curvas":[{"f":"0","de":0,"ate":2000},{"f":"0.1*x-200","de":2000,"ate":4000,"cor":"#3F2FA0"},{"f":"0.2*x-600","de":4000,"ate":6800}],"pontos":[{"x":2000,"y":0,"cor":"#FFD10C","t":"(2000, 0)","dx":0,"dy":-22,"anc":"middle"},{"x":4000,"y":200,"cor":"#FFD10C","t":"(4000, 200)","dx":-16,"dy":-16,"anc":"end"}],"anda":{"f":"x<=2000?0:(x<=4000?0.1*x-200:0.2*x-600)","de":1000,"ate":6500,"per":12,"fixo":5000,"t":"renda {x}: imposto {y} ({z}% da renda)","casasy":0,"z":"x>0?100*y/x:0","fs":28}}'
+      style="position:absolute;left:660px;right:0;top:110px;height:740px"></div>
+  </div>
+  <aside class="notas">
+    <p>A figura afim-imposto da apostila se desenhando (valores do exemplo). Um ponto percorre o gráfico e mostra a renda, o imposto e quanto o imposto é da renda inteira: a porcentagem cresce devagar, sempre abaixo da alíquota da faixa.</p>
+    <p>Clique 1: em 2 000 as duas primeiras sentenças dão 0, e em 4 000 as duas últimas dão 200.</p>
+  </aside>
+</section>
+
+<!-- 5. Exemplo: 5 mil reais -->
+<section class="slide" data-nome="Exemplo: quem ganha 5 mil reais">
+  <div class="conteudo">
+    <p class="olho">Exemplo · quem ganha 5 mil reais</p>
+    <h2 class="titulo">Quanto paga de imposto?</h2>
+    <div style="position:absolute;left:0;width:880px;top:150px">
+      <p class="texto" style="margin:0 0 10px;font-size:30px"><b>Faixa:</b> 5 000 passa de 4 000: 3ª sentença</p>
+      <div class="contas" style="font-size:40px;row-gap:10px">
+        <div class="eq" data-passo="1"><span>\(I(5000)\)</span><span>\(=\)</span><span>\(200 + 0{,}2(5000 - 4000)\)</span></div>
+        <div class="eq" data-passo="2"><span>\(I(5000)\)</span><span>\(=\)</span><span>\(200 + 0{,}2 \cdot 1000\)</span></div>
+        <div class="eq" data-passo="3"><span>\(I(5000)\)</span><span>\(=\)</span><span>\(200 + 200\)</span></div>
+        <div class="eq final" data-passo="4"><span>\(I(5000)\)</span><span>\(=\)</span><span>\(400\) reais</span></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:1000px;right:0;top:150px">
+      <p class="texto" style="margin:0 0 10px;font-size:30px" data-passo="5"><b>Conferência</b> com a parcela a deduzir</p>
+      <div class="contas" style="font-size:40px;row-gap:10px">
+        <div class="eq" data-passo="5"><span>\(I(5000)\)</span><span>\(=\)</span><span>\(0{,}2 \cdot 5000 - 600\)</span></div>
+        <div class="eq final" data-passo="6"><span>\(I(5000)\)</span><span>\(=\)</span><span>\(400\)</span></div>
+      </div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="7" style="position:absolute;left:1000px;right:0;top:480px;padding:18px 28px">
+      <div class="texto" style="font-size:29px">400 reais são <b>8%</b> de 5 mil, e não 20%: os 20% só atingem os mil reais acima de 4 mil.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Quem ganha 5 mil reais" da apostila, um clique por linha. Clique 5 e 6: a conferência pela forma com a parcela a deduzir.</p>
+    <p>Clique 7: o "repare" da apostila. Quem calcula 20% de 5 000 (1 000 reais) aplica a alíquota maior a tudo, o mesmo erro da conta de luz.</p>
+  </aside>
+</section>
+
+<!-- 6. Atenção: mudar de faixa -->
+<section class="slide" data-nome="Atenção: mudar de faixa não derruba a renda">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Mudar de faixa não derruba a renda</h2>
+    <div class="af-linhas" style="position:absolute;left:0;width:900px;top:170px">
+      <div>De 4 000 para <b>4 100</b> reais: só os <b>100 reais novos</b> pagam 20%.</div>
+      <div data-passo="1">Imposto: de <b>200</b> para \(200 + 0{,}2 \cdot 100 =\) <b>220</b> reais.</div>
+      <div data-passo="2">Renda depois do imposto: de 3 800 para 3 880. <b>Continua aumentando.</b></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:560px;right:0;top:540px;padding:20px 30px">
+      <div class="texto" style="font-size:31px">No gráfico: a reta <b>muda de inclinação</b>, mas não dá salto.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Atenção "Mudar de faixa não derruba a renda" da apostila. Clique 1: o imposto vai de 200 para 220 reais. Clique 2: a renda líquida (4 000 − 200 = 3 800; 4 100 − 220 = 3 880) é conta do professor, para mostrar que continua subindo.</p>
+    <p>Clique 3: a ligação com o gráfico da tela anterior.</p>
+  </aside>
+</section>
+
+<!-- 7. Modelagem: o mergulhador -->
+<section class="slide" data-nome="Modelagem: do texto à função">
+  <div class="conteudo">
+    <p class="olho">Problemas e modelagem</p>
+    <h2 class="titulo">Do texto à função</h2>
+    <p class="texto" style="position:absolute;left:0;width:820px;top:140px;margin:0;font-size:30px">Mergulho: na superfície, cerca de <b>1 atm</b>; cada <b>10 m</b> de água somam mais 1 atm.</p>
+    <ol class="af-lista" style="position:absolute;left:0;width:820px;top:260px">
+      <li data-passo="1"><b class="n">1</b><span>Nome à variável: o que muda, em que unidade?</span></li>
+      <li data-passo="2"><b class="n">2</b><span>Função afim: valor inicial é \(b\); valor por unidade é \(a\).</span></li>
+      <li data-passo="3"><b class="n">3</b><span>Monte a equação ou a comparação pedida.</span></li>
+      <li data-passo="4"><b class="n">4</b><span>Resolva.</span></li>
+      <li data-passo="5"><b class="n">5</b><span>Confira no enunciado e no domínio.</span></li>
+    </ol>
+    <div class="caixa caixa-fundamental" data-passo="6" style="position:absolute;left:940px;right:0;top:140px;padding:20px 30px">
+      <div class="texto" style="font-size:29px">Profundidade \(h\), em metros. Inicial: 1 atm. Taxa: 1 atm a cada 10 m, ou <b>0,1 atm por metro</b>.</div>
+      <div class="texto" style="font-size:52px;text-align:center;margin-top:12px">\(p(h) = 1 + 0{,}1h\)</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A pressão cresce sempre o mesmo tanto por metro: é uma função afim da profundidade. Montar a lei a partir do texto é modelar. Cliques 1 a 5: o passo "Do texto à função" da apostila.</p>
+    <p>Clique 6: os passos 1 e 2 no mergulho. A taxa vem em "1 a cada 10": converta para "por metro" (1/10 = 0,1).</p>
+  </aside>
+</section>
+
+<!-- 8. Mergulho: as contas -->
+<section class="slide" data-nome="O mergulho: duas perguntas">
+  <div class="conteudo">
+    <p class="olho">Problemas e modelagem</p>
+    <h2 class="titulo">\(p(h) = 1 + 0{,}1h\)</h2>
+    <div style="position:absolute;left:0;width:420px;top:150px">
+      <p class="texto" style="margin:0 0 10px;font-size:29px"><b>A 18 m?</b></p>
+      <div class="contas" style="font-size:38px;row-gap:10px">
+        <div class="eq" data-passo="1"><span>\(p(18)\)</span><span>\(=\)</span><span>\(1 + 0{,}1 \cdot 18\)</span></div>
+        <div class="eq" data-passo="2"><span>\(p(18)\)</span><span>\(=\)</span><span>\(1 + 1{,}8\)</span></div>
+        <div class="eq final" data-passo="3"><span>\(p(18)\)</span><span>\(=\)</span><span>\(2{,}8\ \text{atm}\)</span></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:470px;width:420px;top:150px">
+      <p class="texto" style="margin:0 0 10px;font-size:29px" data-passo="4"><b>Onde chega a 3 atm?</b></p>
+      <div class="contas" style="font-size:38px;row-gap:10px">
+        <div class="eq" data-passo="4"><span>\(1 + 0{,}1h\)</span><span>\(=\)</span><span>\(3\)</span></div>
+        <div class="eq" data-passo="5"><span>\(0{,}1h\)</span><span>\(=\)</span><span>\(2\)</span></div>
+        <div class="eq" data-passo="6"><span>\(h\)</span><span>\(=\)</span><span>\(\dfrac{2}{0{,}1}\)</span></div>
+        <div class="eq final" data-passo="7"><span>\(h\)</span><span>\(=\)</span><span>\(20\ \text{m}\)</span></div>
+      </div>
+    </div>
+    <div data-anima="af-percorre" data-anima-passo="1" role="img" aria-label="Gráfico da pressão em função da profundidade, a reta p = 1 + 0,1h; um ponto desce pela profundidade e mostra a pressão"
+      data-fig='{"xmin":0,"xmax":30,"ymin":0,"ymax":4,"dx":5,"lx":5,"dy":0.5,"ly":1,"pl":70,"pr":60,"pt":20,"pb":54,"rx":"h (m)","ry":"p (atm)","fs":22,"curvas":[{"f":"1+0.1*x","de":0,"ate":29}],"pontos":[{"x":18,"y":2.8,"t":"(18; 2,8)","dx":-16,"dy":-14,"anc":"end"},{"x":20,"y":3,"cor":"#FFD10C","t":"(20, 3)","dx":16,"dy":24}],"anda":{"f":"1+0.1*x","de":0,"ate":28,"per":10,"fixo":20,"t":"{x} m de profundidade: {y} atm","casasy":1}}'
+      style="position:absolute;left:960px;right:0;top:110px;height:740px"></div>
+  </div>
+  <aside class="notas">
+    <p>As duas contas da apostila, lado a lado: de x para y (substituir) e de y para x (equação). São os dois sentidos da Parte 1.</p>
+    <p>A animação desenha a reta e um ponto percorre as profundidades com a pressão. Confira: 20 m = 2 vezes 10 m, 1 + 2 = 3 atm.</p>
+  </aside>
+</section>
+
+<!-- 9. Exemplo: qual plano compensa -->
+<section class="slide" data-nome="Exemplo: qual plano compensa">
+  <div class="conteudo">
+    <p class="olho">Exemplo · qual plano compensa</p>
+    <h2 class="titulo" style="font-size:60px">A: 20 + 0,50/min &nbsp;·&nbsp; B: 35 + 0,20/min</h2>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;top:110px;margin:0;font-size:30px">\(x\): minutos no mês. &nbsp;\(A(x) = 0{,}5x + 20\) &nbsp;e&nbsp; \(B(x) = 0{,}2x + 35\)</p>
+    <p class="texto" data-passo="2" style="position:absolute;left:0;top:190px;margin:0;font-size:30px"><b>Empate:</b> as duas leis se igualam.</p>
+    <div class="contas" style="position:absolute;left:0;top:250px;font-size:42px;row-gap:10px">
+      <div class="eq" data-passo="2"><span>\(0{,}5x + 20\)</span><span>\(=\)</span><span>\(0{,}2x + 35\)</span></div>
+      <div class="eq" data-passo="3"><span>\(0{,}5x - 0{,}2x\)</span><span>\(=\)</span><span>\(35 - 20\)</span></div>
+      <div class="eq" data-passo="4"><span>\(0{,}3x\)</span><span>\(=\)</span><span>\(15\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(x\)</span><span>\(=\)</span><span>\(\dfrac{15}{0{,}3} = 50\ \text{min}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="6" style="position:absolute;left:1000px;right:0;top:250px;padding:22px 30px">
+      <span class="rotulo">Resposta</span>
+      <div class="texto" style="font-size:30px">Abaixo de 50 min por mês, <b>A</b> é mais barato; acima, <b>B</b>. Com 50 min, os dois custam <b>45 reais</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Qual plano compensa" da apostila (Davi escolhe um plano de celular). Quando o problema compara duas opções, cada uma vira uma função afim, e "qual compensa?" vira uma inequação (Inequações). Cliques 2 a 5: o empate.</p>
+    <p>Clique 6: a resposta. Confira o empate: A(50) = 25 + 20 = 45 e B(50) = 10 + 35 = 45.</p>
+  </aside>
+</section>
+
+<!-- 10. O gráfico dos planos -->
+<section class="slide" data-nome="O gráfico dos planos">
+  <div class="conteudo">
+    <p class="olho">Problemas e modelagem</p>
+    <h2 class="titulo">O empate é o cruzamento</h2>
+    <div class="af-linhas" style="position:absolute;left:0;width:880px;top:150px;gap:14px">
+      <div style="font-size:29px">À esquerda, <b>A</b> mais baixa: começa em 20 (\(b\) menor).</div>
+      <div style="font-size:29px">À direita, <b>B</b> mais baixa: sobe mais devagar (\(a\) menor).</div>
+    </div>
+    <div class="contas" style="position:absolute;left:0;top:320px;font-size:38px;row-gap:8px">
+      <div class="eq" data-passo="1"><span>\(A(30)\)</span><span>\(=\)</span><span>\(0{,}5 \cdot 30 + 20\)</span></div>
+      <div class="eq" data-passo="2"><span>\(A(30)\)</span><span>\(=\)</span><span>\(15 + 20\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(A(30)\)</span><span>\(=\)</span><span>\(35\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:470px;top:320px;font-size:38px;row-gap:8px">
+      <div class="eq" data-passo="1"><span>\(B(30)\)</span><span>\(=\)</span><span>\(0{,}2 \cdot 30 + 35\)</span></div>
+      <div class="eq" data-passo="2"><span>\(B(30)\)</span><span>\(=\)</span><span>\(6 + 35\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(B(30)\)</span><span>\(=\)</span><span>\(41\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="4" style="position:absolute;left:0;top:510px">Com 30 min: A por 35 reais, B por 41</span>
+    <div data-anima="af-percorre" role="img" aria-label="As retas dos planos A e B se desenham e se cruzam em (50, 45); um ponto percorre os minutos e mostra o preço de cada plano"
+      data-fig='{"xmin":0,"xmax":90,"ymin":0,"ymax":70,"dx":10,"lx":10,"dy":5,"ly":10,"pl":64,"pr":60,"pt":20,"pb":54,"rx":"min","ry":"R$","fs":20,"curvas":[{"f":"0.5*x+20","de":0,"ate":90},{"f":"0.2*x+35","de":0,"ate":90,"cor":"#3F2FA0"}],"pontos":[{"x":50,"y":45,"cor":"#FFD10C","t":"empate (50, 45)","dx":-16,"dy":-18,"anc":"end","r":13}],"textos":[{"x":78,"y":64,"t":"A","fs":30,"cor":"#1E4FD8"},{"x":84,"y":46,"t":"B","fs":30}],"anda":{"f":"0.5*x+20","de":5,"ate":85,"per":12,"fixo":30,"t":"{x} min: A = {y}, B = {z}","casasy":1,"z":"0.2*x+35","fs":28}}'
+      style="position:absolute;left:960px;right:0;top:110px;height:740px"></div>
+  </div>
+  <aside class="notas">
+    <p>A figura afim-planos da apostila se desenhando. O empate é o ponto em que as retas se cruzam. Um ponto percorre a reta do plano A, e a leitura mostra os dois preços para o mesmo número de minutos.</p>
+    <p>Cliques 1 a 3: com 30 minutos (à esquerda do empate), A é mais barato. Clique 4: a conclusão. Teste também um valor à direita (80 min: A = 60, B = 51).</p>
+  </aside>
+</section>
+
+<!-- 11. Como a prova cobra -->
+<section class="slide" data-nome="Como a prova cobra">
+  <div class="conteudo">
+    <p class="olho">Na prova</p>
+    <h2 class="titulo">Como a prova cobra</h2>
+    <div class="af-cartoes" style="position:absolute;left:0;right:0;top:150px;grid-template-columns:repeat(3, 1fr)">
+      <div data-passo="1"><h3>Contextos</h3><p>Planos, tarifas e orçamentos: comparar opções.</p></div>
+      <div data-passo="2"><h3>A lei não vem pronta</h3><p>Vem uma <b>tabela</b>, um <b>gráfico com dois pontos</b> ou um texto com valor fixo e valor por unidade.</p></div>
+      <div data-passo="3"><h3>O caminho</h3><p>Ache a <b>taxa</b> e o <b>valor inicial</b>, iguale as leis para o empate e teste um valor de cada lado.</p></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:560px;right:0;top:560px;padding:18px 30px">
+      <div class="texto" style="font-size:29px">No PISM, a função afim tem caído como <b>discursiva</b>: escreva a lei, as contas e a conclusão com unidade.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A dica "Como a prova cobra" da apostila, um cartão por clique.</p>
+    <p>Clique 4: observação do Quarks (não está na apostila): as cinco oficiais válidas de Função afim do PISM I são discursivas (2019, 2020, 2024, 2025 e 2026). A última questão desta parte é a de 2019.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · duas transportadoras">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Para fazer uma mudança, uma família consultou duas transportadoras. A transportadora A cobra R$ 50,00 fixos mais R$ 3,00 por quilômetro rodado. A transportadora B cobra R$ 80,00 fixos mais R$ 2,00 por quilômetro rodado.</p>
+      <p class="enunciado">Para quais distâncias a transportadora B é mais barata que a A?</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>Para distâncias menores que 30 km.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>Para distâncias maiores que 26 km.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>Para distâncias maiores que 10 km.</span></li>
+        <li data-em="2:certo"><b>D</b><span>Para distâncias maiores que 30 km.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>Para distâncias maiores que 15 km.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(A(x) = 3x + 50\); \(B(x) = 2x + 80\).</p>
+    <ol class="passos">
+      <li>B mais barata: \(B(x) < A(x)\)</li>
+      <li>\(2x + 80 < 3x + 50\)</li>
+      <li>\(80 - 50 < 3x - 2x\)</li>
+      <li>\(30 < x\)</li>
+      <li>Teste: \(A(40) = 170\), \(B(40) = 160\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> distâncias maiores que 30 km. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Empate em 30 km; teste um valor de cada lado.</p>
+    <ul class="erros">
+      <li><b>A</b> Acha o empate, mas inverte o lado.</li>
+      <li><b>B</b> Soma fixos e taxas: \(\tfrac{130}{5} = 26\).</li>
+      <li><b>C</b> Divide 30 pela taxa de A.</li>
+      <li><b>E</b> Divide 30 pela taxa de B.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito D. É o exemplo "Qual plano compensa" com outros números.</p>
+    <p>Modelo PISM I, lote pism1-matematica-funcao-afim, m009, MAT-0959.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 2 (discursiva) -->
+<section class="slide questao" data-nome="Questão 2 · duas velas (discursiva)">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM · discursiva</p>
+      <p class="enunciado" style="font-size:25px">Duas velas, \(A\) e \(B\), são acesas no mesmo instante. A vela \(A\) tem 30 cm de altura e queima 2 cm por hora; a vela \(B\) tem 20 cm de altura e queima 1 cm por hora. Considere que as duas queimam de modo uniforme até acabar.</p>
+      <ul class="itens" style="font-size:23px">
+        <li><b>a)</b> Escreva as funções \(h_A(t)\) e \(h_B(t)\) que dão a altura, em centímetros, de cada vela \(t\) horas depois de acesas.</li>
+        <li><b>b)</b> Depois de quanto tempo as duas velas têm a mesma altura? Qual é essa altura?</li>
+        <li><b>c)</b> Qual das velas acaba primeiro? Quanto tempo depois dela a outra vela acaba?</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) \(h_A = 30 - 2t\); \(h_B = 20 - t\) · b) 10 h, com 10 cm · c) A, e B acaba 5 h depois</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> A: 30 cm, −2 cm/h; B: 20 cm, −1 cm/h.</p>
+    <ol class="passos">
+      <li><b>a)</b> \(h_A(t) = 30 - 2t\)</li>
+      <li>\(h_B(t) = 20 - t\)</li>
+      <li><b>b)</b> \(30 - 2t = 20 - t\)</li>
+      <li>\(30 - 20 = 2t - t \Rightarrow t = 10\) h</li>
+      <li>\(h_A(10) = 30 - 20 = 10\) cm</li>
+      <li><b>c)</b> \(30 - 2t = 0 \Rightarrow t = 15\) h</li>
+      <li>\(20 - t = 0 \Rightarrow t = 20\) h</li>
+      <li>A acaba antes; B, 5 h depois</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) \(h_A(t) = 30 - 2t\), \(h_B(t) = 20 - t\); b) 10 h e 10 cm; c) a vela A, e B acaba 5 h depois. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Igualar as leis dá o encontro; o zero de cada uma dá quando a vela acaba.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: taxa positiva (a vela diminui: \(a < 0\)).</li>
+      <li><b>b)</b> Erro comum: parar em \(t = 10\) e não dar a altura.</li>
+      <li><b>c)</b> Erro comum: achar que a maior (A) acaba depois.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os três itens na área. Clique 2: as respostas finais. Discursiva: escreva o desenvolvimento.</p>
+    <p>Critério sugerido pelo Quarks (do lote): cada item vale 1/3; metade por lei ou equação montada, metade pela conclusão (b: t = 10 h e 10 cm; c: 15 h e 20 h, A primeiro, 5 h de diferença).</p>
+    <p>Modelo PISM I, lote pism1-matematica-funcao-afim, m018, MAT-0968.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 3 (discursiva oficial) -->
+<section class="slide questao" data-nome="Questão 3 · torres de peças (PISM I 2019)">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 3 · PISM I 2019 · discursiva</p>
+      <p class="enunciado" style="font-size:21px">Com um brinquedo de peças que se encaixam, é possível construir torres de diferentes alturas utilizando um único tipo de peça, encaixadas umas sobre as outras, conforme ilustrado na figura abaixo:</p>
+      <svg viewBox="0 0 860 150" width="860" height="150" aria-label="Torres de 1 a 7 peças de encaixe, cada uma mais alta que a anterior; à direita, a vista frontal de uma peça com a altura a marcada, sem os encaixes" style="font-family:Figtree,'Segoe UI',sans-serif">
+        <g stroke="#3F2FA0" stroke-width="2">
+          <g fill="#C9C0F0"><rect x="10" y="126" width="40" height="18"/><rect x="15" y="120" width="10" height="6"/><rect x="35" y="120" width="10" height="6"/></g>
+          <g fill="#A99BEC"><rect x="60" y="108" width="40" height="36"/><path d="M60 126 H100" fill="none"/><rect x="65" y="102" width="10" height="6"/><rect x="85" y="102" width="10" height="6"/></g>
+          <g fill="#8C7BEA"><rect x="110" y="90" width="40" height="54"/><path d="M110 108 H150 M110 126 H150" fill="none"/><rect x="115" y="84" width="10" height="6"/><rect x="135" y="84" width="10" height="6"/></g>
+          <g fill="#6E5FCF"><rect x="160" y="72" width="40" height="72"/><path d="M160 90 H200 M160 108 H200 M160 126 H200" fill="none"/><rect x="165" y="66" width="10" height="6"/><rect x="185" y="66" width="10" height="6"/></g>
+          <g fill="#2F6BFF"><rect x="210" y="54" width="40" height="90"/><path d="M210 72 H250 M210 90 H250 M210 108 H250 M210 126 H250" fill="none"/><rect x="215" y="48" width="10" height="6"/><rect x="235" y="48" width="10" height="6"/></g>
+          <g fill="#1E4FD8"><rect x="260" y="36" width="40" height="108"/><path d="M260 54 H300 M260 72 H300 M260 90 H300 M260 108 H300 M260 126 H300" fill="none"/><rect x="265" y="30" width="10" height="6"/><rect x="285" y="30" width="10" height="6"/></g>
+          <g fill="#FFD10C"><rect x="310" y="18" width="40" height="126"/><path d="M310 36 H350 M310 54 H350 M310 72 H350 M310 90 H350 M310 108 H350 M310 126 H350" fill="none"/><rect x="315" y="12" width="10" height="6"/><rect x="335" y="12" width="10" height="6"/></g>
+        </g>
+        <text x="420" y="84" font-size="20" font-weight="700" fill="#5E5A70">uma peça (item C):</text>
+        <g stroke="#3F2FA0" stroke-width="3" fill="#8C7BEA">
+          <rect x="610" y="50" width="150" height="90"/><rect x="625" y="32" width="40" height="18"/><rect x="705" y="32" width="40" height="18"/>
+        </g>
+        <g stroke="#292B2C" stroke-width="2" stroke-dasharray="6 5"><path d="M760 50 H830 M760 140 H830"/></g>
+        <path d="M815 56 V134" stroke="#292B2C" stroke-width="2.5"/><path d="M809 64 L815 52 L821 64 M809 126 L815 138 L821 126" fill="none" stroke="#292B2C" stroke-width="2.5"/>
+        <text x="836" y="102" font-size="30" font-style="italic" font-weight="700" fill="#292B2C">a</text>
+      </svg>
+      <p class="enunciado" style="font-size:21px">A altura de uma torre desse tipo depende do número de peças utilizadas em sua construção. Consideradas as dimensões, em milímetros, de uma peça desse tipo, é possível afirmar que a medida da altura \(h\), em milímetros, da torre formada é dada por \(h = 1{,}8 + 9{,}6 \cdot n\), sendo \(n\) o número de peças empregadas na construção da torre.</p>
+      <ul class="itens" style="font-size:21px">
+        <li><b>A)</b> Quanto medirá, em milímetros, a altura de uma torre formada por 20 peças?</li>
+        <li><b>B)</b> Qual é a quantidade mínima de peças necessárias para se construir uma torre com pelo menos 0,5 metro de altura?</li>
+        <li><b>C)</b> A figura acima mostra a vista frontal de uma peça utilizada na construção das torres. A medida \(a\) designa a altura de uma peça, sem considerar a altura dos encaixes. Qual o valor da medida \(a\), em milímetros?</li>
+        <li><b>D)</b> Uma torre com 117 mm de altura é encaixada sobre uma outra torre de 213 mm de altura. Quanto medirá a altura da nova torre, em milímetros?</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>A) 193,8 mm · B) 52 peças · C) \(a = 9{,}6\) mm · D) 328,2 mm</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(h = 1{,}8 + 9{,}6n\) (mm); \(n\) peças.</p>
+    <ol class="passos">
+      <li><b>A)</b> \(h = 1{,}8 + 9{,}6 \cdot 20\)</li>
+      <li>\(h = 1{,}8 + 192 = 193{,}8\) mm</li>
+      <li><b>B)</b> \(0{,}5\ \text{m} = 500\ \text{mm}\)</li>
+      <li>\(1{,}8 + 9{,}6n \geq 500\)</li>
+      <li>\(9{,}6n \geq 498{,}2 \Rightarrow n \geq 51{,}9\)</li>
+      <li>\(n\) inteiro: mínimo 52 peças</li>
+      <li><b>C)</b> Cada peça soma \(a\): taxa 9,6</li>
+      <li>1,8 = encaixe de cima; \(a = 9{,}6\) mm</li>
+      <li><b>D)</b> \(117 = 1{,}8 + 9{,}6n \Rightarrow n = 12\)</li>
+      <li>\(213 = 1{,}8 + 9{,}6n \Rightarrow n = 22\)</li>
+      <li>\(h(34) = 1{,}8 + 326{,}4 = 328{,}2\) mm</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> A) 193,8 mm; B) 52 peças; C) \(a = 9{,}6\) mm; D) 328,2 mm. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> D: somar \(117 + 213\) conta duas vezes o encaixe de 1,8 mm: \(330 - 1{,}8 = 328{,}2\).</p>
+    <ul class="erros">
+      <li><b>A)</b> Erro comum: \(9{,}6 \cdot 20 = 192\), esquecendo o 1,8.</li>
+      <li><b>B)</b> Erro comum: não converter 0,5 m ou arredondar para 51.</li>
+      <li><b>C)</b> Erro comum: responder 1,8 (o encaixe) ou 11,4.</li>
+      <li><b>D)</b> Erro comum: somar as alturas, 330 mm.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os quatro itens na área. Clique 2: as respostas. É a modelagem da apostila: 9,6 é a taxa (mm por peça) e 1,8 o valor fixo. No item D, a outra solução da UFJF: 117 + 213 − 1,8 = 328,2 mm.</p>
+    <p>Critério sugerido pelo Quarks (a UFJF não publicou a pontuação): cada item vale 1/4; metade pela montagem, metade pela conclusão (B: 52, não 51,9; C: interpretar 1,8 como encaixe e 9,6 como acréscimo por peça).</p>
+    <p>Questão oficial do PISM I 2019, discursiva 1 (mat-a1), MAT-0089. Sobra de Função afim fora dos blocos. Figuras refeitas em SVG (a foto das torres coloridas virou um desenho; o item C cita "a figura abaixo" na prova e aqui "a figura acima", porque a peça foi juntada ao primeiro desenho).</p>
+  </aside>
+</section>
+
+<!-- 15. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo · Função afim</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo af-resumo" style="position:absolute;left:0;right:0;top:130px;row-gap:16px">
+      <div><b>\(f(x) = ax + b\):</b> taxa \(a = \dfrac{\Delta y}{\Delta x}\), igual em qualquer trecho; \(b = f(0)\), valor inicial.</div>
+      <div><b>Reta:</b> corta o eixo \(y\) em \((0, b)\) e o eixo \(x\) na raiz \(-\dfrac{b}{a}\). Mesma taxa: paralelas.</div>
+      <div><b>\(a > 0\)</b> crescente; <b>\(a < 0\)</b> decrescente; <b>\(a = 0\)</b> constante (horizontal).</div>
+      <div><b>Sinal:</b> com \(a > 0\), negativa antes da raiz e positiva depois; com \(a < 0\), o contrário.</div>
+      <div><b>Linear</b> (\(b = 0\)): pela origem, proporcional. Com \(b \neq 0\), regra de três não vale.</div>
+      <div><b>Por partes</b> (luz, imposto): cada lei no seu trecho; cheia pertence, vazia não.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O resumo "O essencial" do subcapítulo Função afim da apostila, que fecha as quatro partes. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 16. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">A seguir · Função quadrática · Parte 1 de 5</p>
+    <h1>Definição e concavidade</h1>
+    <p class="sub">Da reta à parábola</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M70 470 H590 M320 600 V60" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <line x1="110" y1="560" x2="560" y2="200" stroke="#fff" stroke-opacity=".45" stroke-width="5" stroke-dasharray="14 12"/>
+    <path class="af-desenha" d="M150 90 Q320 790 490 90" fill="none" stroke="#FFD10C" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="320" cy="440" r="14" fill="#fff"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Fim de Função afim; o bloco de questões oficiais de Funções vem depois de todo o capítulo. Próximo subcapítulo do cronograma: Função quadrática (definição e valor num ponto; gráfico e concavidade). O emblema: a reta da afim, tracejada, dá lugar à parábola, que se desenha.</p></aside>
+</section>

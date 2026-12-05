@@ -1,0 +1,554 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM I", "assunto": "Função exponencial", "parte": "Parte 2 de 2", "titulo": "Inequações e crescimento exponencial", "scripts": ["animacoes-exponencial.js"]}
+-->
+<!-- Fonte: apostila PISM I, Matemática, cap. 3 (Funções), 3.5 Função exponencial, blocos "Teoria: Equações com mudança de variável" (os dois recursos; 3^(x+1) + 3^x = 36 por evidência; 4^x = (2^x)^2; passo "Mudança de variável"; exemplo "Duas soluções e uma descartada" 4^x − 6 · 2^x + 8 = 0 e 9^x − 2 · 3^x − 3 = 0), "Teoria: Inequações exponenciais" (gancho 1000 · 2^t > 16 000; definição; fórmula "Passar das potências aos expoentes"; exemplo "Mantém ou inverte" 9^x > 3^(x+4) e (1/2)^(x+1) ≥ 1/8; casos 2^x > −1 e 2^x < −1; atenção "O sinal só inverte pela base" (0,5)^x < 0,25) e "Teoria: Crescimento e decaimento exponencial" (cidade de 20 000 a 10% ao ano; fórmula "Modelo exponencial" Q0 · (1 + i)^t; juros compostos; carro de 50 000 que perde 20% ao ano; meia-vida Q0 · (1/2)^(t/T); colônia N0 · 2^(t/20); exemplo "População e remédio"; exemplo "Quando fica abaixo de 5 mg"; atenção "Taxa fixa não é ganho fixo"; dica "Como a prova cobra"; resumo "O essencial"). Figuras refeitas a partir de figuras/exp_figuras.py (exp-meia-vida, exp-afim-exp). Questões: oficial que sobrou dos blocos, PISM I 2020 q15 (MAT-0074, gabarito E); Modelo PISM I, lote pism1-matematica-funcao-exponencial-n2-a, a08 (MAT-10715, A; o lote não traz as erradas, escritas pelo Quarks); Modelo PISM I, lote pism1-matematica-funcao-exponencial, m004 (MAT-0794, C). Gabaritos conferidos em Python. Animações em animacoes-exponencial.js: ex-niveis, ex-sentido, ex-meia-vida, ex-afim-exp e o plotador ex-figura. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .fx-lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .fx-lista li { display: flex; align-items: baseline; gap: 18px; font-size: 30px; line-height: 1.3; }
+  .fx-lista li b.n { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--d); color: #fff; font: 800 25px var(--fonte-titulo); transform: translateY(6px); }
+  .fx-lista li b { color: var(--roxo-titulo); }
+  .fx-linhas { display: flex; flex-direction: column; gap: 18px; }
+  .fx-linhas > div { font-size: 30px; line-height: 1.35; }
+  .fx-linhas b { color: var(--roxo-titulo); }
+  .fx-cartoes { display: grid; gap: 24px; }
+  .fx-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px 20px; font-size: 28px; line-height: 1.32; }
+  .fx-cartoes h3 { margin: 0 0 8px; font: 800 32px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+  .fx-cartoes p { margin: 0; }
+  .fx-cartoes b { color: var(--roxo-titulo); }
+  .fx-risca { color: #C2384F; text-decoration: line-through; text-decoration-thickness: 3px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">Função exponencial · Parte 2 de 2</p>
+    <h1 style="font-size:104px;line-height:.98">Inequações e crescimento exponencial</h1>
+    <p class="sub">Mudança de variável, juros e meia-vida</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M70 540 H590 M110 590 V80" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M110 120 C190 300 260 380 330 430 C400 476 480 500 580 512" fill="none" stroke="#FFD10C" stroke-width="9" stroke-linecap="round"/>
+    <g fill="#fff"><circle cx="110" cy="120" r="13"/><circle cx="214" cy="330" r="11"/><circle cx="318" cy="425" r="11"/><circle cx="422" cy="484" r="11"/></g>
+    <g font-family="Figtree,'Segoe UI',sans-serif" font-size="34" font-weight="800" fill="#fff" fill-opacity=".85"><text x="230" y="300">÷2</text><text x="334" y="400">÷2</text><text x="438" y="462">÷2</text></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda e última parte da Função exponencial: equações com mudança de variável, inequações exponenciais e o crescimento e decaimento (juros, população, desvalorização, meia-vida). Depois dela vêm os quatro blocos de questões oficiais do PISM I de Funções.</p>
+    <p>O emblema é a meia-vida: a quantidade cai à metade a cada intervalo de tempo igual.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Quando não dá para igualar as bases</h2>
+    <p style="position:absolute;left:0;top:190px;margin:0;font-size:56px;color:var(--carvao)">\(3^{x + 1} + 3^x = 36\)</p>
+    <p data-passo="1" style="position:absolute;left:900px;top:190px;margin:0;font-size:56px;color:var(--carvao)">\(4^x - 6 \cdot 2^x + 8 = 0\)</p>
+    <div class="caixa" data-passo="2" style="position:absolute;left:0;width:760px;top:340px;padding:20px 30px">
+      <span class="rotulo">Recurso 1</span>
+      <div class="texto" style="font-size:31px">Expoentes que diferem por um número: <b>evidência</b>.</div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:900px;right:0;top:340px;padding:20px 30px">
+      <span class="rotulo">Recurso 2</span>
+      <div class="texto" style="font-size:31px">Uma potência e o quadrado dela: <b>letra nova</b>.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="4" style="position:absolute;left:560px;right:0;top:620px;padding:20px 32px">
+      <div class="texto" style="font-size:31px">Soma de potências <b>não</b> vira uma potência só: \(3^{x+1} + 3^x \neq 3^{2x+1}\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila: nem toda equação exponencial fica pronta para igualar bases. Quando aparecem somas de potências, dois recursos resolvem quase tudo (cliques 2 e 3).</p>
+    <p>Clique 4: o erro que as oficiais repetem, somar as potências como se fosse produto. Na soma, nenhuma propriedade junta os termos; o caminho é a evidência.</p>
+  </aside>
+</section>
+
+<!-- 3. Evidência -->
+<section class="slide" data-nome="Recurso 1: potência em evidência">
+  <div class="conteudo">
+    <p class="olho">Equações com mudança de variável</p>
+    <h2 class="titulo">Ponha \(3^x\) em evidência</h2>
+    <div class="contas" style="position:absolute;left:0;top:170px;font-size:40px;row-gap:12px">
+      <div class="eq"><span>\(3^{x + 1} + 3^x\)</span><span>\(=\)</span><span>\(36\)</span></div>
+      <div class="eq" data-passo="1"><span>\(3^x \cdot 3 + 3^x\)</span><span>\(=\)</span><span>\(36\)</span></div>
+      <div class="eq" data-passo="2"><span>\(3^x \cdot (3 + 1)\)</span><span>\(=\)</span><span>\(36\)</span></div>
+      <div class="eq" data-passo="3"><span>\(4 \cdot 3^x\)</span><span>\(=\)</span><span>\(36\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:820px;top:170px;font-size:40px;row-gap:12px">
+      <div class="eq" data-passo="4"><span>\(3^x\)</span><span>\(=\)</span><span>\(9\)</span></div>
+      <div class="eq" data-passo="5"><span>\(3^x\)</span><span>\(=\)</span><span>\(3^2\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(x\)</span><span>\(=\)</span><span>\(2\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:820px;right:0;top:480px;padding:18px 30px">
+      <span class="rotulo">A chave</span>
+      <div class="texto" style="font-size:30px">\(3^{x + 1} = 3^x \cdot 3\): produto de potências de mesma base.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O primeiro recurso da apostila, um clique por linha. Clique 1: escreva 3^(x + 1) = 3ˣ · 3. Cliques 2 e 3: 3ˣ em evidência, 3ˣ · (3 + 1) = 4 · 3ˣ. Cliques 4 a 6: isole a potência e iguale as bases.</p>
+    <p>Confira: 3³ + 3² = 27 + 9 = 36.</p>
+  </aside>
+</section>
+
+<!-- 4. Mudança de variável -->
+<section class="slide" data-nome="Recurso 2: mudança de variável">
+  <div class="conteudo">
+    <p class="olho">Mudança de variável</p>
+    <h2 class="titulo">\(4^x = (2^2)^x = (2^x)^2\)</h2>
+    <ol class="fx-lista" style="position:absolute;left:0;right:0;top:160px">
+      <li data-passo="1"><b class="n">1</b><span>Tudo na <b>mesma base</b>, uma potência como o quadrado da outra.</span></li>
+      <li data-passo="2"><b class="n">2</b><span>Troque a potência por \(y\) (por exemplo, \(y = 2^x\)).</span></li>
+      <li data-passo="3"><b class="n">3</b><span>Resolva a equação em \(y\) (2º grau: soma e produto ou Bhaskara).</span></li>
+      <li data-passo="4"><b class="n">4</b><span><b>Descarte</b> os \(y\) negativos ou nulos: \(y\) é uma exponencial.</span></li>
+      <li data-passo="5"><b class="n">5</b><span><b>Volte para \(x\)</b> igualando bases.</span></li>
+    </ol>
+    <div class="caixa caixa-atencao" data-passo="6" style="position:absolute;left:560px;right:0;top:620px;padding:18px 32px">
+      <div class="texto" style="font-size:30px">Achar \(y\) não é o fim: a resposta pedida é o \(x\) (ou o que vem dele).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O segundo recurso: quando aparecem uma potência e o quadrado dela, como 4ˣ e 2ˣ. Chamando 2ˣ de y, a equação vira do 2º grau em y (Equações do 2º grau). É o passo "Mudança de variável" da apostila, um item por clique.</p>
+    <p>Clique 6: um lembrete do Quarks, não da apostila. Nas oficiais (2020 e 2023), o enunciado pede a quantidade de bactérias, que sai do y ou do t; quem para no y erra.</p>
+  </aside>
+</section>
+
+<!-- 5. Exemplo: duas soluções e uma descartada -->
+<section class="slide" data-nome="Exemplo: duas soluções e uma descartada">
+  <div class="conteudo">
+    <p class="olho">Exemplo · duas soluções e uma descartada</p>
+    <h2 class="titulo" style="font-size:52px;line-height:1.2">\(4^x - 6 \cdot 2^x + 8 = 0 \quad\text{e}\quad 9^x - 2 \cdot 3^x - 3 = 0\)</h2>
+    <div class="contas" style="position:absolute;left:0;top:190px;font-size:36px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(y^2 - 6y + 8\)</span><span>\(=\)</span><span>\(0\)</span></div>
+      <div class="eq" data-passo="2"><span>\(y = 2\ \text{ou}\ y\)</span><span>\(=\)</span><span>\(4\)</span></div>
+      <div class="eq" data-passo="3"><span>\(2^x = 2^1\ \text{ou}\ 2^x\)</span><span>\(=\)</span><span>\(2^2\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(x = 1\ \text{ou}\ x\)</span><span>\(=\)</span><span>\(2\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:0;top:500px;font-size:36px;row-gap:12px">
+      <div class="eq" data-passo="5"><span>\(y^2 - 2y - 3\)</span><span>\(=\)</span><span>\(0\)</span></div>
+      <div class="eq" data-passo="6"><span>\(y = 3\ \text{ou}\ y\)</span><span>\(=\)</span><span>\(\color{#C2384F}{-1}\)&nbsp;<span style="color:#C2384F;font-weight:800">✗</span></span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:600px;top:500px;font-size:36px;row-gap:12px">
+      <div class="eq" data-passo="7"><span>\(3^x\)</span><span>\(=\)</span><span>\(3^1\)</span></div>
+      <div class="eq final" data-passo="8"><span>\(x\)</span><span>\(=\)</span><span>\(1\)</span></div>
+    </div>
+    <div data-anima="ex-niveis" data-anima-passo="4" data-passo="4" role="img" aria-label="Curva y = 2 elevado a x; as retas y = 2 e y = 4 cortam a curva e descem até x = 1 e x = 2" data-q='{"base":2,"ymax":5.4,"xmin":-2,"xmax":2.8,"niveis":[2,4]}' style="position:absolute;left:1060px;right:0;top:130px;height:370px"></div>
+    <div data-anima="ex-niveis" data-anima-passo="6" data-passo="6" role="img" aria-label="Curva y = 3 elevado a x; a reta y = 3 corta a curva em x = 1; a reta y = −1 não encontra a curva" data-q='{"base":3,"ymax":4.4,"xmin":-2,"xmax":1.6,"niveis":[3,-1]}' style="position:absolute;left:1060px;right:0;top:520px;height:340px"></div>
+    <span class="pilula pilula-resposta" data-passo="9" style="position:absolute;left:560px;top:800px">\(S = \{1, 2\}\) e \(S = \{1\}\)</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Duas soluções e uma descartada" da apostila. Raciocínio: 4ˣ = (2ˣ)² e 9ˣ = (3ˣ)²; troque por y e ache as raízes por soma e produto. Cliques 1 a 4: soma 6 e produto 8, y = 2 ou y = 4, e cada uma volta para x. A figura de cima mostra a volta: a reta y = k corta a curva y = 2ˣ e desce até o x.</p>
+    <p>Cliques 5 a 8: soma 2 e produto −3, y = 3 ou y = −1. O 3ˣ = −1 é descartado: exponencial nunca é negativa (na figura de baixo, a reta y = −1 não encontra a curva). Clique 9: S = {1, 2} e S = {1}.</p>
+  </aside>
+</section>
+
+<!-- 6. Inequações exponenciais -->
+<section class="slide" data-nome="Inequação exponencial">
+  <div class="conteudo">
+    <p class="olho">Inequações exponenciais</p>
+    <h2 class="titulo">A partir de quando passa de 16 000?</h2>
+    <p class="texto" style="position:absolute;left:0;top:140px;margin:0;font-size:29px">1000 bactérias que dobram a cada hora: \(1000 \cdot 2^t\).</p>
+    <div class="contas" style="position:absolute;left:0;top:220px;font-size:40px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(1000 \cdot 2^t\)</span><span>\(>\)</span><span>\(16\,000\)</span></div>
+      <div class="eq" data-passo="2"><span>\(2^t\)</span><span>\(>\)</span><span>\(16\)</span></div>
+      <div class="eq" data-passo="3"><span>\(2^t\)</span><span>\(>\)</span><span>\(2^4\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(t\)</span><span>\(>\)</span><span>\(4\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="5" style="position:absolute;left:820px;right:0;top:220px;padding:20px 30px">
+      <span class="rotulo">Definição</span>
+      <div class="texto" style="font-size:30px">Inequação com a incógnita no <b>expoente</b>, base positiva e \(\neq 1\).</div>
+    </div>
+    <div class="caixa" data-passo="6" style="position:absolute;left:820px;right:0;top:450px;padding:20px 30px">
+      <div class="texto" style="font-size:30px">Método das equações, com um cuidado a mais: o <b>sentido</b> da desigualdade.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila, um clique por linha: a cultura começa com 1000 bactérias e dobra a cada hora. Como a base 2 é maior que 1, a ordem dos expoentes acompanha a das potências: t > 4. A cultura passa de 16 000 bactérias depois de 4 horas.</p>
+    <p>Cliques 5 e 6: a definição da apostila e o cuidado que a próxima tela explica.</p>
+  </aside>
+</section>
+
+<!-- 7. Mantém ou inverte -->
+<section class="slide" data-nome="Mantém ou inverte: a base decide">
+  <div class="conteudo">
+    <p class="olho">Inequações exponenciais</p>
+    <h2 class="titulo">Olhe a base, depois o sentido</h2>
+    <div data-anima="ex-sentido" data-base="2" role="img" aria-label="Curva y = 2 elevado a x e a reta y = 4; a curva fica acima da reta para x maior que 2" style="position:absolute;left:0;width:520px;top:150px;height:440px"></div>
+    <div data-anima="ex-sentido" data-base="0.5" data-anima-passo="1" data-passo="1" role="img" aria-label="Curva y = um meio elevado a x e a reta y = um quarto; a curva fica acima da reta para x menor que 2" style="position:absolute;left:560px;width:520px;top:150px;height:440px"></div>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:1140px;right:0;top:150px;padding:20px 28px">
+      <span class="rotulo">Das potências aos expoentes</span>
+      <div class="texto" style="font-size:30px;line-height:1.6">\(a > 1\): \(a^m > a^n \iff m > n\)</div>
+      <div class="texto" data-passo="1" style="font-size:30px;line-height:1.6">\(0 &lt; a &lt; 1\): \(a^m > a^n \iff m &lt; n\)</div>
+      <div class="texto" data-passo="2" style="font-size:24px;color:var(--cinza);margin-top:6px">O mesmo vale para \(&lt;\), \(\geq\) e \(\leq\).</div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:560px;right:0;top:650px;padding:18px 30px">
+      <div class="texto" style="font-size:30px">Base maior que 1, <b>mantenha</b>. Base entre 0 e 1, <b>inverta</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A fórmula "Passar das potências aos expoentes" da apostila. Animação da esquerda: com a = 2, a curva fica acima da reta y = 2² (trecho amarelo) só para x > 2: a desigualdade mantém o sentido. Clique 1, à direita: com a = 1/2, a curva fica acima de y = (1/2)² só para x &lt; 2: inverte.</p>
+    <p>Clique 3: a regra prática da apostila. Escreva os dois lados na mesma base, olhe a base e só então escreva a desigualdade dos expoentes.</p>
+  </aside>
+</section>
+
+<!-- 8. Exemplo: mantém ou inverte -->
+<section class="slide" data-nome="Exemplo: mantém ou inverte">
+  <div class="conteudo">
+    <p class="olho">Exemplo · mantém ou inverte</p>
+    <h2 class="titulo" style="font-size:52px;line-height:1.2">\(9^x > 3^{x + 4}\) e \(\left(\tfrac{1}{2}\right)^{x + 1} \geq \tfrac{1}{8}\)</h2>
+    <div class="contas" style="position:absolute;left:0;top:220px;font-size:40px;row-gap:14px">
+      <div class="eq" data-passo="1"><span>\(3^{2x}\)</span><span>\(>\)</span><span>\(3^{x + 4}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(2x\)</span><span>\(>\)</span><span>\(x + 4\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(x\)</span><span>\(>\)</span><span>\(4\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:820px;top:220px;font-size:40px;row-gap:14px">
+      <div class="eq" data-passo="4"><span>\(\left(\tfrac{1}{2}\right)^{x + 1}\)</span><span>\(\geq\)</span><span>\(\left(\tfrac{1}{2}\right)^{3}\)</span></div>
+      <div class="eq" data-passo="5"><span>\(x + 1\)</span><span>\(\leq\)</span><span>\(3\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(x\)</span><span>\(\leq\)</span><span>\(2\)</span></div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;top:560px;margin:0;font-size:28px;color:var(--d-forte);font-weight:800">Base 3: mantém</p>
+    <p class="texto" data-passo="5" style="position:absolute;left:820px;top:560px;margin:0;font-size:28px;color:#C2384F;font-weight:800">Base ½: inverte</p>
+    <span class="pilula pilula-resposta" data-passo="7" style="position:absolute;right:0;top:760px">\(S = \mathopen{]}4, +\infty[\) e \(S = \mathopen{]}-\infty, 2]\)</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Mantém ou inverte" da apostila, um clique por linha. Cliques 1 a 3: 9ˣ = 3²ˣ; base comum 3, maior que 1, mantém. Cliques 4 a 6: 1/8 = (1/2)³; base 1/2, entre 0 e 1, o ≥ vira ≤.</p>
+    <p>Confira: x = 5 dá 9⁵ = 59 049 > 3⁹ = 19 683; x = 2 dá (1/2)³ = 1/8, que entra pelo ≥.</p>
+  </aside>
+</section>
+
+<!-- 9. Casos extremos e atenção -->
+<section class="slide" data-nome="Atenção: o sinal só inverte pela base">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Quem inverte é a base</h2>
+    <div class="fx-cartoes" style="position:absolute;left:0;width:760px;top:150px;grid-template-columns:1fr 1fr">
+      <div data-passo="1"><h3>\(2^x > -1\)</h3><p>Sempre: \(S = \mathbb{R}\).</p></div>
+      <div data-passo="2"><h3>\(2^x &lt; -1\)</h3><p>Nunca: \(S = \varnothing\).</p></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:860px;right:0;top:150px;padding:20px 30px">
+      <span class="rotulo">O sinal só inverte pela base</span>
+      <div class="texto" style="font-size:29px">Decide a <b>base comum</b>, e não o sinal dos expoentes.</div>
+    </div>
+    <div class="contas" style="position:absolute;left:860px;top:400px;font-size:40px;row-gap:12px">
+      <div class="eq" data-passo="4"><span>\((0{,}5)^x\)</span><span>\(&lt;\)</span><span>\(0{,}25\)</span></div>
+      <div class="eq" data-passo="5"><span>\((0{,}5)^x\)</span><span>\(&lt;\)</span><span>\((0{,}5)^2\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(x\)</span><span>\(>\)</span><span>\(2\)</span></div>
+    </div>
+    <p class="texto" data-passo="7" style="position:absolute;left:860px;top:720px;margin:0;font-size:29px">Quem esquece de inverter marca \(x &lt; 2\): a errada <b>mais comum</b>.</p>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 e 2: os dois casos extremos da apostila. 2ˣ é sempre positivo, então é sempre maior que −1 e nunca menor.</p>
+    <p>Cliques 3 a 7: frase-armadilha desta parte, a atenção "O sinal só inverte pela base". 0,25 = (0,5)²; a base 0,5 é menor que 1, então inverte: x > 2. A Questão 2 testa exatamente isso.</p>
+  </aside>
+</section>
+
+<!-- 10. Crescimento e decaimento -->
+<section class="slide" data-nome="Modelo exponencial">
+  <div class="conteudo">
+    <p class="olho">Crescimento e decaimento exponencial</p>
+    <h2 class="titulo">Taxa percentual constante</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:140px;margin:0;font-size:30px">Cidade de 20 000 habitantes, +10% ao ano: cada ano <b>multiplica por 1,1</b>.</p>
+    <p data-passo="1" style="position:absolute;left:0;top:240px;margin:0;font-size:46px;color:var(--carvao)">\(P(t) = 20\,000 \cdot 1{,}1^t\)</p>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:0;width:860px;top:350px;padding:22px 34px">
+      <span class="rotulo">Modelo exponencial</span>
+      <div class="texto" style="font-size:48px;margin:4px 0">\(Q(t) = Q_0 \cdot (1 + i)^t\)</div>
+      <div class="texto" style="font-size:25px;color:var(--cinza)">\(Q_0\): inicial; \(i\): taxa por período, decimal (\(+\) cresce, \(-\) decai); \(t\): períodos.</div>
+    </div>
+    <div class="fx-cartoes" style="position:absolute;left:960px;right:0;top:140px">
+      <div data-passo="3"><h3>Juros compostos</h3><p>\(M = C \cdot (1 + i)^t\): rende sobre o que já rendeu.</p></div>
+      <div data-passo="4"><h3>Carro de R$ 50 000, −20% ao ano</h3>
+        <div class="contas" style="font-size:32px;row-gap:8px;margin-top:8px">
+          <div class="eq"><span>\(V(2)\)</span><span>\(=\)</span><span>\(50\,000 \cdot (1 - 0{,}2)^2\)</span></div>
+          <div class="eq" data-passo="5"><span>\(V(2)\)</span><span>\(=\)</span><span>\(50\,000 \cdot 0{,}64\)</span></div>
+          <div class="eq final" data-passo="6"><span>\(V(2)\)</span><span>\(=\)</span><span>\(32\,000\)</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A cidade da apostila: crescer a uma taxa percentual constante é crescer de forma exponencial (clique 1). Clique 2: a fórmula "Modelo exponencial", com a taxa na forma decimal, positiva no crescimento e negativa no decaimento.</p>
+    <p>Clique 3: juros compostos, populações e bactérias seguem o mesmo modelo. Cliques 4 a 6: o carro que perde 20% ao ano é multiplicado por 1 − 0,2 = 0,8 a cada ano; em 2 anos, 50 000 · 0,64 = 32 000 reais.</p>
+  </aside>
+</section>
+
+<!-- 11. Meia-vida -->
+<section class="slide" data-nome="Meia-vida">
+  <div class="conteudo">
+    <p class="olho">Decaimento</p>
+    <h2 class="titulo">A meia-vida \(T\)</h2>
+    <p class="texto" style="position:absolute;left:0;width:760px;top:150px;margin:0;font-size:30px">Tempo para a quantidade cair à <b>metade</b>.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:760px;top:230px;padding:22px 34px">
+      <div class="texto" style="font-size:50px">\(Q(t) = Q_0 \cdot \left(\dfrac{1}{2}\right)^{\frac{t}{T}}\)</div>
+      <div class="texto" style="font-size:25px;color:var(--cinza);margin-top:6px">O expoente conta <b>quantas meias-vidas</b> passaram.</div>
+    </div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:0;width:760px;top:470px;padding:18px 30px">
+      <div class="texto" style="font-size:29px">Colônia que dobra a cada 20 min: \(N(t) = N_0 \cdot 2^{\frac{t}{20}}\).</div>
+    </div>
+    <div data-anima="ex-meia-vida" data-anima-passo="3" data-passo="3" role="img" aria-label="Remédio de 80 mg com meia-vida de 6 horas: 80, 40, 20, 10 e 5 mg em 0, 6, 12, 18 e 24 horas" style="position:absolute;left:840px;right:0;top:120px;height:640px"></div>
+  </div>
+  <aside class="notas">
+    <p>Quando a quantidade dobra ou cai à metade num intervalo fixo, o fator vem pronto e o expoente conta quantos intervalos passaram. No decaimento radioativo e nos remédios, esse intervalo é a meia-vida T (clique 1). Clique 2: o mesmo vale para dobrar.</p>
+    <p>Clique 3 (animação): o remédio do próximo exemplo, 80 mg com meia-vida de 6 h. A cada 6 h a curva cai à metade: 80, 40, 20, 10, 5.</p>
+  </aside>
+</section>
+
+<!-- 12. Exemplo: população e remédio -->
+<section class="slide" data-nome="Exemplo: população e remédio">
+  <div class="conteudo">
+    <p class="olho">Exemplo · população e remédio</p>
+    <h2 class="titulo" style="font-size:44px;line-height:1.2">a) 20 000 hab., +10% ao ano: quantos em 2 anos? b) Meia-vida 6 h: de 80 mg, quanto resta em 18 h?</h2>
+    <div class="contas" style="position:absolute;left:0;top:250px;font-size:38px;row-gap:14px">
+      <div class="eq" data-passo="1"><span>\(P(t)\)</span><span>\(=\)</span><span>\(P_0 \cdot (1 + i)^t\)</span></div>
+      <div class="eq" data-passo="2"><span>\(P(2)\)</span><span>\(=\)</span><span>\(20\,000 \cdot 1{,}1^2\)</span></div>
+      <div class="eq" data-passo="3"><span>\(P(2)\)</span><span>\(=\)</span><span>\(20\,000 \cdot 1{,}21\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(P(2)\)</span><span>\(=\)</span><span>\(24\,200\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:860px;top:250px;font-size:38px;row-gap:14px">
+      <div class="eq" data-passo="5"><span>\(Q(t)\)</span><span>\(=\)</span><span>\(Q_0 \cdot \left(\tfrac{1}{2}\right)^{\frac{t}{T}}\)</span></div>
+      <div class="eq" data-passo="6"><span>\(Q(18)\)</span><span>\(=\)</span><span>\(80 \cdot \left(\tfrac{1}{2}\right)^{\frac{18}{6}}\)</span></div>
+      <div class="eq" data-passo="7"><span>\(Q(18)\)</span><span>\(=\)</span><span>\(80 \cdot \tfrac{1}{8}\)</span></div>
+      <div class="eq final" data-passo="8"><span>\(Q(18)\)</span><span>\(=\)</span><span>\(10\ \text{mg}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="9" style="position:absolute;right:0;top:780px">a) 24 200 habitantes; b) 10 mg</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "População e remédio" da apostila, um clique por linha. a) Cliques 1 a 4: 1,1² = 1,21. b) Cliques 5 a 8: 18 h são 3 meias-vidas, (1/2)³ = 1/8.</p>
+    <p>Confira b) pela figura anterior: 80 → 40 (6 h) → 20 (12 h) → 10 (18 h).</p>
+  </aside>
+</section>
+
+<!-- 13. Exemplo: abaixo de 5 mg -->
+<section class="slide" data-nome="Exemplo: quando fica abaixo de 5 mg">
+  <div class="conteudo">
+    <p class="olho">Exemplo · quando fica abaixo de 5 mg</p>
+    <h2 class="titulo">A partir de quantas horas?</h2>
+    <div class="contas" style="position:absolute;left:0;top:160px;font-size:36px;row-gap:10px">
+      <div class="eq" data-passo="1"><span>\(80 \cdot \left(\tfrac{1}{2}\right)^{\frac{t}{6}}\)</span><span>\(&lt;\)</span><span>\(5\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\left(\tfrac{1}{2}\right)^{\frac{t}{6}}\)</span><span>\(&lt;\)</span><span>\(\tfrac{5}{80}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(\left(\tfrac{1}{2}\right)^{\frac{t}{6}}\)</span><span>\(&lt;\)</span><span>\(\tfrac{1}{16}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(\left(\tfrac{1}{2}\right)^{\frac{t}{6}}\)</span><span>\(&lt;\)</span><span>\(\left(\tfrac{1}{2}\right)^{4}\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:640px;top:160px;font-size:36px;row-gap:10px">
+      <div class="eq" data-passo="5"><span>\(\tfrac{t}{6}\)</span><span>\(>\)</span><span>\(4\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(t\)</span><span>\(>\)</span><span>\(24\)</span></div>
+    </div>
+    <p class="texto" data-passo="5" style="position:absolute;left:640px;top:330px;margin:0;font-size:27px;color:#C2384F;font-weight:800">Base ½ &lt; 1: inverte</p>
+    <div data-anima="ex-figura" data-anima-passo="6" data-passo="6" role="img" aria-label="Curva do remédio de 80 mg e a reta Q = 5; a curva fica abaixo da reta depois de 24 horas" style="position:absolute;left:1060px;right:0;top:130px;height:520px"
+      data-fig='{"anima":true,"xmin":0,"xmax":36,"ymin":0,"ymax":88,"dx":6,"lx":6,"dy":10,"ly":20,"pl":50,"pr":56,"pt":30,"pb":46,"fs":18,"rx":"t (h)","ry":"Q (mg)","areas":[{"x1":24,"x2":36,"y1":0,"y2":88,"op":0.2}],"segs":[{"x1":0,"y1":5,"x2":36,"y2":5,"cor":"#C2384F","w":4,"tr":true}],"curvas":[{"f":"80*Math.pow(0.5, x/6)","de":0,"ate":36}],"pontos":[{"x":24,"y":5,"t":"(24, 5)","dy":-22}]}'></div>
+    <span class="pilula pilula-resposta" data-passo="7" style="position:absolute;right:0;top:720px">Depois de 24 horas (4 meias-vidas)</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Quando fica abaixo de 5 mg" da apostila, um clique por linha. Raciocínio: monte a inequação, isole a potência e escreva 1/16 na base 1/2. A base é menor que 1: inverte (clique 5).</p>
+    <p>Clique 6: na figura, a curva cruza a reta Q = 5 em t = 24 h e fica abaixo dela depois (faixa amarela). Clique 7: 24 horas são 4 meias-vidas.</p>
+  </aside>
+</section>
+
+<!-- 14. Atenção: taxa fixa não é ganho fixo -->
+<section class="slide" data-nome="Atenção: taxa fixa não é ganho fixo">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Taxa fixa não é ganho fixo</h2>
+    <div class="fx-linhas" style="position:absolute;left:0;width:760px;top:160px">
+      <div data-passo="1">+10% ao ano: 1º ano <b>+2 000</b>; 2º ano <b>+2 200</b>.</div>
+      <div data-passo="2">Os 10% incidem sobre uma população <b>maior</b>.</div>
+    </div>
+    <div class="fx-cartoes" style="position:absolute;left:0;width:760px;top:380px;grid-template-columns:1fr 1fr">
+      <div data-passo="3"><h3>Ganho fixo</h3><p>por período: <b>afim</b></p></div>
+      <div data-passo="3"><h3>Porcentagem fixa</h3><p>por período: <b>exponencial</b></p></div>
+    </div>
+    <div data-anima="ex-afim-exp" data-anima-passo="4" data-passo="4" role="img" aria-label="A mesma cidade ganhando 2 000 habitantes por ano, uma reta, e crescendo 10% ao ano, uma curva que fica cada vez mais inclinada" style="position:absolute;left:840px;right:0;top:120px;height:640px"></div>
+  </div>
+  <aside class="notas">
+    <p>A atenção "Taxa fixa não é ganho fixo" da apostila, um clique por linha. 10% de 20 000 é 2 000; no ano seguinte, 10% de 22 000 é 2 200.</p>
+    <p>Clique 4 (animação): a reta tracejada é a cidade ganhando 2 000 por ano (afim); a curva é a cidade crescendo 10% ao ano (exponencial). As marcas amarelas são os ganhos de cada ano, que aumentam: 2 000, 2 200, 2 420. Volta à Função afim: taxa de variação constante.</p>
+  </aside>
+</section>
+
+<!-- 15. Como a prova cobra -->
+<section class="slide" data-nome="Como a prova cobra">
+  <div class="conteudo">
+    <p class="olho">Na prova</p>
+    <h2 class="titulo">Como a prova cobra</h2>
+    <div class="fx-cartoes" style="position:absolute;left:0;right:0;top:150px;grid-template-columns:repeat(3, 1fr)">
+      <div data-passo="1"><h3>Um contexto</h3><p>Bactérias, população, meia-vida, juros, desvalorização.</p></div>
+      <div data-passo="2"><h3>Valor depois de \(t\)</h3><p>Escreva \(Q_0 \cdot a^t\) e <b>substitua</b>.</p></div>
+      <div data-passo="3"><h3>Tempo até um valor</h3><p>Isole a potência e <b>iguale as bases</b>.</p></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:560px;right:0;top:520px;padding:20px 32px">
+      <div class="texto" style="font-size:30px">Identifique o fator \(a\): \(1 + i\), \(\tfrac{1}{2}\) por meia-vida ou 2 por duplicação.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A dica "Como a prova cobra" da apostila, um formato por clique. Nas oficiais do PISM I, 6 das 9 de exponencial são equações (iguale bases ou troque por y) e 2 são de decaimento.</p>
+    <p>As três questões a seguir: uma oficial de 2020 (mudança de variável) e duas Modelo PISM (inequação e meia-vida).</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · bactérias que voltam a se igualar">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · PISM I 2020</p>
+      <p class="enunciado" style="font-size:25px">Em um mesmo instante colocam-se 5 bactérias de um certo tipo em um recipiente e 5 bactérias de um segundo tipo em outro recipiente. Representando por \(f(t)\) a quantidade de bactérias do primeiro tipo e por \(g(t)\) a do segundo tipo, \(t\) minutos após o início do experimento, observa-se que \(f(t) = 9^t + 4\) e \(g(t) = 5 \times 3^t\).</p>
+      <p class="enunciado" style="font-size:25px">Após iniciado o experimento, as quantidades de bactérias nos dois recipientes voltam a se igualar quando em ambos recipientes existirem quantas bactérias?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>7</span></li>
+        <li data-em="2:apaga"><b>B</b><span>8</span></li>
+        <li data-em="2:apaga"><b>C</b><span>10</span></li>
+        <li data-em="2:apaga"><b>D</b><span>12</span></li>
+        <li data-em="2:certo"><b>E</b><span>20</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(f(t) = 9^t + 4\); \(g(t) = 5 \cdot 3^t\); \(f(0) = g(0) = 5\).</p>
+    <ol class="passos">
+      <li>\(9^t + 4 = 5 \cdot 3^t\)</li>
+      <li>\(9^t = (3^t)^2\); \(u = 3^t\)</li>
+      <li>\(u^2 - 5u + 4 = 0\)</li>
+      <li>\(u = 1\) ou \(u = 4\)</li>
+      <li>\(u = 1\): \(t = 0\), o início</li>
+      <li>\(u = 4\): \(g = 5 \cdot 4 = 20\)</li>
+      <li>Confere: \(f = 4^2 + 4 = 20\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 20 bactérias em cada recipiente. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Não precisa achar \(t\): a quantidade sai direto de \(3^t = 4\).</p>
+    <ul class="erros">
+      <li><b>A</b> Soma a base 3 com \(3^t = 4\).</li>
+      <li><b>B</b> Troca \(9^t\) por 4, sem elevar ao quadrado: \(4 + 4\).</li>
+      <li><b>C</b> Usa \(3^t = 2\), metade do valor certo.</li>
+      <li><b>D</b> Multiplica \(3^t = 4\) por 3, e não por 5.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito E. É o exemplo "Duas soluções e uma descartada" num contexto: a raiz u = 1 é o próprio início (t = 0), e o enunciado pede o reencontro.</p>
+    <p>Questão oficial do PISM I 2020, q15, MAT-0074 (sobra dos blocos de Funções).</p>
+  </aside>
+</section>
+
+<!-- 17. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · inequação com base um terço">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">O conjunto das soluções reais da inequação \(\left(\dfrac{1}{3}\right)^{2x-1} &lt; \dfrac{1}{27}\) é:</p>
+      <ol class="alternativas">
+        <li data-em="2:certo"><b>A</b><span>\(x > 2\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(x &lt; 2\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(x > 1\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(x > 4\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(x > -1\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(\dfrac{1}{27} = \left(\dfrac{1}{3}\right)^3\); base \(\dfrac{1}{3}\), entre 0 e 1.</p>
+    <ol class="passos">
+      <li>\(\left(\tfrac{1}{3}\right)^{2x - 1} &lt; \left(\tfrac{1}{3}\right)^3\)</li>
+      <li>Base menor que 1: inverte</li>
+      <li>\(2x - 1 > 3\)</li>
+      <li>\(2x > 4\)</li>
+      <li>\(x > 2\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(x > 2\). <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Quem decide inverter é a base comum, não o sinal.</p>
+    <ul class="erros">
+      <li><b>B</b> Não inverte o sentido: a base \(\tfrac{1}{3}\) é menor que 1.</li>
+      <li><b>C</b> Lê \(\tfrac{1}{27}\) como \(\left(\tfrac{1}{3}\right)^1\): \(2x - 1 > 1\).</li>
+      <li><b>D</b> Esquece de dividir por 2: de \(2x > 4\), \(x > 4\).</li>
+      <li><b>E</b> Usa \(\tfrac{1}{27} = \left(\tfrac{1}{3}\right)^{-3}\): \(2x - 1 > -3\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A. Testa a frase-armadilha "o sinal só inverte pela base": a alternativa B é quem esquece de inverter.</p>
+    <p>Modelo PISM I, lote pism1-matematica-funcao-exponencial-n2-a, a08, MAT-10715. O lote não traz o porquê das erradas: as explicações são do Quarks.</p>
+  </aside>
+</section>
+
+<!-- 18. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · meia-vida do iodo-131">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:25px">O iodo-131 é um isótopo radioativo usado no diagnóstico e no tratamento de doenças da tireoide. Considere que a sua meia-vida, isto é, o tempo para que a quantidade de iodo-131 de uma amostra caia à metade, é de 8 dias.</p>
+      <p class="enunciado" style="font-size:25px">Depois de quantos dias a quantidade de iodo-131 de uma amostra estará reduzida a 6,25% da quantidade inicial?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>15</span></li>
+        <li data-em="2:apaga"><b>B</b><span>24</span></li>
+        <li data-em="2:certo"><b>C</b><span>32</span></li>
+        <li data-em="2:apaga"><b>D</b><span>40</span></li>
+        <li data-em="2:apaga"><b>E</b><span>128</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(T = 8\) dias; \(Q = 6{,}25\%\) de \(Q_0\).</p>
+    <ol class="passos">
+      <li>\(6{,}25\% = \dfrac{625}{10\,000} = \dfrac{1}{16}\)</li>
+      <li>\(\dfrac{1}{16}\,Q_0 = Q_0 \cdot \left(\tfrac{1}{2}\right)^{\frac{t}{8}}\)</li>
+      <li>\(\left(\tfrac{1}{2}\right)^4 = \left(\tfrac{1}{2}\right)^{\frac{t}{8}}\)</li>
+      <li>\(\dfrac{t}{8} = 4\)</li>
+      <li>\(t = 32\) dias</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 32 dias (4 meias-vidas). <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> 100% → 50% → 25% → 12,5% → 6,25%: quatro metades.</p>
+    <ul class="erros">
+      <li><b>A</b> Trata como linear: perde metade do que restou, não fixo.</li>
+      <li><b>B</b> Conta só 3 meias-vidas, para em 12,5%.</li>
+      <li><b>D</b> Conta os 5 valores da lista, não as 4 passagens.</li>
+      <li><b>E</b> Lê \(\tfrac{1}{16}\) como 16 meias-vidas: \(16 \cdot 8\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C. É o exemplo "Quando fica abaixo de 5 mg" com porcentagem: 6,25% vira fração antes de tudo. A alternativa A é a armadilha "taxa fixa não é ganho fixo".</p>
+    <p>Modelo PISM I, lote pism1-matematica-funcao-exponencial, m004, MAT-0794.</p>
+  </aside>
+</section>
+
+<!-- 19. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>\(f(x) = a^x\):</b> domínio \(\mathbb{R}\), imagem \(\mathopen{]}0, +\infty[\), passa por \((0, 1)\).</div>
+      <div><b>Base \(> 1\):</b> crescente, mantém o sentido. <b>Entre 0 e 1:</b> decrescente, inverte.</div>
+      <div><b>Equação:</b> mesma base; com somas, evidência ou \(y = a^x\) (descarte \(y \leq 0\)).</div>
+      <div><b>Modelo:</b> \(Q(t) = Q_0 \cdot (1 + i)^t\); meia-vida: \(\left(\tfrac{1}{2}\right)^{\frac{t}{T}}\).</div>
+      <div><b>Porcentagem fixa</b> por período: exponencial.</div>
+      <div><b>Valor fixo</b> por período: afim.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O resumo "O essencial" da apostila para todo o subcapítulo Função exponencial (as duas partes). Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 20. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula" style="font-size:26px">A seguir · Funções · Questões do PISM · Parte 1 de 4</p>
+    <h1>Questões do PISM</h1>
+    <p class="sub">Provas oficiais, uma por tela</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="150" y="110" width="340" height="430" rx="34" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-opacity=".6" stroke-width="4"/>
+    <path d="M200 470 C260 465 300 440 330 380 C350 340 370 260 390 180" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="7" stroke-linecap="round"/>
+    <path d="M200 470 H440 M200 470 V170" stroke="#fff" stroke-opacity=".5" stroke-width="4"/>
+    <g fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="4"><circle cx="216" cy="250" r="14"/><circle cx="216" cy="300" r="14"/></g>
+    <circle cx="470" cy="130" r="54" fill="#FFD10C"/>
+    <path d="M446 132 L464 150 L496 112" fill="none" stroke="#292B2C" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Fim da Função exponencial e das partes do capítulo Funções. A seguir, o primeiro dos quatro blocos de questões oficiais do PISM I de Funções: conceito de função, inequação lida no gráfico e duas discursivas de função afim.</p></aside>
+</section>

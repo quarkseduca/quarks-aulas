@@ -1,0 +1,511 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM I", "assunto": "Função afim", "parte": "Parte 3 de 4", "titulo": "Zero, sinal, linear e por partes", "scripts": ["animacoes-afim.js"]}
+-->
+<!-- Fonte: apostila PISM I, Matemática, cap. 3 (Funções), 3.2 Função afim, blocos "Teoria: Zero e estudo do sinal" ("quando chega a zero?"; x = −b/a; estudar o sinal; f(x) = 2x − 6 e g(x) = −3x + 6, com o teste g(0) = 6; figura afim-sinal; o quadro antes/no/depois do zero; "depois do zero, o mesmo sinal de a"; exemplo "Quando o tanque esvazia" V(t) = −3t + 12; atenção "O sinal de a decide o lado"), "Teoria: Função linear e proporcionalidade" (o posto a 6 reais o litro; definição "Função linear" com as duas propriedades; figura afim-linear; a regra de três y/35 = 60/10; na afim, as variações são proporcionais (forno); atenção "Afim não é proporcional", a corrida de 5 reais mais 2,50 reais por km; saiba "Proporcionalidade no universo", lei de Hubble-Lemaître) e "Teoria: Função afim definida por partes" (tarifa de luz 0,60 até 100 kWh e 0,90 acima; definição "Função definida por partes"; a lei de duas sentenças; figura afim-conta-luz; exemplo "Lendo a conta de luz" 105 reais e 180 kWh; atenção "A tarifa maior não vale para tudo"; a função de três sentenças com bolinhas cheias e vazias, figura afim-partes, imagem e f(1) = 4). Questões: Modelo PISM I, lote pism1-matematica-funcao-afim, m016 (MAT-0966, discursiva, respostas f(x) = −2x + 7, zero 3,5 e f > 0 para x < 3,5, área 12,25; figura refeita), m010 (MAT-0960, gabarito C) e m011 (MAT-0961, A; figura refeita); conferidas em Python com a conferência do lote. Animações: af-sinal (as duas funções do bloco), af-tanque, af-percorre (conta de luz) e af-figura (posto, função de três sentenças) em animacoes-afim.js. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .af-dois { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .af-dois > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px 20px; font-size: 28px; line-height: 1.32; }
+  .af-dois h3 { margin: 0 0 8px; font: 800 32px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+  .af-dois p { margin: 0; }
+  .af-dois b { color: var(--roxo-titulo); }
+  .af-linhas { display: flex; flex-direction: column; gap: 20px; }
+  .af-linhas > div { font-size: 31px; line-height: 1.35; }
+  .af-linhas b { color: var(--roxo-titulo); }
+  .af-sinais td, .af-sinais th { padding: 10px 40px; font-size: 32px; }
+  .af-sinais .p { color: var(--d-forte); font-weight: 800; }
+  .af-sinais .n { color: #C2384F; font-weight: 800; }
+  .af-errado { color: #C2384F; font-weight: 800; }
+  .painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 23px; line-height: 1.35; }
+  .painel-questao .itens b { color: var(--roxo-titulo); }
+  .painel-questao .tabela td, .painel-questao .tabela th { padding: 6px 30px; font-size: 24px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">Função afim · Parte 3 de 4</p>
+    <h1>Zero, sinal, linear e por partes</h1>
+    <p class="sub">Quando chega a zero e quando muda a regra</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="330" cy="330" rx="290" ry="120" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" transform="rotate(-12 330 330)"/></g>
+    <path d="M70 360 H590" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M70 360 H280" stroke="#FF9AAE" stroke-width="12"/>
+    <path d="M280 360 H580" stroke="#FFD10C" stroke-width="12"/>
+    <line x1="120" y1="520" x2="520" y2="120" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="280" cy="360" r="18" fill="#FFD10C" stroke="#fff" stroke-width="5"/>
+    <text x="150" y="330" fill="#fff" font-family="Figtree,'Segoe UI',sans-serif" font-size="54" font-weight="800">−</text>
+    <text x="430" y="420" fill="#fff" font-family="Figtree,'Segoe UI',sans-serif" font-size="54" font-weight="800">+</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Terceira parte de Função afim: zero e estudo do sinal, função linear e proporcionalidade, e função definida por partes. Na Parte 4: imposto por faixas e modelagem.</p>
+    <p>O emblema: a reta cortando o eixo x no zero (ponto amarelo); antes dele, negativa; depois, positiva.</p>
+  </aside>
+</section>
+
+<!-- 2. O zero -->
+<section class="slide" data-nome="O zero da função afim">
+  <div class="conteudo">
+    <p class="olho">Zero da função afim</p>
+    <h2 class="titulo">Quando chega a zero?</h2>
+    <div class="af-linhas" style="position:absolute;left:0;width:820px;top:150px">
+      <div>O tanque esvazia, a temperatura passa de negativa a positiva, o prejuízo vira lucro.</div>
+      <div data-passo="1">O <b>zero</b> (ou <b>raiz</b>) de \(f(x) = ax + b\), com \(a \neq 0\), é o \(x\) que torna \(f(x) = 0\).</div>
+    </div>
+    <div class="contas" style="position:absolute;left:1000px;top:150px;font-size:50px;row-gap:14px">
+      <div class="eq" data-passo="2"><span>\(f(x)\)</span><span>\(=\)</span><span>\(0\)</span></div>
+      <div class="eq" data-passo="3"><span>\(ax + b\)</span><span>\(=\)</span><span>\(0\)</span></div>
+      <div class="eq" data-passo="4"><span>\(ax\)</span><span>\(=\)</span><span>\(-b\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(x\)</span><span>\(=\)</span><span>\(-\dfrac{b}{a}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="6" style="position:absolute;left:560px;right:0;top:620px;padding:20px 32px">
+      <div class="texto" style="font-size:31px">No gráfico: a abscissa do ponto em que a reta <b>corta o eixo \(x\)</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O começo do bloco "Zero e estudo do sinal" da apostila. Clique 1: a definição. Cliques 2 a 5: basta resolver uma equação do 1º grau.</p>
+    <p>Clique 6: a leitura no gráfico (o corte no eixo x da Parte 1).</p>
+  </aside>
+</section>
+
+<!-- 3. Estudo do sinal -->
+<section class="slide" data-nome="Estudo do sinal: dois casos">
+  <div class="conteudo">
+    <p class="olho">Estudo do sinal</p>
+    <h2 class="titulo">Onde é nula, positiva ou negativa</h2>
+    <div class="af-dois" style="position:absolute;left:560px;right:0;top:130px;gap:24px">
+      <div>
+        <h3>\(f(x) = 2x - 6\)</h3>
+        <p>Zero <b>3</b>; \(a = 2 > 0\): sobe.</p>
+        <div data-anima="af-sinal" data-a="2" data-b="-6" data-fn="f" role="img" aria-label="A reta f(x) = 2x − 6 sobe e corta o eixo x em 3; o eixo fica vermelho antes do 3 (f negativa) e azul depois (f positiva); um ponto anda sobre a reta" style="width:100%;height:520px"></div>
+      </div>
+      <div data-passo="1">
+        <h3>\(g(x) = -3x + 6\)</h3>
+        <p>Zero <b>2</b>; \(a = -3 < 0\): desce. Teste: \(g(0) = 6 > 0\).</p>
+        <div data-anima="af-sinal" data-anima-passo="1" data-a="-3" data-b="6" data-fn="g" role="img" aria-label="A reta g(x) = −3x + 6 desce e corta o eixo x em 2; o eixo fica azul antes do 2 (g positiva) e vermelho depois (g negativa)" style="width:100%;height:520px"></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os dois casos da apostila, pelo gráfico. f(x) = 2x − 6: pela álgebra, 2x − 6 > 0 quando x > 3 (as inequações de Inequações); pelo gráfico, a reta sobe e corta o eixo em 3. O eixo pintado mostra: vermelho onde f < 0, azul onde f > 0. O ponto anda sobre a reta e a etiqueta diz o sinal.</p>
+    <p>Clique 1: g(x) = −3x + 6, zero 2, a reta desce: g > 0 para x < 2 e g < 0 para x > 2. Confira um ponto: g(0) = 6, positivo, e 0 está à esquerda do 2.</p>
+  </aside>
+</section>
+
+<!-- 4. O quadro do sinal -->
+<section class="slide" data-nome="O quadro do sinal">
+  <div class="conteudo">
+    <p class="olho">Estudo do sinal</p>
+    <h2 class="titulo">O resumo dos dois casos</h2>
+    <table class="tabela af-sinais" style="position:absolute;left:0;top:160px">
+      <tr><th>onde está \(x\)</th><th>se \(a > 0\)</th><th>se \(a < 0\)</th></tr>
+      <tr data-passo="1"><td>antes do zero</td><td class="n">\(f(x) < 0\)</td><td class="p">\(f(x) > 0\)</td></tr>
+      <tr data-passo="2"><td>no zero</td><td>\(f(x) = 0\)</td><td>\(f(x) = 0\)</td></tr>
+      <tr data-passo="3"><td>depois do zero</td><td class="p">\(f(x) > 0\)</td><td class="n">\(f(x) < 0\)</td></tr>
+    </table>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:1120px;right:0;top:160px;padding:22px 30px">
+      <span class="rotulo">Para guardar</span>
+      <div class="texto" style="font-size:31px">Depois do zero: o <b>mesmo</b> sinal de \(a\). Antes: o sinal <b>contrário</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O quadro da apostila, uma linha por clique. Clique 4: a frase para guardar, que vale para a > 0 e para a < 0.</p>
+  </aside>
+</section>
+
+<!-- 5. Exemplo: o tanque -->
+<section class="slide" data-nome="Exemplo: quando o tanque esvazia">
+  <div class="conteudo">
+    <p class="olho">Exemplo · quando o tanque esvazia</p>
+    <h2 class="titulo" style="font-size:60px">12 mil litros, −3 mil litros por hora</h2>
+    <p class="texto" style="position:absolute;left:0;top:105px;margin:0;font-size:30px">\(V(t) = -3t + 12\) (mil litros; \(t\) em horas)</p>
+    <div class="contas" style="position:absolute;left:0;top:175px;font-size:42px;row-gap:10px">
+      <div class="eq" data-passo="1"><span>\(-3t + 12\)</span><span>\(=\)</span><span>\(0\)</span></div>
+      <div class="eq" data-passo="2"><span>\(12\)</span><span>\(=\)</span><span>\(3t\)</span></div>
+      <div class="eq" data-passo="3"><span>\(t\)</span><span>\(=\)</span><span>\(\dfrac{12}{3}\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(t\)</span><span>\(=\)</span><span>\(4\ \text{h}\)</span></div>
+    </div>
+    <p class="texto" data-passo="5" style="position:absolute;left:0;width:760px;top:530px;margin:0;font-size:29px"><b>Sinal:</b> \(a = -3 < 0\), positiva <b>antes</b> do zero.</p>
+    <span class="pilula pilula-resposta" data-passo="6" style="position:absolute;left:560px;top:740px">Esvazia em 4 h; há água para \(0 \leq t < 4\)</span>
+    <div data-anima="af-tanque" data-anima-passo="1" data-a="-3" data-b="12" data-un="mil L" role="img" aria-label="O tanque esvazia enquanto a reta V = −3t + 12 desce de 12 até zero em t = 4 h" style="position:absolute;left:840px;right:0;top:110px;height:600px"></div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Quando o tanque esvazia" da apostila. Cliques 1 a 4: o zero. A animação esvazia o tanque enquanto a reta desce até (4, 0).</p>
+    <p>Clique 5: o sinal. Clique 6: a resposta. O contexto limita o domínio: tempo negativo e volume negativo não fazem sentido.</p>
+  </aside>
+</section>
+
+<!-- 6. Atenção: o sinal de a decide o lado -->
+<section class="slide" data-nome="Atenção: o sinal de a decide o lado">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">O sinal de \(a\) decide o lado</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:150px;padding:20px 30px">
+      <div class="texto" style="font-size:32px">Não decore "à direita do zero é positivo": isso só vale quando \(a > 0\).</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;right:0;top:330px;padding:20px 30px">
+      <span class="rotulo">Na dúvida</span>
+      <div class="texto" style="font-size:32px">Teste um número de um dos lados. No tanque, \(V(0) = 12 > 0\): à esquerda do zero, positiva.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Frase-armadilha desta parte. Atenção "O sinal de a decide o lado" da apostila. Clique 1: o teste de um número, que resolve qualquer dúvida.</p>
+    <p>A Questão 1 (discursiva) cobra no item b: f(x) > 0 com a < 0.</p>
+  </aside>
+</section>
+
+<!-- 7. Função linear -->
+<section class="slide" data-nome="Função linear: o posto">
+  <div class="conteudo">
+    <p class="olho">Função linear</p>
+    <h2 class="titulo">Combustível a 6 reais o litro</h2>
+    <div class="af-linhas" style="position:absolute;left:0;width:820px;top:150px">
+      <div>10 L: 60 reais &nbsp;·&nbsp; 20 L: 120 &nbsp;·&nbsp; 35 L: 210. <b>Zero litro, zero real.</b></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:820px;top:290px;padding:20px 30px">
+      <span class="rotulo">Função linear: \(b = 0\), \(f(x) = ax\)</span>
+      <div class="texto" style="font-size:30px;line-height:1.45">• \(x\) e \(y\) <b>diretamente proporcionais</b>: \(\dfrac{y}{x} = a\) (\(x \neq 0\))<br>• a reta passa pela <b>origem</b> \((0, 0)\)</div>
+    </div>
+    <p class="texto" data-passo="2" style="position:absolute;left:0;width:820px;top:510px;margin:0;font-size:30px">Posto: \(y = 6x\). \(\tfrac{60}{10} = \tfrac{120}{20} = \tfrac{210}{35} = 6\).</p>
+    <div data-anima="af-figura" data-anima-passo="2" role="img" aria-label="A reta y = 6x sai da origem e passa pelos pontos (10, 60), (20, 120) e (35, 210)"
+      data-fig='{"anima":true,"xmin":0,"xmax":40,"ymin":0,"ymax":240,"dx":5,"lx":10,"dy":20,"ly":60,"pl":70,"pr":50,"pt":30,"pb":54,"rx":"x (L)","ry":"y (R$)","fs":22,"curvas":[{"f":"6*x","de":0,"ate":38}],"pontos":[{"x":0,"y":0,"cor":"#FFD10C","r":12},{"x":10,"y":60,"t":"(10, 60)","dx":16,"dy":10},{"x":20,"y":120,"t":"(20, 120)","dx":16,"dy":10},{"x":35,"y":210,"t":"(35, 210)","dx":-16,"dy":-14,"anc":"end"}]}'
+      style="position:absolute;left:920px;right:0;top:110px;height:740px"></div>
+  </div>
+  <aside class="notas">
+    <p>O posto da apostila: dobrou a quantidade, dobrou o preço. Não há valor fixo. Clique 1: a definição de função linear com as duas propriedades.</p>
+    <p>Clique 2: a lei y = 6x; a razão preço/litros é sempre 6, e a reta sai da origem (figura afim-linear da apostila se desenhando).</p>
+  </aside>
+</section>
+
+<!-- 8. Regra de três -->
+<section class="slide" data-nome="Linear: regra de três vale">
+  <div class="conteudo">
+    <p class="olho">Função linear</p>
+    <h2 class="titulo">Aqui a regra de três vale</h2>
+    <p class="texto" style="position:absolute;left:0;top:140px;margin:0;font-size:30px">Se 10 L custam 60 reais, quanto custam 35 L?</p>
+    <div class="contas" style="position:absolute;left:0;top:210px;font-size:44px;row-gap:10px">
+      <div class="eq" data-passo="1"><span>\(\dfrac{y}{35}\)</span><span>\(=\)</span><span>\(\dfrac{60}{10}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\dfrac{y}{35}\)</span><span>\(=\)</span><span>\(6\)</span></div>
+      <div class="eq" data-passo="3"><span>\(y\)</span><span>\(=\)</span><span>\(6 \cdot 35\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(y\)</span><span>\(=\)</span><span>\(210\) reais</span></div>
+    </div>
+    <div class="caixa" data-passo="5" style="position:absolute;left:900px;right:0;top:210px;padding:22px 30px">
+      <span class="rotulo">Na afim qualquer</span>
+      <div class="texto" style="font-size:30px">Os <b>valores</b> de \(x\) e \(y\) não são proporcionais, mas as <b>variações</b> são: \(\Delta y = a \cdot \Delta x\).</div>
+    </div>
+    <p class="texto" data-passo="6" style="position:absolute;left:900px;right:0;top:500px;margin:0;font-size:29px">Forno: no minuto 0 já fazia 20 °C (não proporcional), mas o tempo a mais e o aumento de temperatura são.</p>
+  </div>
+  <aside class="notas">
+    <p>A regra de três de Razão e proporção usa exatamente essa proporcionalidade. Cliques 1 a 4: a conta da apostila.</p>
+    <p>Cliques 5 e 6: na afim com b ≠ 0, só as variações são proporcionais (Parte 2).</p>
+  </aside>
+</section>
+
+<!-- 9. Atenção: afim não é proporcional -->
+<section class="slide" data-nome="Atenção: afim não é proporcional">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Afim não é proporcional</h2>
+    <p class="texto" style="position:absolute;left:0;top:140px;margin:0;font-size:31px">Corrida: <b>5 reais</b> + <b>2,50 reais</b> por km.</p>
+    <div class="af-dois" style="position:absolute;left:0;width:1100px;top:220px">
+      <div data-passo="1"><h3>2 km</h3><p style="font-size:38px">\(5 + 2{,}5 \cdot 2 = 10\)</p></div>
+      <div data-passo="2"><h3>4 km</h3><p style="font-size:38px">\(5 + 2{,}5 \cdot 4 = 15\)</p><p>e não 20 <span class="af-errado">✗</span></p></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:560px;width:540px;top:520px;padding:18px 28px">
+      <div class="texto" style="font-size:28px">A parte fixa quebra a proporção. Regra de três entre \(x\) e \(y\) só quando a reta passa pela <b>origem</b>.</div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:1180px;right:0;top:220px;padding:20px 26px">
+      <span class="rotulo">Saiba mais</span>
+      <div class="texto" style="font-size:25px;line-height:1.4">Nos anos 1920, astrônomos viram galáxias se afastando com velocidade aproximadamente <b>proporcional à distância</b>. Essa relação linear, a lei de <b>Hubble-Lemaître</b>, é uma evidência de que o universo está em expansão.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Segunda frase-armadilha desta parte. Atenção "Afim não é proporcional" da apostila: dobrou a distância, mas o preço não dobrou. A Questão 2 testa isso (as alternativas A, B e D são regras de três).</p>
+    <p>Clique 4: o quadro "Proporcionalidade no universo" da apostila (leitura rápida).</p>
+  </aside>
+</section>
+
+<!-- 10. Função definida por partes -->
+<section class="slide" data-nome="Função definida por partes: a conta de luz">
+  <div class="conteudo">
+    <p class="olho">Função definida por partes</p>
+    <h2 class="titulo">A conta de luz por faixas</h2>
+    <div class="af-linhas" style="position:absolute;left:0;width:860px;top:140px">
+      <div>Até 100 kWh: <b>0,60</b> real por kWh. O que passar de 100: <b>0,90</b>.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:860px;top:240px;padding:18px 28px">
+      <div class="texto" style="font-size:29px">Leis diferentes em trechos diferentes do domínio. Cada lei com seu <b>domínio de validade</b>; cada \(x\) cai em <b>um só</b> trecho.</div>
+    </div>
+    <div data-passo="2" style="position:absolute;left:0;width:860px;top:430px;font-size:36px">\(f(x) = \begin{cases} 0{,}6x, & 0 \leq x \leq 100 \\ 60 + 0{,}9(x - 100), & x > 100 \end{cases}\)</div>
+    <p class="texto" data-passo="3" style="position:absolute;left:560px;width:400px;top:620px;margin:0;font-size:27px">Em \(x = 100\), as duas dão 60: <b>sem salto</b>. Depois, mais inclinada.</p>
+    <div data-anima="af-percorre" data-anima-passo="3" role="img" aria-label="Gráfico da conta de luz: até 100 kWh uma reta e depois uma reta mais inclinada; um ponto percorre o gráfico mostrando o consumo e o valor da conta"
+      data-fig='{"xmin":0,"xmax":200,"ymin":0,"ymax":160,"dx":20,"lx":50,"dy":20,"ly":40,"pl":70,"pr":60,"pt":20,"pb":54,"rx":"kWh","ry":"R$","fs":22,"curvas":[{"f":"0.6*x","de":0,"ate":100},{"f":"60+0.9*(x-100)","de":100,"ate":195,"cor":"#3F2FA0"}],"pontos":[{"x":100,"y":60,"cor":"#FFD10C","t":"(100, 60)","dx":16,"dy":24}],"anda":{"f":"0.6*Math.min(x,100)+0.9*Math.max(x-100,0)","de":0,"ate":190,"per":11,"fixo":150,"t":"{x} kWh: conta de {y} reais","casasy":2}}'
+      style="position:absolute;left:1000px;right:0;top:110px;height:740px"></div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila: uma única lei não descreve a conta inteira. Clique 1: a definição. Clique 2: a lei de duas sentenças (os primeiros 100 kWh custam no máximo 60 reais; acima disso, 60 mais 0,90 por kWh que passou de 100).</p>
+    <p>Clique 3: o gráfico se desenha em dois pedaços de reta e um ponto percorre a conta. Em 100 kWh as duas leis dão 60: o gráfico não dá salto.</p>
+  </aside>
+</section>
+
+<!-- 11. Exemplo: lendo a conta -->
+<section class="slide" data-nome="Exemplo: lendo a conta de luz">
+  <div class="conteudo">
+    <p class="olho">Exemplo · lendo a conta de luz</p>
+    <h2 class="titulo" style="font-size:62px">a) 150 kWh? &nbsp;b) Conta de 132 reais?</h2>
+    <div style="position:absolute;left:0;width:800px;top:130px">
+      <p class="texto" style="margin:0 0 10px;font-size:29px"><b>a)</b> \(150 > 100\): a 2ª lei</p>
+      <div class="contas" style="font-size:40px;row-gap:8px">
+        <div class="eq" data-passo="1"><span>\(f(150)\)</span><span>\(=\)</span><span>\(60 + 0{,}9(150 - 100)\)</span></div>
+        <div class="eq" data-passo="2"><span>\(f(150)\)</span><span>\(=\)</span><span>\(60 + 0{,}9 \cdot 50\)</span></div>
+        <div class="eq" data-passo="3"><span>\(f(150)\)</span><span>\(=\)</span><span>\(60 + 45\)</span></div>
+        <div class="eq final" data-passo="4"><span>\(f(150)\)</span><span>\(=\)</span><span>\(105\) reais</span></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:900px;right:0;top:130px">
+      <p class="texto" style="margin:0 0 10px;font-size:29px" data-passo="5"><b>b)</b> \(132 > 60\): a 2ª parte</p>
+      <div class="contas" style="font-size:40px;row-gap:8px">
+        <div class="eq" data-passo="5"><span>\(60 + 0{,}9(x - 100)\)</span><span>\(=\)</span><span>\(132\)</span></div>
+        <div class="eq" data-passo="6"><span>\(0{,}9(x - 100)\)</span><span>\(=\)</span><span>\(72\)</span></div>
+        <div class="eq" data-passo="7"><span>\(x - 100\)</span><span>\(=\)</span><span>\(\dfrac{72}{0{,}9} = 80\)</span></div>
+        <div class="eq final" data-passo="8"><span>\(x\)</span><span>\(=\)</span><span>\(180\ \text{kWh}\)</span></div>
+      </div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="9" style="position:absolute;right:0;top:740px">Antes de calcular: em que trecho está o \(x\)?</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Lendo a conta de luz" da apostila, um clique por linha. a) 150 passa de 100: vale a segunda lei. b) Na primeira parte a conta chega no máximo a 60 reais; como 132 passa disso, o consumo está na segunda parte.</p>
+    <p>Clique 9: o hábito que evita o erro da próxima tela.</p>
+  </aside>
+</section>
+
+<!-- 12. Atenção: a tarifa maior -->
+<section class="slide" data-nome="Atenção: a tarifa maior não vale para tudo">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">A tarifa maior não vale para tudo</h2>
+    <div class="af-dois" style="position:absolute;left:0;right:0;top:170px">
+      <div data-passo="1">
+        <h3 style="color:#C2384F">Errado</h3>
+        <p style="font-size:40px;margin:8px 0">\(0{,}9 \cdot 150 = 135\) <span class="af-errado">✗</span></p>
+        <p>Tarifa mais alta nos 150 kWh.</p>
+      </div>
+      <div data-passo="2">
+        <h3>Certo</h3>
+        <p style="font-size:40px;margin:8px 0">\(0{,}6 \cdot 100 + 0{,}9 \cdot 50 = 105\)</p>
+        <p>Os 100 primeiros continuam a <b>0,60</b>.</p>
+      </div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:560px;right:0;top:560px;padding:20px 30px">
+      <div class="texto" style="font-size:30px">Multiplicar o consumo inteiro pela tarifa maior é o erro que as alternativas <b>costumam explorar</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Atenção "A tarifa maior não vale para tudo" da apostila. Clique 1: o erro (135 reais). Clique 2: a conta certa, a mesma do exemplo. Clique 3: o aviso. É o mesmo erro do imposto por faixas (Parte 4).</p>
+  </aside>
+</section>
+
+<!-- 13. Três sentenças -->
+<section class="slide" data-nome="Três sentenças e as bolinhas">
+  <div class="conteudo">
+    <p class="olho">Função definida por partes</p>
+    <h2 class="titulo">Nem toda função emenda</h2>
+    <div style="position:absolute;left:0;width:900px;top:140px;font-size:38px">\(f(x) = \begin{cases} x + 2, & x < 1 \\ 4, & 1 \leq x \leq 3 \\ 2x - 1, & x > 3 \end{cases}\)</div>
+    <div class="af-linhas" style="position:absolute;left:0;width:860px;top:370px;gap:12px">
+      <div data-passo="1" style="font-size:29px">Semirreta de \(y = x + 2\) até \((1, 3)\): <b>bolinha vazia</b>.</div>
+      <div data-passo="2" style="font-size:29px">Segmento de \((1, 4)\) a \((3, 4)\): <b>bolinhas cheias</b>.</div>
+      <div data-passo="3" style="font-size:29px">Semirreta de \(y = 2x - 1\) a partir de \((3, 5)\): <b>vazia</b>.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:560px;width:400px;top:570px;padding:14px 22px">
+      <div class="texto" style="font-size:26px">\(\text{Im} = \mathopen{]}-\infty, 3\mathclose{[} \cup \{4\} \cup \mathopen{]}5, +\infty[\); \(f(1) = 4\)</div>
+    </div>
+    <div data-anima="af-figura" role="img" aria-label="Gráfico da função de três sentenças: uma semirreta subindo até (1, 3) com bolinha vazia, um segmento horizontal de (1, 4) a (3, 4) com bolinhas cheias e uma semirreta a partir de (3, 5) com bolinha vazia"
+      data-fig='{"xmin":-3,"xmax":5,"ymin":-1,"ymax":9,"dx":1,"lx":1,"dy":1,"ly":2,"pl":40,"pr":40,"pt":24,"pb":36,"fs":20,"curvas":[{"f":"x+2","de":-3,"ate":0.93,"passo":1},{"f":"4","de":1,"ate":3,"passo":2},{"f":"2*x-1","de":3.05,"ate":5,"cor":"#3F2FA0","passo":3}],"pontos":[{"x":1,"y":3,"vazio":true,"t":"(1, 3)","dx":16,"dy":24,"passo":1},{"x":1,"y":4,"t":"(1, 4)","dx":-16,"dy":-14,"anc":"end","passo":2},{"x":3,"y":4,"passo":2},{"x":3,"y":5,"vazio":true,"t":"(3, 5)","dx":-16,"dy":-14,"anc":"end","passo":3}]}'
+      style="position:absolute;left:1000px;right:0;top:110px;height:740px"></div>
+  </div>
+  <aside class="notas">
+    <p>A função de três sentenças da apostila. Trate cada sentença como uma função afim, mas só no seu trecho. Cliques 1 a 3: cada pedaço aparece com as suas bolinhas (bolinha cheia pertence ao gráfico; vazia, não).</p>
+    <p>Clique 4: pelo gráfico, o domínio é ℝ e a imagem tem três pedaços; valores como 4,5 não são imagem de nenhum x. E f(1) = 4, porque em x = 1 vale a segunda sentença.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 1 (discursiva) -->
+<section class="slide questao" data-nome="Questão 1 · reta por P e Q (discursiva)">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM · discursiva</p>
+      <p class="enunciado" style="font-size:25px">O gráfico abaixo representa a função afim \(f\), de \(\mathbb{R}\) em \(\mathbb{R}\), que passa pelos pontos \(P(1, 5)\) e \(Q(4, -1)\).</p>
+      <div data-anima="af-figura" role="img" aria-label="Reta decrescente que passa por P(1, 5) e Q(4, −1)"
+        data-fig='{"xmin":-1,"xmax":5,"ymin":-2,"ymax":8,"dx":1,"lx":1,"dy":1,"ly":1,"pl":34,"pr":34,"pt":20,"pb":30,"fs":17,"curvas":[{"f":"-2*x+7","de":-0.5,"ate":4.5,"w":5}],"pontos":[{"x":1,"y":5,"r":8,"t":"P","dx":12,"dy":-8,"fs":22},{"x":4,"y":-1,"r":8,"t":"Q","dx":12,"dy":-8,"fs":22}]}'
+        style="width:400px;height:300px;align-self:center"></div>
+      <ul class="itens">
+        <li><b>a)</b> Determine a lei de formação de \(f\).</li>
+        <li><b>b)</b> Determine o zero de \(f\) e os valores de \(x\) para os quais \(f(x) > 0\).</li>
+        <li><b>c)</b> Calcule a área do triângulo formado pela reta que representa \(f\) e pelos eixos coordenados.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) \(f(x) = -2x + 7\) · b) zero 3,5; \(f(x) > 0\) para \(x < 3{,}5\) · c) 12,25</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(P(1, 5)\) e \(Q(4, -1)\) na reta.</p>
+    <ol class="passos">
+      <li><b>a)</b> \(a = \dfrac{-1 - 5}{4 - 1} = -2\)</li>
+      <li>\(5 = -2 \cdot 1 + b \Rightarrow b = 7\)</li>
+      <li>\(f(x) = -2x + 7\); confere \(f(4) = -1\)</li>
+      <li><b>b)</b> \(-2x + 7 = 0 \Rightarrow x = 3{,}5\)</li>
+      <li>\(a < 0\): positiva antes do zero</li>
+      <li>\(f(x) > 0\) para \(x < 3{,}5\)</li>
+      <li><b>c)</b> Catetos 7 (eixo \(y\)) e 3,5</li>
+      <li>\(A = \dfrac{7 \cdot 3{,}5}{2} = 12{,}25\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) \(f(x) = -2x + 7\); b) zero 3,5 e \(x < 3{,}5\); c) 12,25 u.a. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Com \(a < 0\), o lado positivo é o da <b>esquerda</b> do zero. Teste: \(f(0) = 7\).</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: trocar a ordem em cima e embaixo e achar \(a = +2\).</li>
+      <li><b>b)</b> Erro comum: responder \(x > 3{,}5\) por costume.</li>
+      <li><b>c)</b> Erro comum: esquecer de dividir por 2 (24,5).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os três itens na área. Clique 2: as respostas finais. Discursiva: escreva o desenvolvimento. Testa a frase-armadilha "o sinal de a decide o lado" (item b).</p>
+    <p>Critério sugerido pelo Quarks (do lote): cada item vale 1/3; metade pela montagem (a = −2; zero 3,5; catetos 7 e 3,5), metade pela conclusão (b = 7 e a lei; x &lt; 3,5 pelo sinal de a; 12,25 u.a.).</p>
+    <p>Modelo PISM I, lote pism1-matematica-funcao-afim, m016, MAT-0966. Figura refeita a partir da do lote.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · fotos: afim, não proporcional">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Uma loja cobra pela impressão de fotos de acordo com a tabela abaixo. O preço é uma função afim do número de fotos.</p>
+      <table class="tabela" style="align-self:center">
+        <tr><th>Número de fotos</th><th>Preço (em reais)</th></tr>
+        <tr><td>10</td><td>15,00</td></tr>
+        <tr><td>20</td><td>25,00</td></tr>
+        <tr><td>40</td><td>45,00</td></tr>
+      </table>
+      <p class="enunciado">Quanto essa loja cobra pela impressão de 100 fotos?</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>R$ 150,00</span></li>
+        <li data-em="2:apaga"><b>B</b><span>R$ 125,00</span></li>
+        <li data-em="2:certo"><b>C</b><span>R$ 105,00</span></li>
+        <li data-em="2:apaga"><b>D</b><span>R$ 112,50</span></li>
+        <li data-em="2:apaga"><b>E</b><span>R$ 100,00</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \((10; 15)\), \((20; 25)\), \((40; 45)\).</p>
+    <ol class="passos">
+      <li>\(\tfrac{15}{10} \neq \tfrac{25}{20}\): não é proporcional</li>
+      <li>\(a = \dfrac{25 - 15}{20 - 10} = 1\)</li>
+      <li>\(15 = 1 \cdot 10 + b \Rightarrow b = 5\)</li>
+      <li>\(P(x) = x + 5\); confere \(P(40) = 45\)</li>
+      <li>\(P(100) = 105\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> R$ 105,00. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Com \(b \neq 0\), regra de três entre \(x\) e \(y\) não vale.</p>
+    <ul class="erros">
+      <li><b>A</b> Regra de três com a 1ª linha.</li>
+      <li><b>B</b> Regra de três com a 2ª linha.</li>
+      <li><b>D</b> Regra de três com a 3ª linha.</li>
+      <li><b>E</b> Acerta a taxa e esquece os R$ 5,00 fixos.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C. Testa a atenção "Afim não é proporcional": cada linha da tabela dá uma regra de três diferente.</p>
+    <p>Modelo PISM I, lote pism1-matematica-funcao-afim, m010, MAT-0960.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · reservatório com duas bombas">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:25px">Um reservatório vazio começou a ser enchido por duas bombas. Depois de 4 horas, uma delas foi desligada, e o enchimento continuou só com a outra. O gráfico mostra o volume \(V\) de água no reservatório, em milhares de litros, em função do tempo \(t\), em horas, nas 10 primeiras horas.</p>
+      <div data-anima="af-figura" role="img" aria-label="Gráfico em dois trechos de reta: de (0, 0) a (4, 20) e de (4, 20) a (10, 32)"
+        data-fig='{"xmin":0,"xmax":11,"ymin":0,"ymax":36,"grade":false,"numeros":false,"pl":46,"pr":40,"pt":26,"pb":36,"fs":18,"rx":"t (h)","ry":"V (mil L)","segs":[{"x1":4,"y1":0,"x2":4,"y2":20,"tr":true,"cor":"#8C7BEA","w":3},{"x1":0,"y1":20,"x2":4,"y2":20,"tr":true,"cor":"#8C7BEA","w":3},{"x1":10,"y1":0,"x2":10,"y2":32,"tr":true,"cor":"#8C7BEA","w":3},{"x1":0,"y1":32,"x2":10,"y2":32,"tr":true,"cor":"#8C7BEA","w":3}],"curvas":[{"f":"5*x","de":0,"ate":4,"w":5},{"f":"20+2*(x-4)","de":4,"ate":10,"w":5}],"pontos":[{"x":4,"y":20,"r":8},{"x":10,"y":32,"r":8}],"textos":[{"x":4,"y":-3.2,"t":"4","fs":20},{"x":10,"y":-3.2,"t":"10","fs":20},{"x":-0.8,"y":19,"t":"20","fs":20},{"x":-0.8,"y":31,"t":"32","fs":20}]}'
+        style="width:420px;height:270px;align-self:center"></div>
+      <p class="enunciado" style="font-size:25px">O volume de água no reservatório no instante \(t = 7\) h era de</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:certo"><b>A</b><span>26 mil L</span></li>
+        <li data-em="2:apaga"><b>B</b><span>35 mil L</span></li>
+        <li data-em="2:apaga"><b>C</b><span>14 mil L</span></li>
+        <li data-em="2:apaga"><b>D</b><span>29 mil L</span></li>
+        <li data-em="2:apaga"><b>E</b><span>22,4 mil L</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> trechos de 0 a 4 h e de 4 a 10 h; \(t = 7\) no 2º.</p>
+    <ol class="passos">
+      <li>2º trecho: \((4, 20)\) e \((10, 32)\)</li>
+      <li>\(a = \dfrac{32 - 20}{10 - 4} = \dfrac{12}{6} = 2\)</li>
+      <li>\(V(t) = 20 + 2(t - 4)\)</li>
+      <li>\(V(7) = 20 + 2 \cdot 3 = 26\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 26 mil litros. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Primeiro descubra o trecho; só a lei dele interessa.</p>
+    <ul class="erros">
+      <li><b>B</b> Usa a taxa do 1º trecho: \(5 \cdot 7\).</li>
+      <li><b>C</b> \(2 \cdot 7\): esquece os 20 mil já acumulados.</li>
+      <li><b>D</b> Divide 12 por 4 h em vez de 6 h.</li>
+      <li><b>E</b> Liga a origem a \((10, 32)\): \(3{,}2 \cdot 7\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A. Função definida por partes lida no gráfico: o mesmo hábito da conta de luz.</p>
+    <p>Modelo PISM I, lote pism1-matematica-funcao-afim, m011, MAT-0961. Figura refeita a partir da do lote. As alternativas do lote dizem "26 mil litros" etc.; aqui, "mil L".</p>
+  </aside>
+</section>
+
+<!-- 17. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Zero:</b> \(ax + b = 0\), \(x = -\dfrac{b}{a}\): o corte no eixo \(x\).</div>
+      <div><b>Sinal:</b> depois do zero, o sinal de \(a\); antes, o contrário. Na dúvida, teste um número.</div>
+      <div><b>Linear</b> (\(b = 0\)): reta pela origem, \(y\) proporcional a \(x\).</div>
+      <div><b>Afim com \(b \neq 0\):</b> regra de três entre \(x\) e \(y\) não vale.</div>
+      <div><b>Por partes:</b> cada lei no seu trecho. Descubra o trecho antes de calcular.</div>
+      <div><b>Bolinha cheia</b> pertence ao gráfico; <b>vazia</b>, não.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O essencial dos três blocos da apostila desta parte. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 18. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">A seguir · Função afim · Parte 4 de 4</p>
+    <h1>Imposto por faixas e modelagem</h1>
+    <p class="sub">Do texto à função</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M90 560 V80 M90 560 H590" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M90 540 H230 L370 450 L560 230" fill="none" stroke="#FFD10C" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="230" cy="540" r="13" fill="#fff"/><circle cx="370" cy="450" r="13" fill="#fff"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Última parte de Função afim: o imposto por faixas (a parcela a deduzir) e a modelagem de problemas, com comparação de planos. O emblema: o imposto em três faixas, cada pedaço mais inclinado.</p></aside>
+</section>

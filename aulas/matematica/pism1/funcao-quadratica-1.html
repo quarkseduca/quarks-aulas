@@ -1,0 +1,485 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM I", "assunto": "Função quadrática", "parte": "Parte 1 de 5", "titulo": "Definição e concavidade", "scripts": ["animacoes-quadratica.js"]}
+-->
+<!-- Fonte: apostila PISM I, Matemática, cap. 3 (Funções), 3.3 Função quadrática, blocos "Teoria: Definição e valor num ponto" (gancho das camisetas C(x) = x(20 − x/100), C(500) = 7500; quadro fundamental "Função quadrática"; os cinco exemplos de lei com a, b e c; regra do valor num ponto; exemplo "Valor num ponto e caminho inverso" f(x) = 2x² − 3x + 1; atenção "Confira o a depois de simplificar" (x + 1)² − x²) e "Teoria: Gráfico e concavidade" (tabela de y = x² e figura quad-tabela-x2; eixo de simetria e vértice, y = x² − 1; concavidade e abertura, figura quad-concavidade; a pedra d = 5t²; atenção "Proporcional ao quadrado"; saiba "A parábola sem função"). Questões: Modelo PISM I, lote pism1-matematica-funcao-quadratica, m001 (MAT-0696, gabarito D) e m007 (MAT-0702, B); lote pism1-matematica-funcao-quadratica-n3-a, a10 (MAT-10817, D). Gabaritos conferidos em Python (sympy). Figura da m001 refeita com o plotador (f(x) = −x² + 2x + 3, a lei da conferência do lote). Animações em animacoes-quadratica.js: fq-tabela-x2, fq-concavidade, fq-queda e fq-figura. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .lado { display: grid; grid-template-columns: 1fr 1fr; column-gap: 60px; }
+  .fq-cartoes { display: grid; gap: 26px; }
+  .fq-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px 20px; font-size: 28px; line-height: 1.32; }
+  .fq-cartoes h3 { margin: 0 0 8px; font: 800 32px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+  .fq-cartoes p { margin: 0; }
+  .fq-cartoes b { color: var(--roxo-titulo); }
+  .tabela-justa td { padding: 8px 40px; } .tabela-justa th { padding: 10px 40px; }
+  .slide.ativo .mostra .fq-foco { animation: fqFoco 6s ease-in-out infinite; transform-origin: 50% 50%; }
+  @keyframes fqFoco { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(150px); } }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">Função quadrática · Parte 1 de 5</p>
+    <h1>Definição e concavidade</h1>
+    <p class="sub">A lei com \(x^2\) e a curva que ela desenha</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M90 560 V80 M90 560 H590" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <g class="gira-lento"><ellipse cx="330" cy="320" rx="280" ry="120" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" transform="rotate(-12 330 320)"/></g>
+    <path d="M170 110 Q330 830 490 110" fill="none" stroke="#FFD10C" stroke-width="9" stroke-linecap="round"/>
+    <line x1="330" y1="90" x2="330" y2="560" stroke="#fff" stroke-width="4" stroke-dasharray="14 12" stroke-opacity=".7"/>
+    <circle cx="330" cy="470" r="16" fill="#fff"/>
+    <g fill="#fff"><circle cx="214" cy="270" r="10"/><circle cx="446" cy="270" r="10"/><circle cx="254" cy="370" r="10"/><circle cx="406" cy="370" r="10"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Começa a Função quadrática (5 partes). Nesta: a definição, o valor num ponto, a parábola, o eixo de simetria, o vértice e a concavidade. Parte 2: zeros e vértice. Parte 3: formas fatorada e canônica e estudo do sinal. Parte 4: inequações do 2º grau e otimização. Parte 5: inequação-produto e inequação-quociente.</p>
+    <p>O emblema é a parábola com o eixo de simetria e os pontos aos pares, um de cada lado, como na tabela de y = x².</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar: as camisetas">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Quanto custa produzir \(x\) camisetas?</h2>
+    <div style="position:absolute;left:0;width:760px;top:170px;display:flex;flex-direction:column;gap:20px">
+      <p class="texto" style="margin:0;font-size:32px">Cada camiseta custa \(20 - \dfrac{x}{100}\) reais (até 1000 por mês).</p>
+      <p class="texto" data-passo="1" style="margin:0;font-size:32px">Custo total = quantidade × custo de cada uma.</p>
+    </div>
+    <div class="contas" style="position:absolute;left:860px;top:170px;font-size:42px">
+      <div class="eq" data-passo="2"><span>\(C(x)\)</span><span>\(=\)</span><span>\(x\left(20 - \dfrac{x}{100}\right)\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(C(x)\)</span><span>\(=\)</span><span>\(-\dfrac{x^2}{100} + 20x\)</span></div>
+      <div class="eq" data-passo="4"><span>\(C(500)\)</span><span>\(=\)</span><span>\(500\left(20 - \dfrac{500}{100}\right)\)</span></div>
+      <div class="eq" data-passo="5"><span>\(C(500)\)</span><span>\(=\)</span><span>\(500 \cdot 15\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(C(500)\)</span><span>\(=\)</span><span>\(7500\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="7" style="position:absolute;left:560px;right:0;top:700px;padding:18px 32px">
+      <div class="texto" style="font-size:31px">A lei é um polinômio do <b>2º grau</b> em \(x\): áreas, movimentos, lucros.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila: a fábrica de camisetas. Quanto mais produz, mais barata sai cada peça. Clique 1: o custo total. Cliques 2 e 3: a lei, que tem x².</p>
+    <p>Cliques 4 a 6: com 500 camisetas, cada uma sai por 15 reais e o total é 7500 reais. Clique 7: funções assim descrevem áreas, movimentos com aceleração constante, lucros que sobem e depois caem.</p>
+  </aside>
+</section>
+
+<!-- 3. Definição -->
+<section class="slide" data-nome="Função quadrática: definição">
+  <div class="conteudo">
+    <p class="olho">Definição</p>
+    <h2 class="titulo">Função quadrática (do 2º grau)</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:300px;right:300px;top:150px;text-align:center;font-size:92px;padding:14px">\(f(x) = ax^2 + bx + c\)</div>
+    <p class="texto" style="position:absolute;left:0;right:0;top:330px;margin:0;text-align:center">\(f: \mathbb{R} \to \mathbb{R}\); \(a\), \(b\) e \(c\) reais, com <b>\(a \neq 0\)</b></p>
+    <div class="caixa" data-passo="1" style="position:absolute;left:560px;right:0;top:470px;padding:22px 32px">
+      <div class="texto" style="font-size:32px">Os coeficientes podem ser quaisquer reais, até irracionais. <b>Só o \(a\) não pode ser zero.</b></div>
+    </div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:560px;right:0;top:650px;padding:22px 32px">
+      <div class="texto" style="font-size:32px">Nas camisetas: \(a = -\dfrac{1}{100}\), \(b = 20\), \(c = 0\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O quadro fundamental da apostila: também chamada função polinomial do 2º grau. Clique 1: só o a precisa ser diferente de zero (sem o x², sobra uma função afim).</p>
+    <p>Clique 2: os coeficientes da lei das camisetas; c = 0 porque não há termo solto.</p>
+  </aside>
+</section>
+
+<!-- 4. Exemplos de coeficientes -->
+<section class="slide" data-nome="Quem são a, b e c">
+  <div class="conteudo">
+    <p class="olho">Exemplos</p>
+    <h2 class="titulo">Quem são \(a\), \(b\) e \(c\)</h2>
+    <table class="tabela tabela-justa" style="position:absolute;left:0;top:150px;font-size:34px">
+      <tr><th>Lei</th><th>\(a\)</th><th>\(b\)</th><th>\(c\)</th></tr>
+      <tr data-passo="1"><td>\(y = 5x^2 - 3x + 8\)</td><td>5</td><td>−3</td><td>8</td></tr>
+      <tr data-passo="2"><td>\(y = -4x^2 + x\)</td><td>−4</td><td>1</td><td>0</td></tr>
+      <tr data-passo="3"><td>\(g(x) = x^2 - \sqrt{3}\)</td><td>1</td><td>0</td><td>\(-\sqrt{3}\)</td></tr>
+    </table>
+    <div class="fq-cartoes" style="position:absolute;left:1020px;right:0;top:150px">
+      <div data-passo="4"><h3>Área do quadrado</h3><p>Lado \(x\): \(A(x) = x^2\).</p></div>
+      <div data-passo="5"><h3>Na Física</h3><p>Aceleração constante: \(s = s_0 + v_0 t + \dfrac{a t^2}{2}\).</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os exemplos da apostila, um por clique. Leia o coeficiente com o sinal: em 5x² − 3x + 8, b = −3. Termo que falta tem coeficiente zero (−4x² + x tem c = 0; x² − √3 tem b = 0).</p>
+    <p>Cliques 4 e 5: a área do quadrado e a posição no movimento com aceleração constante, que a Física usa (o a da Física é a aceleração, não o coeficiente).</p>
+  </aside>
+</section>
+
+<!-- 5. Valor num ponto -->
+<section class="slide" data-nome="Exemplo: valor num ponto">
+  <div class="conteudo">
+    <p class="olho">Exemplo · valor num ponto</p>
+    <h2 class="titulo">Dada \(f(x) = 2x^2 - 3x + 1\)</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:130px;padding:14px 30px">
+      <div class="texto" style="font-size:30px">Troque \(x\) pelo número <b>com parênteses</b>. Ordem: potência, multiplicações, somas.</div>
+    </div>
+    <div class="lado" style="position:absolute;left:0;right:0;top:300px">
+      <div class="contas" style="font-size:42px">
+        <div class="eq" data-passo="1"><span>\(f(-2)\)</span><span>\(=\)</span><span>\(2(-2)^2 - 3(-2) + 1\)</span></div>
+        <div class="eq" data-passo="2"><span>\(f(-2)\)</span><span>\(=\)</span><span>\(2 \cdot 4 + 6 + 1\)</span></div>
+        <div class="eq final" data-passo="3"><span>\(f(-2)\)</span><span>\(=\)</span><span>\(15\)</span></div>
+      </div>
+      <div class="contas" style="font-size:42px">
+        <div class="eq" data-passo="4"><span>\(f\left(\tfrac{1}{2}\right)\)</span><span>\(=\)</span><span>\(2\left(\tfrac{1}{2}\right)^2 - 3 \cdot \tfrac{1}{2} + 1\)</span></div>
+        <div class="eq" data-passo="5"><span>\(f\left(\tfrac{1}{2}\right)\)</span><span>\(=\)</span><span>\(\tfrac{1}{2} - \tfrac{3}{2} + 1\)</span></div>
+        <div class="eq final" data-passo="6"><span>\(f\left(\tfrac{1}{2}\right)\)</span><span>\(=\)</span><span>\(0\)</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Primeira metade do exemplo "Valor num ponto e caminho inverso" da apostila. A regra: parênteses no número, e a ordem certa das contas. Cliques 1 a 3: (−2)² = 4, e −3 · (−2) = +6: f(−2) = 15.</p>
+    <p>Cliques 4 a 6: 2 · 1/4 = 1/2; f(1/2) = 0 (então 1/2 é um zero de f, assunto da Parte 2).</p>
+  </aside>
+</section>
+
+<!-- 6. Caminho inverso -->
+<section class="slide" data-nome="Exemplo: caminho inverso">
+  <div class="conteudo">
+    <p class="olho">Exemplo · caminho inverso</p>
+    <h2 class="titulo">Para que \(x\) temos \(f(x) = 1\)?</h2>
+    <p class="texto" style="position:absolute;left:0;width:720px;top:170px;margin:0;font-size:32px">Agora o <b>valor</b> é dado e o \(x\) é a incógnita: aparece uma <b>equação do 2º grau</b>.</p>
+    <div class="contas" style="position:absolute;left:860px;top:160px;font-size:44px">
+      <div class="eq" data-passo="1"><span>\(2x^2 - 3x + 1\)</span><span>\(=\)</span><span>\(1\)</span></div>
+      <div class="eq" data-passo="2"><span>\(2x^2 - 3x\)</span><span>\(=\)</span><span>\(0\)</span></div>
+      <div class="eq" data-passo="3"><span>\(x(2x - 3)\)</span><span>\(=\)</span><span>\(0\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="4" style="position:absolute;left:860px;top:500px">\(x = 0\) ou \(x = \dfrac{3}{2}\)</span>
+    <div class="caixa" data-passo="5" style="position:absolute;left:560px;right:0;top:680px;padding:18px 30px">
+      <div class="texto" style="font-size:30px">Resposta: \(f(-2) = 15\), \(f\left(\tfrac{1}{2}\right) = 0\); \(f(x) = 1\) para \(x = 0\) ou \(x = \tfrac{3}{2}\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Segunda metade do exemplo da apostila. Clique 2: o 1 sai dos dois lados e a equação fica incompleta (sem c). Clique 3: x em evidência; um produto é zero quando um fator é zero (Equações do 2º grau).</p>
+    <p>Confira: f(0) = 1 e f(3/2) = 2 · 9/4 − 9/2 + 1 = 1. Clique 5: a resposta completa do exemplo.</p>
+  </aside>
+</section>
+
+<!-- 7. Atenção: confira o a -->
+<section class="slide" data-nome="Atenção: confira o a">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Confira o \(a\) depois de simplificar</h2>
+    <p style="position:absolute;left:0;width:760px;top:170px;margin:0;font-size:60px;color:var(--carvao)">\(f(x) = (x + 1)^2 - x^2\)</p>
+    <div class="contas" style="position:absolute;left:0;top:320px;font-size:44px">
+      <div class="eq" data-passo="1"><span>\(f(x)\)</span><span>\(=\)</span><span>\(x^2 + 2x + 1 - x^2\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(f(x)\)</span><span>\(=\)</span><span>\(2x + 1\)</span></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:900px;right:0;top:300px;padding:22px 32px">
+      <div class="texto" style="font-size:32px">O \(x^2\) <b>some</b>: sobra uma função afim. Só é quadrática a lei que, simplificada, mantém \(a \neq 0\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Frase-armadilha desta parte: "tem x², então é quadrática". Atenção da apostila "Confira o a depois de simplificar". Cliques 1 e 2: desenvolva o quadrado; o x² se cancela.</p>
+    <p>Clique 3: a regra. A Questão 2 cobra exatamente isso, com cinco leis para desenvolver.</p>
+  </aside>
+</section>
+
+<!-- 8. O gráfico de y = x² -->
+<section class="slide" data-nome="O gráfico de y = x²">
+  <div class="conteudo">
+    <p class="olho">Gráfico</p>
+    <h2 class="titulo">Os pontos vêm aos pares</h2>
+    <table class="tabela tabela-justa" style="position:absolute;left:0;top:160px;font-size:34px">
+      <tr><th>\(x\)</th><th>\(y = x^2\)</th></tr>
+      <tr data-passo="1"><td>\(-3\) e \(3\)</td><td>9</td></tr>
+      <tr data-passo="1"><td>\(-2\) e \(2\)</td><td>4</td></tr>
+      <tr data-passo="1"><td>\(-1\) e \(1\)</td><td>1</td></tr>
+      <tr data-passo="1"><td>0</td><td>0</td></tr>
+    </table>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:560px;top:520px;margin:0;font-size:29px">\(x\) e \(-x\) têm o <b>mesmo quadrado</b>.</p>
+    <div data-anima="fq-tabela-x2" data-anima-passo="2" data-passo="2" role="img" aria-label="Os pares de pontos de y = x² aparecem, a parábola se desenha, o eixo de simetria e o vértice V(0, 0) aparecem e depois a parábola y = x² − 1, uma unidade abaixo" style="position:absolute;left:620px;right:0;top:110px;height:770px"></div>
+  </div>
+  <aside class="notas">
+    <p>A tabela da apostila (figura quad-tabela-x2). Clique 1: os valores e a simetria: x e −x têm o mesmo quadrado.</p>
+    <p>Clique 2 (animação): os pares aparecem ligados por um tracejado, a curva lisa se desenha (a parábola), surgem o eixo de simetria (o eixo y) e o vértice, a origem. Por fim, a parábola tracejada de y = x² − 1: cada ponto desce 1, e o vértice vai para (0, −1).</p>
+  </aside>
+</section>
+
+<!-- 9. Eixo de simetria e vértice -->
+<section class="slide" data-nome="Eixo de simetria e vértice">
+  <div class="conteudo">
+    <p class="olho">A parábola</p>
+    <h2 class="titulo">Eixo de simetria e vértice</h2>
+    <div style="position:absolute;left:0;width:860px;top:160px;display:flex;flex-direction:column;gap:24px">
+      <div class="caixa caixa-fundamental" style="padding:20px 30px">
+        <div class="texto" style="font-size:31px">O gráfico de toda função quadrática é uma <b>parábola</b>, com eixo de simetria vertical.</div>
+      </div>
+      <div class="caixa" data-passo="1" style="padding:20px 30px">
+        <span class="rotulo">Eixo de simetria</span>
+        <div class="texto" style="font-size:30px">Divide a parábola em dois ramos iguais, como num espelho.</div>
+      </div>
+      <div class="caixa" data-passo="2" style="padding:20px 30px">
+        <span class="rotulo">Vértice</span>
+        <div class="texto" style="font-size:30px">Onde a parábola cruza o eixo de simetria.</div>
+      </div>
+    </div>
+    <div data-anima="fq-figura" data-anima-passo="1" data-passo="1" role="img" aria-label="A parábola y = x² − 1 com o eixo de simetria, o eixo y, e o vértice (0, −1)" style="position:absolute;left:960px;right:0;top:130px;height:700px"
+      data-fig='{"anima":true,"xmin":-3.4,"xmax":3.4,"ymin":-2,"ymax":8,"dy":1,"ly":2,"pl":40,"pr":40,"pt":36,"pb":14,"curvas":[{"f":"x*x-1","de":-3,"ate":3}],"segs":[{"x1":0,"y1":7.8,"x2":0,"y2":-1.8,"cor":"#FFD10C","tr":true}],"pontos":[{"x":0,"y":-1,"t":"V(0, −1)","cor":"#FFD10C","dx":20,"dy":30}],"textos":[{"x":1.9,"y":6.4,"t":"y = x² − 1","anc":"start"}]}'></div>
+  </div>
+  <aside class="notas">
+    <p>O que vale em geral (a demonstração usa a definição geométrica da parábola, no fim desta parte). Cliques 1 e 2: as definições da apostila.</p>
+    <p>A animação desenha y = x² − 1: o eixo de simetria é o eixo y, e o vértice é (0, −1).</p>
+  </aside>
+</section>
+
+<!-- 10. Concavidade -->
+<section class="slide" data-nome="Concavidade: o sinal de a">
+  <div class="conteudo">
+    <p class="olho">Concavidade</p>
+    <h2 class="titulo">O \(a\) decide para onde abre</h2>
+    <div style="position:absolute;left:0;width:760px;top:160px;display:flex;flex-direction:column;gap:22px">
+      <div class="caixa caixa-fundamental" style="padding:20px 30px"><div class="texto" style="font-size:32px">\(a > 0\): concavidade <b>para cima</b>.</div></div>
+      <div class="caixa caixa-fundamental" data-passo="1" style="padding:20px 30px"><div class="texto" style="font-size:32px">\(a < 0\): concavidade <b>para baixo</b>.</div></div>
+      <div class="caixa" data-passo="2" style="padding:20px 30px"><div class="texto" style="font-size:30px">Quanto maior \(|a|\), <b>mais fechada</b>: \(y = 2x^2\) sobe mais depressa que \(y = x^2\); \(y = \tfrac{1}{2}x^2\) abre mais.</div></div>
+    </div>
+    <div data-anima="fq-concavidade" role="img" aria-label="y = ax² com a valendo 1, 2, 0,5, −1, −2 e −0,5; a referência y = x² fica tracejada" style="position:absolute;left:840px;right:0;top:100px;height:780px"></div>
+  </div>
+  <aside class="notas">
+    <p>Figura quad-concavidade da apostila, animada: só o a muda em y = ax² (1; 2; 0,5; −1; −2; −0,5), com y = x² tracejada de referência. Ao passar de positivo para negativo, por um instante a curva vira reta (a = 0): por isso a definição exige a ≠ 0.</p>
+    <p>Cliques 1 e 2: o sinal de a dá a concavidade; o valor absoluto de a dá a abertura.</p>
+  </aside>
+</section>
+
+<!-- 11. y = kx² -->
+<section class="slide" data-nome="A pedra: d = 5t²">
+  <div class="conteudo">
+    <p class="olho">A lei mais simples: \(y = kx^2\)</p>
+    <h2 class="titulo">A pedra que cai</h2>
+    <p class="texto" style="position:absolute;left:0;width:720px;top:160px;margin:0;font-size:31px">Sem resistência do ar: \(d = 5t^2\) (\(d\) em metros, \(t\) em segundos).</p>
+    <table class="tabela tabela-justa" data-passo="1" style="position:absolute;left:0;top:250px;font-size:32px">
+      <tr><th>\(t\) (s)</th><th>\(d\) (m)</th></tr>
+      <tr><td>1</td><td>5</td></tr><tr><td>2</td><td>20</td></tr><tr><td>3</td><td>45</td></tr>
+    </table>
+    <p class="texto" data-passo="2" style="position:absolute;left:330px;width:420px;top:290px;margin:0;font-size:30px">Dobrar o tempo <b>quadruplica</b> a distância.</p>
+    <div data-anima="fq-queda" role="img" aria-label="A pedra cai ao lado do prédio, passando por 5, 20 e 45 metros em 1, 2 e 3 segundos, enquanto o gráfico d = 5t² se desenha" style="position:absolute;left:820px;right:0;top:120px;height:740px"></div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:0;width:760px;top:500px;padding:14px 28px">
+      <div class="texto" style="font-size:30px">\(d\) é <b>diretamente proporcional ao quadrado</b> de \(t\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O exemplo da apostila, da Física: a pedra solta do alto de um prédio. A animação mostra a pedra caindo e o gráfico d = 5t² se desenhando; em 1, 2 e 3 s, ela caiu 5, 20 e 45 m.</p>
+    <p>Cliques 1 a 3: de 1 s para 2 s, a distância vai de 5 para 20 (vezes 4). É a proporcionalidade ao quadrado.</p>
+  </aside>
+</section>
+
+<!-- 12. Atenção: proporcional ao quadrado -->
+<section class="slide" data-nome="Atenção: proporcional ao quadrado">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Proporcional ao quadrado</h2>
+    <div class="fq-cartoes" style="position:absolute;left:0;right:0;top:160px;grid-template-columns:1fr 1fr 1fr">
+      <div data-passo="1"><h3>\(x\) dobra</h3><p style="font-size:44px;color:var(--d-forte);font-weight:800">\(y \times 4\)</p></div>
+      <div data-passo="2"><h3>\(x\) triplica</h3><p style="font-size:44px;color:var(--d-forte);font-weight:800">\(y \times 9\)</p></div>
+      <div data-passo="3"><h3>\(x\) vezes \(n\)</h3><p style="font-size:44px;color:var(--d-forte);font-weight:800">\(y \times n^2\)</p></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="4" style="position:absolute;left:560px;right:0;top:500px;padding:20px 32px">
+      <div class="texto" style="font-size:31px">Quem responde "dobra" trata \(y\) como proporcional a \(x\), e não a \(x^2\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Atenção da apostila "Proporcional ao quadrado". Em y = kx²: dobrar x multiplica y por 4; triplicar, por 9. Clique 3: a generalização (k(nx)² = n² · kx²), só para fixar.</p>
+    <p>Clique 4: o erro clássico. A Questão 3 (bolinha na calha) cobra isso.</p>
+  </aside>
+</section>
+
+<!-- 13. Saiba: a parábola sem função -->
+<section class="slide" data-nome="Saiba: foco e diretriz">
+  <div class="conteudo">
+    <p class="olho">Saiba</p>
+    <h2 class="titulo">A parábola sem função</h2>
+    <div style="position:absolute;left:0;width:800px;top:160px;display:flex;flex-direction:column;gap:22px">
+      <div class="caixa" style="padding:20px 30px"><div class="texto" style="font-size:30px">Uma reta \(d\) (<b>diretriz</b>) e um ponto \(F\) fora dela (<b>foco</b>).</div></div>
+      <div class="caixa caixa-fundamental" data-passo="1" style="padding:20px 30px"><div class="texto" style="font-size:30px">Parábola: os pontos à <b>mesma distância</b> de \(F\) e de \(d\).</div></div>
+      <div class="caixa" data-passo="2" style="padding:20px 30px"><div class="texto" style="font-size:28px">Também é o corte de um cone, a borda de luz de uma lanterna inclinada, o jato de um chafariz.</div></div>
+    </div>
+    <svg viewBox="0 0 800 700" width="800" height="700" style="position:absolute;left:920px;top:150px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-label="Parábola com o foco F acima do vértice e a diretriz abaixo; um ponto P da curva tem a mesma distância até F e até a diretriz">
+      <line x1="40" y1="600" x2="760" y2="600" stroke="#7F7A99" stroke-width="5" stroke-linecap="round"/>
+      <text x="750" y="580" font-size="30" font-weight="800" fill="#3F2FA0" text-anchor="end" font-style="italic">d</text>
+      <path d="M80 50 Q400 900 720 50" fill="none" stroke="var(--d)" stroke-width="7" stroke-linecap="round"/>
+      <line x1="400" y1="30" x2="400" y2="620" stroke="#FFD10C" stroke-width="4" stroke-dasharray="12 10"/>
+      <circle cx="400" cy="380" r="12" fill="#3F2FA0"/><text x="420" y="372" font-size="32" font-weight="800" fill="#3F2FA0">F</text>
+      <g data-passo="1">
+        <g class="fq-foco">
+          <line x1="560" y1="319" x2="400" y2="380" stroke="#C2384F" stroke-width="4" stroke-dasharray="8 6"/>
+          <line x1="560" y1="319" x2="560" y2="600" stroke="#C2384F" stroke-width="4" stroke-dasharray="8 6"/>
+          <circle cx="560" cy="319" r="12" fill="#FFD10C" stroke="#292B2C" stroke-width="3"/>
+          <text x="576" y="306" font-size="30" font-weight="800" fill="#292B2C">P</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>O quadro "A parábola sem função" da apostila, curiosidade (não costuma cair). O eixo de simetria passa pelo foco e é perpendicular à diretriz. No desenho, P está à mesma distância de F e da diretriz (os dois tracejados vermelhos); o ponto P balança de leve para lembrar que vale para todo ponto da curva (o desenho do P em movimento é aproximado, só ilustração).</p>
+    <p>Clique 2: a mesma curva no cone, na lanterna e no chafariz.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · a e c pelo gráfico">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">O gráfico abaixo representa a função quadrática \(f(x) = ax^2 + bx + c\).</p>
+      <div data-anima="fq-figura" role="img" aria-label="Parábola com concavidade para baixo, zeros −1 e 3, vértice (1, 4) e corte no eixo y em 3" style="width:470px;height:290px;margin:0 auto"
+        data-fig='{"xmin":-2,"xmax":4,"ymin":-2,"ymax":5,"fs":18,"pl":30,"pr":30,"pt":30,"pb":10,"curvas":[{"f":"-x*x+2*x+3","w":5,"de":-1.8,"ate":3.8}]}'></div>
+      <p class="enunciado">Sobre os coeficientes \(a\) e \(c\), é correto afirmar que</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>\(a > 0\) e \(c = 3\).</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(a < 0\) e \(c = -1\).</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(a > 0\) e \(c = 4\).</span></li>
+        <li data-em="2:certo"><b>D</b><span>\(a < 0\) e \(c = 3\).</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(a < 0\) e \(c = 4\).</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> o gráfico de \(f(x) = ax^2 + bx + c\).</p>
+    <ol class="passos">
+      <li>Concavidade para baixo: \(a < 0\)</li>
+      <li>\(f(0) = a \cdot 0 + b \cdot 0 + c = c\)</li>
+      <li>Corta o eixo \(y\) em \((0, 3)\)</li>
+      <li>Logo \(c = 3\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(a < 0\) e \(c = 3\). <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> \(c\) é o corte no eixo \(y\); o 4 é o valor máximo (vértice).</p>
+    <ul class="erros">
+      <li><b>A</b> Acerta o \(c\), mas inverte a concavidade.</li>
+      <li><b>B</b> \(-1\) é um zero, não o corte no eixo \(y\).</li>
+      <li><b>C</b> Inverte a concavidade e usa o 4 do vértice.</li>
+      <li><b>E</b> 4 é o \(y\) do vértice \((1, 4)\), não o \(c\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito D. O gráfico mostra duas coisas sem conta: a concavidade (sinal de a) e o corte no eixo y (o c).</p>
+    <p>Modelo PISM I, lote pism1-matematica-funcao-quadratica, m001, MAT-0696. Figura refeita com f(x) = −x² + 2x + 3 (zeros −1 e 3, vértice (1, 4)), a lei da conferência do lote.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · qual lei é quadrática">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Para todo \(x\) real, qual das leis a seguir define uma função quadrática?</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>\(f(x) = (x + 2)^2 - x^2\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(f(x) = x(x + 3) - x^2\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(f(x) = (x + 1)(x - 1) - x^2\)</span></li>
+        <li data-em="2:certo"><b>D</b><span>\(f(x) = (x + 2)^2 - 4\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(f(x) = (2x + 1)^2 - 4x^2\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> cinco leis; quadrática exige \(a \neq 0\) depois de simplificar.</p>
+    <ol class="passos">
+      <li>A: \(x^2 + 4x + 4 - x^2 = 4x + 4\)</li>
+      <li>B: \(x^2 + 3x - x^2 = 3x\)</li>
+      <li>C: \(x^2 - 1 - x^2 = -1\)</li>
+      <li>D: \(x^2 + 4x + 4 - 4 = x^2 + 4x\)</li>
+      <li>E: \(4x^2 + 4x + 1 - 4x^2 = 4x + 1\)</li>
+      <li>Só D mantém o \(x^2\) (\(a = 1\))</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(f(x) = (x + 2)^2 - 4 = x^2 + 4x\). <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Desenvolva antes de decidir: o \(x^2\) pode sumir.</p>
+    <ul class="erros">
+      <li><b>A</b> Vira \(4x + 4\): função afim.</li>
+      <li><b>B</b> Vira \(3x\): função linear.</li>
+      <li><b>C</b> Vira \(-1\): função constante.</li>
+      <li><b>E</b> Vira \(4x + 1\): função afim.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito D. Esta questão testa a frase-armadilha da parte, "Confira o a depois de simplificar": todas as leis têm x² escrito, mas só uma o mantém.</p>
+    <p>Modelo PISM I, lote pism1-matematica-funcao-quadratica-n3-a, a10, MAT-10817 (o lote não traz as erradas comentadas; os porquês acima saem da resolução do lote).</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · proporcional ao quadrado">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:24px">Num experimento de Física, uma bolinha é solta, a partir do repouso, numa calha inclinada. A distância \(d\) percorrida pela bolinha é diretamente proporcional ao quadrado do tempo \(t\) de movimento. A tabela mostra algumas medidas.</p>
+      <table class="tabela" style="font-size:22px;margin:0 auto"><tr><th style="padding:4px 22px">\(t\) (s)</th><td style="padding:4px 18px;border:0">0</td><td style="padding:4px 18px;border:0">1</td><td style="padding:4px 18px;border:0">2</td><td style="padding:4px 18px;border:0">3</td></tr><tr><th style="padding:4px 22px">\(d\) (m)</th><td style="padding:4px 18px">0</td><td style="padding:4px 18px">0,4</td><td style="padding:4px 18px">1,6</td><td style="padding:4px 18px">3,6</td></tr></table>
+      <p class="enunciado" style="font-size:24px">Mantida a mesma lei, a distância percorrida pela bolinha, em metros, nos 5 primeiros segundos é</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>6,0</span></li>
+        <li data-em="2:certo"><b>B</b><span>10,0</span></li>
+        <li data-em="2:apaga"><b>C</b><span>7,6</span></li>
+        <li data-em="2:apaga"><b>D</b><span>2,0</span></li>
+        <li data-em="2:apaga"><b>E</b><span>25,0</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(d = k t^2\); \(t = 1\ \text{s}\), \(d = 0{,}4\ \text{m}\).</p>
+    <ol class="passos">
+      <li>\(0{,}4 = k \cdot 1^2\), então \(k = 0{,}4\)</li>
+      <li>Confere: \(0{,}4 \cdot 2^2 = 1{,}6\)</li>
+      <li>\(d = 0{,}4 \cdot 5^2\)</li>
+      <li>\(d = 0{,}4 \cdot 25 = 10\ \text{m}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(10\ \text{m}\). <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Proporcional a \(t^2\): dobrar o tempo quadruplica \(d\).</p>
+    <ul class="erros">
+      <li><b>A</b> Regra de três como se \(d\) fosse proporcional a \(t\).</li>
+      <li><b>C</b> Repete o último acréscimo, 2,0 m, como se fosse constante.</li>
+      <li><b>D</b> Usa \(k \cdot t\) em vez de \(k \cdot t^2\).</li>
+      <li><b>E</b> Esquece o \(k\): só \(5^2 = 25\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B. É a atenção "Proporcional ao quadrado" com a calha de Galileu. Os acréscimos da tabela crescem (0,4; 1,2; 2,0; 2,8; 3,6).</p>
+    <p>Modelo PISM I, lote pism1-matematica-funcao-quadratica, m007, MAT-0702. No banco, o enunciado começa com "Em uma aula de Física"; no slide virou "Num experimento de Física", porque os slides não usam essa palavra.</p>
+  </aside>
+</section>
+
+<!-- 17. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Quadrática:</b> \(f(x) = ax^2 + bx + c\), com \(a \neq 0\).</div>
+      <div><b>Valor num ponto:</b> troque \(x\) com parênteses; potência, produto, soma.</div>
+      <div><b>Caminho inverso:</b> \(f(x) = k\) vira equação do 2º grau.</div>
+      <div><b>Confira o \(a\):</b> simplifique antes; o \(x^2\) pode sumir.</div>
+      <div><b>Gráfico:</b> parábola, com eixo de simetria e vértice.</div>
+      <div><b>Concavidade:</b> \(a > 0\) para cima, \(a < 0\) para baixo; \(|a|\) maior, mais fechada.</div>
+    </div>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:560px;right:0;top:690px;padding:18px 30px">
+      <div class="texto" style="font-size:30px">\(y = kx^2\): dobrar \(x\) multiplica \(y\) por 4.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O essencial dos dois blocos da apostila (Definição e valor num ponto; Gráfico e concavidade). Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 18. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">A seguir · Função quadrática · Parte 2 de 5</p>
+    <h1>Zeros e vértice</h1>
+    <p class="sub">Onde a parábola corta o eixo e onde ela vira</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M60 400 H600 M140 80 V600" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M190 120 Q370 840 550 120" fill="none" stroke="#FFD10C" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="263" cy="400" r="15" fill="#fff"/><circle cx="477" cy="400" r="15" fill="#fff"/>
+    <circle cx="370" cy="480" r="17" fill="#6551D1" stroke="#fff" stroke-width="6"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: zeros da função quadrática e vértice, máximo e mínimo. O emblema mostra os dois zeros no eixo e o vértice entre eles.</p></aside>
+</section>

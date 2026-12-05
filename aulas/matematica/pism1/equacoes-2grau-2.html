@@ -1,0 +1,506 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM I", "assunto": "Equações do 2º grau", "parte": "Parte 2 de 2", "titulo": "Discriminante, soma e produto", "scripts": ["animacoes-algebra.js"]}
+-->
+<!-- Fonte: apostila PISM I, Matemática, cap. 2 (Álgebra), 2.4 Equações do 2º grau, blocos "Teoria: Discriminante e natureza das raízes" (definição "Natureza das raízes"; raiz dupla −b/2a e o vértice; parâmetro; exemplo "Raiz dupla" x² − 4x + k = 0; Δ < 0 em x² + 2x + 5 = 0; atenção "Delta negativo não é raiz negativa" x² + 5x + 6 = 0), "Teoria: Soma e produto das raízes" (dedução da soma e do produto; fórmula; a = 1; exemplo "Raízes de cabeça" x² − 7x + 10 = 0; caminho inverso com raízes 3 e −4; atenção "O sinal da soma") e "Teoria: Problemas com equações do 2º grau" (passo "Do texto à equação"; figura quad-terreno; exemplo "O terreno" x(x + 3) = 40; a bola h(t) = 20t − 5t² a 15 m; dica "Como a prova cobra"; resumo "O essencial"). Animações: alg1-delta, alg1-terreno e alg1-bola em animacoes-algebra.js. Questões: Modelo PISM I, lote pism1-matematica-equacoes-do-2o-grau, m007 (MAT-3509, gabarito E), m004 (MAT-3506, A) e m005 (MAT-3507, C). Gabaritos conferidos em Python. A oficial MAT-0213 (soma e produto, PISM III 2021) ficou para o bloco "Álgebra · Questões do PISM". -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .e2-rot { font-size: 28px; font-weight: 800; color: var(--d-forte); margin: 0 0 10px; }
+  .e2-casos { display: flex; flex-direction: column; gap: 16px; }
+  .e2-casos > div { display: grid; grid-template-columns: 170px 1fr; align-items: center; gap: 18px; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 12px 24px; font-size: 30px; }
+  .e2-casos > div > span:first-child { font-size: 40px; }
+  .e2-lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .e2-lista li { display: flex; align-items: baseline; gap: 18px; font-size: 30px; line-height: 1.3; }
+  .e2-lista li b.n { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--d); color: #fff; font: 800 25px var(--fonte-titulo); transform: translateY(6px); }
+  .e2-lista li b { color: var(--roxo-titulo); }
+  .e2-pares { border-collapse: separate; border-spacing: 0 10px; font-size: 36px; }
+  .e2-pares th { font-size: 24px; font-weight: 800; color: var(--d-forte); text-transform: uppercase; letter-spacing: .08em; padding: 0 26px; text-align: center; }
+  .e2-pares td { background: var(--branco); border-top: 2px solid var(--lilas-2); border-bottom: 2px solid var(--lilas-2); padding: 8px 26px; text-align: center; }
+  .e2-pares td:first-child { border-left: 2px solid var(--lilas-2); border-radius: 18px 0 0 18px; }
+  .e2-pares td:last-child { border-right: 2px solid var(--lilas-2); border-radius: 0 18px 18px 0; }
+  .e2-pares tr.ok td { background: var(--d-clara); border-color: var(--d); font-weight: 800; }
+  .e2-certo { color: var(--certo); font-weight: 800; }
+  .e2-erro { color: var(--erro); font-weight: 800; }
+  /* questão de enunciado longo: coluna do enunciado mais larga */
+  .questao .conteudo.larga .painel-questao { left: 900px; }
+  .questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+  .questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">Equações do 2º grau · Parte 2 de 2</p>
+    <h1>Discriminante, soma e produto</h1>
+    <p class="sub">O que o Δ conta, raízes de cabeça e problemas</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" text-anchor="middle">
+      <rect x="110" y="150" width="420" height="140" rx="70" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-width="4"/>
+      <text x="320" y="244" font-size="68" fill="#fff">S = −b/a</text>
+      <rect x="110" y="350" width="420" height="140" rx="70" fill="#FFD10C"/>
+      <text x="320" y="444" font-size="68" fill="#3F2FA0">P = c/a</text>
+    </g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda e última parte de Equações do 2º grau: o discriminante e a natureza das raízes, soma e produto das raízes e problemas. Depois vem Inequações.</p>
+    <p>O emblema são as duas relações de soma e produto.</p>
+  </aside>
+</section>
+
+<!-- 2. O delta conta as raízes -->
+<section class="slide" data-nome="O delta conta as raízes">
+  <div class="conteudo">
+    <p class="olho">Discriminante e natureza das raízes</p>
+    <h2 class="titulo">O \(\Delta\) conta as raízes</h2>
+    <p class="texto" style="position:absolute;left:0;width:1000px;top:130px;margin:0;font-size:30px">Na fórmula, \(\Delta\) fica dentro de \(\sqrt{\ }\), e raiz de número negativo <b>não existe nos reais</b>.</p>
+    <div data-anima="alg1-delta" data-anima-passo="0" role="img" aria-label="Na reta, as raízes de x² − 4x + c = 0 para c = 0, 3, 4 e 5: se aproximam, se juntam em 2 e somem" style="position:absolute;left:0;top:220px;width:1000px;height:380px"></div>
+    <div class="e2-casos" style="position:absolute;left:1060px;right:0;top:200px">
+      <div data-passo="1"><span>\(\Delta &gt; 0\)</span><span>duas raízes reais <b>diferentes</b></span></div>
+      <div data-passo="2"><span>\(\Delta = 0\)</span><span>duas raízes reais <b>iguais</b>: \(x = -\dfrac{b}{2a}\)</span></div>
+      <div data-passo="3"><span>\(\Delta &lt; 0\)</span><span><b>nenhuma</b> raiz real: \(S = \varnothing\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A definição "Natureza das raízes" da apostila, um caso por clique. A animação troca o último número da equação: c = 0, 3, 4, 5. As raízes (pontos na reta) se aproximam, se juntam em 2 quando Δ = 0 e somem quando Δ fica negativo.</p>
+    <p>Com Δ = 0 o ±√Δ some e as duas raízes caem em −b/2a. Guarde: em Função quadrática, essa expressão dá o vértice, e o Δ conta quantas vezes a parábola toca o eixo x.</p>
+  </aside>
+</section>
+
+<!-- 3. Exemplo: raiz dupla -->
+<section class="slide" data-nome="Exemplo: raiz dupla">
+  <div class="conteudo">
+    <p class="olho">Exemplo · raiz dupla</p>
+    <h2 class="titulo">Que \(k\) dá raízes iguais em \(x^2 - 4x + k = 0\)?</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:150px;margin:0;font-size:30px">Questões com <b>parâmetro</b> viram uma condição sobre \(\Delta\). Raízes iguais: \(\Delta = 0\).</p>
+    <div class="contas" style="position:absolute;left:0;top:240px;font-size:46px;row-gap:14px">
+      <div class="eq" data-passo="1"><span>\(b^2 - 4ac\)</span><span>\(=\)</span><span>\(0\)</span></div>
+      <div class="eq" data-passo="2"><span>\((-4)^2 - 4 \cdot 1 \cdot k\)</span><span>\(=\)</span><span>\(0\)</span></div>
+      <div class="eq" data-passo="3"><span>\(16 - 4k\)</span><span>\(=\)</span><span>\(0\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(k\)</span><span>\(=\)</span><span>\(4\)</span></div>
+    </div>
+    <div style="position:absolute;left:960px;right:0;top:240px">
+      <p class="e2-rot" data-passo="5">A raiz dupla:</p>
+      <div class="contas" style="font-size:46px;row-gap:14px">
+        <div class="eq" data-passo="5"><span>\(x\)</span><span>\(=\)</span><span>\(-\dfrac{b}{2a}\)</span></div>
+        <div class="eq" data-passo="6"><span>\(x\)</span><span>\(=\)</span><span>\(-\dfrac{-4}{2 \cdot 1}\)</span></div>
+        <div class="eq final" data-passo="7"><span>\(x\)</span><span>\(=\)</span><span>\(2\)</span></div>
+      </div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="8" style="position:absolute;right:0;top:700px">\(k = 4\); raiz dupla \(x = 2\)</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Raiz dupla" da apostila, um clique por linha. Coeficientes: a = 1, b = −4, c = k.</p>
+    <p>Confira: x² − 4x + 4 = (x − 2)², que só zera em 2. É o momento da animação anterior em que as raízes se juntam.</p>
+  </aside>
+</section>
+
+<!-- 4. Delta negativo -->
+<section class="slide" data-nome="Delta negativo não é raiz negativa">
+  <div class="conteudo">
+    <p class="olho">\(\Delta &lt; 0\)</p>
+    <h2 class="titulo">Nenhuma raiz real</h2>
+    <p style="position:absolute;left:0;top:150px;margin:0;font-size:46px;color:var(--carvao)">\(x^2 + 2x + 5 = 0\)</p>
+    <div class="contas" style="position:absolute;left:0;top:250px;font-size:46px;row-gap:14px">
+      <div class="eq" data-passo="1"><span>\(\Delta\)</span><span>\(=\)</span><span>\(2^2 - 4 \cdot 1 \cdot 5\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\Delta\)</span><span>\(=\)</span><span>\(4 - 20\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(\Delta\)</span><span>\(=\)</span><span>\(-16\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="4" style="position:absolute;left:0;top:530px">Em \(\mathbb{R}\): \(S = \varnothing\)</span>
+    <div class="caixa caixa-atencao" data-passo="5" style="position:absolute;left:820px;right:0;top:150px;padding:20px 30px">
+      <span class="rotulo">Atenção</span>
+      <div class="texto" style="font-size:31px">\(\Delta &lt; 0\) quer dizer <b>"nenhuma raiz real"</b>, e não "raízes negativas".</div>
+    </div>
+    <div class="caixa" data-passo="6" style="position:absolute;left:820px;right:0;top:400px;padding:18px 30px">
+      <div style="font-size:42px">\(x^2 + 5x + 6 = 0\)</div>
+      <div class="texto" style="font-size:30px;margin-top:6px">\(\Delta = 25 - 24 = 1 &gt; 0\) e as raízes são <b>\(-2\) e \(-3\)</b>: negativas.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 a 4: o caso Δ < 0 da apostila. Clique 5: a atenção "Delta negativo não é raiz negativa".</p>
+    <p>Clique 6: o contraexemplo da apostila; duas raízes negativas com Δ positivo. A Questão 1 cobra a leitura do Δ.</p>
+  </aside>
+</section>
+
+<!-- 5. De onde vêm S e P -->
+<section class="slide" data-nome="De onde vêm a soma e o produto">
+  <div class="conteudo">
+    <p class="olho">Soma e produto das raízes</p>
+    <h2 class="titulo">As raízes de \(\Delta\) se cancelam</h2>
+    <div style="position:absolute;left:0;right:0;top:160px;display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:start">
+      <div>
+        <p class="e2-rot">Somando:</p>
+        <div class="contas" style="font-size:38px;row-gap:20px">
+          <div class="eq" data-passo="1"><span>\(x_1 + x_2\)</span><span>\(=\)</span><span>\(\dfrac{-b + \sqrt{\Delta}}{2a} + \dfrac{-b - \sqrt{\Delta}}{2a}\)</span></div>
+          <div class="eq" data-passo="2"><span>\(x_1 + x_2\)</span><span>\(=\)</span><span>\(\dfrac{-2b}{2a}\)</span></div>
+          <div class="eq final" data-passo="3"><span>\(x_1 + x_2\)</span><span>\(=\)</span><span>\(-\dfrac{b}{a}\)</span></div>
+        </div>
+      </div>
+      <div>
+        <p class="e2-rot">Multiplicando: \((m + n)(m - n) = m^2 - n^2\)</p>
+        <div class="contas" style="font-size:38px;row-gap:20px">
+          <div class="eq" data-passo="4"><span>\(x_1 \cdot x_2\)</span><span>\(=\)</span><span>\(\dfrac{(-b + \sqrt{\Delta})(-b - \sqrt{\Delta})}{4a^2}\)</span></div>
+          <div class="eq" data-passo="5"><span>\(x_1 \cdot x_2\)</span><span>\(=\)</span><span>\(\dfrac{b^2 - \Delta}{4a^2}\)</span></div>
+          <div class="eq" data-passo="6"><span>\(x_1 \cdot x_2\)</span><span>\(=\)</span><span>\(\dfrac{b^2 - b^2 + 4ac}{4a^2}\)</span></div>
+          <div class="eq final" data-passo="7"><span>\(x_1 \cdot x_2\)</span><span>\(=\)</span><span>\(\dfrac{c}{a}\)</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As duas deduções da apostila. Na soma, as frações têm o mesmo denominador e os √Δ se cancelam. No produto, o numerador é soma vezes diferença; depois troca-se Δ por b² − 4ac.</p>
+    <p>Se a turma for mais lenta, mostre só os resultados (cliques 3 e 7).</p>
+  </aside>
+</section>
+
+<!-- 6. Fórmula -->
+<section class="slide" data-nome="Soma e produto">
+  <div class="conteudo">
+    <p class="olho">Fórmula</p>
+    <h2 class="titulo">Soma e produto</h2>
+    <div style="position:absolute;left:0;right:0;top:160px;display:grid;grid-template-columns:1fr 1fr;gap:40px">
+      <div class="caixa caixa-fundamental" style="text-align:center;padding:24px"><span class="rotulo">Soma</span><div style="font-size:76px">\(S = x_1 + x_2 = -\dfrac{b}{a}\)</div></div>
+      <div class="caixa caixa-fundamental" style="text-align:center;padding:24px"><span class="rotulo">Produto</span><div style="font-size:76px">\(P = x_1 \cdot x_2 = \dfrac{c}{a}\)</div></div>
+    </div>
+    <p class="texto" style="position:absolute;left:0;right:0;top:420px;margin:0;font-size:28px;text-align:center">Vale para as raízes reais, também com \(\Delta = 0\) (\(x_1 = x_2\)).</p>
+    <div class="caixa" data-passo="1" style="position:absolute;left:560px;right:0;top:520px;padding:20px 32px">
+      <span class="rotulo">Quando \(a = 1\): \(S = -b\) e \(P = c\)</span>
+      <div style="font-size:58px">\(x^2 - Sx + P = 0\)</div>
+      <div class="texto" style="font-size:30px">Procure dois números com a soma e o produto pedidos.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A fórmula da apostila. Clique 1: com a = 1, a equação é x² − Sx + P = 0 (dividindo ax² + bx + c = 0 por a), e muitas equações se resolvem de cabeça.</p>
+  </aside>
+</section>
+
+<!-- 7. Exemplo: raízes de cabeça -->
+<section class="slide" data-nome="Exemplo: raízes de cabeça">
+  <div class="conteudo">
+    <p class="olho">Exemplo · raízes de cabeça</p>
+    <h2 class="titulo">\(x^2 - 7x + 10 = 0\)</h2>
+    <div style="position:absolute;left:0;right:0;top:160px;display:grid;grid-template-columns:1fr 1fr;gap:50px;width:760px">
+      <div class="contas" style="font-size:44px;row-gap:14px">
+        <div class="eq" data-passo="1"><span>\(S\)</span><span>\(=\)</span><span>\(-\dfrac{-7}{1}\)</span></div>
+        <div class="eq final" data-passo="2"><span>\(S\)</span><span>\(=\)</span><span>\(7\)</span></div>
+      </div>
+      <div class="contas" style="font-size:44px;row-gap:14px">
+        <div class="eq" data-passo="1"><span>\(P\)</span><span>\(=\)</span><span>\(\dfrac{10}{1}\)</span></div>
+        <div class="eq final" data-passo="2"><span>\(P\)</span><span>\(=\)</span><span>\(10\)</span></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:900px;top:150px">
+      <p class="e2-rot" data-passo="3">Pares com produto 10:</p>
+      <table class="e2-pares">
+        <tr data-passo="3"><th>números</th><th>produto</th><th>soma</th></tr>
+        <tr data-passo="3"><td>1 e 10</td><td>10</td><td>11</td></tr>
+        <tr data-passo="4" class="ok"><td>2 e 5</td><td>10</td><td>7 ✓</td></tr>
+      </table>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="5" style="position:absolute;right:0;top:560px">Raízes: \(2\) e \(5\)</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Raízes de cabeça" da apostila: a = 1, b = −7, c = 10. Cliques 1 e 2: S = 7 e P = 10.</p>
+    <p>Cliques 3 e 4: dois números com produto 10 e soma 7. Clique 5: 2 e 5. Confira: 4 − 14 + 10 = 0.</p>
+  </aside>
+</section>
+
+<!-- 8. Caminho inverso -->
+<section class="slide" data-nome="Exemplo: montar a equação">
+  <div class="conteudo">
+    <p class="olho">O caminho inverso</p>
+    <h2 class="titulo">Uma equação com raízes 3 e −4</h2>
+    <div style="position:absolute;left:0;top:160px;display:grid;grid-template-columns:1fr 1fr;gap:50px;width:820px">
+      <div class="contas" style="font-size:46px;row-gap:14px">
+        <div class="eq" data-passo="1"><span>\(S\)</span><span>\(=\)</span><span>\(3 + (-4)\)</span></div>
+        <div class="eq final" data-passo="2"><span>\(S\)</span><span>\(=\)</span><span>\(-1\)</span></div>
+      </div>
+      <div class="contas" style="font-size:46px;row-gap:14px">
+        <div class="eq" data-passo="1"><span>\(P\)</span><span>\(=\)</span><span>\(3 \cdot (-4)\)</span></div>
+        <div class="eq final" data-passo="2"><span>\(P\)</span><span>\(=\)</span><span>\(-12\)</span></div>
+      </div>
+    </div>
+    <div class="contas" style="position:absolute;left:0;top:380px;font-size:46px;row-gap:14px">
+      <div class="eq" data-passo="3"><span>\(x^2 - (-1)x + (-12)\)</span><span>\(=\)</span><span>\(0\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(x^2 + x - 12\)</span><span>\(=\)</span><span>\(0\)</span></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="5" style="position:absolute;left:940px;right:0;top:160px;padding:20px 30px">
+      <span class="rotulo">O sinal da soma</span>
+      <div class="texto" style="font-size:31px">A soma é \(-\dfrac{b}{a}\), <b>com o sinal trocado</b>; o produto é \(\dfrac{c}{a}\), sem troca.</div>
+      <div class="texto" style="font-size:31px;margin-top:10px">Em \(x^2 - 7x + 10 = 0\), a soma é \(+7\), não \(-7\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O caminho inverso da apostila: das raízes para a equação, com x² − Sx + P = 0. Cuidado com os parênteses nos sinais (clique 3). Confira: 9 + 3 − 12 = 0.</p>
+    <p>Clique 5: a atenção "O sinal da soma", frase-armadilha desta parte, testada na Questão 2 (alternativa B).</p>
+  </aside>
+</section>
+
+<!-- 9. Do texto à equação -->
+<section class="slide" data-nome="Do texto à equação">
+  <div class="conteudo">
+    <p class="olho">Problemas com equações do 2º grau</p>
+    <h2 class="titulo">Do texto à equação</h2>
+    <ol class="e2-lista" style="position:absolute;left:0;right:0;top:160px">
+      <li data-passo="1"><b class="n">1</b><span>Chame de \(x\) o que a pergunta pede (ou o que facilita escrever o resto).</span></li>
+      <li data-passo="2"><b class="n">2</b><span>Escreva as outras grandezas <b>em função de \(x\)</b>.</span></li>
+      <li data-passo="3"><b class="n">3</b><span>Traduza a frase principal do enunciado numa <b>equação</b>.</span></li>
+      <li data-passo="4"><b class="n">4</b><span>Resolva e <b>descarte</b> as raízes sem sentido (medida negativa, pessoas "fracionadas").</span></li>
+      <li data-passo="5"><b class="n">5</b><span>Responda o que foi perguntado e <b>confira</b> no enunciado.</span></li>
+    </ol>
+  </div>
+  <aside class="notas">
+    <p>O passo "Do texto à equação" da apostila, um item por clique. O item 4 é o que a banca mais explora: a raiz que devia ser descartada costuma estar entre as alternativas.</p>
+  </aside>
+</section>
+
+<!-- 10. O terreno -->
+<section class="slide" data-nome="O terreno retangular">
+  <div class="conteudo">
+    <p class="olho">Exemplo · o terreno</p>
+    <h2 class="titulo">Área de 40 m², comprimento 3 m maior</h2>
+    <div data-anima="alg1-terreno" data-anima-passo="1" data-w="800" data-h="470" role="img" aria-label="Retângulo de largura x e comprimento x + 3 que cresce: x = 1, 2, 3, 4, 5; com x = 5 a área é 40 metros quadrados" style="position:absolute;left:0;top:130px;width:800px;height:470px"></div>
+    <div class="contas" style="position:absolute;left:960px;top:170px;font-size:44px;row-gap:14px">
+      <div class="eq" data-passo="2"><span>\(\text{largura} \cdot \text{comp.}\)</span><span>\(=\)</span><span>\(\text{área}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(x(x + 3)\)</span><span>\(=\)</span><span>\(40\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(x^2 + 3x - 40\)</span><span>\(=\)</span><span>\(0\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O gancho do bloco de problemas da apostila e o exemplo "O terreno". Clique 1 (animação): o terreno cresce com largura 1, 2, 3, 4, 5; a área bate com 40 m² em x = 5. Testar funciona aqui, mas a equação resolve qualquer caso.</p>
+    <p>Cliques 2 a 4: largura x e comprimento x + 3. O produto faz aparecer o x². A conta vem na próxima tela.</p>
+  </aside>
+</section>
+
+<!-- 11. O terreno: a conta -->
+<section class="slide" data-nome="O terreno: a conta">
+  <div class="conteudo">
+    <p class="olho">Exemplo · \(a = 1,\ b = 3,\ c = -40\)</p>
+    <h2 class="titulo">\(x^2 + 3x - 40 = 0\)</h2>
+    <div class="contas" style="position:absolute;left:0;top:160px;font-size:46px;row-gap:14px">
+      <div class="eq" data-passo="1"><span>\(\Delta\)</span><span>\(=\)</span><span>\(3^2 - 4 \cdot 1 \cdot (-40)\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\Delta\)</span><span>\(=\)</span><span>\(9 + 160\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(\Delta\)</span><span>\(=\)</span><span>\(169\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:840px;top:160px;font-size:46px;row-gap:14px">
+      <div class="eq" data-passo="4"><span>\(x\)</span><span>\(=\)</span><span>\(\dfrac{-3 \pm \sqrt{169}}{2}\)</span></div>
+      <div class="eq" data-passo="5"><span>\(x\)</span><span>\(=\)</span><span>\(\dfrac{-3 \pm 13}{2}\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(x = 5\)</span><span>\(\text{ou}\)</span><span>\(x = -8\ \ \)<span class="e2-erro" style="font-size:30px">✗</span></span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="7" style="position:absolute;left:840px;right:0;top:520px;padding:20px 30px">
+      <div class="texto" style="font-size:32px">Largura não é negativa: \(x = 5\). O terreno mede <b>5 m por 8 m</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A conta do exemplo "O terreno" da apostila, um clique por linha. √169 = 13.</p>
+    <p>Clique 7: o −8 é descartado (passo 4 do roteiro). Confira: 5 · 8 = 40.</p>
+  </aside>
+</section>
+
+<!-- 12. A bola: as duas servem -->
+<section class="slide" data-nome="A bola: as duas raízes servem">
+  <div class="conteudo">
+    <p class="olho">Nem sempre se descarta</p>
+    <h2 class="titulo">A bola passa duas vezes por 15 m</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:140px;margin:0;font-size:30px">Altura, em metros, \(t\) segundos depois do chute: \(h(t) = 20t - 5t^2\).</p>
+    <div class="contas" style="position:absolute;left:0;top:240px;font-size:44px;row-gap:14px">
+      <div class="eq" data-passo="1"><span>\(20t - 5t^2\)</span><span>\(=\)</span><span>\(15\)</span></div>
+      <div class="eq" data-passo="2"><span>\(-5t^2 + 20t - 15\)</span><span>\(=\)</span><span>\(0\)</span></div>
+      <div class="eq" data-passo="3"><span>\(t^2 - 4t + 3\)</span><span>\(=\)</span><span>\(0\)</span></div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:0;width:800px;top:480px;padding:16px 26px">
+      <div class="texto" style="font-size:30px">Soma 4 e produto 3: \(t = 1\ \text{s}\) e \(t = 3\ \text{s}\). <b>As duas servem</b>: subida e descida.</div>
+    </div>
+    <div data-anima="alg1-bola" data-anima-passo="4" role="img" aria-label="Gráfico da altura h em função do tempo t: a bola percorre a parábola e marca as passagens por 15 m em t = 1 s e t = 3 s" style="position:absolute;left:920px;right:0;top:150px;height:520px"></div>
+  </div>
+  <aside class="notas">
+    <p>O exemplo da bola da apostila. Clique 3: a equação foi dividida por −5, o que não muda as raízes. Clique 4: por soma e produto, 1 e 3.</p>
+    <p>A animação (clique 4) mostra a bola no gráfico altura × tempo: ela passa pela linha de 15 m na subida (t = 1 s) e de novo na descida (t = 3 s). Descarte uma raiz só quando o contexto proibir.</p>
+  </aside>
+</section>
+
+<!-- 13. Como a prova cobra -->
+<section class="slide" data-nome="Como a prova cobra">
+  <div class="conteudo">
+    <p class="olho">Na prova</p>
+    <h2 class="titulo">Como a prova cobra</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:160px;padding:22px 34px">
+      <div class="texto" style="font-size:34px">A equação do 2º grau quase nunca vem pronta: aparece num problema de <b>área</b>, de <b>lucro</b> ou de <b>movimento</b>.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="1" style="position:absolute;left:560px;right:0;top:400px;padding:22px 34px">
+      <div class="texto" style="font-size:34px">A banca põe a raiz que deveria ser descartada entre as alternativas. <b>Releia o enunciado</b> antes de escolher.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A dica "Como a prova cobra" da apostila. Nas Questões 2 e 3 a seguir, os distratores são justamente a raiz negativa, o sinal da soma e a conversão de unidade.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · quais têm duas raízes diferentes">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Numa revisão para o PISM, um professor escreveu no quadro quatro equações do 2º grau:</p>
+      <p class="enunciado" style="line-height:1.45">I. \(x^2 - 4x + 4 = 0\)<br>II. \(2x^2 + 3x - 5 = 0\)<br>III. \(x^2 + 2x + 5 = 0\)<br>IV. \(-x^2 + 6x - 8 = 0\)</p>
+      <p class="enunciado">Têm duas raízes reais <b>diferentes</b> apenas as equações</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>I e III.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>I, II e IV.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>IV.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>I, II, III e IV.</span></li>
+        <li data-em="2:certo"><b>E</b><span>II e IV.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> duas raízes diferentes pedem \(\Delta &gt; 0\).</p>
+    <ol class="passos">
+      <li>I: \(16 - 16 = 0\) (raiz dupla)</li>
+      <li>II: \(9 - 4 \cdot 2 \cdot (-5) = 49\)</li>
+      <li>III: \(4 - 20 = -16\) (nenhuma)</li>
+      <li>IV: \(36 - 4 \cdot (-1) \cdot (-8) = 4\)</li>
+      <li>\(\Delta &gt; 0\): só II e IV</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> II e IV. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> \(\Delta = 0\) dá raízes iguais, não diferentes.</p>
+    <ul class="erros">
+      <li><b>A</b> Inverte o critério: pega as de \(\Delta \leq 0\).</li>
+      <li><b>B</b> Conta a I, que tem \(\Delta = 0\).</li>
+      <li><b>C</b> Erra o sinal de \(c\) na II: \(9 - 40\).</li>
+      <li><b>D</b> Ignora os sinais e soma sempre o \(4ac\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito E. Não é preciso achar as raízes: o sinal de Δ decide.</p>
+    <p>Modelo PISM I, lote pism1-matematica-equacoes-do-2o-grau, m007, MAT-3509. No lote, as equações estão numa tabela; aqui, em lista.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · equação pelas raízes">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Um aplicativo de exercícios cria equações do tipo \(x^2 + bx + c = 0\) a partir de duas raízes escolhidas pelo professor. Para uma tarefa, o professor escolheu as raízes \(7\) e \(-2\). Na equação criada pelo aplicativo, o valor de \(b + c\) é</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:certo"><b>A</b><span>\(-19\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(-9\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(9\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(19\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(-23\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(a = 1\); raízes \(7\) e \(-2\).</p>
+    <ol class="passos">
+      <li>\(S = 7 + (-2) = 5\)</li>
+      <li>\(P = 7 \cdot (-2) = -14\)</li>
+      <li>\(x^2 - 5x - 14 = 0\)</li>
+      <li>\(b = -5\) e \(c = -14\)</li>
+      <li>\(b + c = -19\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(-19\). <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> \(b = -S\): a soma entra com o sinal trocado.</p>
+    <ul class="erros">
+      <li><b>B</b> Usa \(b = 5\), sem trocar o sinal da soma.</li>
+      <li><b>C</b> Erra o sinal do produto: \(c = 14\).</li>
+      <li><b>D</b> Erra os dois sinais: \(b = 5\) e \(c = 14\).</li>
+      <li><b>E</b> Soma \(7 + 2 = 9\) e faz \(-9 - 14\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A. Testa a frase-armadilha "o sinal da soma": a alternativa B é esse erro. Confira com x = 7: 49 − 35 − 14 = 0.</p>
+    <p>Modelo PISM I, lote pism1-matematica-equacoes-do-2o-grau, m004, MAT-3506.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · distância de parada">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:25px">Num modelo simplificado para pista seca, a distância total de parada de um carro, em metros, é dada por \(d = v + \dfrac{v^2}{20}\), em que \(v\) é a velocidade do carro em m/s. A parcela \(v\) é o que o carro percorre durante 1 segundo de reação do motorista, e a parcela \(\dfrac{v^2}{20}\) é a distância de frenagem.</p>
+      <p class="enunciado" style="font-size:25px">Segundo esse modelo, para que um carro que trafega pela BR-040 pare em exatamente 40 m, a sua velocidade deve ser de (use: \(1\ \text{m/s} = 3{,}6\ \text{km/h}\))</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>\(20\ \text{km/h}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(144\ \text{km/h}\)</span></li>
+        <li data-em="2:certo"><b>C</b><span>\(72\ \text{km/h}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(216\ \text{km/h}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(40\ \text{km/h}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(d = 40\ \text{m}\); \(v\) em m/s.</p>
+    <ol class="passos">
+      <li>\(v + \dfrac{v^2}{20} = 40\) (vezes 20)</li>
+      <li>\(v^2 + 20v - 800 = 0\)</li>
+      <li>\(\Delta = 400 + 3200 = 3600\)</li>
+      <li>\(v = \dfrac{-20 \pm 60}{2}\)</li>
+      <li>\(v = 20\) ou \(v = -40\): só 20</li>
+      <li>\(20 \cdot 3{,}6 = 72\ \text{km/h}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(72\ \text{km/h}\). <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Descarte a raiz negativa e converta m/s para km/h.</p>
+    <ul class="erros">
+      <li><b>A</b> Acha 20 m/s e esquece de converter.</li>
+      <li><b>B</b> Erra o sinal de \(-b\): 40 m/s.</li>
+      <li><b>D</b> Usa só \(\sqrt{\Delta} = 60\) m/s.</li>
+      <li><b>E</b> Só a reação (\(v = 40\)), ainda em m/s.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C. Confira: 20 + 400/20 = 40 m. É a dica da prova na prática: a raiz negativa e a unidade errada estão nas alternativas.</p>
+    <p>Modelo PISM I, lote pism1-matematica-equacoes-do-2o-grau, m005, MAT-3507.</p>
+  </aside>
+</section>
+
+<!-- 17. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:140px;row-gap:14px">
+      <div><b>Forma geral:</b> \(ax^2 + bx + c = 0\), com \(a \neq 0\). Incompletas: isole \(x^2\) ou ponha \(x\) em evidência.</div>
+      <div><b>Bhaskara:</b> \(\Delta = b^2 - 4ac\) e \(x = \dfrac{-b \pm \sqrt{\Delta}}{2a}\).</div>
+      <div>\(\Delta &gt; 0\): duas raízes; \(\Delta = 0\): raiz dupla \(-\dfrac{b}{2a}\); \(\Delta &lt; 0\): nenhuma real.</div>
+      <div><b>Soma</b> \(-\dfrac{b}{a}\) e <b>produto</b> \(\dfrac{c}{a}\); com \(a = 1\), \(x^2 - Sx + P = 0\).</div>
+      <div><b>Problemas:</b> descarte só as raízes que o contexto não aceita.</div>
+      <div><b>Atenção:</b> \(\Delta &lt; 0\) não é raiz negativa; a soma troca o sinal.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O essencial da apostila de Equações do 2º grau, com as armadilhas desta parte. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 18. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">A seguir · Inequações · Parte 1 de 2</p>
+    <h1>Inequações do 1º grau</h1>
+    <p class="sub">"Até", "no máximo", "pelo menos"</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M70 380 H580" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+    <path d="M570 366 L596 380 L570 394 Z" fill="#fff"/>
+    <path d="M90 380 H400" stroke="#FFD10C" stroke-width="18" stroke-linecap="round"/>
+    <circle cx="400" cy="380" r="22" fill="#FFD10C" stroke="#fff" stroke-width="6"/>
+    <text x="320" y="270" text-anchor="middle" font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="150" fill="#fff">≤</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próximo subcapítulo do cronograma: Inequações (Parte 1, inequações do 1º grau). O emblema é a solução "até 18" pintada na reta, com bolinha cheia.</p></aside>
+</section>
