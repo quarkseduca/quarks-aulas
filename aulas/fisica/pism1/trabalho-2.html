@@ -1,0 +1,581 @@
+<!--aula
+{"disciplina": "fisica", "curso": "PISM I", "assunto": "Trabalho e potência", "parte": "Parte 2 de 3", "titulo": "Trabalho do peso e da mola", "scripts": ["animacoes-energia.js"]}
+-->
+<!-- Fonte: apostila PISM I, Física, cap. 4, teoria de 08/11/2026 (4.1 Trabalho e potência > Trabalho da força peso, com a rampa de 10 m a 30°, os caminhos 1, 2 e 3 e o exemplo Sobe e desce; Trabalho da força elástica, com a mola de 200 N/m, a atenção O trabalho não é proporcional a x e as forças conservativas e dissipativas) e questões Modelo PISM I do lote pism1-fisica-trabalho-e-potencia: m012 (FIS-0873), m015 (FIS-0876), m019 (FIS-0880). Animações em CSS: os dois blocos que descem pela rampa e pela lateral, a mola que estica com o triângulo do gráfico crescendo e a bola que sobe e cai na laje. O JS do capítulo (animacoes-energia.js) fica listado por uniformidade, sem animação de JS nesta parte. -->
+<style>
+.en-cartoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.en-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 24px 22px; font-size: 28px; line-height: 1.32; }
+.en-cartoes h3 { margin: 0 0 4px; font: 800 34px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.en-cartoes > div > svg { display: block; width: 100%; height: auto; margin: 4px 0 8px; }
+.painel-questao .figura { display: block; margin: 2px auto 0; flex-shrink: 0; }
+/* questão de enunciado longo: coluna do enunciado mais larga */
+.questao .conteudo.larga .painel-questao { left: 900px; }
+.questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+.questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+.resumo.compacto > div { font-size: 28px; padding: 16px 24px; }
+.rot-fig { font-family: Figtree, "Segoe UI", sans-serif; font-weight: 700; font-size: 26px; fill: #5E5A70; }
+.rot-forte { font-family: Figtree, "Segoe UI", sans-serif; font-weight: 800; font-size: 28px; fill: #3F2FA0; }
+/* rampa x queda: o bloco da rampa leva mais tempo, o da lateral cai depressa; os dois chegam com o mesmo trabalho do peso */
+@keyframes enRampa { 0%, 12% { transform: translate(0, 0); } 70%, 100% { transform: translate(520px, 300px); } }
+@keyframes enQueda { 0%, 12% { transform: translate(0, 0); } 40%, 100% { transform: translate(0, 300px); } }
+.en-bloco-rampa, .en-bloco-queda { transform-box: view-box; }
+.slide.ativo .mostra .en-bloco-rampa { animation: enRampa 6s cubic-bezier(.45, 0, .8, .6) infinite; }
+.slide.ativo .mostra .en-bloco-queda { animation: enQueda 6s cubic-bezier(.45, 0, .8, .6) infinite; }
+/* mola que estica e o triângulo do gráfico F × x que cresce junto */
+@keyframes enEstica { 0%, 10% { transform: scaleX(1); } 60%, 100% { transform: scaleX(1.6); } }
+@keyframes enBlocoMola { 0%, 10% { transform: translateX(0); } 60%, 100% { transform: translateX(102px); } }
+@keyframes enTriangulo { 0%, 10% { transform: scale(.02); } 60%, 100% { transform: scale(1); } }
+.en-mola { transform-box: view-box; transform-origin: 60px 0; }
+.en-bloco-mola { transform-box: view-box; }
+.en-tri { transform-box: view-box; transform-origin: 470px 340px; transform: scale(1); }
+.slide.ativo .en-mola { animation: enEstica 5s ease-in-out infinite alternate; }
+.slide.ativo .en-bloco-mola { animation: enBlocoMola 5s ease-in-out infinite alternate; }
+.slide.ativo .en-tri { animation: enTriangulo 5s ease-in-out infinite alternate; }
+/* a bola que sobe até 5 m e cai na laje de 2 m */
+@keyframes enBola { 0% { offset-distance: 0%; } 85%, 100% { offset-distance: 100%; } }
+.en-bola { offset-path: path("M80 360 Q330 -130 580 240"); offset-rotate: 0deg; }
+.slide.ativo .en-bola { animation: enBola 5s ease-in-out infinite; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Física · PISM I</span>
+    <p class="aula">Trabalho e potência · Parte 2 de 3</p>
+    <h1>Trabalho do peso e da mola</h1>
+    <p class="sub">Só a altura e a deformação importam</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M100 520 L540 520 L100 220 Z" fill="#fff" fill-opacity=".15" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="110" y="150" width="70" height="70" rx="12" fill="#FFD10C"/>
+    <path d="M145 230 L145 500" stroke="#FFD10C" stroke-width="6" stroke-dasharray="14 12"/>
+    <path d="M200 230 Q350 300 520 500" stroke="#fff" stroke-width="6" stroke-dasharray="14 12" fill="none"/>
+    <text x="90" y="380" text-anchor="end" fill="#fff" font-size="44" font-weight="800" font-family="Figtree,'Segoe UI',sans-serif">h</text>
+    <circle cx="540" cy="520" r="15" fill="var(--d)" stroke="#fff" stroke-width="4"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Dois trabalhos que caem muito: o do peso (só o desnível importa) e o da força elástica (área do triângulo, com x ao quadrado).</p>
+  </aside>
+</section>
+
+<!-- 2. Gancho -->
+<section class="slide" data-nome="Rampa ou queda?">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Caminho longo, mais trabalho?</h2>
+    <svg viewBox="0 0 900 460" width="900" height="460" style="position:absolute;left:0;top:130px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true">
+      <path d="M120 420 L760 420 L120 100 Z" fill="#EFEBFF" stroke="#8C7BEA" stroke-width="5" stroke-linejoin="round"/>
+      <line x1="20" y1="420" x2="880" y2="420" stroke="#292B2C" stroke-width="5"/>
+      <rect x="120" y="40" width="60" height="60" rx="10" fill="var(--d)"/>
+      <rect x="40" y="40" width="60" height="60" rx="10" fill="#6551D1"/>
+      <path d="M70 110 L70 400" stroke="#6551D1" stroke-width="4" stroke-dasharray="10 9"/><path d="M58 396 L70 418 L82 396 Z" fill="#6551D1"/>
+      <path d="M200 120 L740 390" stroke="var(--d)" stroke-width="4" stroke-dasharray="10 9"/>
+      <text x="470" y="210" class="rot-forte" style="fill:#0B6B6D">pela rampa</text>
+      <text x="28" y="270" class="rot-forte" style="fill:#3F2FA0" transform="rotate(-90 28 270)" text-anchor="middle">pela lateral</text>
+    </svg>
+    <div style="position:absolute;left:980px;right:0;top:160px;display:flex;flex-direction:column;gap:26px">
+      <p class="texto" style="margin:0;font-size:34px">Um bloco <b>escorrega pela rampa</b>; outro, do mesmo ponto, <b>cai pela lateral</b>. O caminho do primeiro é bem mais longo.</p>
+      <span class="pilula pilula-pausa" data-passo="1" style="align-self:flex-start">O peso faz mais trabalho nele?</span>
+      <span class="pilula pilula-resposta" data-passo="2" style="align-self:flex-start">Não: o mesmo trabalho</span>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: deixe a turma votar. Clique 2: o mesmo trabalho. Os próximos slides mostram por quê.</p>
+  </aside>
+</section>
+
+<!-- 3. Queda vertical -->
+<section class="slide" data-nome="Peso na vertical">
+  <div class="conteudo">
+    <p class="olho">Trabalho da força peso</p>
+    <h2 class="titulo">Desce, sobe ou anda na horizontal</h2>
+    <div class="en-cartoes" style="position:absolute;left:0;right:0;top:150px">
+      <div data-passo="1">
+        <h3>Desce \(h\)</h3>
+        <svg viewBox="0 0 500 200" aria-hidden="true"><rect x="200" y="10" width="60" height="50" rx="8" fill="var(--d)"/><path d="M230 70 L230 170" stroke="#5E5A70" stroke-width="7"/><path d="M216 166 L230 192 L244 166 Z" fill="#5E5A70"/><text x="252" y="130" class="rot-fig">P</text><path d="M330 20 L330 180" stroke="#0B6B6D" stroke-width="4" stroke-dasharray="8 7"/><path d="M318 176 L330 196 L342 176 Z" fill="#0B6B6D"/><text x="346" y="110" class="rot-forte" style="fill:#0B6B6D">h</text></svg>
+        Peso a favor: \(\tau_P = +P\,h\)
+      </div>
+      <div data-passo="2">
+        <h3>Sobe \(h\)</h3>
+        <svg viewBox="0 0 500 200" aria-hidden="true"><rect x="200" y="70" width="60" height="50" rx="8" fill="var(--d)"/><path d="M230 130 L230 170" stroke="#5E5A70" stroke-width="7"/><path d="M216 166 L230 192 L244 166 Z" fill="#5E5A70"/><text x="252" y="170" class="rot-fig">P</text><path d="M330 180 L330 20" stroke="#0B6B6D" stroke-width="4" stroke-dasharray="8 7"/><path d="M318 24 L330 4 L342 24 Z" fill="#0B6B6D"/><text x="346" y="110" class="rot-forte" style="fill:#0B6B6D">h</text></svg>
+        Peso contra: \(\tau_P = -P\,h\)
+      </div>
+      <div data-passo="3">
+        <h3>Horizontal</h3>
+        <svg viewBox="0 0 500 200" aria-hidden="true"><rect x="120" y="60" width="60" height="50" rx="8" fill="var(--d)"/><path d="M150 120 L150 180" stroke="#5E5A70" stroke-width="7"/><path d="M136 176 L150 200 L164 176 Z" fill="#5E5A70"/><path d="M200 85 L400 85" stroke="#0B6B6D" stroke-width="4" stroke-dasharray="8 7"/><path d="M396 73 L418 85 L396 97 Z" fill="#0B6B6D"/></svg>
+        Peso perpendicular: \(\tau_P = 0\)
+      </div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:600px;right:0;top:620px;padding:18px 30px">
+      <div class="texto" style="font-size:31px">O peso é constante e vertical; na queda, o deslocamento é o desnível \(h\). É a segunda leitura de \(F\,d\cos\theta\): <b>projete o deslocamento na direção do peso</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Um caso por clique. Descendo, peso e deslocamento no mesmo sentido: +Ph. Subindo, opostos: −Ph. Na horizontal, perpendicular: zero.</p>
+  </aside>
+</section>
+
+<!-- 4. Na rampa -->
+<section class="slide" data-nome="O peso na rampa">
+  <div class="conteudo">
+    <p class="olho">Trabalho da força peso</p>
+    <h2 class="titulo">Na rampa, sobra só a altura</h2>
+    <svg viewBox="0 0 820 440" width="820" height="440" style="position:absolute;left:0;top:140px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true">
+      <path d="M60 400 L760 400 L60 60 Z" fill="#EFEBFF" stroke="#8C7BEA" stroke-width="5" stroke-linejoin="round"/>
+      <g transform="translate(230 143) rotate(25.9)"><rect x="-40" y="-60" width="80" height="60" rx="10" fill="var(--d)"/></g>
+      <path d="M222 170 L222 290" stroke="#5E5A70" stroke-width="7"/><path d="M208 286 L222 312 L236 286 Z" fill="#5E5A70"/><text x="236" y="300" class="rot-fig">P</text>
+      <g data-passo="1"><path d="M222 170 L330 222" stroke="#0F8B8D" stroke-width="7"/><path d="M322 208 L350 232 L314 232 Z" fill="#0F8B8D"/><text x="290" y="270" class="rot-forte" style="fill:#0B6B6D">Pₓ = P sen θ</text></g>
+      <path d="M680 400 A80 80 0 0 0 690 366" fill="none" stroke="#5E5A70" stroke-width="3"/><text x="640" y="384" class="rot-fig">θ</text>
+      <g data-passo="2"><text x="430" y="210" class="rot-forte" style="fill:#3F2FA0" transform="rotate(25.9 430 210)">d</text></g>
+      <g data-passo="3"><path d="M30 60 L30 400" stroke="#C99700" stroke-width="4" stroke-dasharray="10 8"/><text x="16" y="240" text-anchor="end" class="rot-forte" style="fill:#8A6A00">h</text></g>
+    </svg>
+    <div style="position:absolute;left:900px;right:0;top:150px">
+      <div class="contas" style="font-size:44px;row-gap:14px">
+        <div class="eq" data-passo="1"><span>\(\tau_P\)</span><span>\(=\)</span><span>\(P_x \cdot d\)</span></div>
+        <div class="eq" data-passo="2"><span>\(\tau_P\)</span><span>\(=\)</span><span>\(P\operatorname{sen}\theta \cdot d\)</span></div>
+        <div class="eq" data-passo="3"><span>\(\tau_P\)</span><span>\(=\)</span><span>\(P \cdot (d\operatorname{sen}\theta)\)</span></div>
+        <div class="eq" data-passo="4"><span>\(\tau_P\)</span><span>\(=\)</span><span>\(P\,h\)</span></div>
+        <div class="eq final" data-passo="5"><span>\(\tau_P\)</span><span>\(=\)</span><span>\(m\,g\,h\)</span></div>
+      </div>
+      <p class="texto" data-passo="5" style="margin:24px 0 0;font-size:31px">Sem \(\theta\) e sem \(d\): <b>só a altura</b>.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Quem trabalha na rampa é a componente do peso ao longo do plano, Pₓ = P sen θ (Plano inclinado). Ela age em todo o comprimento d.</p>
+    <p>Clique 3: d sen θ é a altura da rampa. Cliques 4 e 5: τ = P h = m g h. A inclinação e o comprimento somem da conta.</p>
+  </aside>
+</section>
+
+<!-- 5. Comparando os caminhos (animação) -->
+<section class="slide" data-nome="Rampa x queda">
+  <div class="conteudo">
+    <p class="olho">Comparando os caminhos</p>
+    <h2 class="titulo">Rampa de 10 m a 30°, bloco de 4 kg</h2>
+    <svg viewBox="0 0 820 440" width="820" height="440" style="position:absolute;left:0;top:140px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true">
+      <path d="M150 400 L700 400 L150 90 Z" fill="#EFEBFF" stroke="#8C7BEA" stroke-width="5" stroke-linejoin="round"/>
+      <line x1="20" y1="400" x2="800" y2="400" stroke="#292B2C" stroke-width="5"/>
+      <g data-passo="1"><g class="en-bloco-rampa"><rect x="150" y="40" width="54" height="50" rx="9" fill="var(--d)"/></g>
+      <g class="en-bloco-queda"><rect x="80" y="40" width="54" height="50" rx="9" fill="#6551D1"/></g></g>
+      <text x="460" y="220" class="rot-forte" style="fill:#0B6B6D" transform="rotate(29.4 460 220)">d = 10 m</text>
+      <path d="M40 90 L40 400" stroke="#C99700" stroke-width="4" stroke-dasharray="10 8"/><text x="26" y="250" text-anchor="end" class="rot-forte" style="fill:#8A6A00">5 m</text>
+      <path d="M640 400 A60 60 0 0 0 648 372" fill="none" stroke="#5E5A70" stroke-width="3"/><text x="598" y="388" class="rot-fig">30°</text>
+    </svg>
+    <div style="position:absolute;left:900px;right:0;top:150px">
+      <p class="texto" style="margin:0 0 14px;font-size:30px">\(P = 40\ \text{N}\), \(P_x = 20\ \text{N}\), altura \(5\ \text{m}\).</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px">
+        <div class="contas" style="font-size:38px;grid-template-columns:auto auto 1fr">
+          <div class="eq" data-passo="2"><span>\(\tau_{\text{rampa}}\)</span><span>\(=\)</span><span>\(P_x \cdot d\)</span></div>
+          <div class="eq" data-passo="3"><span>\(\tau_{\text{rampa}}\)</span><span>\(=\)</span><span>\(20 \cdot 10\)</span></div>
+          <div class="eq final" data-passo="4"><span>\(\tau_{\text{rampa}}\)</span><span>\(=\)</span><span>\(200\ \text{J}\)</span></div>
+        </div>
+        <div class="contas" style="font-size:38px;grid-template-columns:auto auto 1fr">
+          <div class="eq" data-passo="5"><span>\(\tau_{\text{queda}}\)</span><span>\(=\)</span><span>\(P \cdot h\)</span></div>
+          <div class="eq" data-passo="6"><span>\(\tau_{\text{queda}}\)</span><span>\(=\)</span><span>\(40 \cdot 5\)</span></div>
+          <div class="eq final" data-passo="7"><span>\(\tau_{\text{queda}}\)</span><span>\(=\)</span><span>\(200\ \text{J}\)</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="8" style="position:absolute;left:600px;right:0;top:620px;padding:18px 30px">
+      <div class="texto" style="font-size:31px">Força menor por um caminho maior, ou força maior por um caminho menor: <b>o mesmo trabalho</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p><b>Clique 1:</b> os dois blocos descem: o roxo cai pela lateral (rápido), o verde-azulado escorrega pela rampa (mais devagar). Chegam ao mesmo chão.</p>
+    <p>Na rampa: Pₓ = 40 · sen 30° = 20 N, ao longo de 10 m. Na queda: 40 N ao longo de 5 m. Os dois dão 200 J.</p>
+  </aside>
+</section>
+
+<!-- 6. Qualquer caminho -->
+<section class="slide" data-nome="Qualquer caminho">
+  <div class="conteudo">
+    <p class="olho">Trabalho da força peso</p>
+    <h2 class="titulo">O caminho não importa</h2>
+    <svg viewBox="0 0 820 420" width="820" height="420" style="position:absolute;left:0;top:140px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true">
+      <circle cx="90" cy="60" r="14" fill="#292B2C"/><text x="60" y="50" class="rot-forte" style="fill:#292B2C">A</text>
+      <circle cx="700" cy="380" r="14" fill="#292B2C"/><text x="724" y="390" class="rot-forte" style="fill:#292B2C">B</text>
+      <path d="M90 60 L700 380" stroke="#6551D1" stroke-width="5" fill="none"/>
+      <path d="M90 60 L90 140 L250 140 L250 220 L410 220 L410 300 L570 300 L570 380 L700 380" stroke="var(--d)" stroke-width="6" fill="none" stroke-linejoin="round" data-passo="1"/>
+      <path d="M90 60 Q160 380 400 250 T700 380" stroke="#C99700" stroke-width="5" fill="none" stroke-dasharray="12 9" data-passo="2"/>
+      <text x="420" y="160" class="rot-forte">1</text><text x="300" y="120" class="rot-forte" style="fill:#0B6B6D" data-passo="1">2 (escada)</text><text x="210" y="330" class="rot-forte" style="fill:#8A6A00" data-passo="2">3</text>
+    </svg>
+    <div style="position:absolute;left:900px;right:0;top:150px;display:flex;flex-direction:column;gap:20px">
+      <p class="texto" data-passo="1" style="margin:0;font-size:31px"><b>Escada:</b> nos degraus horizontais, \(\tau = 0\); nos verticais, as alturas somam \(h\).</p>
+      <p class="texto" data-passo="2" style="margin:0;font-size:31px"><b>Curva qualquer:</b> é uma escada de degraus muito pequenos.</p>
+      <div class="caixa caixa-fundamental" data-passo="3" style="padding:18px 28px">
+        <span class="rotulo">Trabalho do peso</span>
+        <div style="font-size:60px;text-align:center">\(\tau_P = \pm\,m\,g\,h\)</div>
+        <div class="texto" style="font-size:27px">\(h\): desnível entre a partida e a chegada (m); \(g = 10\ \text{m/s}^2\). <b>+</b> quando desce, <b>−</b> quando sobe.</div>
+      </div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="4" style="position:absolute;left:600px;top:640px">Use o desnível, nunca o comprimento da rampa</span>
+  </div>
+  <aside class="notas">
+    <p>Pelos caminhos 1, 2 ou 3, o peso faz o mesmo trabalho de A até B. Clique 1: a escada. Clique 2: a curva.</p>
+    <p>Clique 4: frase-armadilha. As questões dão o comprimento da rampa para ver quem usa no lugar da altura (Questão 1).</p>
+  </aside>
+</section>
+
+<!-- 7. Exemplo: Sobe e desce -->
+<section class="slide" data-nome="Exemplo: sobe e desce">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Sobe e desce</h2>
+    <p class="texto" style="position:absolute;left:0;width:800px;top:130px;margin:0;font-size:29px">Bola de <b>0,4 kg</b> chutada do chão sobe até <b>5 m</b> e cai numa laje a <b>2 m</b>. Trabalho do peso na subida, na descida e no total?</p>
+    <svg viewBox="0 0 760 400" width="760" height="400" style="position:absolute;left:0;top:230px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true">
+      <line x1="20" y1="360" x2="740" y2="360" stroke="#292B2C" stroke-width="5"/>
+      <rect x="520" y="240" width="220" height="120" fill="#EFEBFF" stroke="#8C7BEA" stroke-width="4"/><text x="630" y="310" text-anchor="middle" class="rot-fig">laje</text>
+      <path d="M80 360 Q330 -130 580 240" stroke="#B4A9EE" stroke-width="4" stroke-dasharray="10 9" fill="none"/>
+      <path d="M330 116 L330 360" stroke="#6551D1" stroke-width="3" stroke-dasharray="6 6"/><text x="342" y="250" class="rot-forte">5 m</text>
+      <path d="M760 240 L760 360" stroke="#0B6B6D" stroke-width="3"/><text x="770" y="310" class="rot-forte" style="fill:#0B6B6D">2 m</text>
+      <circle class="en-bola" r="18" fill="#FFD10C" stroke="#8A6A00" stroke-width="3"/>
+    </svg>
+    <div style="position:absolute;left:900px;right:0;top:140px">
+      <div class="contas" style="font-size:36px;row-gap:10px">
+        <div class="eq" data-passo="1"><span>\(\tau_{\text{sobe}}\)</span><span>\(=\)</span><span>\(-m\,g\,h_1 = -0{,}4 \cdot 10 \cdot 5\)</span></div>
+        <div class="eq" data-passo="2"><span>\(\tau_{\text{sobe}}\)</span><span>\(=\)</span><span>\(-20\ \text{J}\)</span></div>
+        <div class="eq" data-passo="3"><span>\(\tau_{\text{desce}}\)</span><span>\(=\)</span><span>\(+m\,g\,h_2 = 0{,}4 \cdot 10 \cdot 3\)</span></div>
+        <div class="eq" data-passo="4"><span>\(\tau_{\text{desce}}\)</span><span>\(=\)</span><span>\(12\ \text{J}\)</span></div>
+        <div class="eq" data-passo="5"><span>\(\tau_{\text{total}}\)</span><span>\(=\)</span><span>\(-20 + 12\)</span></div>
+        <div class="eq final" data-passo="6"><span>\(\tau_{\text{total}}\)</span><span>\(=\)</span><span>\(-8\ \text{J}\)</span></div>
+      </div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="7" style="position:absolute;left:600px;right:0;top:650px;padding:16px 28px">
+      <span class="rotulo">Repare</span>
+      <div class="texto" style="font-size:29px">Direto, do chão à laje (sobe 2 m): \(-0{,}4 \cdot 10 \cdot 2 = -8\ \text{J}\). O vaivém no meio não muda nada.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A bola na figura faz o trajeto. Raciocínio: só importam as alturas. Subida: 5 m, peso contra. Descida: de 5 m para 2 m, desnível de 3 m, peso a favor.</p>
+    <p>Clique 7: aplicando a fórmula direto ao desnível final (2 m para cima), os mesmos −8 J.</p>
+  </aside>
+</section>
+
+<!-- 8. Força elástica: área do triângulo -->
+<section class="slide" data-nome="Força elástica">
+  <div class="conteudo">
+    <p class="olho">Trabalho da força elástica</p>
+    <h2 class="titulo">A força cresce com a deformação</h2>
+    <svg viewBox="0 0 820 440" width="820" height="440" style="position:absolute;left:0;top:140px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true">
+      <rect x="30" y="20" width="24" height="110" fill="#B4A9EE"/>
+      <line x1="30" y1="130" x2="560" y2="130" stroke="#292B2C" stroke-width="4"/>
+      <g class="en-mola"><path d="M60 80 L80 80 L95 58 L115 102 L135 58 L155 102 L175 58 L195 102 L210 80 L230 80" fill="none" stroke="#C99700" stroke-width="6" stroke-linejoin="round"/></g>
+      <g class="en-bloco-mola"><rect x="230" y="50" width="80" height="80" rx="10" fill="var(--d)"/></g>
+      <path d="M470 340 L470 160 M470 340 L800 340" stroke="#292B2C" stroke-width="4" fill="none"/>
+      <text x="482" y="176" class="rot-forte" style="fill:#292B2C">F</text><text x="770" y="378" class="rot-forte" style="fill:#292B2C">x</text>
+      <path class="en-tri" d="M470 340 L760 340 L760 180 Z" fill="#C99700" fill-opacity=".3"/>
+      <line x1="470" y1="340" x2="780" y2="169" stroke="#C99700" stroke-width="6"/>
+      <text x="770" y="230" class="rot-forte" style="fill:#8A6A00">k x</text>
+    </svg>
+    <div style="position:absolute;left:900px;right:0;top:150px">
+      <p class="texto" style="margin:0 0 12px;font-size:31px">Lei de Hooke: \(F_{el} = k\,x\). Não é constante: \(F\,d\) <b>não serve</b>. A área serve:</p>
+      <div class="contas" style="font-size:44px;row-gap:12px">
+        <div class="eq" data-passo="1"><span>\(|\tau|\)</span><span>\(=\)</span><span>\(\dfrac{b \cdot h}{2}\)</span></div>
+        <div class="eq" data-passo="2"><span>\(|\tau|\)</span><span>\(=\)</span><span>\(\dfrac{x \cdot k\,x}{2}\)</span></div>
+        <div class="eq final" data-passo="3"><span>\(|\tau|\)</span><span>\(=\)</span><span>\(\dfrac{k\,x^2}{2}\)</span></div>
+      </div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:600px;right:0;top:640px;padding:16px 28px">
+      <div class="texto" style="font-size:30px">O gráfico \(F \times x\) é uma reta pela origem: até \(x\), um <b>triângulo</b> de base \(x\) e altura \(k\,x\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Elástico de academia: o começo é fácil, o fim é duro. Na figura, a mola estica e o triângulo do gráfico cresce junto: a área é o trabalho.</p>
+    <p>Cliques 1 a 3: área do triângulo, x vezes kx, dividido por 2.</p>
+  </aside>
+</section>
+
+<!-- 9. Sinal da força elástica -->
+<section class="slide" data-nome="Sinal do trabalho elástico">
+  <div class="conteudo">
+    <p class="olho">Trabalho da força elástica</p>
+    <h2 class="titulo">Deforma: −. Volta: +.</h2>
+    <div class="en-cartoes" style="position:absolute;left:0;right:0;top:150px;grid-template-columns:1fr 1fr">
+      <div data-passo="1"><h3>Esticando ou comprimindo</h3>O bloco se afasta da posição relaxada, e a força da mola aponta de volta: <b>contrária</b> ao deslocamento. Trabalho resistente (−).</div>
+      <div data-passo="2"><h3>Voltando ao natural</h3>Força e deslocamento no mesmo sentido: trabalho motor (+). Quem estica a mola faz o mesmo trabalho com o sinal trocado.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:600px;right:0;top:450px;padding:18px 30px">
+      <span class="rotulo">Trabalho da força elástica</span>
+      <div style="font-size:64px;text-align:center">\(\tau_{el} = \pm\,\dfrac{k\,x^2}{2}\)</div>
+      <div class="texto" style="font-size:28px">\(k\): constante elástica (N/m); \(x\): deformação (m), a partir do comprimento natural.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A força elástica sempre aponta para a posição em que a mola está relaxada. Clique 1: deformando, trabalho negativo. Clique 2: voltando, positivo.</p>
+    <p>Clique 3: a fórmula, com a deformação em metros.</p>
+  </aside>
+</section>
+
+<!-- 10. Exemplo: a mola de 200 N/m -->
+<section class="slide" data-nome="Exemplo: mola de 200 N/m">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Mola de 200 N/m</h2>
+    <svg viewBox="0 0 800 440" width="800" height="440" style="position:absolute;left:0;top:140px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true">
+      <g stroke="#E4DEFB" stroke-width="2"><line x1="100" y1="180" x2="760" y2="180"/><line x1="100" y1="20" x2="760" y2="20"/><line x1="420" y1="20" x2="420" y2="340"/><line x1="740" y1="20" x2="740" y2="340"/></g>
+      <path d="M100 360 L100 0 M100 340 L780 340" stroke="#292B2C" stroke-width="4" fill="none"/>
+      <text x="112" y="14" class="rot-forte" style="fill:#292B2C">F (N)</text><text x="790" y="349" class="rot-forte" style="fill:#292B2C">x (m)</text>
+      <g class="rot-fig" text-anchor="end"><text x="90" y="189">20</text><text x="90" y="29">40</text></g>
+      <g class="rot-fig" text-anchor="middle"><text x="420" y="372">0,1</text><text x="740" y="372">0,2</text></g>
+      <path d="M100 340 L420 340 L420 180 Z" fill="#C99700" fill-opacity=".35" data-passo="1"/>
+      <path d="M420 340 L740 340 L740 20 L420 180 Z" fill="#6551D1" fill-opacity=".22" data-passo="5"/>
+      <line x1="100" y1="340" x2="760" y2="10" stroke="#C99700" stroke-width="6"/>
+      <text x="330" y="310" class="rot-forte" style="fill:#8A6A00" data-passo="1">1 J</text>
+      <text x="590" y="250" class="rot-forte" data-passo="5">3 J</text>
+    </svg>
+    <div style="position:absolute;left:900px;right:0;top:150px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:26px">
+        <div class="contas" style="font-size:36px;grid-template-columns:auto auto 1fr;row-gap:12px">
+          <div class="eq" data-passo="1"><span>\(\tau\)</span><span>\(=\)</span><span>\(\dfrac{200 \cdot 0{,}1^2}{2}\)</span></div>
+          <div class="eq final" data-passo="2"><span>\(\tau\)</span><span>\(=\)</span><span>\(1\ \text{J}\)</span></div>
+        </div>
+        <div class="contas" style="font-size:36px;grid-template-columns:auto auto 1fr;row-gap:12px">
+          <div class="eq" data-passo="3"><span>\(\tau\)</span><span>\(=\)</span><span>\(\dfrac{200 \cdot 0{,}2^2}{2}\)</span></div>
+          <div class="eq final" data-passo="4"><span>\(\tau\)</span><span>\(=\)</span><span>\(4\ \text{J}\)</span></div>
+        </div>
+      </div>
+      <p class="texto" data-passo="4" style="margin:24px 0 0;font-size:30px">Deformação dobrou, trabalho <b>quadruplicou</b>.</p>
+      <div class="contas" style="font-size:36px;margin-top:20px">
+        <div class="eq" data-passo="5"><span>\(\tau_{\text{trapézio}}\)</span><span>\(=\)</span><span>\(\tau_{0{,}2} - \tau_{0{,}1}\)</span></div>
+        <div class="eq final" data-passo="6"><span>\(\tau_{\text{trapézio}}\)</span><span>\(=\)</span><span>\(4 - 1 = 3\ \text{J}\)</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Esticar a partir do comprimento natural: 0,1 m custa 1 J (clique 2) e 0,2 m custa 4 J (clique 4).</p>
+    <p>Cliques 5 e 6: de 0,1 m a 0,2 m custa a diferença, o trapézio do gráfico, 3 J. Esse é o formato da Questão 2.</p>
+  </aside>
+</section>
+
+<!-- 11. Atenção -->
+<section class="slide" data-nome="Atenção: x ao quadrado">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">O trabalho não é proporcional a x</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:150px;padding:22px 34px">
+      <div class="texto" style="font-size:34px">Na mola, o trabalho depende de \(x^2\). <b>Dobrar a deformação multiplica o trabalho por 4</b>, e não por 2.</div>
+    </div>
+    <svg viewBox="0 0 700 330" width="700" height="330" style="position:absolute;left:0;top:300px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true" data-passo="1">
+      <path d="M60 300 L60 20 M60 300 L680 300" stroke="#292B2C" stroke-width="4" fill="none"/>
+      <rect x="60" y="40" width="560" height="260" fill="#D9480F" fill-opacity=".14" stroke="#D9480F" stroke-width="3" stroke-dasharray="10 8"/>
+      <path d="M60 300 L620 300 L620 40 Z" fill="#C99700" fill-opacity=".35"/>
+      <line x1="60" y1="300" x2="640" y2="28" stroke="#C99700" stroke-width="6"/>
+      <text x="200" y="110" class="rot-forte" style="fill:#D9480F">F · x: o retângulo</text>
+      <text x="420" y="270" class="rot-forte" style="fill:#8A6A00">a área certa</text>
+    </svg>
+    <div class="caixa" data-passo="1" style="position:absolute;left:800px;right:0;top:340px;padding:20px 30px">
+      <div class="texto" style="font-size:32px">Não use \(F \cdot x\) com a <b>força final</b>: isso dá o retângulo inteiro, o <b>dobro</b> da área certa.</div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="2" style="position:absolute;right:0;top:660px">\(\dfrac{k\,x^2}{2}\), com \(x\) em metros</span>
+  </div>
+  <aside class="notas">
+    <p>Dois erros clássicos: achar que o trabalho dobra com x e usar a força final vezes x.</p>
+    <p>Clique 2: e a deformação sempre em metros (cm ÷ 100).</p>
+  </aside>
+</section>
+
+<!-- 12. Conservativas e dissipativas -->
+<section class="slide" data-nome="Conservativas e dissipativas">
+  <div class="conteudo">
+    <p class="olho">Uma diferença importante</p>
+    <h2 class="titulo">Conservativas e dissipativas</h2>
+    <div class="en-cartoes" style="position:absolute;left:0;right:0;top:150px;grid-template-columns:1fr 1fr">
+      <div data-passo="1"><h3>Peso e força elástica</h3>O trabalho só depende das posições inicial e final. Esticar a mola 0,1 m e soltar até voltar ao natural: <b>trabalho total zero</b> da força elástica. São <b>forças conservativas</b>.</div>
+      <div data-passo="2"><h3>Atrito e resistência do ar</h3>Trabalham contra o movimento o tempo todo: quanto maior o caminho, mais negativo. São <b>forças dissipativas</b>.</div>
+    </div>
+    <svg viewBox="0 0 900 260" width="900" height="260" style="position:absolute;left:860px;top:440px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true" data-passo="3">
+      <rect x="40" y="110" width="70" height="60" rx="10" fill="var(--d)"/><circle cx="800" cy="140" r="14" fill="#292B2C"/>
+      <path d="M120 140 L780 140" stroke="#6551D1" stroke-width="5"/><text x="440" y="128" text-anchor="middle" class="rot-forte">5 m: −20 · 5 = −100 J</text>
+      <path d="M120 150 Q450 330 780 150" stroke="#D9480F" stroke-width="5" fill="none" stroke-dasharray="12 9"/><text x="450" y="290" text-anchor="middle" class="rot-forte" style="fill:#D9480F">8 m: −20 · 8 = −160 J</text>
+      <rect x="380" y="160" width="140" height="50" rx="8" fill="#EFEBFF" stroke="#B4A9EE" stroke-width="3"/><text x="450" y="194" text-anchor="middle" class="rot-fig">móvel</text>
+    </svg>
+    <p class="texto" data-passo="3" style="position:absolute;left:0;width:800px;top:450px;margin:0;font-size:30px">Arrastar uma caixa com atrito de <b>20 N</b>: em linha reta, 5 m; contornando um móvel, 8 m.</p>
+  </div>
+  <aside class="notas">
+    <p>Essa diferença é a base de Energia mecânica e conservação. Clique 1: peso e mola não ligam para o caminho. Clique 2: o atrito liga.</p>
+    <p>Clique 3: mesma caixa, dois caminhos, dois trabalhos diferentes do atrito.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · peso na rampa">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Considere \(g = 10\ \text{m/s}^2\). Na entrada de uma escola, uma rampa de acesso de \(6{,}0\ \text{m}\) de comprimento vence um desnível de \(0{,}50\ \text{m}\), como mostra a figura. Um cadeirante, que com a cadeira de rodas tem massa total de \(90\ \text{kg}\), sobe a rampa inteira com velocidade constante. O trabalho realizado pela força peso sobre o conjunto (cadeirante e cadeira), do pé ao alto da rampa, é de</p>
+      <svg viewBox="0 0 480 130" width="460" height="125" class="figura" style="font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true">
+        <path d="M20 110 L380 110 L380 70 Z" fill="#EFEBFF" stroke="#8C7BEA" stroke-width="3" stroke-linejoin="round"/>
+        <line x1="380" y1="70" x2="415" y2="70" stroke="#8C7BEA" stroke-width="3"/>
+        <text x="200" y="74" text-anchor="middle" style="font-size:18px;font-weight:800;fill:#3F2FA0" transform="rotate(-6.3 200 74)">6,0 m</text>
+        <path d="M398 74 L398 106" stroke="#0B6B6D" stroke-width="2"/><text x="404" y="98" style="font-size:16px;font-weight:800;fill:#0B6B6D">0,50 m</text>
+      </svg>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(-5400\ \text{J}\)</span></li>
+        <li data-em="2:certo"><b>B</b><span>\(-450\ \text{J}\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(-45\ \text{J}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>zero</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(+450\ \text{J}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(m = 90\ \text{kg}\); rampa de 6,0 m; desnível \(h = 0{,}50\ \text{m}\); \(g = 10\ \text{m/s}^2\).</p>
+    <ol class="passos">
+      <li>Peso: só o desnível importa</li>
+      <li>Subindo: sinal negativo</li>
+      <li>\(\tau_P = -m\,g\,h\)</li>
+      <li>\(\tau_P = -90 \cdot 10 \cdot 0{,}50\)</li>
+      <li>\(\tau_P = -450\ \text{J}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(\tau_P = -450\ \text{J}\). <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Velocidade constante zera o trabalho total, não o do peso. Use 0,50 m, não 6,0 m.</p>
+    <ul class="erros">
+      <li><b>A</b> Usa o comprimento da rampa (6,0 m).</li>
+      <li><b>C</b> Esquece o g.</li>
+      <li><b>D</b> Confunde com o trabalho total (nulo).</li>
+      <li><b>E</b> Sinal: na subida o peso é contra.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa; clique 2: gabarito B. τ = −90 · 10 · 0,50 = −450 J.</p>
+    <p>A velocidade constante só diz que o trabalho total é zero: o cadeirante faz +450 J e o peso faz −450 J. Erros: A usa 6,0 m; C sem g; D trabalho total; E sinal.</p>
+    <p>Questão Modelo PISM I: lote pism1-fisica-trabalho-e-potencia, m012, FIS-0873.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · mola da moto">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">O gráfico mostra a intensidade da força \(F\) necessária para comprimir a mola da suspensão traseira de uma motocicleta em função da compressão \(x\), medida a partir do comprimento natural da mola. Com o piloto já sentado, a mola está comprimida \(2{,}0\ \text{cm}\). Ao passar por uma lombada, ela é comprimida até \(6{,}0\ \text{cm}\). O trabalho necessário para levar a compressão de \(2{,}0\ \text{cm}\) até \(6{,}0\ \text{cm}\) é de</p>
+      <svg viewBox="0 0 420 220" width="420" height="220" class="figura" style="font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true">
+        <g stroke="#E4DEFB" stroke-width="1.5"><line x1="60" y1="40" x2="400" y2="40"/><line x1="60" y1="70" x2="400" y2="70"/><line x1="60" y1="100" x2="400" y2="100"/><line x1="60" y1="130" x2="400" y2="130"/><line x1="60" y1="160" x2="400" y2="160"/>
+          <line x1="110" y1="20" x2="110" y2="190"/><line x1="160" y1="20" x2="160" y2="190"/><line x1="210" y1="20" x2="210" y2="190"/><line x1="260" y1="20" x2="260" y2="190"/><line x1="310" y1="20" x2="310" y2="190"/><line x1="360" y1="20" x2="360" y2="190"/></g>
+        <path d="M60 10 L60 190 L410 190" stroke="#292B2C" stroke-width="2.5" fill="none"/>
+        <g style="font-size:15px;font-weight:700;fill:#5E5A70" text-anchor="end"><text x="54" y="165">50</text><text x="54" y="135">100</text><text x="54" y="105">150</text><text x="54" y="75">200</text><text x="54" y="45">250</text><text x="54" y="15">300</text></g>
+        <g style="font-size:15px;font-weight:700;fill:#5E5A70" text-anchor="middle"><text x="110" y="208">1</text><text x="160" y="208">2</text><text x="210" y="208">3</text><text x="260" y="208">4</text><text x="310" y="208">5</text><text x="360" y="208">6</text></g>
+        <text x="68" y="24" style="font-size:16px;font-weight:800;fill:#292B2C">F (N)</text><text x="370" y="182" style="font-size:16px;font-weight:800;fill:#292B2C">x (cm)</text>
+        <line x1="60" y1="190" x2="360" y2="10" stroke="var(--d)" stroke-width="4"/>
+      </svg>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(4{,}0\ \text{J}\)</span></li>
+        <li data-em="2:certo"><b>B</b><span>\(8{,}0\ \text{J}\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(9{,}0\ \text{J}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(12\ \text{J}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(16\ \text{J}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> reta pela origem até (6,0 cm; 300 N); de 2,0 cm a 6,0 cm.</p>
+    <ol class="passos">
+      <li>Em 2,0 cm: \(F = 100\ \text{N}\)</li>
+      <li>Área de 2 a 6 cm: trapézio</li>
+      <li>Largura: \(4{,}0\ \text{cm} = 0{,}040\ \text{m}\)</li>
+      <li>\(\tau = \dfrac{(300 + 100) \cdot 0{,}040}{2}\)</li>
+      <li>\(\tau = 8{,}0\ \text{J}\)</li>
+      <li>Confere: \(k = 5000\ \text{N/m}\); \(9{,}0 - 1{,}0\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(\tau = 8{,}0\ \text{J}\). <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> A mola já estava comprimida: a área de 2 a 6 cm é um trapézio, não um triângulo. Centímetro vira metro.</p>
+    <ul class="erros">
+      <li><b>A</b> Usa \(k\,(\Delta x)^2/2\), como se partisse do natural.</li>
+      <li><b>C</b> É o trabalho de 0 a 6,0 cm.</li>
+      <li><b>D</b> Força final vezes 0,040 m (retângulo).</li>
+      <li><b>E</b> Esquece o 1/2 (18 − 2).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa; clique 2: gabarito B. Pelo trapézio: (300 + 100) · 0,040 / 2 = 8,0 J. Pela fórmula: k = 300/0,060 = 5000 N/m; 5000 · 0,060²/2 − 5000 · 0,020²/2 = 9,0 − 1,0 = 8,0 J.</p>
+    <p>Erros: A k(Δx)²/2 = 4,0 J; C de 0 a 6 cm; D retângulo; E sem o 1/2.</p>
+    <p>Questão Modelo PISM I: lote pism1-fisica-trabalho-e-potencia, m015, FIS-0876.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · duas molas">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado">Um aparelho de ginástica tem duas molas que podem ser usadas separadamente. A mola 1 tem constante elástica \(k_1 = 200\ \text{N/m}\), e a mola 2, \(k_2 = 400\ \text{N/m}\). Num exercício, uma pessoa estica a mola 1 em \(10\ \text{cm}\); noutro, estica a mola 2 em \(5{,}0\ \text{cm}\). As duas molas partem do comprimento natural. Comparando a mola 2 com a mola 1 no fim de cada exercício, é <b>CORRETO</b> afirmar que, na mola 2,</p>
+      <ol class="alternativas">
+        <li data-em="2:certo"><b>A</b><span>a força final é a mesma, e o trabalho realizado pela pessoa é a metade.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>a força final é a mesma, e o trabalho realizado pela pessoa também é o mesmo.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>a força final é o dobro, e o trabalho realizado pela pessoa é o mesmo.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>a força final é a metade, e o trabalho realizado pela pessoa é um quarto.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>a força final é a mesma, e o trabalho realizado pela pessoa é o dobro.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(k_1 = 200\ \text{N/m}\), \(x_1 = 0{,}10\ \text{m}\); \(k_2 = 400\ \text{N/m}\), \(x_2 = 0{,}050\ \text{m}\).</p>
+    <ol class="passos">
+      <li>\(F_1 = 200 \cdot 0{,}10 = 20\ \text{N}\)</li>
+      <li>\(F_2 = 400 \cdot 0{,}050 = 20\ \text{N}\)</li>
+      <li>\(\tau_1 = 200 \cdot 0{,}10^2 / 2 = 1{,}0\ \text{J}\)</li>
+      <li>\(\tau_2 = 400 \cdot 0{,}050^2 / 2 = 0{,}50\ \text{J}\)</li>
+      <li>Mesma força, metade do trabalho</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> Força igual (20 N) e trabalho pela metade. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> A força vai com x; o trabalho vai com x². Mesma altura no gráfico, metade da base.</p>
+    <ul class="erros">
+      <li><b>B</b> Supõe o trabalho proporcional a x.</li>
+      <li><b>C</b> Força só pela constante (esquece x pela metade).</li>
+      <li><b>D</b> Força só pela deformação (esquece k dobrado).</li>
+      <li><b>E</b> Trabalho só pela constante (esquece x²).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa; clique 2: gabarito A. F₁ = F₂ = 20 N; τ₁ = 1,0 J e τ₂ = 0,50 J. No gráfico F × x, os dois triângulos têm a mesma altura e o da mola 2 tem metade da base.</p>
+    <p>Erros: B trabalho ∝ x; C força ∝ k; D força ∝ x; E trabalho ∝ k.</p>
+    <p>Questão Modelo PISM I: lote pism1-fisica-trabalho-e-potencia, m019, FIS-0880.</p>
+  </aside>
+</section>
+
+<!-- 16. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo compacto" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Peso:</b> \(\tau_P = \pm\,m\,g\,h\); + descendo, − subindo; \(h\) é o desnível.</div>
+      <div><b>Caminho não importa:</b> rampa, escada ou curva, o peso faz o mesmo trabalho entre as mesmas alturas.</div>
+      <div><b>Mola:</b> \(\tau_{el} = \pm\,\dfrac{k\,x^2}{2}\), área do triângulo do gráfico \(F \times x\); − deformando, + voltando.</div>
+      <div><b>x ao quadrado:</b> o dobro da deformação, 4 vezes o trabalho. Entre duas deformações: o trapézio (diferença).</div>
+      <div><b>Conservativas</b> (peso e elástica): não dependem do caminho. <b>Dissipativas</b> (atrito, ar): dependem.</div>
+      <div><b>Armadilhas:</b> comprimento da rampa no lugar da altura; \(F \cdot x\) com a força final; cm sem passar para m.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Peça para tirarem um print desta tela.</p>
+  </aside>
+</section>
+
+<!-- 17. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Física · PISM I</span>
+    <p class="aula">A seguir · Trabalho e potência · Parte 3 de 3</p>
+    <h1>Potência e rendimento</h1>
+    <p class="sub">A rapidez com que o trabalho é feito</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="270" y="80" width="40" height="460" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="5"/>
+    <rect x="270" y="60" width="300" height="34" rx="8" fill="#fff" fill-opacity=".9"/>
+    <line x1="520" y1="94" x2="520" y2="280" stroke="#fff" stroke-width="4"/>
+    <rect x="470" y="280" width="100" height="70" rx="12" fill="#FFD10C"/>
+    <path d="M520 470 L520 380" stroke="#FFD10C" stroke-width="8" stroke-linecap="round"/><path d="M500 396 L520 360 L540 396 Z" fill="#FFD10C"/>
+    <line x1="120" y1="540" x2="600" y2="540" stroke="#fff" stroke-opacity=".8" stroke-width="5"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: potência média, potência e velocidade, e rendimento.</p></aside>
+</section>

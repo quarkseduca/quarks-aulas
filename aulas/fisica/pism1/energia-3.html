@@ -1,0 +1,485 @@
+<!--aula
+{"disciplina": "fisica", "curso": "PISM I", "assunto": "Energia mecânica e conservação", "parte": "Parte 3 de 4", "titulo": "Conservação na prática", "scripts": ["animacoes-energia.js"]}
+-->
+<!-- Fonte: apostila PISM I, Física, cap. 4, teoria de 08/11/2026 (4.2 Energia mecânica e conservação > Conservação na prática, com o método Resolvendo pela energia, v = √(2gh), o carro a 72 km/h igual a 20 m de queda, a bola lançada da janela, o exemplo O balanço, o looping e a dica Como o PISM cobra; Gráficos de energia, com o oscilador de 200 N/m, o exemplo Lendo o gráfico, a queda livre de 20 m e a atenção Reta ou parábola; a mola de 800 N/m desta seção foi para a parte 2) e questões: Modelo PISM I do lote pism1-fisica-energia-mecanica-e-conservacao: m018 (FIS-0744) e m012 (FIS-0738); oficial do PISM I 2020, discursiva 2, item A (FIS-0294), sobra de Energia mecânica e conservação. Animações: en-oscilador (animacoes-energia.js) e, em CSS, o balanço que vai e volta. -->
+<style>
+.en-cartoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.en-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 24px 22px; font-size: 28px; line-height: 1.32; }
+.en-cartoes h3 { margin: 0 0 4px; font: 800 34px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.painel-questao .figura { display: block; margin: 2px auto 0; flex-shrink: 0; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 24px; line-height: 1.35; }
+.painel-questao .itens b { color: var(--roxo-titulo); }
+.painel-questao .itens .fora { opacity: .45; }
+.questao .conteudo.larga .painel-questao { left: 900px; }
+.questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+.questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+.resumo.compacto > div { font-size: 28px; padding: 16px 24px; }
+.rot-fig { font-family: Figtree, "Segoe UI", sans-serif; font-weight: 700; font-size: 26px; fill: #5E5A70; }
+.rot-forte { font-family: Figtree, "Segoe UI", sans-serif; font-weight: 800; font-size: 28px; fill: #3F2FA0; }
+/* o balanço: vai e volta entre +60° e -60° (ciclo de 5 s) */
+@keyframes enBalanco { from { transform: rotate(60deg); } to { transform: rotate(-60deg); } }
+.en-balanco { transform-box: view-box; transform-origin: 260px 30px; transform: rotate(60deg); }
+.slide.ativo .mostra .en-balanco { animation: enBalanco 2.5s ease-in-out infinite alternate; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Física · PISM I</span>
+    <p class="aula">Energia mecânica e conservação · Parte 3 de 4</p>
+    <h1>Conservação na prática</h1>
+    <p class="sub">Pêndulo, looping, lançamentos e gráficos de energia</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <line x1="160" y1="100" x2="480" y2="100" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+    <line x1="320" y1="100" x2="460" y2="340" stroke="#fff" stroke-opacity=".8" stroke-width="5"/>
+    <circle cx="460" cy="340" r="36" fill="#FFD10C"/>
+    <path d="M180 342 A160 160 0 0 0 460 342" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-dasharray="10 10" transform="translate(0 40)"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>O método da conservação aplicado aos casos que mais caem: queda, lançamento, balanço, looping. Depois, a leitura dos gráficos de energia.</p>
+  </aside>
+</section>
+
+<!-- 2. Método -->
+<section class="slide" data-nome="Resolvendo pela energia">
+  <div class="conteudo">
+    <p class="olho">Método</p>
+    <h2 class="titulo">Resolvendo pela energia</h2>
+    <ol class="texto" style="position:absolute;left:0;width:860px;top:140px;margin:0;padding-left:44px;font-size:31px;display:flex;flex-direction:column;gap:16px">
+      <li data-passo="1">Confira se o <b>atrito</b> e a <b>resistência do ar</b> podem ser desprezados.</li>
+      <li data-passo="2">Escolha o <b>nível de referência</b>, de preferência no ponto mais baixo.</li>
+      <li data-passo="3">Escreva \(E_m\) nos <b>dois pontos</b>: um onde você sabe tudo, outro onde está a incógnita.</li>
+      <li data-passo="4">Iguale e isole a incógnita. A <b>massa</b> costuma se cancelar.</li>
+    </ol>
+    <div class="caixa caixa-fundamental" data-passo="5" style="position:absolute;left:960px;right:0;top:150px;padding:18px 28px">
+      <span class="rotulo">Como o PISM cobra</span>
+      <div class="texto" style="font-size:29px">Montanha-russa, pista de skate, pêndulo, mola ou looping, pedindo velocidade, altura ou deformação. Antes de qualquer conta: há atrito? Quais forças trabalham?</div>
+    </div>
+    <p class="texto" data-passo="6" style="position:absolute;left:960px;right:0;top:470px;margin:0;font-size:29px">Trajetória curva não atrapalha: só os pontos inicial e final importam.</p>
+  </div>
+  <aside class="notas">
+    <p>O método da apostila, um passo por clique. Clique 5: a dica de como o PISM cobra.</p>
+  </aside>
+</section>
+
+<!-- 3. v = raiz(2gh) -->
+<section class="slide" data-nome="Descendo do repouso">
+  <div class="conteudo">
+    <p class="olho">O caso mais importante</p>
+    <h2 class="titulo">Descendo \(h\) a partir do repouso</h2>
+    <svg viewBox="0 0 820 320" width="820" height="320" style="position:absolute;left:0;top:140px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true">
+      <line x1="0" y1="290" x2="820" y2="290" stroke="#292B2C" stroke-width="4"/>
+      <line x1="60" y1="40" x2="60" y2="290" stroke="#6551D1" stroke-width="5" stroke-dasharray="10 8"/>
+      <path d="M200 40 L420 290" stroke="#8C7BEA" stroke-width="5" fill="none"/>
+      <path d="M520 40 C560 220 640 290 800 290" stroke="#8C7BEA" stroke-width="5" fill="none"/>
+      <g fill="#FFD10C" stroke="#292B2C" stroke-width="3"><circle cx="60" cy="40" r="16"/><circle cx="200" cy="40" r="16"/><circle cx="520" cy="40" r="16"/></g>
+      <line x1="0" y1="40" x2="820" y2="40" stroke="#B4A9EE" stroke-width="2" stroke-dasharray="6 6"/>
+      <g class="rot-forte" text-anchor="middle" style="fill:#0B6B6D" data-passo="5"><text x="90" y="270">v</text><text x="440" y="270">v</text><text x="760" y="270">v</text></g>
+      <text x="410" y="0" text-anchor="middle" class="rot-fig">mesma altura h: queda, rampa, escorregador liso</text>
+    </svg>
+    <div style="position:absolute;left:940px;right:0;top:140px">
+      <div class="contas" style="font-size:38px;row-gap:10px">
+        <div class="eq" data-passo="1"><span>\(E_{m,\text{alto}}\)</span><span>\(=\)</span><span>\(E_{m,\text{baixo}}\)</span></div>
+        <div class="eq" data-passo="2"><span>\(m\,g\,h + 0\)</span><span>\(=\)</span><span>\(0 + \dfrac{m\,v^2}{2}\)</span></div>
+        <div class="eq" data-passo="3"><span>\(g\,h\)</span><span>\(=\)</span><span>\(\dfrac{v^2}{2}\)</span></div>
+        <div class="eq final" data-passo="4"><span>\(v\)</span><span>\(=\)</span><span>\(\sqrt{2\,g\,h}\)</span></div>
+      </div>
+      <p class="texto" data-passo="6" style="margin:18px 0 0;font-size:28px">5 m: \(v = \sqrt{2 \cdot 10 \cdot 5} = 10\ \text{m/s}\). Lançado para cima com \(v_0\): sobe \(h = \dfrac{v_0^2}{2g}\).</p>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="5" style="position:absolute;left:0;top:480px">Não depende da massa nem da inclinação: só da altura</span>
+  </div>
+  <aside class="notas">
+    <p>Dedução em quatro linhas. Clique 5: nos três caminhos sem atrito, a mesma velocidade embaixo (em módulo).</p>
+    <p>Clique 6: o mesmo resultado de Torricelli na queda livre, e a altura máxima de Queda livre e lançamento vertical.</p>
+  </aside>
+</section>
+
+<!-- 4. Carro no muro -->
+<section class="slide" data-nome="Bater a 72 km/h">
+  <div class="conteudo">
+    <p class="olho">De volta à batida</p>
+    <h2 class="titulo">Bater a 72 km/h é cair de quantos metros?</h2>
+    <div style="position:absolute;left:0;width:820px;top:160px">
+      <div class="contas" style="font-size:42px;row-gap:12px">
+        <div class="eq" data-passo="1"><span>\(v\)</span><span>\(=\)</span><span>\(72 \div 3{,}6 = 20\ \text{m/s}\)</span></div>
+        <div class="eq" data-passo="2"><span>\(h\)</span><span>\(=\)</span><span>\(\dfrac{v^2}{2\,g}\)</span></div>
+        <div class="eq" data-passo="3"><span>\(h\)</span><span>\(=\)</span><span>\(\dfrac{20^2}{2 \cdot 10}\)</span></div>
+        <div class="eq final" data-passo="4"><span>\(h\)</span><span>\(=\)</span><span>\(20\ \text{m}\)</span></div>
+      </div>
+    </div>
+    <svg viewBox="0 0 500 460" width="500" height="460" style="position:absolute;right:120px;top:120px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true" data-passo="5">
+      <rect x="80" y="20" width="200" height="420" fill="#EFEBFF" stroke="#8C7BEA" stroke-width="4"/>
+      <g fill="#B4A9EE"><rect x="110" y="40" width="50" height="34"/><rect x="200" y="40" width="50" height="34"/><rect x="110" y="100" width="50" height="34"/><rect x="200" y="100" width="50" height="34"/><rect x="110" y="160" width="50" height="34"/><rect x="200" y="160" width="50" height="34"/><rect x="110" y="220" width="50" height="34"/><rect x="200" y="220" width="50" height="34"/><rect x="110" y="280" width="50" height="34"/><rect x="200" y="280" width="50" height="34"/><rect x="110" y="340" width="50" height="34"/><rect x="200" y="340" width="50" height="34"/></g>
+      <line x1="40" y1="440" x2="480" y2="440" stroke="#292B2C" stroke-width="4"/>
+      <line x1="320" y1="20" x2="320" y2="440" stroke="var(--d)" stroke-width="4"/>
+      <text x="335" y="240" class="rot-forte" style="fill:#0B6B6D">20 m</text>
+      <text x="335" y="276" class="rot-fig">uns 7 andares</text>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>A conversão para m/s é a primeira linha. A energia cinética de um carro a 72 km/h é a mesma que ele teria ao cair do repouso de 20 m: um prédio de uns sete andares.</p>
+  </aside>
+</section>
+
+<!-- 5. Janela -->
+<section class="slide" data-nome="A direção não importa">
+  <div class="conteudo">
+    <p class="olho">Energia é escalar</p>
+    <h2 class="titulo">A direção do lançamento não importa</h2>
+    <p class="texto" style="position:absolute;left:0;width:820px;top:130px;margin:0;font-size:29px">Bola lançada de uma janela a <b>20 m</b> do chão, com <b>15 m/s</b>, sem resistência do ar. Velocidade ao chegar ao chão?</p>
+    <svg viewBox="0 0 820 340" width="820" height="340" style="position:absolute;left:0;top:240px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true" data-passo="1">
+      <rect x="0" y="40" width="80" height="300" fill="#EFEBFF" stroke="#8C7BEA" stroke-width="4"/>
+      <line x1="0" y1="330" x2="820" y2="330" stroke="#292B2C" stroke-width="4"/>
+      <circle cx="90" cy="60" r="12" fill="#FFD10C" stroke="#292B2C" stroke-width="3"/>
+      <path d="M90 60 Q300 -120 520 330" fill="none" stroke="#6551D1" stroke-width="4" stroke-dasharray="10 8"/>
+      <path d="M90 60 Q380 60 680 330" fill="none" stroke="var(--d)" stroke-width="4" stroke-dasharray="10 8"/>
+      <path d="M90 60 Q140 160 250 330" fill="none" stroke="#C99700" stroke-width="4" stroke-dasharray="10 8"/>
+      <text x="290" y="318" class="rot-fig">h = 20 m</text>
+    </svg>
+    <div style="position:absolute;left:940px;right:0;top:140px">
+      <div class="contas" style="font-size:36px;row-gap:8px">
+        <div class="eq" data-passo="2"><span>\(\dfrac{m\,v_0^2}{2} + m\,g\,h\)</span><span>\(=\)</span><span>\(\dfrac{m\,v^2}{2}\)</span></div>
+        <div class="eq" data-passo="3"><span>\(v^2\)</span><span>\(=\)</span><span>\(v_0^2 + 2\,g\,h\)</span></div>
+        <div class="eq" data-passo="4"><span>\(v^2\)</span><span>\(=\)</span><span>\(15^2 + 2 \cdot 10 \cdot 20\)</span></div>
+        <div class="eq" data-passo="5"><span>\(v^2\)</span><span>\(=\)</span><span>\(225 + 400 = 625\)</span></div>
+        <div class="eq final" data-passo="6"><span>\(v\)</span><span>\(=\)</span><span>\(25\ \text{m/s}\)</span></div>
+      </div>
+      <p class="texto" data-passo="7" style="margin:16px 0 0;font-size:28px">Para cima, na horizontal ou para baixo: o <b>módulo</b> da velocidade de chegada é o mesmo. Mudam o tempo e o ponto de queda.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: três lançamentos com a mesma rapidez. A energia é escalar, então a direção não entra na conta.</p>
+    <p>Não esqueça a energia cinética inicial: sem ela, sairia √400 = 20 m/s, a chegada de uma bola apenas solta.</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo: balanço -->
+<section class="slide" data-nome="Exemplo: o balanço">
+  <div class="conteudo">
+    <p class="olho">Exemplo · duas etapas</p>
+    <h2 class="titulo">O balanço</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:130px;margin:0;font-size:28px">Davi, de <b>40 kg</b>, num balanço de correntes de <b>2,5 m</b>, solto do repouso a <b>60°</b> da vertical. Velocidade no ponto mais baixo e tração total nas correntes ali? Despreze atritos.</p>
+    <svg viewBox="0 0 520 380" width="520" height="380" style="position:absolute;left:0;top:220px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true">
+      <line x1="120" y1="30" x2="400" y2="30" stroke="#292B2C" stroke-width="6" stroke-linecap="round"/>
+      <line x1="260" y1="30" x2="260" y2="290" stroke="#B4A9EE" stroke-width="2" stroke-dasharray="6 6"/>
+      <path d="M104 120 A180 180 0 0 0 416 120" fill="none" stroke="#B4A9EE" stroke-width="3" stroke-dasharray="8 8"/>
+      <line x1="440" y1="120" x2="440" y2="210" stroke="var(--d)" stroke-width="4"/><line x1="416" y1="120" x2="450" y2="120" stroke="#B4A9EE" stroke-width="2"/><line x1="276" y1="210" x2="450" y2="210" stroke="#B4A9EE" stroke-width="2"/><text x="452" y="174" class="rot-fig" style="fill:#0B6B6D">h</text>
+      <g class="en-balanco"><line x1="260" y1="30" x2="260" y2="230" stroke="#5E5A70" stroke-width="4"/><rect x="236" y="226" width="48" height="12" rx="4" fill="#6551D1"/><circle cx="260" cy="210" r="16" fill="#FFD10C"/></g>
+      <text x="275" y="80" class="rot-fig">L</text>
+    </svg>
+    <div style="position:absolute;left:600px;width:540px;top:230px">
+      <div class="contas" style="font-size:32px;row-gap:6px">
+        <div class="eq" data-passo="1"><span>\(h\)</span><span>\(=\)</span><span>\(L - L\cos 60^\circ\)</span></div>
+        <div class="eq" data-passo="2"><span>\(h\)</span><span>\(=\)</span><span>\(2{,}5 - 1{,}25 = 1{,}25\ \text{m}\)</span></div>
+        <div class="eq" data-passo="3"><span>\(v^2\)</span><span>\(=\)</span><span>\(2 \cdot 10 \cdot 1{,}25 = 25\)</span></div>
+        <div class="eq final" data-passo="4"><span>\(v\)</span><span>\(=\)</span><span>\(5\ \text{m/s}\)</span></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:1180px;right:0;top:230px">
+      <div class="contas" style="font-size:32px;row-gap:6px">
+        <div class="eq" data-passo="5"><span>\(T - P\)</span><span>\(=\)</span><span>\(\dfrac{m\,v^2}{L}\)</span></div>
+        <div class="eq" data-passo="6"><span>\(T - 400\)</span><span>\(=\)</span><span>\(\dfrac{40 \cdot 5^2}{2{,}5}\)</span></div>
+        <div class="eq" data-passo="7"><span>\(T - 400\)</span><span>\(=\)</span><span>\(400\)</span></div>
+        <div class="eq final" data-passo="8"><span>\(T\)</span><span>\(=\)</span><span>\(800\ \text{N}\)</span></div>
+      </div>
+    </div>
+    <p class="texto" data-passo="8" style="position:absolute;left:600px;right:0;top:540px;margin:0;font-size:28px">5 m/s e 800 N, o <b>dobro</b> do peso de Davi. A tração não trabalha (perpendicular), por isso a energia se conserva.</p>
+  </div>
+  <aside class="notas">
+    <p>Exemplo de duas etapas: energia (altura descida e velocidade) e depois dinâmica do movimento circular (centrípeta no ponto mais baixo).</p>
+    <p>Altura descida: h = L − L cos 60°, nunca o comprimento da corrente. No ponto mais baixo, T para cima e P para baixo; a resultante aponta para o centro.</p>
+  </aside>
+</section>
+
+<!-- 7. Looping -->
+<section class="slide" data-nome="O looping">
+  <div class="conteudo">
+    <p class="olho">Energia e centrípeta</p>
+    <h2 class="titulo">Altura mínima para o looping</h2>
+    <svg viewBox="0 0 820 420" width="820" height="420" style="position:absolute;left:0;top:130px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true">
+      <line x1="0" y1="400" x2="820" y2="400" stroke="#292B2C" stroke-width="4"/>
+      <path d="M20 60 C120 60 200 400 420 400 L560 400" fill="none" stroke="var(--d)" stroke-width="7"/>
+      <circle cx="560" cy="280" r="120" fill="none" stroke="var(--d)" stroke-width="7"/>
+      <circle cx="40" cy="48" r="14" fill="#6551D1"/><text x="64" y="40" class="rot-forte">A</text>
+      <circle cx="560" cy="160" r="14" fill="#6551D1"/><text x="582" y="140" class="rot-forte">B</text>
+      <line x1="560" y1="280" x2="680" y2="280" stroke="#5E5A70" stroke-width="3"/><text x="610" y="270" class="rot-fig">R</text>
+      <path d="M560 182 L560 230" stroke="#D9480F" stroke-width="5"/><path d="M548 228 L560 250 L572 228 Z" fill="#D9480F"/><text x="574" y="232" class="rot-fig" style="fill:#D9480F">P</text>
+      <line x1="740" y1="160" x2="740" y2="400" stroke="#B4A9EE" stroke-width="3"/><text x="752" y="290" class="rot-fig">2R</text>
+    </svg>
+    <div style="position:absolute;left:940px;right:0;top:140px">
+      <p class="texto" data-passo="1" style="margin:0 0 10px;font-size:27px">No topo, com a velocidade mínima, a normal é zero: só o peso faz a curva.</p>
+      <div class="contas" style="font-size:34px;row-gap:8px">
+        <div class="eq" data-passo="1"><span>\(m\,g\)</span><span>\(=\)</span><span>\(\dfrac{m\,v_B^2}{R} \Rightarrow v_B^2 = g\,R\)</span></div>
+        <div class="eq" data-passo="2"><span>\(m\,g\,h\)</span><span>\(=\)</span><span>\(m\,g\,(2R) + \dfrac{m\,v_B^2}{2}\)</span></div>
+        <div class="eq" data-passo="3"><span>\(g\,h\)</span><span>\(=\)</span><span>\(2\,g\,R + \dfrac{g\,R}{2}\)</span></div>
+        <div class="eq final" data-passo="4"><span>\(h\)</span><span>\(=\)</span><span>\(2{,}5\,R\)</span></div>
+      </div>
+      <p class="texto" data-passo="5" style="margin:14px 0 0;font-size:27px">Raio de 4 m: partir de pelo menos <b>10 m</b>. Com \(h = 2R\), chegaria parado ao topo e cairia antes.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Outra combinação de energia com força centrípeta. No topo B o carrinho está de cabeça para baixo; na velocidade mínima a pista não empurra (N = 0).</p>
+    <p>Erro comum: h = 2R (esquece que no topo ainda precisa de velocidade).</p>
+  </aside>
+</section>
+
+<!-- 8. Oscilador (animação) -->
+<section class="slide" data-nome="Gráfico de energia do oscilador">
+  <div class="conteudo">
+    <p class="olho">Gráficos de energia</p>
+    <h2 class="titulo">O oscilador massa-mola</h2>
+    <div data-anima="en-oscilador" data-anima-passo="1" style="position:absolute;left:0;top:100px;width:1760px;height:520px"></div>
+    <p class="texto" data-passo="2" style="position:absolute;left:1180px;right:0;top:530px;margin:0;font-size:26px">\(E_{pe}\): parábola para cima. \(E_m\): reta horizontal. \(E_c = E_m - E_{pe}\): parábola para baixo.</p>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: k = 200 N/m, extremos em ±0,2 m, Em = 4 J. Nos extremos a velocidade é nula e tudo é elástica; no centro tudo é cinética (velocidade máxima).</p>
+    <p>Pontos de retorno: onde a potencial alcança a mecânica. O corpo nunca passa deles, porque a cinética teria de ficar negativa.</p>
+  </aside>
+</section>
+
+<!-- 9. Exemplo: lendo o gráfico -->
+<section class="slide" data-nome="Exemplo: lendo o gráfico">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Lendo o gráfico</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:130px;margin:0;font-size:29px">No oscilador (k = 200 N/m, extremos ±0,2 m), a bolinha tem <b>0,5 kg</b>. Energias em \(x = 0{,}1\ \text{m}\) e velocidade máxima?</p>
+    <svg viewBox="0 0 520 360" width="520" height="360" style="position:absolute;left:0;top:220px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true">
+      <path d="M20 330 L500 330 M260 345 L260 20" stroke="#292B2C" stroke-width="4" fill="none"/>
+      <line x1="40" y1="50" x2="480" y2="50" stroke="#292B2C" stroke-width="5"/>
+      <path d="M60 50 Q260 610 460 50" fill="none" stroke="#C99700" stroke-width="5"/>
+      <path d="M60 330 Q260 -230 460 330" fill="none" stroke="var(--d)" stroke-width="5"/>
+      <line x1="360" y1="20" x2="360" y2="330" stroke="#B4A9EE" stroke-width="3" stroke-dasharray="6 6"/>
+      <circle cx="360" cy="260" r="9" fill="#C99700"/><circle cx="360" cy="120" r="9" fill="var(--d)"/>
+      <g class="rot-fig" style="font-size:22px"><text x="250" y="58" text-anchor="end">4</text><text x="360" y="356" text-anchor="middle">0,1</text><text x="460" y="356" text-anchor="middle">0,2</text></g>
+      <text x="380" y="270" class="rot-fig" style="fill:#C99700;font-size:22px">1 J</text><text x="380" y="114" class="rot-fig" style="fill:#0B6B6D;font-size:22px">3 J</text>
+    </svg>
+    <div style="position:absolute;left:600px;width:520px;top:230px">
+      <p class="texto" data-passo="1" style="margin:0 0 8px;font-size:26px">\(E_m\) = elástica no extremo = 4 J; o gráfico dá \(E_{pe} = 1\ \text{J}\).</p>
+      <div class="contas" style="font-size:34px;row-gap:8px">
+        <div class="eq" data-passo="2"><span>\(E_c\)</span><span>\(=\)</span><span>\(E_m - E_{pe}\)</span></div>
+        <div class="eq final" data-passo="3"><span>\(E_c\)</span><span>\(=\)</span><span>\(4 - 1 = 3\ \text{J}\)</span></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:1180px;right:0;top:230px">
+      <p class="texto" data-passo="4" style="margin:0 0 8px;font-size:26px">Em \(x = 0\), tudo é cinética:</p>
+      <div class="contas" style="font-size:34px;row-gap:8px">
+        <div class="eq" data-passo="4"><span>\(4\)</span><span>\(=\)</span><span>\(\dfrac{0{,}5\,v_{máx}^2}{2}\)</span></div>
+        <div class="eq" data-passo="5"><span>\(v_{máx}^2\)</span><span>\(=\)</span><span>\(16\)</span></div>
+        <div class="eq final" data-passo="6"><span>\(v_{máx}\)</span><span>\(=\)</span><span>\(4\ \text{m/s}\)</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Duas leituras: em x = 0,1 m, Epe = 100 · 0,1² = 1 J e Ec = 3 J; no centro, Ec = 4 J e v = 4 m/s.</p>
+  </aside>
+</section>
+
+<!-- 10. Queda livre e atenção -->
+<section class="slide" data-nome="Reta ou parábola">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Reta ou parábola? Olhe o eixo</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:130px;margin:0;font-size:28px">Bola de <b>0,5 kg</b> solta de <b>20 m</b>, referência no chão: \(E_m = 0{,}5 \cdot 10 \cdot 20 = 100\ \text{J}\).</p>
+    <svg viewBox="0 0 1100 300" width="1100" height="300" style="position:absolute;right:0;top:200px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true">
+      <g data-passo="1">
+        <path d="M40 270 L500 270 M60 285 L60 10" stroke="#292B2C" stroke-width="4" fill="none"/>
+        <line x1="60" y1="270" x2="460" y2="30" stroke="#6551D1" stroke-width="5"/>
+        <line x1="60" y1="30" x2="460" y2="270" stroke="var(--d)" stroke-width="5"/>
+        <circle cx="260" cy="150" r="8" fill="#292B2C"/>
+        <text x="460" y="300" text-anchor="middle" class="rot-fig">20</text><text x="508" y="278" class="rot-fig">h (m)</text><text x="260" y="300" text-anchor="middle" class="rot-fig">10</text>
+        <text x="420" y="22" class="rot-fig" style="fill:#6551D1">Epg</text><text x="70" y="22" class="rot-fig" style="fill:#0B6B6D">Ec</text>
+        <text x="272" y="140" class="rot-fig" style="font-size:22px">50 J</text>
+      </g>
+      <g data-passo="2" transform="translate(580 0)">
+        <path d="M0 270 L500 270 M20 285 L20 10" stroke="#292B2C" stroke-width="4" fill="none"/>
+        <path d="M20 30 Q220 30 420 270" fill="none" stroke="#6551D1" stroke-width="5"/>
+        <path d="M20 270 Q220 270 420 30" fill="none" stroke="var(--d)" stroke-width="5"/>
+        <text x="420" y="300" text-anchor="middle" class="rot-fig">2</text><text x="508" y="278" class="rot-fig">t (s)</text>
+        <text x="40" y="22" class="rot-fig" style="fill:#6551D1">Epg</text><text x="400" y="22" class="rot-fig" style="fill:#0B6B6D">Ec</text>
+      </g>
+    </svg>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:600px;right:0;top:540px;padding:14px 26px">
+      <div class="texto" style="font-size:26px">Contra a <b>altura</b>, retas (cruzam na metade, 50 J cada). Contra o <b>tempo</b>, parábolas (cruzam depois da metade do tempo). Sem atrito, \(E_m\) é sempre reta horizontal.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: energias em função da altura (Epg = m g h é reta pela origem). Clique 2: em função do tempo (a altura varia com t²): parábolas, que se cruzam depois da metade do tempo porque a segunda metade da altura é percorrida mais depressa.</p>
+    <p>No oscilador, contra a posição, também são parábolas.</p>
+  </aside>
+</section>
+
+<!-- 11. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · três bolas da janela">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Considere \(g = 10\ \text{m/s}^2\). Da janela de um prédio, a \(15\ \text{m}\) do chão, um estudante lança três bolas iguais, todas com velocidade de módulo \(10\ \text{m/s}\): a primeira verticalmente para cima, a segunda na horizontal e a terceira verticalmente para baixo. Despreze a resistência do ar.</p>
+      <p class="enunciado">Sobre o módulo da velocidade de cada bola ao chegar ao chão, é <b>CORRETO</b> afirmar que</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>a lançada para baixo chega com \(30\ \text{m/s}\), e a lançada para cima, com \(10\ \text{m/s}\).</span></li>
+        <li data-em="2:apaga"><b>B</b><span>a bola lançada para cima chega com mais velocidade que as outras, porque cai de uma altura maior.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>as três chegam com cerca de \(17\ \text{m/s}\), porque a velocidade de chegada só depende da altura da janela.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>as bolas lançadas na vertical chegam com \(20\ \text{m/s}\), e a lançada na horizontal chega com cerca de \(17\ \text{m/s}\).</span></li>
+        <li data-em="2:certo"><b>E</b><span>as três chegam com \(20\ \text{m/s}\), qualquer que seja a direção do lançamento.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(h = 15\ \text{m}\); \(v_0 = 10\ \text{m/s}\) nas três; sem ar.</p>
+    <ol class="passos">
+      <li>Mesma \(E_m\) inicial nas três</li>
+      <li>\(\dfrac{m\,v_0^2}{2} + m\,g\,h = \dfrac{m\,v^2}{2}\)</li>
+      <li>\(v^2 = 10^2 + 2 \cdot 10 \cdot 15\)</li>
+      <li>\(v^2 = 100 + 300 = 400\)</li>
+      <li>\(v = 20\ \text{m/s}\) (as três)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> As três chegam com 20 m/s. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> A bola lançada para cima volta à janela com 10 m/s para baixo: daí em diante, é igual à terceira.</p>
+    <ul class="erros">
+      <li><b>A</b> Soma e subtrai velocidades (20 ± 10).</li>
+      <li><b>B</b> Ganha altura, mas perde a mesma \(E_c\).</li>
+      <li><b>C</b> Esquece a \(E_c\) inicial: \(\sqrt{300}\).</li>
+      <li><b>D</b> Na horizontal, esquece a \(E_c\) do lançamento.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa; clique 2: gabarito E. Mesma ideia da janela da teoria: energia é escalar.</p>
+    <p>Erros: A velocidades somadas; B "cai de mais alto"; C sem a cinética inicial; D só a parte vertical.</p>
+    <p>Questão Modelo PISM I: lote pism1-fisica-energia-mecanica-e-conservacao, m018, FIS-0744.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · montanha-russa">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Considere \(g = 10\ \text{m/s}^2\). A figura mostra um trecho de uma montanha-russa. O carrinho passa pelo ponto A, a \(8{,}0\ \text{m}\) do chão, com velocidade de \(6{,}0\ \text{m/s}\), e segue até o ponto C, a \(4{,}8\ \text{m}\) do chão. Despreze o atrito e a resistência do ar.</p>
+      <svg class="figura" viewBox="0 0 520 250" width="420" height="200" aria-hidden="true" style="font-family:Figtree,'Segoe UI',sans-serif">
+        <line x1="40" y1="236" x2="500" y2="236" stroke="#292B2C" stroke-width="4"/>
+        <path d="M60 110 C80 40 110 40 130 60 C180 120 200 236 250 236 C300 236 320 110 370 110 C410 110 430 170 450 200" fill="none" stroke="var(--d)" stroke-width="6"/>
+        <circle cx="110" cy="36" r="11" fill="#E0F4F4" stroke="#292B2C" stroke-width="3"/><circle cx="370" cy="96" r="11" fill="#E0F4F4" stroke="#292B2C" stroke-width="3"/>
+        <text x="96" y="20" style="font-size:22px;font-weight:800;fill:#292B2C">A</text><text x="362" y="78" style="font-size:22px;font-weight:800;fill:#292B2C">C</text>
+        <path d="M126 34 L160 34" stroke="#0B6B6D" stroke-width="5"/><path d="M158 26 L172 34 L158 42 Z" fill="#0B6B6D"/><text x="178" y="40" style="font-size:20px;font-weight:700;fill:#0B6B6D">6,0 m/s</text>
+        <line x1="40" y1="48" x2="40" y2="236" stroke="#292B2C" stroke-width="2"/><text x="0" y="150" style="font-size:20px;font-weight:700;fill:#292B2C">8,0 m</text>
+        <line x1="480" y1="108" x2="480" y2="236" stroke="#292B2C" stroke-width="2"/><text x="452" y="180" style="font-size:20px;font-weight:700;fill:#292B2C" text-anchor="end">4,8 m</text>
+      </svg>
+      <p class="enunciado">A velocidade do carrinho ao passar pelo ponto C é de</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(5{,}3\ \text{m/s}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(6{,}0\ \text{m/s}\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(8{,}0\ \text{m/s}\)</span></li>
+        <li data-em="2:certo"><b>D</b><span>\(10\ \text{m/s}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(14\ \text{m/s}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(h_A = 8{,}0\ \text{m}\); \(v_A = 6{,}0\ \text{m/s}\); \(h_C = 4{,}8\ \text{m}\).</p>
+    <ol class="passos">
+      <li>\(E_{m,A} = E_{m,C}\) (chão = referência)</li>
+      <li>\(v_C^2 = v_A^2 + 2\,g\,(h_A - h_C)\)</li>
+      <li>\(v_C^2 = 6{,}0^2 + 2 \cdot 10 \cdot 3{,}2\)</li>
+      <li>\(v_C^2 = 36 + 64 = 100\)</li>
+      <li>\(v_C = 10\ \text{m/s}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(v_C = 10\ \text{m/s}\). <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Em A o carrinho já tem velocidade: a \(E_c\) de A entra na conta.</p>
+    <ul class="erros">
+      <li><b>A</b> Subtrai a \(E_c\) de A: \(v^2 = 64 - 36\).</li>
+      <li><b>B</b> Acha que a velocidade se conserva.</li>
+      <li><b>C</b> Esquece \(v_A\): \(v^2 = 64\).</li>
+      <li><b>E</b> Usa os 8,0 m inteiros: \(v^2 = 196\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa; clique 2: gabarito D. A massa se cancela; a forma da pista não importa.</p>
+    <p>Erros: A subtrai; B confunde energia conservada com velocidade constante (a armadilha da parte 2); C esquece a velocidade em A; E desce 8,0 m.</p>
+    <p>Questão Modelo PISM I: lote pism1-fisica-energia-mecanica-e-conservacao, m012, FIS-0738. Figura refeita em SVG a partir da do banco.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 3 (discursiva, item A) -->
+<section class="slide questao" data-nome="PISM I 2020 · Discursiva 2">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">PISM I 2020 · Discursiva 2</p>
+      <p class="enunciado" style="font-size:23px">O poço do elevador é o espaço físico situado abaixo do nível do andar mais baixo de um edifício. Neste poço, estão instalados diversos equipamentos destinados ao funcionamento e segurança dos elevadores, entre eles uma mola. Por causa de um problema técnico, este elevador cai pelo poço e colide com a mola situada no fundo do poço, comprimindo-a. Considere a constante elástica da mola como \(k = 1{,}8 \times 10^6\ \text{N/m}\) e a massa do elevador com os passageiros igual a \(1000\ \text{kg}\).</p>
+      <ul class="itens" style="font-size:22px">
+        <li><b>A)</b> Sabendo que a compressão máxima da mola nessa colisão foi de \(10\ \text{cm}\), calcule a velocidade do elevador no instante inicial da colisão com a mola.</li>
+        <li class="fora"><b>B)</b> Após iniciada a colisão, o elevador para em \(0{,}2\ \text{s}\). Calcule a força média resultante sofrida pelo elevador durante a compressão da mola. <i>(Fica para Impulso e quantidade de movimento.)</i></li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>A) \(v = 4\ \text{m/s}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(k = 1{,}8 \times 10^6\ \text{N/m}\); \(m = 1000\ \text{kg}\); \(x = 0{,}1\ \text{m}\); \(g = 10\ \text{m/s}^2\).</p>
+    <ol class="passos">
+      <li>Referência: compressão máxima</li>
+      <li>\(\dfrac{m\,v^2}{2} + m\,g\,x = \dfrac{k\,x^2}{2}\)</li>
+      <li>\(500\,v^2 + 1000 = 9000\)</li>
+      <li>\(500\,v^2 = 8000\)</li>
+      <li>\(v^2 = 16 \Rightarrow v = 4\ \text{m/s}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> A) \(v = 4\ \text{m/s}\). <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> O elevador ainda desce os 10 cm comprimindo a mola: a \(m g x\) desse trecho também vai para a mola.</p>
+    <ul class="erros">
+      <li><b>A)</b> Erro comum: esquecer o termo \(m g x\) (sai cerca de 4,2 m/s) ou usar x = 10 (sem converter cm).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva o item A. Clique 2: a resposta. O item B (força média resultante, 2 × 10⁴ N) usa o teorema do impulso e fica para Impulso e quantidade de movimento.</p>
+    <p>A prova não deu g nesta questão: use 10 m/s², o valor da questão anterior. Sem o m g x, sai v = 0,1 √1800 ≈ 4,2 m/s; a resposta oficial (4 m/s) considera o termo.</p>
+    <p>Critério sugerido pelo Quarks (a UFJF não publicou a pontuação): metade pela montagem m v²/2 + m g x = k x²/2, metade por v = 4 m/s com unidade.</p>
+    <p>Questão oficial do PISM I 2020, discursiva 2, FIS-0294 (aqui só o item A). Sobra de Energia mecânica e conservação.</p>
+  </aside>
+</section>
+
+<!-- 14. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo compacto" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Método:</b> sem atrito? referência embaixo; \(E_m\) em dois pontos; iguale.</div>
+      <div><b>Do repouso:</b> \(v = \sqrt{2 g h}\), sem massa nem inclinação; para cima, \(h = \dfrac{v_0^2}{2g}\).</div>
+      <div><b>Lançamento:</b> \(v^2 = v_0^2 + 2 g h\), qualquer que seja a direção.</div>
+      <div><b>Pêndulo e looping:</b> energia + centrípeta; looping: \(h = 2{,}5\,R\).</div>
+      <div><b>Gráficos:</b> \(E_m\) reta horizontal; \(E_c\) e \(E_p\) se completam até ela.</div>
+      <div><b>Armadilha:</b> esquecer a \(E_c\) inicial; altura pela corrente, não pelo desnível.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Peça para tirarem um print desta tela.</p>
+  </aside>
+</section>
+
+<!-- 15. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Física · PISM I</span>
+    <p class="aula">A seguir · Energia mecânica e conservação · Parte 4 de 4</p>
+    <h1>Sistemas dissipativos</h1>
+    <p class="sub">Para onde vai a energia que o atrito tira</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <line x1="60" y1="460" x2="600" y2="460" stroke="#fff" stroke-opacity=".8" stroke-width="5"/>
+    <rect x="200" y="360" width="140" height="100" rx="14" fill="#FFD10C"/>
+    <g fill="#fff" fill-opacity=".8"><circle cx="190" cy="474" r="7"/><circle cx="240" cy="478" r="6"/><circle cx="290" cy="474" r="7"/><circle cx="340" cy="478" r="6"/></g>
+    <path d="M400 410 L520 410" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M510 394 L540 410 L510 426 Z" fill="#fff"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Última parte do subcapítulo: atrito, energia dissipada e a conservação da energia em geral.</p></aside>
+</section>

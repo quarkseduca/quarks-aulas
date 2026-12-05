@@ -1,0 +1,573 @@
+<!--aula
+{"disciplina": "fisica", "curso": "PISM I", "assunto": "Movimento uniformemente variado", "parte": "Parte 1 de 3", "titulo": "As funções horárias do MUV", "scripts": ["animacoes-muv.js"]}
+-->
+<!-- Fonte: apostila PISM I, Física, cap. 2 (2.3 Movimento uniformemente variado > "Movimento acelerado e retardado" e "Funções horárias do MUV": guepardo, tabela dos sinais, carrinho de 9 m/s, atenção "Aceleração negativa não é freada", dedução de v e de s pela área do trapézio, tabela de leitura das funções, coeficiente de t², exemplos "Da posição à velocidade" e "Moto que acelera"). Questões: Modelo PISM I, lote pism1-fisica-movimento-uniformemente-variado, m002 (FIS-0933) e m017 (FIS-0948); oficial PISM I 2017 q12 (FIS-0324, sobra do MUV em planejamento/questoes-pism1.md). -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .linha-ex { box-sizing: border-box; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 14px 26px; font-size: 30px; line-height: 1.32; }
+  .linha-ex b { color: var(--roxo-titulo); }
+  .rot { font-family: Figtree, 'Segoe UI', sans-serif; font-weight: 700; font-size: 26px; fill: #5E5A70; }
+  .rotF { font-family: Figtree, 'Segoe UI', sans-serif; font-weight: 800; font-size: 28px; fill: #3F2FA0; }
+  .tabela.mini { font-size: 32px; }
+  .tabela.mini th, .tabela.mini td { padding: 8px 34px; }
+  .questao.larga:not(.amplia) .area-resolucao { width: 960px; }
+  .questao.larga .painel-questao { left: 1000px; }
+  /* trapézio da área que se preenche devagar */
+  @keyframes enche { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  .slide.ativo .mostra .area-enche { transform-box: fill-box; transform-origin: 50% 100%; animation: enche 2.4s ease-out both; }
+  /* setas de v e a que "empurram" de leve */
+  @keyframes empurra-d { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+  @keyframes empurra-e { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-6px); } }
+  .slide.ativo .mostra .seta-d { animation: empurra-d 4s ease-in-out infinite; }
+  .slide.ativo .mostra .seta-e { animation: empurra-e 4s ease-in-out infinite; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="muvCarro" viewBox="-100 -80 104 80">
+    <rect x="-96" y="-52" width="96" height="34" rx="14" fill="currentColor"/>
+    <path d="M-78 -52 Q-70 -76 -48 -76 L-34 -76 Q-18 -76 -12 -52 Z" fill="currentColor"/>
+    <path d="M-68 -54 Q-63 -70 -50 -70 L-44 -70 L-44 -54 Z M-38 -54 L-38 -70 L-34 -70 Q-24 -70 -20 -54 Z" fill="#fff" opacity=".85"/>
+    <circle cx="-74" cy="-16" r="12" fill="#292B2C"/><circle cx="-22" cy="-16" r="12" fill="#292B2C"/>
+    <circle cx="-74" cy="-16" r="4.5" fill="#fff"/><circle cx="-22" cy="-16" r="4.5" fill="#fff"/>
+  </symbol>
+  <defs>
+    <marker id="muvSetaV" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0F8B8D"/></marker>
+    <marker id="muvSetaA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#6551D1"/></marker>
+    <marker id="muvSetaE" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#292B2C"/></marker>
+  </defs>
+</svg>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Física · PISM I</span>
+    <p class="aula">Movimento uniformemente variado · Parte 1 de 3</p>
+    <h1>As funções horárias do MUV</h1>
+    <p class="sub">Acelerado, retardado e a aceleração constante</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <line x1="60" y1="430" x2="590" y2="430" stroke="#fff" stroke-opacity=".7" stroke-width="8" stroke-linecap="round"/>
+    <g stroke="#FFD10C" stroke-width="7" stroke-linecap="round"><line x1="90" y1="410" x2="90" y2="450"/><line x1="120" y1="410" x2="120" y2="450"/><line x1="180" y1="410" x2="180" y2="450"/><line x1="270" y1="410" x2="270" y2="450"/><line x1="390" y1="410" x2="390" y2="450"/><line x1="540" y1="410" x2="540" y2="450"/></g>
+    <use href="#muvCarro" x="400" y="320" width="150" height="116" style="color:#fff"/>
+    <path d="M300 250 H500" stroke="#FFD10C" stroke-width="10" stroke-linecap="round"/><path d="M480 230 L510 250 L480 270" fill="none" stroke="#FFD10C" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Começa o subcapítulo Movimento uniformemente variado (2.3 da apostila). Nesta parte: aceleração, movimento acelerado e retardado, o que é MUV e as duas funções horárias. Na Parte 2: velocidade média, encontros e gráficos; na Parte 3: Torricelli e frenagem.</p>
+    <p>As marcas na pista da capa ficam cada vez mais afastadas: é o carro ganhando velocidade.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">O sinal abre e o carro arranca</h2>
+    <div data-anima="muv-pista" data-modo="acelera" data-w="1760" data-anima-passo="1" style="position:absolute;left:0;top:130px;width:1760px;height:300px"></div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:600px;right:0;top:470px;padding:22px 34px">
+      <span class="rotulo">Movimento variado</span>
+      <div class="texto" style="font-size:32px">A velocidade <b>muda com o tempo</b>: a cada segundo o carro anda mais que no segundo anterior. A grandeza que mede essa mudança é a <b>aceleração</b>.</div>
+    </div>
+    <span class="pilula pilula-pausa" data-passo="3" style="position:absolute;right:0;top:720px">O ônibus arranca, freia no sinal, a pessoa para e volta</span>
+  </div>
+  <aside class="notas">
+    <p>Quase nenhum movimento do dia a dia tem velocidade constante. Clique 1: o carro sai do repouso com 3 m/s² (o mesmo carro do exemplo do sinal, na Parte 2). As marcas de cada segundo ficam cada vez mais longe: 1,5 m, 4,5 m, 7,5 m, 10,5 m, 13,5 m (37,5 m em 5 s) e a velocidade no alto do carro cresce 3 m/s por segundo.</p>
+    <p>Clique 2: movimento variado e aceleração. Clique 3: exemplos do texto de abertura da apostila.</p>
+  </aside>
+</section>
+
+<!-- 3. Aceleração -->
+<section class="slide" data-nome="Aceleração">
+  <div class="conteudo">
+    <p class="olho">A grandeza que mede a mudança</p>
+    <h2 class="titulo">Aceleração</h2>
+    <div style="position:absolute;left:0;width:800px;top:150px;display:flex;flex-direction:column;gap:18px">
+      <div class="caixa" style="padding:20px 32px">
+        <span class="rotulo">Aceleração média</span>
+        <div style="display:flex;align-items:center;gap:30px"><div style="font-size:48px">\(a_m = \dfrac{\Delta v}{\Delta t}\)</div>
+        <div class="texto" style="font-size:28px">Quanto a velocidade mudou, em média, num intervalo.</div></div>
+      </div>
+      <div class="linha-ex" data-passo="1" style="font-size:28px">Intervalo cada vez mais curto: <b>aceleração instantânea</b> \(a\). Se ela é a mesma em todo instante, média e instantânea <b>coincidem</b>.</div>
+      <div class="linha-ex" data-passo="2" style="font-size:28px">Unidade no SI: <b>m/s²</b>. Também se usa <b>km/h por segundo</b>.</div>
+    </div>
+    <div style="position:absolute;left:900px;right:0;top:150px">
+      <p class="texto" style="margin:0 0 14px;font-size:30px"><b>Guepardo:</b> do repouso a cerca de <b>72 km/h</b> em uns <b>2 s</b>.</p>
+      <div class="contas" style="font-size:42px;row-gap:12px">
+        <div class="eq" data-passo="3"><span>\(v\)</span><span>\(=\)</span><span>\(\dfrac{72}{3{,}6} = 20\ \text{m/s}\)</span></div>
+        <div class="eq" data-passo="4"><span>\(a_m\)</span><span>\(=\)</span><span>\(\dfrac{\Delta v}{\Delta t}\)</span></div>
+        <div class="eq" data-passo="5"><span>\(a_m\)</span><span>\(=\)</span><span>\(\dfrac{20\ \text{m/s}}{2\ \text{s}}\)</span></div>
+        <div class="eq final" data-passo="6"><span>\(a_m\)</span><span>\(=\)</span><span>\(10\ \text{m/s}^2\)</span></div>
+      </div>
+      <span class="pilula pilula-resposta" data-passo="7" style="margin-top:22px">36 km/h a mais a cada segundo</span>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A aceleração média já apareceu em Conceitos básicos. Clique 1: do médio ao instantâneo. Clique 2: unidades.</p>
+    <p>Cliques 3 a 6: o guepardo da apostila. Primeiro a conversão (÷ 3,6), depois a conta. Clique 7: em km/h, a velocidade muda 36 km/h a cada segundo (72 ÷ 2), que é o mesmo que 10 m/s².</p>
+  </aside>
+</section>
+
+<!-- 4. Acelerado e retardado -->
+<section class="slide" data-nome="Acelerado e retardado">
+  <div class="conteudo">
+    <p class="olho">Rapidez que aumenta ou diminui</p>
+    <h2 class="titulo">Acelerado e retardado</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:150px;padding:22px 34px">
+      <span class="rotulo">Definição</span>
+      <div class="texto" style="font-size:32px">O movimento é <b>acelerado</b> quando o <b>módulo</b> da velocidade aumenta com o tempo, e <b>retardado</b> quando o módulo da velocidade diminui.</div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:820px;top:360px;margin:0;font-size:30px">Na Física a velocidade tem <b>sinal</b>. O que aumenta ou diminui é a <b>rapidez</b>, o valor sem o sinal.</p>
+    <div style="position:absolute;left:900px;right:0;top:360px">
+      <p class="texto" data-passo="2" style="margin:0 0 12px;font-size:30px">Carro no sentido negativo ganhando rapidez: de <b>−80</b> para <b>−120 km/h</b>.</p>
+      <div class="contas" style="font-size:40px;row-gap:10px">
+        <div class="eq" data-passo="3"><span>\(\Delta v\)</span><span>\(=\)</span><span>\(-120 - (-80)\)</span></div>
+        <div class="eq final" data-passo="4"><span>\(\Delta v\)</span><span>\(=\)</span><span>\(-40\ \text{km/h}\)</span></div>
+      </div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="5" style="position:absolute;left:600px;right:0;top:700px;padding:18px 30px">
+      <div class="texto" style="font-size:30px">Aceleração <b>negativa</b> e movimento <b>acelerado</b>. O sinal de \(a\) sozinho não decide.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>No dia a dia, acelerar é ir mais rápido e frear é ir mais devagar. Na Física, compara-se o módulo. Clique 1: rapidez = módulo.</p>
+    <p>Cliques 2 a 4: o carro da apostila que vai de −80 para −120 km/h. Δv = −40 km/h, então a &lt; 0, mas ele está cada vez mais rápido. Clique 5: a conclusão, que leva à regra dos sinais na próxima tela.</p>
+  </aside>
+</section>
+
+<!-- 5. Os quatro casos -->
+<section class="slide" data-nome="Os quatro casos">
+  <div class="conteudo">
+    <p class="olho">A regra que sempre funciona</p>
+    <h2 class="titulo">Compare os dois sinais</h2>
+    <table class="tabela mini" style="position:absolute;left:0;top:160px">
+      <tr><th>\(v\)</th><th>\(a\)</th><th>O movimento é</th></tr>
+      <tr data-passo="1"><td>\(v &gt; 0\)</td><td>\(a &gt; 0\)</td><td><b>acelerado</b> progressivo</td></tr>
+      <tr data-passo="2"><td>\(v &gt; 0\)</td><td>\(a &lt; 0\)</td><td><b>retardado</b> progressivo</td></tr>
+      <tr data-passo="3"><td>\(v &lt; 0\)</td><td>\(a &lt; 0\)</td><td><b>acelerado</b> retrógrado</td></tr>
+      <tr data-passo="4"><td>\(v &lt; 0\)</td><td>\(a &gt; 0\)</td><td><b>retardado</b> retrógrado</td></tr>
+    </table>
+    <svg viewBox="0 0 860 560" width="860" height="560" style="position:absolute;left:900px;top:140px;overflow:visible" aria-hidden="true">
+      <line x1="20" y1="30" x2="830" y2="30" stroke="#BFB6E6" stroke-width="4" marker-end="url(#muvSetaE)"/>
+      <text x="830" y="18" text-anchor="end" class="rot">sentido positivo</text>
+      <g data-passo="1"><use href="#muvCarro" x="80" y="70" width="104" height="80" style="color:#0F8B8D"/>
+        <g class="seta-d"><line x1="200" y1="96" x2="330" y2="96" stroke="#0F8B8D" stroke-width="7" marker-end="url(#muvSetaV)"/><line x1="200" y1="132" x2="300" y2="132" stroke="#6551D1" stroke-width="7" marker-end="url(#muvSetaA)"/></g>
+        <text x="380" y="122" class="rotF">acelerado</text></g>
+      <g data-passo="2"><use href="#muvCarro" x="80" y="190" width="104" height="80" style="color:#0F8B8D"/>
+        <line x1="200" y1="216" x2="330" y2="216" stroke="#0F8B8D" stroke-width="7" marker-end="url(#muvSetaV)"/><g class="seta-e"><line x1="300" y1="252" x2="200" y2="252" stroke="#6551D1" stroke-width="7" marker-end="url(#muvSetaA)"/></g>
+        <text x="380" y="242" class="rotF">retardado</text></g>
+      <g data-passo="3"><g transform="translate(264 0) scale(-1 1)"><use href="#muvCarro" x="80" y="310" width="104" height="80" style="color:#8C7BEA"/></g>
+        <g class="seta-e"><line x1="330" y1="336" x2="200" y2="336" stroke="#0F8B8D" stroke-width="7" marker-end="url(#muvSetaV)"/><line x1="300" y1="372" x2="200" y2="372" stroke="#6551D1" stroke-width="7" marker-end="url(#muvSetaA)"/></g>
+        <text x="380" y="362" class="rotF">acelerado</text></g>
+      <g data-passo="4"><g transform="translate(264 0) scale(-1 1)"><use href="#muvCarro" x="80" y="430" width="104" height="80" style="color:#8C7BEA"/></g>
+        <line x1="330" y1="456" x2="200" y2="456" stroke="#0F8B8D" stroke-width="7" marker-end="url(#muvSetaV)"/><g class="seta-d"><line x1="200" y1="492" x2="300" y2="492" stroke="#6551D1" stroke-width="7" marker-end="url(#muvSetaA)"/></g>
+        <text x="380" y="482" class="rotF">retardado</text></g>
+      <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="24"><text x="560" y="548" fill="#0F8B8D">— velocidade</text><text x="720" y="548" fill="#6551D1">— aceleração</text></g>
+    </svg>
+    <span class="pilula pilula-resposta" data-passo="5" style="position:absolute;right:0;top:740px">Sinais iguais: acelerado · Sinais contrários: retardado</span>
+  </div>
+  <aside class="notas">
+    <p>A figura dos quatro casos da apostila, com a trajetória orientada para a direita. Cliques 1 a 4: um caso por vez, na tabela e na figura. Mesma direção das setas de v e a: acelerado; setas opostas: retardado.</p>
+    <p>Clique 5: a regra. O sinal de v sozinho diz progressivo (v &gt; 0) ou retrógrado (v &lt; 0), como no MU.</p>
+  </aside>
+</section>
+
+<!-- 6. O carrinho que volta -->
+<section class="slide" data-nome="O carrinho que volta">
+  <div class="conteudo">
+    <p class="olho">Velocidade segundo a segundo</p>
+    <h2 class="titulo">Freia, para e volta</h2>
+    <table class="tabela mini" style="position:absolute;left:0;top:150px">
+      <tr><th>\(t\) (s)</th><th>\(v\) (m/s)</th></tr>
+      <tr><td>0</td><td>9</td></tr><tr><td>1</td><td>6</td></tr><tr><td>2</td><td>3</td></tr>
+      <tr><td>3</td><td><b>0</b></td></tr><tr><td>4</td><td>−3</td></tr><tr><td>5</td><td>−6</td></tr>
+    </table>
+    <div data-anima="muv-pista" data-modo="inverte" data-w="1260" data-anima-passo="1" style="position:absolute;left:500px;top:130px;width:1260px;height:300px"></div>
+    <div style="position:absolute;left:560px;right:0;top:470px;display:flex;flex-direction:column;gap:14px">
+      <div class="linha-ex" data-passo="2"><b>\(a = -3\ \text{m/s}^2\)</b> o tempo todo: a velocidade cai 3 m/s a cada segundo.</div>
+      <div class="linha-ex" data-passo="3"><b>0 a 3 s:</b> \(v &gt; 0\) e \(a &lt; 0\) → <b>retardado</b> e progressivo.</div>
+      <div class="linha-ex" data-passo="4"><b>3 a 5 s:</b> \(v &lt; 0\) e \(a &lt; 0\) → <b>acelerado</b> e retrógrado.</div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="5" style="position:absolute;right:0;top:790px">A aceleração não mudou: mudou o sentido de \(v\)</span>
+  </div>
+  <aside class="notas">
+    <p>A tabela do carrinho da apostila. Clique 1: o carrinho anda, as marcas de cada segundo se aproximam até ele parar em t = 3 s; depois ele volta (marcas roxas, acima da pista) cada vez mais rápido.</p>
+    <p>Cliques 2 a 4: a leitura dos sinais. Em t = 3 s ele para por um instante e inverte o sentido. Clique 5: a frase para guardar.</p>
+  </aside>
+</section>
+
+<!-- 7. Atenção -->
+<section class="slide" data-nome="Atenção: a negativa">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Aceleração negativa não é freada</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:160px;padding:24px 34px">
+      <div class="texto" style="font-size:32px">"Aceleração negativa" e "retardado" <b>não são sinônimos</b>. No carrinho, depois de 3 s a aceleração continua negativa e ele está <b>ganhando rapidez</b>.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:840px;top:400px;padding:22px 32px">
+      <span class="rotulo">E o contrário</span>
+      <div class="texto" style="font-size:30px">Velocidade nula <b>não garante</b> inversão de sentido. Para inverter, o corpo passa por \(v = 0\); mas ele pode passar por \(v = 0\) e simplesmente <b>ficar parado</b>.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:920px;right:0;top:400px;padding:22px 32px">
+      <span class="rotulo">Na prova</span>
+      <div class="texto" style="font-size:30px">Leu "a &lt; 0, então freia"? <b>Pare e compare os sinais</b> de \(v\) e de \(a\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila. É a frase-armadilha desta parte: a questão 1 testa exatamente isso.</p>
+    <p>Clique 1: o outro lado da moeda (v = 0 não basta para inverter). Clique 2: a dica de prova.</p>
+  </aside>
+</section>
+
+<!-- 8. MUV e a função da velocidade -->
+<section class="slide" data-nome="MUV: a função da velocidade">
+  <div class="conteudo">
+    <p class="olho">Aceleração constante</p>
+    <h2 class="titulo">Movimento uniformemente variado</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:150px;padding:20px 32px">
+      <span class="rotulo">MUV</span>
+      <div class="texto" style="font-size:30px">A aceleração é <b>constante e diferente de zero</b>. A velocidade ganha ou perde <b>o mesmo valor a cada segundo</b>, e a aceleração instantânea é igual à média em qualquer intervalo.</div>
+    </div>
+    <div style="position:absolute;left:0;width:820px;top:370px;display:flex;flex-direction:column;gap:16px">
+      <p class="texto" style="margin:0;font-size:30px">A velocidade começa em \(v_0\) (em \(t = 0\)) e muda \(a\) a cada segundo: depois de \(t\) segundos, mudou \(a \cdot t\).</p>
+      <div class="linha-ex" data-passo="2">Relógio começando em zero: \(\Delta t = t - 0 = t\).</div>
+    </div>
+    <div class="contas" style="position:absolute;left:960px;top:370px;font-size:48px;row-gap:16px">
+      <div class="eq" data-passo="1"><span>\(a\)</span><span>\(=\)</span><span>\(\dfrac{\Delta v}{\Delta t}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(a\)</span><span>\(=\)</span><span>\(\dfrac{v - v_0}{t}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(a\,t\)</span><span>\(=\)</span><span>\(v - v_0\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(v\)</span><span>\(=\)</span><span>\(v_0 + a\,t\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O carrinho perdia sempre 3 m/s por segundo: isso é MUV. Uma linha por clique, direto da definição de aceleração. Destaque o clique 2: o relógio começa em zero.</p>
+  </aside>
+</section>
+
+<!-- 9. Lendo a função da velocidade -->
+<section class="slide" data-nome="Lendo v = v0 + at">
+  <div class="conteudo">
+    <p class="olho">Função do 1º grau em \(t\)</p>
+    <h2 class="titulo">Lendo \(v = v_0 + a\,t\)</h2>
+    <table class="tabela mini" style="position:absolute;left:0;top:160px">
+      <tr><th>Função (SI)</th><th>\(v_0\) (m/s)</th><th>\(a\) (m/s²)</th></tr>
+      <tr><td>\(v = 5 + 2t\)</td><td data-passo="1">5</td><td data-passo="1">2</td></tr>
+      <tr><td>\(v = 12 - 3t\)</td><td data-passo="2">12</td><td data-passo="2">−3</td></tr>
+      <tr><td>\(v = -4 + 6t\)</td><td data-passo="3">−4</td><td data-passo="3">6</td></tr>
+      <tr><td>\(v = 4t\)</td><td data-passo="4">0</td><td data-passo="4">4</td></tr>
+    </table>
+    <div style="position:absolute;left:1000px;right:0;top:160px;display:flex;flex-direction:column;gap:18px">
+      <div class="caixa caixa-fundamental" style="padding:20px 30px">
+        <div class="texto" style="font-size:30px">O número <b>sozinho</b> é \(v_0\).<br>O que <b>multiplica \(t\)</b> é \(a\), com o sinal.</div>
+      </div>
+      <div class="linha-ex" data-passo="4">Sem número sozinho: <b>partiu do repouso</b>, \(v_0 = 0\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A tabela de leitura da apostila. Peça a resposta de cada linha antes do clique. O sinal vai junto: em 12 − 3t, a = −3 m/s² (é o carrinho de controle remoto da questão 2).</p>
+  </aside>
+</section>
+
+<!-- 10. A posição pela área -->
+<section class="slide" data-nome="A posição pela área">
+  <div class="conteudo">
+    <p class="olho">E a posição?</p>
+    <h2 class="titulo">A área sob o gráfico \(v \times t\)</h2>
+    <svg viewBox="0 0 800 470" width="800" height="470" style="position:absolute;left:0;top:140px;overflow:visible" aria-hidden="true">
+      <path d="M90 420 V30 M90 420 H760" stroke="#292B2C" stroke-width="4" fill="none" marker-end="url(#muvSetaE)"/>
+      <path d="M90 420 V30" stroke="#292B2C" stroke-width="4" fill="none" marker-end="url(#muvSetaE)"/>
+      <text x="104" y="40" class="rotF">v</text><text x="760" y="460" text-anchor="end" class="rotF">t</text>
+      <g data-passo="1"><path class="area-enche" d="M90 420 V300 L620 110 V420 Z" fill="rgba(15,139,141,.2)"/></g>
+      <line x1="90" y1="300" x2="620" y2="110" stroke="#0F8B8D" stroke-width="7" stroke-linecap="round"/>
+      <line x1="620" y1="110" x2="620" y2="420" stroke="#9C93C4" stroke-width="3" stroke-dasharray="8 8"/>
+      <text x="76" y="310" text-anchor="end" class="rotF">v₀</text><text x="640" y="118" class="rotF">v</text>
+      <text x="620" y="456" text-anchor="middle" class="rotF">t</text>
+      <g data-passo="1"><text x="355" y="345" text-anchor="middle" class="rotF" style="font-size:32px">Δs = área</text><text x="355" y="385" text-anchor="middle" class="rot">trapézio: bases v₀ e v, altura t</text></g>
+    </svg>
+    <div class="contas" style="position:absolute;left:900px;top:160px;font-size:42px;row-gap:14px">
+      <div class="eq" data-passo="2"><span>\(\Delta s\)</span><span>\(=\)</span><span>\(\dfrac{(v_0 + v)\,t}{2}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(\Delta s\)</span><span>\(=\)</span><span>\(\dfrac{(v_0 + v_0 + a t)\,t}{2}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(\Delta s\)</span><span>\(=\)</span><span>\(\dfrac{(2v_0 + a t)\,t}{2}\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(\Delta s\)</span><span>\(=\)</span><span>\(v_0 t + \dfrac{a t^2}{2}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="6" style="position:absolute;right:0;top:720px">Como \(\Delta s = s - s_0\): a posição é a inicial mais esse deslocamento</span>
+  </div>
+  <aside class="notas">
+    <p>Ideia do Movimento uniforme: no v × t, a área é o deslocamento. No MUV a linha é uma reta de v₀ até v, e a área é um trapézio. Clique 1: a área se preenche.</p>
+    <p>Cliques 2 a 5: substitua v = v₀ + at e simplifique. Clique 6: a ponte para a função da posição.</p>
+  </aside>
+</section>
+
+<!-- 11. As duas funções -->
+<section class="slide" data-nome="Funções horárias do MUV">
+  <div class="conteudo">
+    <p class="olho">Fórmula</p>
+    <h2 class="titulo">Funções horárias do MUV</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:120px;right:120px;top:140px;text-align:center;font-size:64px;padding:16px">\(v = v_0 + a\,t \qquad s = s_0 + v_0 t + \dfrac{a t^2}{2}\)</div>
+    <div class="letras" style="position:absolute;left:0;right:0;top:350px;grid-template-columns:repeat(4,1fr)">
+      <div data-passo="1"><span class="simbolo">\(s_0\)</span>posição em \(t = 0\)<br><span class="unidade">m</span></div>
+      <div data-passo="1"><span class="simbolo">\(v_0\)</span>velocidade em \(t = 0\)<br><span class="unidade">m/s</span></div>
+      <div data-passo="2"><span class="simbolo">\(a\)</span>aceleração, constante<br><span class="unidade">m/s²</span></div>
+      <div data-passo="2"><span class="simbolo">\(t\)</span>instante, a partir de zero<br><span class="unidade">s</span></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:600px;right:0;top:620px;padding:18px 30px">
+      <span class="rotulo">O coeficiente de \(t^2\) é a metade de \(a\)</span>
+      <div class="texto" style="font-size:30px">Em \(s = 5 + 8t - 2t^2\): \(\dfrac{a}{2} = -2\), então \(a = -4\ \text{m/s}^2\), <b>e não −2</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As duas funções horárias, com as unidades do SI (clique 1 e 2). Elas valem na ida e na volta, mesmo que o corpo inverta o sentido.</p>
+    <p>Clique 3: a pegadinha do coeficiente de t². É o exemplo da próxima tela.</p>
+  </aside>
+</section>
+
+<!-- 12. Exemplo: da posição à velocidade (1) -->
+<section class="slide" data-nome="Exemplo: da posição à velocidade">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Da posição à velocidade</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:32px">Um corpo segue \(s = 5 + 8t - 2t^2\) (SI). Encontre \(s_0\), \(v_0\) e \(a\), a função da velocidade e onde ele inverte o sentido.</p>
+    <div class="contas" style="position:absolute;left:0;top:270px;font-size:44px;row-gap:14px">
+      <div class="eq" data-passo="1"><span>\(s\)</span><span>\(=\)</span><span>\(s_0 + v_0 t + \dfrac{a t^2}{2}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(s\)</span><span>\(=\)</span><span>\(\color{#0F8B8D}{5} + \color{#0F8B8D}{8}\,t \color{#0F8B8D}{- 2}\,t^2\)</span></div>
+    </div>
+    <div style="position:absolute;left:900px;right:0;top:270px;display:flex;flex-direction:column;gap:14px">
+      <div class="linha-ex" data-passo="3">\(s_0 = 5\ \text{m}\) e \(v_0 = 8\ \text{m/s}\)</div>
+      <div class="linha-ex" data-passo="4">\(\dfrac{a}{2} = -2 \;\Rightarrow\; a = -4\ \text{m/s}^2\)</div>
+    </div>
+    <div class="contas" style="position:absolute;left:900px;top:520px;font-size:44px">
+      <div class="eq" data-passo="5"><span>\(v\)</span><span>\(=\)</span><span>\(v_0 + a\,t\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(v\)</span><span>\(=\)</span><span>\(8 - 4t\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Da posição à velocidade" da apostila, primeira metade. Cliques 1 e 2: compare termo a termo. Clique 4: a metade de a. Cliques 5 e 6: a função da velocidade.</p>
+  </aside>
+</section>
+
+<!-- 13. Exemplo: da posição à velocidade (2) -->
+<section class="slide" data-nome="Exemplo: onde inverte">
+  <div class="conteudo">
+    <p class="olho">Exemplo · continuação</p>
+    <h2 class="titulo">Onde ele inverte o sentido?</h2>
+    <div class="caixa" style="position:absolute;left:0;right:0;top:140px;display:flex;gap:44px;align-items:center;padding:14px 30px">
+      <span class="rotulo" style="margin:0">Dados</span>
+      <span class="texto" style="font-size:32px">\(s = 5 + 8t - 2t^2\)</span><span class="texto" style="font-size:32px">\(v = 8 - 4t\)</span><span class="texto" style="font-size:32px">inverte quando \(v = 0\)</span>
+    </div>
+    <div style="position:absolute;left:0;width:760px;top:270px">
+      <p class="texto" style="margin:0 0 12px;font-size:30px"><b>Instante</b> da inversão:</p>
+      <div class="contas" style="font-size:44px;row-gap:12px">
+        <div class="eq" data-passo="1"><span>\(0\)</span><span>\(=\)</span><span>\(8 - 4t\)</span></div>
+        <div class="eq" data-passo="2"><span>\(4t\)</span><span>\(=\)</span><span>\(8\)</span></div>
+        <div class="eq final" data-passo="3"><span>\(t\)</span><span>\(=\)</span><span>\(2\ \text{s}\)</span></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:880px;right:0;top:270px">
+      <p class="texto" style="margin:0 0 12px;font-size:30px"><b>Posição</b> nesse instante:</p>
+      <div class="contas" style="font-size:44px;row-gap:12px">
+        <div class="eq" data-passo="4"><span>\(s\)</span><span>\(=\)</span><span>\(5 + 8 \cdot 2 - 2 \cdot 2^2\)</span></div>
+        <div class="eq" data-passo="5"><span>\(s\)</span><span>\(=\)</span><span>\(5 + 16 - 8\)</span></div>
+        <div class="eq final" data-passo="6"><span>\(s\)</span><span>\(=\)</span><span>\(13\ \text{m}\)</span></div>
+      </div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="7" style="position:absolute;right:0;top:740px">Inverte em \(t = 2\ \text{s}\), no marco 13 m</span>
+  </div>
+  <aside class="notas">
+    <p>Segunda metade do exemplo. Quem inverte passa por v = 0. Uma linha por clique: à esquerda o instante, à direita a posição. Na Parte 2 este mesmo corpo aparece nos gráficos (vértice da parábola em (2; 13)).</p>
+  </aside>
+</section>
+
+<!-- 14. Exemplo: moto que acelera -->
+<section class="slide" data-nome="Exemplo: moto que acelera">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Moto que acelera</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:30px">Uma moto passa a <b>10 m/s</b> e acelera a <b>3 m/s²</b> durante <b>4 s</b>. Qual é a velocidade final e quanto ela anda nesse tempo?</p>
+    <div class="caixa" style="position:absolute;left:0;width:780px;top:220px;display:flex;gap:30px;align-items:center;padding:12px 28px">
+      <span class="rotulo" style="margin:0">Dados</span><span class="texto" style="font-size:30px">\(v_0 = 10\ \text{m/s}\)</span><span class="texto" style="font-size:30px">\(a = 3\ \text{m/s}^2\)</span><span class="texto" style="font-size:30px">\(t = 4\ \text{s}\)</span>
+    </div>
+    <div class="contas" style="position:absolute;left:0;top:330px;font-size:44px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(v\)</span><span>\(=\)</span><span>\(v_0 + a\,t\)</span></div>
+      <div class="eq" data-passo="2"><span>\(v\)</span><span>\(=\)</span><span>\(10 + 3 \cdot 4\)</span></div>
+      <div class="eq" data-passo="3"><span>\(v\)</span><span>\(=\)</span><span>\(10 + 12\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(v\)</span><span>\(=\)</span><span>\(22\ \text{m/s}\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:880px;top:330px;font-size:44px;row-gap:12px">
+      <div class="eq" data-passo="5"><span>\(\Delta s\)</span><span>\(=\)</span><span>\(v_0 t + \dfrac{a t^2}{2}\)</span></div>
+      <div class="eq" data-passo="6"><span>\(\Delta s\)</span><span>\(=\)</span><span>\(10 \cdot 4 + \dfrac{3 \cdot 4^2}{2}\)</span></div>
+      <div class="eq" data-passo="7"><span>\(\Delta s\)</span><span>\(=\)</span><span>\(40 + 24\)</span></div>
+      <div class="eq final" data-passo="8"><span>\(\Delta s\)</span><span>\(=\)</span><span>\(64\ \text{m}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="9" style="position:absolute;right:0;top:790px">Em km/h: \(22 \times 3{,}6 \approx 79\ \text{km/h}\)</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Moto que acelera" da apostila. À esquerda a velocidade, à direita o deslocamento, uma linha por clique. Cuidado no clique 6: 4² = 16, e 3 · 16 / 2 = 24.</p>
+    <p>Clique 9: a conversão para km/h (22 × 3,6 = 79,2), porque a banca costuma dar a resposta em outra unidade. Os mesmos 64 m voltam na Parte 2, pela velocidade média e pelo gráfico.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · acelerado ou retardado">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:25px">Num trecho reto de uma ciclovia, adota-se como positivo o sentido norte. Num certo instante, uma ciclista vai para o sul com velocidade \(v = -6\ \text{m/s}\), e sua aceleração, constante, é \(a = -2\ \text{m/s}^2\).</p>
+      <p class="enunciado" style="font-size:25px">Sobre o movimento da ciclista a partir desse instante, é <b>CORRETO</b> afirmar que ele é:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>retardado, pois a aceleração é negativa.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>retardado, pois a velocidade e a aceleração têm o mesmo sinal.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>uniforme, pois a velocidade e a aceleração têm o mesmo sinal.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>acelerado, e 1 s depois a velocidade da ciclista é \(-4\ \text{m/s}\).</span></li>
+        <li data-em="2:certo"><b>E</b><span>acelerado, e 1 s depois a velocidade da ciclista é \(-8\ \text{m/s}\).</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(v_0 = -6\ \text{m/s}\); \(a = -2\ \text{m/s}^2\); \(t = 1\ \text{s}\).</p>
+    <ol class="passos">
+      <li>\(v &lt; 0\) e \(a &lt; 0\): sinais iguais</li>
+      <li>Sinais iguais: acelerado</li>
+      <li>\(v = v_0 + a\,t\)</li>
+      <li>\(v = -6 + (-2) \cdot 1\)</li>
+      <li>\(v = -8\ \text{m/s}\) (rapidez 6 → 8)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> acelerado; em 1 s, \(v = -8\ \text{m/s}\). <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Aceleração negativa não é freada: compare os sinais de v e a.</p>
+    <ul class="erros">
+      <li><b>A</b> Toma "a &lt; 0" como freada; com v também negativa, ela ganha rapidez.</li>
+      <li><b>B</b> Inverte a regra: sinais iguais dão acelerado.</li>
+      <li><b>C</b> Com aceleração, a velocidade muda: não é uniforme.</li>
+      <li><b>D</b> Erra o sinal: soma 2 em vez de −2 (−4 m/s seria mais lenta).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito E.</p>
+    <p>Modelo PISM I, lote pism1-fisica-movimento-uniformemente-variado, m002, FIS-0933. É a frase-armadilha da parte (alternativa A).</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · v = 12 − 3t">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:24px">Um carrinho de controle remoto se move numa calçada reta, e sua velocidade, em unidades do SI, é dada por \(v = 12 - 3t\), em que \(t\) é o tempo em segundos, a partir de \(t = 0\).</p>
+      <p class="enunciado" style="font-size:24px">Sobre o movimento do carrinho, é <b>CORRETO</b> afirmar que:</p>
+      <ol class="alternativas" style="gap:8px">
+        <li data-em="2:apaga" style="font-size:22px"><b>A</b><span>o movimento é retardado durante todo o tempo, pois a aceleração é negativa.</span></li>
+        <li data-em="2:apaga" style="font-size:22px"><b>B</b><span>o carrinho para no instante \(t = 3\ \text{s}\).</span></li>
+        <li data-em="2:apaga" style="font-size:22px"><b>C</b><span>a velocidade inicial é \(3\ \text{m/s}\) e a aceleração é \(12\ \text{m/s}^2\).</span></li>
+        <li data-em="2:apaga" style="font-size:22px"><b>D</b><span>em \(t = 6\ \text{s}\), a velocidade do carrinho é \(6\ \text{m/s}\), no sentido positivo.</span></li>
+        <li data-em="2:certo" style="font-size:22px"><b>E</b><span>até \(t = 4\ \text{s}\) o movimento é retardado e, depois disso, o carrinho volta em movimento acelerado.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(v = 12 - 3t\) (SI).</p>
+    <ol class="passos">
+      <li>\(v_0 = 12\ \text{m/s}\); \(a = -3\ \text{m/s}^2\)</li>
+      <li>Para: \(0 = 12 - 3t\)</li>
+      <li>\(t = 4\ \text{s}\)</li>
+      <li>Antes: \(v &gt; 0\), \(a &lt; 0\): retardado</li>
+      <li>Depois: \(v &lt; 0\), \(a &lt; 0\): acelerado</li>
+      <li>Em 6 s: \(v = 12 - 18 = -6\ \text{m/s}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> retardado até 4 s; depois volta acelerado. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Quem inverte passa por v = 0; a aceleração não muda.</p>
+    <ul class="erros">
+      <li><b>A</b> Depois de 4 s, v também é negativa: acelerado.</li>
+      <li><b>B</b> Usa o 3 (aceleração) como instante da parada.</li>
+      <li><b>C</b> Troca os papéis de \(v_0\) e \(a\).</li>
+      <li><b>D</b> Erra o sinal: em 6 s, \(v = -6\ \text{m/s}\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito E.</p>
+    <p>Modelo PISM I, lote pism1-fisica-movimento-uniformemente-variado, m017, FIS-0948. É o carrinho da tela 6 com outros números.</p>
+  </aside>
+</section>
+
+<!-- 17. Questão 3 -->
+<section class="slide questao larga" data-nome="Questão 3 · X-43A">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 3 · PISM I 2017</p>
+      <p class="enunciado" style="font-size:24px;line-height:1.36">Uma pequena aeronave não tripulada, de aproximadamente dois metros de comprimento, chamada X-43A, foi a primeira aeronave hipersônica que utilizou com sucesso um sistema de propulsão por foguete chamado Scramjet. Ao contrário de foguetes, que devem carregar tanto o combustível quanto o comburente, os Scramjets transportam apenas combustível e utilizam como comburente o oxigênio da atmosfera. Isso reduz o peso, aumentando sua eficiência. Assim, durante os testes, o X-43A, partindo do repouso, conseguiu atingir incríveis 12150 km/h (3375 m/s) durante os dez primeiros segundos de voo.</p>
+      <p class="enunciado" style="font-size:24px;line-height:1.36">Com base nessa notícia, e considerando que a aceleração da aeronave permaneceu constante durante todo o teste, podemos dizer que o X-43A percorreu uma distância de:</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:certo"><b>A</b><span>16,875 km</span></li>
+        <li data-em="2:apaga"><b>B</b><span>33,730 km</span></li>
+        <li data-em="2:apaga"><b>C</b><span>242,850 km</span></li>
+        <li data-em="2:apaga"><b>D</b><span>3337,0 km</span></li>
+        <li data-em="2:apaga"><b>E</b><span>12446,0 km</span></li>
+      </ol>
+      <p class="fonte">Fonte: adaptado de tecmundo.com.br. Acesso em 01/09/2016.</p>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(v_0 = 0\); \(v = 3375\ \text{m/s}\); \(t = 10\ \text{s}\).</p>
+    <ol class="passos">
+      <li>\(a = \dfrac{\Delta v}{\Delta t} = \dfrac{3375}{10}\)</li>
+      <li>\(a = 337{,}5\ \text{m/s}^2\)</li>
+      <li>\(\Delta s = v_0 t + \dfrac{a t^2}{2}\)</li>
+      <li>\(\Delta s = \dfrac{337{,}5 \cdot 10^2}{2}\)</li>
+      <li>\(\Delta s = 16\,875\ \text{m}\)</li>
+      <li>\(\div 1000\): \(\Delta s = 16{,}875\ \text{km}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 16,875 km. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Use 3375 m/s com o tempo em segundos. Atalho: \(v_m = \dfrac{0 + 3375}{2} = 1687{,}5\ \text{m/s}\), vezes 10 s.</p>
+    <ul class="erros">
+      <li><b>B</b> Faz \(v \cdot t\) com a velocidade final: esquece o ½ do MUV.</li>
+      <li><b>C</b> Impossível (o máximo seria uns 34 km): mistura km/h com segundos.</li>
+      <li><b>D</b> Impossível: confunde o número da velocidade em m/s com a distância.</li>
+      <li><b>E</b> Impossível: aproxima-se da velocidade em km/h (12150).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A.</p>
+    <p>Questão oficial do PISM I 2017, q12, FIS-0324 (sobra do MUV; não está nos blocos). Duas etapas: aceleração e depois distância; a última linha é a conversão de m para km. No banco, o primeiro "X-43A" do texto aparece como "X-43ª" (erro de digitação da cópia); aqui ficou X-43A, como no resto do enunciado.</p>
+  </aside>
+</section>
+
+<!-- 18. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Acelerado:</b> o módulo de \(v\) aumenta (\(v\) e \(a\) com o mesmo sinal). <b>Retardado:</b> diminui (sinais contrários).</div>
+      <div><b>Aceleração negativa não é freada.</b> O sinal de \(v\) diz progressivo ou retrógrado.</div>
+      <div><b>MUV:</b> aceleração constante e diferente de zero; a velocidade muda o mesmo valor a cada segundo.</div>
+      <div>\(v = v_0 + a\,t \qquad s = s_0 + v_0 t + \dfrac{a t^2}{2}\)</div>
+      <div><b>Coeficiente de \(t^2\) = \(a/2\).</b> Em \(-2t^2\), \(a = -4\ \text{m/s}^2\).</div>
+      <div><b>Inverte o sentido</b> quando \(v = 0\). Unidades: m/s² (ou km/h por segundo); km/h ÷ 3,6 = m/s.</div>
+    </div>
+  </div>
+  <aside class="notas"><p>Os três primeiros itens do resumo do 2.3 da apostila, mais a atenção da aceleração negativa e a conversão. Peça para tirarem um print desta tela.</p></aside>
+</section>
+
+<!-- 19. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:200px">
+    <span class="selo">Física · PISM I</span>
+    <p class="aula">A seguir · Movimento uniformemente variado · Parte 2 de 3</p>
+    <h1>Encontros e gráficos do MUV</h1>
+    <p class="sub">A média das velocidades, o alcance e a parábola</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M110 540 L110 90 M110 540 L580 540" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M98 108 L110 86 L122 108 M560 528 L584 540 L560 552" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M110 420 Q300 20 520 420" stroke="#FFD10C" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <circle cx="315" cy="220" r="16" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Na Parte 2: velocidade média no MUV, o trem na ponte, o carro que alcança a moto e os três gráficos do MUV (a × t, v × t e s × t).</p></aside>
+</section>

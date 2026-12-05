@@ -1,0 +1,421 @@
+<!--aula
+{"disciplina": "fisica", "curso": "PISM I", "assunto": "Energia mecânica e conservação", "parte": "Parte 4 de 4", "titulo": "Sistemas dissipativos", "scripts": ["animacoes-energia.js"]}
+-->
+<!-- Fonte: apostila PISM I, Física, cap. 4, teoria de 08/11/2026 (4.2 Energia mecânica e conservação > Sistemas dissipativos, com a energia dissipada, o exemplo O escorregador, o bloco de 2 kg a 4 m/s com μ = 0,2, as outras formas de energia e a caloria, o quadro Conservação da energia, a hidrelétrica e a Usina de Marmelos, o saiba O moto-perpétuo, a atenção Energia não some, se transforma, e o resumo do 4.2) e questões: Modelo PISM I do lote pism1-fisica-energia-mecanica-e-conservacao: m014 (FIS-0740) e m017 (FIS-0743); oficial do PISM I 2021, discursiva 2 (FIS-0280), sobra de Energia mecânica e conservação. Animações: en-atrito (animacoes-energia.js) e, em CSS, a bola que quica cada vez mais baixo e o fluxo de energia da hidrelétrica. -->
+<style>
+.en-cartoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.en-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 24px 22px; font-size: 28px; line-height: 1.32; }
+.en-cartoes h3 { margin: 0 0 4px; font: 800 34px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.painel-questao .figura { display: block; margin: 2px auto 0; flex-shrink: 0; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 24px; line-height: 1.35; }
+.painel-questao .itens b { color: var(--roxo-titulo); }
+.questao .conteudo.larga .painel-questao { left: 900px; }
+.questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+.questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+.resumo.compacto > div { font-size: 27px; padding: 14px 22px; }
+.rot-fig { font-family: Figtree, "Segoe UI", sans-serif; font-weight: 700; font-size: 26px; fill: #5E5A70; }
+.rot-forte { font-family: Figtree, "Segoe UI", sans-serif; font-weight: 800; font-size: 28px; fill: #3F2FA0; }
+/* gancho: a bola solta de 5,0 m quica e sobe a 3,2 m, depois a 2,05 m (50 px por metro; tempos proporcionais a raiz de h).
+   Queda: y = s² = cubic-bezier(.333,0,.667,.333); subida: y = 2s - s² = cubic-bezier(.333,.667,.667,1). */
+@keyframes enQuiqueY {
+  0% { transform: translateY(-250px); animation-timing-function: cubic-bezier(.333,0,.667,.333); }
+  20% { transform: translateY(0); animation-timing-function: cubic-bezier(.333,.667,.667,1); }
+  36% { transform: translateY(-160px); animation-timing-function: cubic-bezier(.333,0,.667,.333); }
+  52% { transform: translateY(0); animation-timing-function: cubic-bezier(.333,.667,.667,1); }
+  64.8% { transform: translateY(-102px); animation-timing-function: cubic-bezier(.333,0,.667,.333); }
+  77.6%, 100% { transform: translateY(0); }
+}
+@keyframes enQuiqueX { 0% { transform: translateX(0); } 77.6%, 100% { transform: translateX(460px); } }
+.en-qx, .en-qy { transform-box: view-box; }
+.en-qy { transform: translateY(-250px); }
+.slide.ativo .mostra .en-qx { animation: enQuiqueX 5s linear infinite; }
+.slide.ativo .mostra .en-qy { animation: enQuiqueY 5s infinite; }
+/* fluxo de energia na hidrelétrica */
+@keyframes enFluxo { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -30; } }
+.en-fluxo { stroke-dasharray: 14 16; }
+.slide.ativo .mostra .en-fluxo { animation: enFluxo 1.6s linear infinite; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Física · PISM I</span>
+    <p class="aula">Energia mecânica e conservação · Parte 4 de 4</p>
+    <h1>Sistemas dissipativos</h1>
+    <p class="sub">Para onde vai a energia que o atrito tira</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <line x1="60" y1="460" x2="600" y2="460" stroke="#fff" stroke-opacity=".8" stroke-width="5"/>
+    <rect x="200" y="360" width="140" height="100" rx="14" fill="#FFD10C"/>
+    <g fill="#fff" fill-opacity=".8"><circle cx="190" cy="474" r="7"/><circle cx="240" cy="478" r="6"/><circle cx="290" cy="474" r="7"/><circle cx="340" cy="478" r="6"/></g>
+    <path d="M400 410 L520 410" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M510 394 L540 410 L510 426 Z" fill="#fff"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Última parte de Energia mecânica e conservação: atrito, energia dissipada e a conservação da energia em geral. Fecha com o resumo do subcapítulo.</p>
+  </aside>
+</section>
+
+<!-- 2. Gancho -->
+<section class="slide" data-nome="A bola que quica">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Por que a bola sobe cada vez menos?</h2>
+    <svg viewBox="0 0 820 400" width="820" height="400" style="position:absolute;left:0;top:130px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true" data-passo="1">
+      <line x1="0" y1="370" x2="820" y2="370" stroke="#292B2C" stroke-width="4"/>
+      <line x1="40" y1="96" x2="760" y2="96" stroke="#B4A9EE" stroke-width="2" stroke-dasharray="8 8"/><text x="770" y="104" class="rot-fig">5,0 m</text>
+      <line x1="200" y1="186" x2="760" y2="186" stroke="#B4A9EE" stroke-width="2" stroke-dasharray="8 8"/><text x="770" y="194" class="rot-fig">3,2 m</text>
+      <g class="en-qx"><g class="en-qy"><circle cx="100" cy="346" r="24" fill="#D9480F"/></g></g>
+    </svg>
+    <div style="position:absolute;left:960px;right:0;top:160px;display:flex;flex-direction:column;gap:22px">
+      <p class="texto" style="margin:0;font-size:32px">No escorregador de verdade, a criança chega embaixo <b>mais devagar</b> do que a conta sem atrito prevê.</p>
+      <p class="texto" data-passo="1" style="margin:0;font-size:32px">A bola que quica sobe <b>cada vez menos</b>.</p>
+      <div class="caixa caixa-fundamental" data-passo="2" style="padding:18px 28px">
+        <div class="texto" style="font-size:31px">A energia mecânica diminuiu. Para onde ela foi?</div>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a bola cai de 5,0 m e volta a 3,2 m, depois mais baixo. Pergunte para onde foi a energia antes do clique 2.</p>
+  </aside>
+</section>
+
+<!-- 3. Energia dissipada -->
+<section class="slide" data-nome="Energia dissipada">
+  <div class="conteudo">
+    <p class="olho">Sistemas dissipativos</p>
+    <h2 class="titulo">A energia que sai da Mecânica</h2>
+    <p class="texto" style="position:absolute;left:0;width:820px;top:130px;margin:0;font-size:29px"><b>Atrito</b> e <b>resistência do ar</b> realizam trabalho negativo e transformam energia mecânica em outras formas, principalmente <b>energia térmica</b> (tudo esquenta um pouco) e um pouco de som.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:820px;top:340px;padding:14px 24px;text-align:center">
+      <span class="rotulo">Energia dissipada</span>
+      <div style="font-size:52px">\(E_{\text{dissipada}} = E_{m,\text{inicial}} - E_{m,\text{final}}\)</div>
+    </div>
+    <div style="position:absolute;left:900px;right:0;top:150px;display:flex;flex-direction:column;gap:20px">
+      <p class="texto" data-passo="2" style="margin:0;font-size:30px">Ela é igual, em módulo, ao trabalho das forças dissipativas. Teorema e conservação viram uma regra só:</p>
+      <div class="caixa" data-passo="3" style="padding:14px 24px;text-align:center;font-size:48px">\(\tau_{at} = E_{m,\text{final}} - E_{m,\text{inicial}}\)</div>
+      <p class="texto" data-passo="4" style="margin:0;font-size:30px">É <b>negativo</b>: a energia mecânica diminui.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Sistema dissipativo: um sistema em que essas forças trabalham. A energia que "sumiu" da Mecânica é a energia dissipada.</p>
+  </aside>
+</section>
+
+<!-- 4. Exemplo: escorregador -->
+<section class="slide" data-nome="Exemplo: o escorregador">
+  <div class="conteudo">
+    <p class="olho">Exemplo · duas etapas</p>
+    <h2 class="titulo">O escorregador</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:130px;margin:0;font-size:29px">Criança de <b>20 kg</b> parte do repouso no alto de um escorregador de <b>5 m</b> e chega embaixo a <b>8 m/s</b>. Energia dissipada? Velocidade sem atrito?</p>
+    <div style="position:absolute;left:0;width:560px;top:230px">
+      <div class="contas" style="font-size:33px;row-gap:8px">
+        <div class="eq" data-passo="1"><span>\(E_{m,i}\)</span><span>\(=\)</span><span>\(m\,g\,h = 20 \cdot 10 \cdot 5\)</span></div>
+        <div class="eq final" data-passo="2"><span>\(E_{m,i}\)</span><span>\(=\)</span><span>\(1000\ \text{J}\)</span></div>
+        <div class="eq" data-passo="3"><span>\(E_{m,f}\)</span><span>\(=\)</span><span>\(\dfrac{20 \cdot 8^2}{2}\)</span></div>
+        <div class="eq final" data-passo="4"><span>\(E_{m,f}\)</span><span>\(=\)</span><span>\(640\ \text{J}\)</span></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:600px;width:540px;top:230px">
+      <div class="contas" style="font-size:33px;row-gap:8px">
+        <div class="eq" data-passo="5"><span>\(E_{diss}\)</span><span>\(=\)</span><span>\(1000 - 640\)</span></div>
+        <div class="eq final" data-passo="6"><span>\(E_{diss}\)</span><span>\(=\)</span><span>\(360\ \text{J}\)</span></div>
+      </div>
+      <p class="texto" data-passo="6" style="margin:14px 0 0;font-size:27px">36% dos 1000 J viraram energia térmica e som.</p>
+    </div>
+    <div style="position:absolute;left:1180px;right:0;top:230px">
+      <p class="texto" data-passo="7" style="margin:0 0 8px;font-size:27px">Sem atrito:</p>
+      <div class="contas" style="font-size:33px;row-gap:8px">
+        <div class="eq" data-passo="7"><span>\(v\)</span><span>\(=\)</span><span>\(\sqrt{2 \cdot 10 \cdot 5}\)</span></div>
+        <div class="eq final" data-passo="8"><span>\(v\)</span><span>\(=\)</span><span>\(10\ \text{m/s}\)</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Duas etapas: energia mecânica no alto (só potencial) e embaixo (só cinética, referência no chão); depois a diferença. Comparação: sem atrito, 10 m/s.</p>
+  </aside>
+</section>
+
+<!-- 5. Piso horizontal (animação) -->
+<section class="slide" data-nome="Atrito no piso horizontal">
+  <div class="conteudo">
+    <p class="olho">Piso horizontal</p>
+    <h2 class="titulo">O atrito tira a energia cinética</h2>
+    <div data-anima="en-atrito" data-anima-passo="1" style="position:absolute;left:0;top:100px;width:1760px;height:380px"></div>
+    <p class="texto" style="position:absolute;left:600px;width:500px;top:480px;margin:0;font-size:25px">Bloco de <b>2 kg</b> a <b>4 m/s</b>, piso com \(\mu = 0{,}2\). Onde para?</p>
+    <div style="position:absolute;left:1120px;right:0;top:470px">
+      <div class="contas" style="font-size:28px;row-gap:10px">
+        <div class="eq" data-passo="2"><span>\(F_{at}\)</span><span>\(=\)</span><span>\(\mu\,m\,g = 0{,}2 \cdot 2 \cdot 10 = 4\ \text{N}\)</span></div>
+        <div class="eq" data-passo="3"><span>\(-F_{at}\,d\)</span><span>\(=\)</span><span>\(0 - \dfrac{m\,v^2}{2}\)</span></div>
+        <div class="eq" data-passo="4"><span>\(-4\,d\)</span><span>\(=\)</span><span>\(-\dfrac{2 \cdot 4^2}{2} = -16\)</span></div>
+        <div class="eq final" data-passo="5"><span>\(d\)</span><span>\(=\)</span><span>\(4\ \text{m}\)</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: o bloco desliza e para em 4 m. A barra de energia cinética cai, a de energia térmica cresce na mesma medida, e a soma fica em 16 J. Os pontinhos no piso são o aquecimento.</p>
+    <p>Cliques 2 a 5: força de atrito e distância, uma depois da outra. No piso horizontal a potencial não muda: todo o trabalho do atrito sai da cinética.</p>
+  </aside>
+</section>
+
+<!-- 6. Conservação da energia -->
+<section class="slide" data-nome="Conservação da energia">
+  <div class="conteudo">
+    <p class="olho">Muito além da Mecânica</p>
+    <h2 class="titulo">A energia só se transforma</h2>
+    <div class="en-cartoes" style="position:absolute;left:0;right:0;top:140px">
+      <div><h3>Formas</h3>Mecânica, térmica, luminosa, sonora, química (alimentos e combustíveis), elétrica e nuclear.</div>
+      <div data-passo="1"><h3>Calor</h3>Energia térmica passando de um corpo para outro (Termologia). Ainda é medido em caloria: <b>1 cal ≈ 4,2 J</b>.</div>
+      <div data-passo="2"><h3>Somando tudo</h3>Vale uma das leis mais gerais da Física.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:600px;right:0;top:420px;padding:18px 28px">
+      <span class="rotulo">Conservação da energia</span>
+      <div class="texto" style="font-size:30px">A energia não é criada nem destruída: só se transforma de uma forma em outra, ou passa de um corpo para outro. Quando uma forma aparece, outra desaparece na mesma quantidade.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A energia mecânica é só uma das formas. Somando todas, a energia total se conserva sempre.</p>
+  </aside>
+</section>
+
+<!-- 7. Hidrelétrica -->
+<section class="slide" data-nome="A hidrelétrica">
+  <div class="conteudo">
+    <p class="olho">Cadeia de transformações</p>
+    <h2 class="titulo">Da represa à tomada</h2>
+    <svg viewBox="0 0 1760 300" width="1760" height="300" style="position:absolute;left:0;top:130px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true">
+      <g data-passo="1">
+        <rect x="0" y="40" width="250" height="110" rx="22" fill="#6551D1"/><text x="125" y="88" text-anchor="middle" style="font-size:26px;font-weight:800;fill:#fff">represa</text><text x="125" y="122" text-anchor="middle" style="font-size:22px;font-weight:700;fill:#fff">potencial grav.</text>
+        <path class="en-fluxo" d="M255 95 L345 95" stroke="#6551D1" stroke-width="10"/>
+        <rect x="350" y="40" width="250" height="110" rx="22" fill="#0F8B8D"/><text x="475" y="88" text-anchor="middle" style="font-size:26px;font-weight:800;fill:#fff">água nos dutos</text><text x="475" y="122" text-anchor="middle" style="font-size:22px;font-weight:700;fill:#fff">cinética</text>
+      </g>
+      <g data-passo="2">
+        <path class="en-fluxo" d="M605 95 L695 95" stroke="#0F8B8D" stroke-width="10"/>
+        <rect x="700" y="40" width="250" height="110" rx="22" fill="#292B2C"/><text x="825" y="88" text-anchor="middle" style="font-size:26px;font-weight:800;fill:#fff">turbina</text><text x="825" y="122" text-anchor="middle" style="font-size:22px;font-weight:700;fill:#fff">gira</text>
+        <path class="en-fluxo" d="M955 95 L1045 95" stroke="#292B2C" stroke-width="10"/>
+        <rect x="1050" y="40" width="250" height="110" rx="22" fill="#4B39B3"/><text x="1175" y="88" text-anchor="middle" style="font-size:26px;font-weight:800;fill:#fff">gerador</text><text x="1175" y="122" text-anchor="middle" style="font-size:22px;font-weight:700;fill:#fff">elétrica</text>
+      </g>
+      <g data-passo="3">
+        <path class="en-fluxo" d="M1305 95 L1395 95" stroke="#4B39B3" stroke-width="10"/>
+        <rect x="1400" y="40" width="340" height="110" rx="22" fill="#FFD10C"/><text x="1570" y="88" text-anchor="middle" style="font-size:26px;font-weight:800;fill:#292B2C">nas casas</text><text x="1570" y="122" text-anchor="middle" style="font-size:22px;font-weight:700;fill:#292B2C">luz, calor, movimento</text>
+      </g>
+      <g data-passo="4" stroke="#D9480F" stroke-width="5" fill="none">
+        <path class="en-fluxo" d="M475 150 L475 230"/><path class="en-fluxo" d="M825 150 L825 230"/><path class="en-fluxo" d="M1175 150 L1175 230"/>
+        <text x="1240" y="225" stroke="none" class="rot-forte" style="fill:#D9480F">em cada etapa, uma parte vira calor</text>
+      </g>
+    </svg>
+    <div class="caixa" data-passo="5" style="position:absolute;left:600px;right:0;top:420px;padding:16px 26px">
+      <span class="rotulo">Juiz de Fora</span>
+      <div class="texto" style="font-size:28px">A <b>Usina de Marmelos</b>, inaugurada em 1889 no Rio Paraibuna, foi uma das primeiras hidrelétricas da América do Sul. Pelas perdas em cada etapa, nenhuma máquina real tem rendimento de 100%.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A cadeia da apostila, uma etapa por clique. Clique 4: as perdas. Ligue com o rendimento visto em Potência e rendimento.</p>
+  </aside>
+</section>
+
+<!-- 8. Moto-perpétuo e atenção -->
+<section class="slide" data-nome="Atenção: energia não some">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Energia não some, se transforma</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:150px;padding:22px 34px">
+      <div class="texto" style="font-size:32px">Quando se diz que o atrito "gastou" energia, ela não desapareceu: virou energia térmica e som, que não voltam sozinhos a ser movimento. A energia <b>mecânica</b> só se conserva sem forças dissipativas; a energia <b>total</b> se conserva sempre.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:600px;right:0;top:390px;padding:16px 26px">
+      <span class="rotulo">Saiba: o moto-perpétuo</span>
+      <div class="texto" style="font-size:27px">Por séculos, inventores tentaram uma máquina que funcionasse para sempre sem receber energia de fora. Todas falharam: o atrito dissipa uma parte a cada volta, e o movimento acaba parando.</div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="2" style="position:absolute;right:0;top:640px">Com atrito, \(E_m\) diminui; a energia total, nunca</span>
+  </div>
+  <aside class="notas">
+    <p>Frase-armadilha desta parte: dizer que a energia "acabou" ou "se perdeu". Ela mudou de forma. E, nas questões, perder uma fração da energia não é perder a mesma fração da velocidade (a energia vai com v²).</p>
+  </aside>
+</section>
+
+<!-- 9. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · bola que quica">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Considere \(g = 10\ \text{m/s}^2\). Para testar uma bola de basquete, um professor a solta, do repouso, de uma altura de \(5{,}0\ \text{m}\) em relação ao chão de uma quadra. Depois de quicar uma vez, a bola sobe até \(3{,}2\ \text{m}\). Despreze a resistência do ar: toda a perda de energia acontece no quique.</p>
+      <p class="enunciado">A velocidade com que a bola deixa o chão, logo depois do quique, e a porcentagem da energia mecânica dissipada no quique são, respectivamente,</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:certo"><b>A</b><span>\(8{,}0\ \text{m/s}\) e \(36\%\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(8{,}0\ \text{m/s}\) e \(20\%\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(10\ \text{m/s}\) e \(36\%\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(6{,}0\ \text{m/s}\) e \(36\%\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(8{,}0\ \text{m/s}\) e \(64\%\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(h_1 = 5{,}0\ \text{m}\); \(h_2 = 3{,}2\ \text{m}\); perda só no quique.</p>
+    <ol class="passos">
+      <li>Subida: \(\dfrac{m\,v^2}{2} = m\,g\,h_2\)</li>
+      <li>\(v^2 = 2 \cdot 10 \cdot 3{,}2 = 64\)</li>
+      <li>\(v = 8{,}0\ \text{m/s}\)</li>
+      <li>Fração: \(\dfrac{h_1 - h_2}{h_1} = \dfrac{5{,}0 - 3{,}2}{5{,}0}\)</li>
+      <li>\(= 0{,}36 = 36\%\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 8,0 m/s e 36%. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Chega a 10 m/s, sai a 8,0: perde 20% da velocidade, mas 36% da energia (\(0{,}8^2 = 0{,}64\)).</p>
+    <ul class="erros">
+      <li><b>B</b> 20% é a perda de velocidade.</li>
+      <li><b>C</b> 10 m/s é a chegada, antes do quique.</li>
+      <li><b>D</b> Usa 1,8 m como altura de subida.</li>
+      <li><b>E</b> 64% é o que sobrou.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa; clique 2: gabarito A. No ponto mais alto, Em = m g h: a energia é proporcional à altura máxima, então a fração dissipada é (5,0 − 3,2)/5,0.</p>
+    <p>Erros: B perda de velocidade; C velocidade de chegada; D altura errada; E fração que sobrou.</p>
+    <p>Questão Modelo PISM I: lote pism1-fisica-energia-mecanica-e-conservacao, m014, FIS-0740.</p>
+  </aside>
+</section>
+
+<!-- 10. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · rampa, trecho áspero e mola">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Considere \(g = 10\ \text{m/s}^2\). Um bloco de \(2{,}0\ \text{kg}\) é solto, do repouso, do alto de uma rampa lisa de \(1{,}25\ \text{m}\) de altura. No piso horizontal, ele atravessa um trecho áspero de \(1{,}0\ \text{m}\), onde o coeficiente de atrito cinético entre o bloco e o piso é \(0{,}25\). O resto do piso é liso. Depois do trecho áspero, o bloco encontra uma mola de constante elástica \(k = 1000\ \text{N/m}\), presa a uma parede.</p>
+      <svg class="figura" viewBox="0 0 760 190" width="640" height="160" aria-hidden="true" style="font-family:Figtree,'Segoe UI',sans-serif">
+        <path d="M60 160 L60 50 L110 50 L230 160 Z" fill="#F2F2F2" stroke="#292B2C" stroke-width="4"/>
+        <rect x="62" y="16" width="50" height="34" fill="#E0F4F4" stroke="#0B6B6D" stroke-width="3"/><text x="87" y="40" text-anchor="middle" style="font-size:18px;font-weight:700;fill:#0B6B6D">2 kg</text>
+        <line x1="40" y1="160" x2="740" y2="160" stroke="#292B2C" stroke-width="4"/>
+        <rect x="300" y="156" width="150" height="9" fill="#0F8B8D" fill-opacity=".55"/>
+        <path d="M300 136 L450 136" stroke="#292B2C" stroke-width="2"/><text x="375" y="128" text-anchor="middle" style="font-size:18px;font-weight:700;fill:#292B2C">1,0 m</text>
+        <text x="375" y="186" text-anchor="middle" style="font-size:18px;font-weight:700;fill:#292B2C">trecho áspero</text>
+        <line x1="736" y1="90" x2="736" y2="160" stroke="#292B2C" stroke-width="4"/>
+        <path d="M736 138 L720 124 L708 150 L696 124 L684 150 L672 124 L660 150 L648 124 L640 138" fill="none" stroke="#0B3B3D" stroke-width="3"/><line x1="636" y1="116" x2="636" y2="158" stroke="#0B3B3D" stroke-width="5"/>
+        <text x="690" y="108" text-anchor="middle" style="font-size:18px;font-weight:700;fill:#292B2C">k = 1000 N/m</text>
+        <line x1="40" y1="50" x2="40" y2="160" stroke="#292B2C" stroke-width="2"/><text x="34" y="112" text-anchor="end" style="font-size:18px;font-weight:700;fill:#292B2C">1,25 m</text>
+      </svg>
+      <p class="enunciado">A compressão máxima da mola, na primeira vez que o bloco a atinge, é de, aproximadamente,</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(0{,}04\ \text{m}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(0{,}14\ \text{m}\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(0{,}17\ \text{m}\)</span></li>
+        <li data-em="2:certo"><b>D</b><span>\(0{,}20\ \text{m}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(0{,}22\ \text{m}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(m = 2{,}0\ \text{kg}\); \(h = 1{,}25\ \text{m}\); \(d = 1{,}0\ \text{m}\); \(\mu_c = 0{,}25\); \(k = 1000\ \text{N/m}\).</p>
+    <ol class="passos">
+      <li>\(E_{m,i} = 2{,}0 \cdot 10 \cdot 1{,}25 = 25\ \text{J}\)</li>
+      <li>\(E_{diss} = 0{,}25 \cdot 2{,}0 \cdot 10 \cdot 1{,}0 = 5{,}0\ \text{J}\)</li>
+      <li>Chegam à mola: \(25 - 5{,}0 = 20\ \text{J}\)</li>
+      <li>\(\dfrac{1000\,x^2}{2} = 20 \Rightarrow x^2 = 0{,}04\)</li>
+      <li>\(x = 0{,}20\ \text{m}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(x = 0{,}20\ \text{m}\). <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Siga a energia: potencial no alto, menos a dissipada no trecho áspero, vira elástica.</p>
+    <ul class="erros">
+      <li><b>A</b> Para em \(x^2 = 0{,}04\), sem a raiz.</li>
+      <li><b>B</b> Esquece o 1/2 da elástica.</li>
+      <li><b>C</b> Desconta o atrito duas vezes (15 J).</li>
+      <li><b>E</b> Ignora o atrito (25 J).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa; clique 2: gabarito D. Três ideias juntas: conservação (rampa e piso lisos), energia dissipada (μ m g d) e elástica na compressão máxima.</p>
+    <p>Erros: A sem a raiz; B sem o 1/2; C atrito contado duas vezes; E sem o atrito.</p>
+    <p>Questão Modelo PISM I: lote pism1-fisica-energia-mecanica-e-conservacao, m017, FIS-0743. Figura refeita em SVG a partir da do banco.</p>
+  </aside>
+</section>
+
+<!-- 11. Questão 3 (discursiva) -->
+<section class="slide questao" data-nome="PISM I 2021 · Discursiva 2">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">PISM I 2021 · Discursiva 2</p>
+      <p class="enunciado" style="font-size:23px">Um bloco de massa \(M = 1\ \text{kg}\) é solto, partindo do repouso, do alto de um plano inclinado com altura \(H = 5\ \text{m}\), como indica a figura. Não há atrito entre o plano e o bloco. Ao término da descida, o bloco percorre uma distância D na horizontal e há atrito. Neste caso, o coeficiente de atrito cinético entre bloco e piso é dado por \(\mu = 0{,}5\) e a partir daí o piso fica liso novamente, de forma que o atrito pode ser desprezado. Sabendo que o bloco perde 75% de sua energia com dissipação por atrito e que \(g = 10\ \text{m/s}^2\), determine</p>
+      <svg class="figura" viewBox="0 0 700 150" width="560" height="120" aria-hidden="true" style="font-family:Figtree,'Segoe UI',sans-serif">
+        <path d="M60 130 L60 30 L260 130 Z" fill="#F2F2F2" stroke="#292B2C" stroke-width="4"/>
+        <rect x="64" y="6" width="34" height="26" fill="#E0F4F4" stroke="#0B6B6D" stroke-width="3"/><text x="81" y="25" text-anchor="middle" style="font-size:16px;font-weight:700;fill:#0B6B6D">M</text>
+        <line x1="40" y1="130" x2="680" y2="130" stroke="#292B2C" stroke-width="4"/>
+        <g stroke="#0B6B6D" stroke-width="2"><line x1="300" y1="140" x2="310" y2="130"/><line x1="320" y1="140" x2="330" y2="130"/><line x1="340" y1="140" x2="350" y2="130"/><line x1="360" y1="140" x2="370" y2="130"/><line x1="380" y1="140" x2="390" y2="130"/><line x1="400" y1="140" x2="410" y2="130"/><line x1="420" y1="140" x2="430" y2="130"/><line x1="440" y1="140" x2="450" y2="130"/><line x1="460" y1="140" x2="470" y2="130"/></g>
+        <path d="M300 110 L480 110" stroke="#292B2C" stroke-width="2"/><text x="390" y="102" text-anchor="middle" style="font-size:18px;font-weight:800;fill:#292B2C">D</text>
+        <line x1="40" y1="30" x2="40" y2="130" stroke="#292B2C" stroke-width="2"/><text x="34" y="86" text-anchor="end" style="font-size:18px;font-weight:700;fill:#292B2C">H</text>
+      </svg>
+      <ul class="itens" style="font-size:22px">
+        <li><b>A)</b> a velocidade do bloco na base da rampa.</li>
+        <li><b>B)</b> a velocidade do bloco ao término do trajeto com atrito.</li>
+        <li><b>C)</b> a distância D percorrida pelo bloco no piso com atrito.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>A) \(10\ \text{m/s}\) · B) \(5\ \text{m/s}\) · C) \(D = 7{,}5\ \text{m}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(M = 1\ \text{kg}\); \(H = 5\ \text{m}\); \(\mu = 0{,}5\); perde 75% no atrito.</p>
+    <ol class="passos">
+      <li><b>A)</b> \(M\,g\,H = \dfrac{M\,v^2}{2} \Rightarrow v^2 = 100\)</li>
+      <li>\(v = 10\ \text{m/s}\); \(K = 50\ \text{J}\)</li>
+      <li><b>B)</b> \(\dfrac{M\,v_f^2}{2} = 0{,}25 \cdot \dfrac{M\,v^2}{2}\)</li>
+      <li>\(v_f = 0{,}5 \cdot 10 = 5\ \text{m/s}\)</li>
+      <li><b>C)</b> \(\mu\,M\,g\,D = 0{,}75 \cdot 50\)</li>
+      <li>\(5\,D = 37{,}5 \Rightarrow D = 7{,}5\ \text{m}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> A) \(10\ \text{m/s}\); B) \(5\ \text{m/s}\); C) \(7{,}5\ \text{m}\). <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Perder 75% da energia não é perder 75% da velocidade: sobra \(\sqrt{0{,}25} = 0{,}5\) dela.</p>
+    <ul class="erros">
+      <li><b>A)</b> Erro comum: esquecer a raiz (100 m/s) ou o 1/2 (≈ 7,1 m/s).</li>
+      <li><b>B)</b> Erro comum: 25% da velocidade (2,5 m/s).</li>
+      <li><b>C)</b> Erro comum: usar os 50 J inteiros (D = 10 m).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os três itens na área. Clique 2: as respostas finais. Discursiva: escreva o desenvolvimento.</p>
+    <p>Critério sugerido pelo Quarks (a UFJF não publicou a pontuação): um terço por item, metade pela montagem e metade pelo resultado com unidade.</p>
+    <p>Questão oficial do PISM I 2021, discursiva 2, FIS-0280. Sobra de Energia mecânica e conservação fora do bloco. Figura refeita em SVG.</p>
+  </aside>
+</section>
+
+<!-- 12. Resumo do subcapítulo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo · Energia mecânica e conservação</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo compacto" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Cinética:</b> \(E_c = \dfrac{m v^2}{2}\); dobro da velocidade, 4 vezes a energia.</div>
+      <div><b>Teorema:</b> \(\tau_R = \Delta E_c\) (todas as forças); frenagem cresce com \(v^2\).</div>
+      <div><b>Potenciais:</b> \(E_{pg} = m g h\) (h vertical) e \(E_{pe} = \dfrac{k x^2}{2}\) (x é a deformação).</div>
+      <div><b>Sem atrito:</b> \(E_{m,A} = E_{m,B}\); do repouso, \(v = \sqrt{2 g h}\), por qualquer caminho.</div>
+      <div><b>Gráficos:</b> \(E_m\) é reta horizontal; \(E_c\) e \(E_p\) se completam até ela.</div>
+      <div><b>Com atrito:</b> \(E_{diss} = E_{m,i} - E_{m,f}\), vira térmica; a energia total sempre se conserva.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Resumo do subcapítulo inteiro de Energia mecânica e conservação, como na apostila. Peça para tirarem um print desta tela.</p>
+  </aside>
+</section>
+
+<!-- 13. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Física · PISM I</span>
+    <p class="aula">A seguir · Impulso e quantidade de movimento · Parte 1 de 3</p>
+    <h1>Impulso e quantidade de movimento</h1>
+    <p class="sub">Força vezes tempo: a outra lei de conservação</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <line x1="60" y1="460" x2="600" y2="460" stroke="#fff" stroke-opacity=".8" stroke-width="5"/>
+    <circle cx="220" cy="400" r="56" fill="#FFD10C"/>
+    <circle cx="430" cy="410" r="46" fill="#fff" fill-opacity=".85"/>
+    <path d="M90 400 L140 400" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M134 384 L160 400 L134 416 Z" fill="#fff"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próximo subcapítulo: Impulso e quantidade de movimento. A força agora é multiplicada pelo tempo, não pelo deslocamento.</p></aside>
+</section>

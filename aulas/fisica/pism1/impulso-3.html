@@ -1,0 +1,406 @@
+<!--aula
+{"disciplina": "fisica", "curso": "PISM I", "assunto": "Impulso e quantidade de movimento", "parte": "Parte 3 de 3", "titulo": "Conservação da quantidade de movimento", "scripts": ["animacoes-impulso.js"]}
+-->
+<!-- Fonte: apostila PISM I, Física, cap. 4 (4.3 Impulso e quantidade de movimento > Conservação da quantidade de movimento: sistema, forças internas e externas, sistema isolado, dedução pelos patinadores, conservação de Q, exemplo dos patinadores, recuo, mochila do skate, atenção “Q total nula não é tudo parado”, como o PISM cobra) e questões: lote pism1-fisica-impulso-e-quantidade-de-movimento m007 (FIS-0623); lote pism1-fisica-impulso-e-quantidade-de-movimento-n2-a a04 (FIS-6984) e a09 (FIS-6989). A m003 (FIS-0619) ficou de fora: tem os mesmos números do exemplo da mochila. -->
+<style>
+.painel-questao .figura { display: block; margin: 2px auto 0; flex-shrink: 0; }
+.conteudo.compacta .painel-questao .enunciado { line-height: 1.3; }
+.conteudo.compacta .painel-questao .alternativas { gap: 7px; }
+.conteudo.compacta .painel-questao .alternativas li { font-size: 22px; padding: 5px 14px; line-height: 1.25; }
+.painel-questao .lado { display: flex; gap: 18px; align-items: center; }
+.painel-questao .lado .enunciado { flex: 1; margin: 0; }
+.painel-questao .lado .figura { margin: 0; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 24px; line-height: 1.35; }
+.painel-questao .itens b { color: var(--roxo-titulo); }
+.questao .conteudo.larga .painel-questao { left: 900px; }
+.questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+.questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+.fig { position: absolute; overflow: visible; font-family: Figtree, 'Segoe UI', sans-serif; }
+.contas.p38 { font-size: 38px; row-gap: 10px; }
+.contas.p34 { font-size: 34px; row-gap: 8px; }
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 0 60px; }
+/* animações de CSS das figuras (só na tela aberta e depois que a figura aparece) */
+.slide.ativo .mostra .pulsa-seta, .slide.ativo .pulsa-seta.sempre { animation: pulsa-seta 5s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
+@keyframes pulsa-seta { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(1.06); } }
+.slide.ativo .mostra .desenha, .slide.ativo .desenha.sempre { stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: desenha 2.4s ease-out forwards; }
+@keyframes desenha { to { stroke-dashoffset: 0; } }
+.slide.ativo .mostra .vibra, .slide.ativo .vibra.sempre { animation: vibra 4s ease-in-out infinite; }
+@keyframes vibra { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(1.5px, -1px); } 50% { transform: translate(-1px, 1.5px); } 75% { transform: translate(1px, 1px); } }
+</style>
+
+<!-- Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Física · PISM I</span>
+    <p class="aula">Impulso e quantidade de movimento · Parte 3 de 3</p>
+    <h1>Conservação da quantidade de movimento</h1>
+    <p class="sub">O que um ganha, o outro perde</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M60 470 L580 470" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="220" cy="230" r="34" fill="#FFD10C"/><rect x="186" y="270" width="68" height="150" rx="26" fill="#FFD10C"/>
+    <circle cx="420" cy="220" r="40" fill="var(--d)" stroke="#fff" stroke-width="4"/><rect x="380" y="266" width="80" height="160" rx="28" fill="var(--d)" stroke="#fff" stroke-width="4"/>
+    <path d="M160 130 L80 130" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M104 108 L76 130 L104 152" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M480 130 L560 130" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M536 108 L564 130 L536 152" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>A última parte de Impulso: num sistema isolado, a quantidade de movimento total não muda. Vale em empurrões, recuos, explosões e choques.</p>
+  </aside>
+</section>
+
+<!-- Patinadores -->
+<section class="slide" data-nome="Patinadores">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Quem sai mais rápido?</h2>
+
+    <div data-anima="imp-recuo" data-modo="patinadores" data-anima-passo="1" style="position:absolute;left:800px;top:150px;width:940px;height:330px"></div>
+    <div style="position:absolute;left:0;width:720px;top:160px;display:flex;flex-direction:column;gap:22px">
+      <div class="texto" style="font-size:34px">Ana (50 kg) e Kauã (75 kg) estão <b>parados</b> no gelo, de frente um para o outro. Eles se empurram e saem em sentidos opostos.</div>
+      <span class="pilula pilula-pausa" style="align-self:flex-start">Quem sai mais rápido, e por quê?</span>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:800px;right:0;top:560px;padding:22px 34px">
+      <div class="texto" style="font-size:33px">Ana, a mais leve: as duas setas de Q têm o <b>mesmo tamanho</b> e a soma continua zero.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Deixe a turma responder antes. Clique 1: a animação mostra o empurrão; as setas são as quantidades de movimento, de mesmo módulo.</p>
+    <p>Clique 2: a resposta. Os números (3 m/s e 2 m/s) saem da conservação, daqui a pouco.</p>
+  </aside>
+</section>
+
+<!-- Sistema isolado -->
+<section class="slide" data-nome="Sistema isolado">
+  <div class="conteudo">
+    <p class="olho">Definições</p>
+    <h2 class="titulo">Forças internas, externas e sistema isolado</h2>
+
+    <div style="position:absolute;left:0;width:800px;top:150px;display:flex;flex-direction:column;gap:18px">
+      <div class="texto" style="font-size:33px"><b>Sistema:</b> o conjunto de corpos que você estuda (os dois patinadores).</div>
+      <div class="texto" data-passo="1" style="font-size:33px"><b>Internas:</b> forças entre corpos do sistema (o empurrão).</div>
+      <div class="texto" data-passo="2" style="font-size:33px"><b>Externas:</b> vêm de fora (peso, normal do gelo, atrito).</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:880px;right:0;top:150px">
+      <span class="rotulo">Isolado de forças externas quando</span>
+      <div class="texto" style="font-size:31px">• nenhuma força externa age; ou</div>
+      <div class="texto" data-passo="4" style="font-size:31px">• elas agem, mas a <b>resultante é nula</b> (no gelo: peso e normal se equilibram); ou</div>
+      <div class="texto" data-passo="5" style="font-size:31px">• elas são <b>desprezíveis</b> perto das internas (choques e explosões, que duram pouco).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 e 2: interna ou externa depende de quem está no sistema.</p>
+    <p>Cliques 3 a 5: as três situações de sistema isolado. A terceira é a dos choques e explosões: a interação é tão curta e intensa que as externas quase não dão impulso naquele instante.</p>
+  </aside>
+</section>
+
+<!-- Dedução -->
+<section class="slide" data-nome="Dedução">
+  <div class="conteudo">
+    <p class="olho">Por que Q se conserva</p>
+    <h2 class="titulo">As internas trocam Q, mas não mudam o total</h2>
+
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:31px">Pela 3ª lei, Ana faz \(F\) em Kauã e Kauã faz \(-F\) em Ana, durante o mesmo \(\Delta t\). Positivo de Ana para Kauã:</p>
+    <div class="duas" style="position:absolute;left:0;right:0;top:250px">
+      <div class="contas p38" style="">
+      <div class="eq" data-passo="1"><span>\(\Delta Q_{\text{Kauã}}\)</span><span>\(=\)</span><span>\(I_{\text{Kauã}} = F\,\Delta t\)</span></div>
+    </div>
+      <div class="contas p38" style="">
+      <div class="eq" data-passo="2"><span>\(\Delta Q_{\text{Ana}}\)</span><span>\(=\)</span><span>\(I_{\text{Ana}} = -F\,\Delta t\)</span></div>
+    </div>
+    </div>
+    <div style="position:absolute;left:560px;right:0;top:380px">
+      <div class="contas p38" style="">
+      <div class="eq" data-passo="3"><span>\(\Delta Q_{\text{Ana}} + \Delta Q_{\text{Kauã}}\)</span><span>\(=\)</span><span>\(-F\,\Delta t + F\,\Delta t\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(\Delta Q_{\text{Ana}} + \Delta Q_{\text{Kauã}}\)</span><span>\(=\)</span><span>\(0\)</span></div>
+    </div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="5" style="position:absolute;right:0;top:620px">O que um ganha, o outro perde</span>
+  </div>
+  <aside class="notas">
+    <p>Usa o teorema do impulso da Parte 2 em cada patinador. Uma linha por clique.</p>
+    <p>Só um impulso externo mudaria o total; num sistema isolado, ele é nulo.</p>
+  </aside>
+</section>
+
+<!-- Conservação de Q -->
+<section class="slide" data-nome="Conservação de Q">
+  <div class="conteudo">
+    <p class="olho">Fundamental</p>
+    <h2 class="titulo">Conservação da quantidade de movimento</h2>
+
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:150px;text-align:center;padding:22px">
+      <div class="texto" style="font-size:32px">A quantidade de movimento total de um <b>sistema isolado</b> de forças externas é constante:</div>
+      <div style="font-size:80px">\(\vec Q_{\text{antes}} = \vec Q_{\text{depois}}\)</div>
+    </div>
+    <div style="position:absolute;left:0;right:0;top:410px;display:grid;grid-template-columns:1fr 1fr;gap:40px">
+      <div class="caixa" data-passo="1"><span class="rotulo">Choques e explosões</span><div class="texto" style="font-size:30px">Logo antes e logo depois de uma batida ou explosão, \(\vec Q\) é o mesmo.</div></div>
+      <div class="caixa caixa-atencao" data-passo="2"><span class="rotulo">Independente da energia</span><div class="texto" style="font-size:30px">Num empurrão ou numa batida, a energia mecânica <b>muda</b>; a Q total, não.</div></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 2: os patinadores, parados, passam a ter energia cinética (veio dos músculos); carros amassados esquentam. Mesmo assim, Q total não muda. São duas leis diferentes.</p>
+  </aside>
+</section>
+
+<!-- Exemplo: patinadores -->
+<section class="slide" data-nome="Exemplo: patinadores">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Patinadores que se empurram</h2>
+
+    <p class="texto" style="position:absolute;left:0;width:760px;top:140px;margin:0;font-size:31px">Ana (<b>50 kg</b>) sai a <b>3 m/s</b> para a esquerda. Positivo para a direita: \(v_{\text{Ana}} = -3\ \text{m/s}\). Antes, \(Q = 0\).</p>
+    <svg class="fig" viewBox="0 0 760 260" width="760" height="260" style="left:0;top:300px" aria-hidden="true">
+      <line x1="10" y1="230" x2="750" y2="230" stroke="#DCD6F3" stroke-width="6"/>
+      <circle cx="260" cy="70" r="22" fill="#8C7BEA"/><rect x="242" y="96" width="36" height="90" rx="14" fill="#8C7BEA"/><path d="M252 186 L248 226 M268 186 L272 226" stroke="#8C7BEA" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="480" cy="64" r="26" fill="#0F8B8D"/><rect x="458" y="94" width="44" height="96" rx="16" fill="#0F8B8D"/><path d="M468 190 L464 226 M492 190 L496 226" stroke="#0F8B8D" stroke-width="11" stroke-linecap="round"/>
+      <g><line x1="220.0" y1="130.0" x2="97.6" y2="130.0" stroke="#6551D1" stroke-width="7" stroke-linecap="round"/><polygon points="80.0,130.0 102.0,119.0 102.0,141.0" fill="#6551D1"/></g><g><line x1="520.0" y1="130.0" x2="622.4" y2="130.0" stroke="#0F8B8D" stroke-width="7" stroke-linecap="round"/><polygon points="640.0,130.0 618.0,141.0 618.0,119.0" fill="#0F8B8D"/></g>
+      <g font-size="26" font-weight="800"><text x="100" y="116" fill="#3F2FA0">3 m/s</text><text x="560" y="116" fill="#0B6E70">?</text></g>
+    </svg>
+    <div style="position:absolute;left:880px;right:0;top:150px">
+      <div class="contas p38" style="">
+      <div class="eq" data-passo="1"><span>\(Q_{\text{antes}}\)</span><span>\(=\)</span><span>\(Q_{\text{depois}}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(0\)</span><span>\(=\)</span><span>\(m_A\,v_A + m_K\,v_K\)</span></div>
+      <div class="eq" data-passo="3"><span>\(0\)</span><span>\(=\)</span><span>\(50 \cdot (-3) + 75\,v_K\)</span></div>
+      <div class="eq" data-passo="4"><span>\(75\,v_K\)</span><span>\(=\)</span><span>\(150\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(v_K\)</span><span>\(=\)</span><span>\(2\ \text{m/s}\)</span></div>
+    </div>
+      <p class="texto" data-passo="6" style="margin:18px 0 0;font-size:31px">2 m/s para a direita. <b>Quem tem menos massa sai mais rápido.</b></p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Escolha o sentido positivo e ponha o sinal antes dos números. Uma linha por clique.</p>
+    <p>Depois: −150 de Ana + 150 de Kauã = 0. A Q total continua nula com os dois em movimento.</p>
+  </aside>
+</section>
+
+<!-- Recuo -->
+<section class="slide" data-nome="Recuo">
+  <div class="conteudo">
+    <p class="olho">O recuo</p>
+    <h2 class="titulo">Bala para a frente, arma para trás</h2>
+
+    <div data-anima="imp-recuo" data-modo="canhao" data-anima-passo="1" style="position:absolute;left:0;top:140px;width:940px;height:330px"></div>
+    <div style="position:absolute;left:1020px;right:0;top:150px;display:flex;flex-direction:column;gap:18px">
+      <div class="texto" style="font-size:32px">Parado antes, \(Q = 0\). Depois do disparo, as quantidades de movimento têm <b>mesmo módulo</b> e sentidos opostos:</div>
+      <div data-passo="2" style="font-size:64px;text-align:center">\(M\,V = m\,v\)</div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:560px;right:0;top:540px;padding:20px 32px">
+      <div class="texto" style="font-size:31px">Mesma ideia: a garrafa de espumante recua quando a rolha salta; o <b>foguete</b> joga gás para trás e ganha Q para a frente; os cacos de uma lâmpada que estoura somam a Q que ela tinha.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: o canhão parado; depois do disparo, a bala sai rápida e o canhão recua devagar. As setas de Q têm o mesmo tamanho.</p>
+    <p>Clique 2: M V = m v. Quanto maior a massa, menor a velocidade de recuo. Clique 3: outros exemplos da apostila.</p>
+  </aside>
+</section>
+
+<!-- Exemplo: mochila -->
+<section class="slide" data-nome="Exemplo: mochila">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Mochila arremessada do skate</h2>
+
+    <p class="texto" style="position:absolute;left:0;width:760px;top:140px;margin:0;font-size:31px">Bia está parada no skate (ela + skate = <b>40 kg</b>) e arremessa para a frente uma mochila de <b>4 kg</b> a <b>5 m/s</b>. Sem atrito, com que velocidade ela recua?</p>
+    <div class="caixa" style="position:absolute;left:0;width:760px;top:340px;padding:20px 30px"><span class="rotulo">Dados</span><div class="texto" style="font-size:31px">positivo para a frente; \(m = 4\ \text{kg}\), \(v = 5\ \text{m/s}\), \(M = 40\ \text{kg}\)</div></div>
+    <div style="position:absolute;left:880px;right:0;top:150px">
+      <div class="contas p38" style="">
+      <div class="eq" data-passo="1"><span>\(Q_{\text{antes}}\)</span><span>\(=\)</span><span>\(Q_{\text{depois}}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(0\)</span><span>\(=\)</span><span>\(m\,v + M\,V\)</span></div>
+      <div class="eq" data-passo="3"><span>\(0\)</span><span>\(=\)</span><span>\(4 \cdot 5 + 40\,V\)</span></div>
+      <div class="eq" data-passo="4"><span>\(40\,V\)</span><span>\(=\)</span><span>\(-20\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(V\)</span><span>\(=\)</span><span>\(-0{,}5\ \text{m/s}\)</span></div>
+    </div>
+      <p class="texto" data-passo="6" style="margin:18px 0 0;font-size:31px">0,5 m/s <b>para trás</b> (o sinal). Massa 10 vezes maior, recuo 10 vezes mais lento.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Uma linha por clique. O sinal negativo é a resposta física: ela vai para trás.</p>
+  </aside>
+</section>
+
+<!-- Atenção: soma vetorial -->
+<section class="slide" data-nome="Atenção: soma vetorial">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Q total nula não é tudo parado</h2>
+
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:150px">
+      <div class="texto">Depois do empurrão, Ana e Kauã estão se movendo, e a Q total continua <b>zero</b>: os −150 kg·m/s de Ana cancelam os +150 de Kauã. O que se conserva é a Q do <b>sistema</b>, não a de cada corpo.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:820px;top:440px">
+      <span class="rotulo">Fora de uma reta</span>
+      <div class="texto" style="font-size:31px">A conservação vale como <b>vetor</b>: some as quantidades de movimento com a regra do paralelogramo, antes e depois.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:900px;right:0;top:440px">
+      <span class="rotulo">Como o PISM cobra</span>
+      <div class="texto" style="font-size:31px">Choque, explosão, recuo ou empurrão pedindo uma velocidade depois: escolha o sentido positivo, escreva \(Q_{\text{antes}} = Q_{\text{depois}}\) com os sinais e só então ponha os números.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Frase-armadilha: “a quantidade de movimento de cada corpo se conserva” está errada; é a do sistema.</p>
+    <p>Clique 2: o roteiro da apostila para as questões.</p>
+  </aside>
+</section>
+
+<!-- Questão 1. Questão 1 · Modelo PISM -->
+<section class="slide questao" data-nome="Questão 1 · Foguete de garrafa">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:26px">Numa feira de ciências, um estudante lança um foguete de garrafa PET. Parado na rampa, o foguete tem \(0{,}75\ \text{kg}\) no total, dos quais \(0{,}5\ \text{kg}\) são de água. Ao ser liberado, ele expulsa toda a água de uma vez, para baixo, com velocidade de \(10\ \text{m/s}\) em relação ao solo, e o restante do foguete, de \(0{,}25\ \text{kg}\), sobe na vertical. A expulsão é tão rápida que o peso pode ser desprezado durante ela. Logo depois da expulsão, a velocidade do foguete é de</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(2{,}5\ \text{m/s}\).</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(5\ \text{m/s}\).</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(10\ \text{m/s}\).</span></li>
+        <li data-em="2:certo"><b>D</b><span>\(20\ \text{m/s}\).</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(30\ \text{m/s}\).</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> Positivo para cima: água \(0{,}5\ \text{kg}\) a \(-10\ \text{m/s}\); foguete \(0{,}25\ \text{kg}\).</p>
+    <ol class="passos">
+      <li>\(Q_{\text{antes}} = 0\)</li>
+      <li>\(0 = 0{,}5 \cdot (-10) + 0{,}25\,v_f\)</li>
+      <li>\(0{,}25\,v_f = 5\)</li>
+      <li>\(v_f = 20\ \text{m/s}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(20\ \text{m/s}\), para cima. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Recuo: quem tem menos massa sai mais rápido.</p>
+    <ul class="erros">
+      <li><b>A</b> Multiplica 0,25 por 10.</li>
+      <li><b>B</b> Para em 0,5 · 10 = 5 (é a Q da água).</li>
+      <li><b>C</b> Mesma velocidade da água.</li>
+      <li><b>E</b> Soma 20 + 10 sem motivo.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito D. É o princípio do foguete do slide do recuo.</p>
+    <p>Questão Modelo PISM I, lote pism1-fisica-impulso-e-quantidade-de-movimento-n2-a, a04, FIS-6984. O lote não traz a justificativa das erradas; as de cima são do Quarks.</p>
+  </aside>
+</section>
+
+<!-- Questão 2. Questão 2 · Modelo PISM -->
+<section class="slide questao" data-nome="Questão 2 · Salto do barco">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:27px">Um barco de \(120\ \text{kg}\), com uma pessoa de \(60\ \text{kg}\) a bordo, desliza em linha reta num lago calmo a \(1{,}0\ \text{m/s}\), com o motor desligado. A pessoa salta horizontalmente pela parte de trás do barco e, logo após o salto, tem velocidade de \(2{,}0\ \text{m/s}\) em relação à margem, no sentido oposto ao do movimento inicial.</p>
+      <p class="enunciado" style="font-size:27px">Desprezando a resistência da água durante o salto, a velocidade do barco logo após o salto é de</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(0{,}5\ \text{m/s}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(1{,}0\ \text{m/s}\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(1{,}7\ \text{m/s}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(2{,}0\ \text{m/s}\)</span></li>
+        <li data-em="2:certo"><b>E</b><span>\(2{,}5\ \text{m/s}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> Positivo no sentido inicial: \(v_0 = 1{,}0\); pessoa \(-2{,}0\ \text{m/s}\); barco 120 kg.</p>
+    <ol class="passos">
+      <li>\((120 + 60) \cdot 1{,}0 = 120\,v_B + 60\,(-2)\)</li>
+      <li>\(180 = 120\,v_B - 120\)</li>
+      <li>\(120\,v_B = 300\)</li>
+      <li>\(v_B = 2{,}5\ \text{m/s}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(2{,}5\ \text{m/s}\), no sentido inicial. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Q inicial não é zero, e a pessoa sai com sinal negativo.</p>
+    <ul class="erros">
+      <li><b>A</b> Pessoa com sinal positivo.</li>
+      <li><b>B</b> Esquece a Q inicial.</li>
+      <li><b>C</b> Não tira a massa da pessoa do barco.</li>
+      <li><b>D</b> Q inicial só do barco.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito E. A figura do lote (antes e depois do salto) foi substituída pelo texto, que já traz todos os dados.</p>
+    <p>Questão Modelo PISM I, lote pism1-fisica-impulso-e-quantidade-de-movimento, m007, FIS-0623.</p>
+  </aside>
+</section>
+
+<!-- Questão 3. Questão 3 · Modelo PISM -->
+<section class="slide questao" data-nome="Questão 3 · Mola entre blocos">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:26px">Dois blocos, de \(1\ \text{kg}\) e de \(4\ \text{kg}\), estão em repouso sobre uma mesa horizontal lisa, presos por um fio que mantém comprimida uma mola de massa desprezível entre eles. A mola armazena \(40\ \text{J}\) de energia potencial elástica. O fio é cortado, a mola se solta e os blocos saem em sentidos opostos. Toda a energia da mola vira energia cinética dos blocos. O módulo da velocidade do bloco de \(1\ \text{kg}\) é</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(2\ \text{m/s}\).</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(4\ \text{m/s}\).</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(5\ \text{m/s}\).</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(6\ \text{m/s}\).</span></li>
+        <li data-em="2:certo"><b>E</b><span>\(8\ \text{m/s}\).</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(m_1 = 1\ \text{kg}\); \(m_2 = 4\ \text{kg}\); repouso; \(E_{\text{mola}} = 40\ \text{J}\).</p>
+    <ol class="passos">
+      <li>Q: \(1\,v_1 = 4\,v_2\) → \(v_1 = 4\,v_2\)</li>
+      <li>E: \(40 = \tfrac{1 \cdot (4v_2)^2}{2} + \tfrac{4\,v_2^2}{2}\)</li>
+      <li>\(40 = 8\,v_2^2 + 2\,v_2^2\)</li>
+      <li>\(v_2^2 = 4\) → \(v_2 = 2\ \text{m/s}\)</li>
+      <li>\(v_1 = 4 \cdot 2 = 8\ \text{m/s}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(8\ \text{m/s}\). <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Duas incógnitas, duas leis: Q dá a razão das velocidades, a energia dá o valor.</p>
+    <ul class="erros">
+      <li><b>A</b> É a velocidade do bloco de 4 kg.</li>
+      <li><b>B</b> Metade de v₁, sem motivo.</li>
+      <li><b>C</b> Média das duas velocidades.</li>
+      <li><b>D</b> Diferença v₁ − v₂.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito E. Junta conservação de Q com conservação de energia: prepara as colisões elásticas.</p>
+    <p>Questão Modelo PISM I, lote pism1-fisica-impulso-e-quantidade-de-movimento-n2-a, a09, FIS-6989. O lote não traz a justificativa das erradas; as de cima são do Quarks.</p>
+  </aside>
+</section>
+
+<!-- Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Sistema isolado:</b> sem externas, externa resultante nula ou externas desprezíveis.</div>
+      <div><b>Conservação:</b> \(\vec Q_{\text{antes}} = \vec Q_{\text{depois}}\). As forças internas só trocam Q entre os corpos.</div>
+      <div><b>Recuo:</b> \(M\,V = m\,v\); quem tem menos massa sai mais rápido.</div>
+      <div><b>Q total nula</b> não é tudo parado: é a soma, com sinais, que dá zero.</div>
+      <div><b>Independente da energia:</b> a energia mecânica pode mudar; Q total, não.</div>
+      <div><b>Roteiro:</b> sentido positivo, \(Q_{\text{antes}} = Q_{\text{depois}}\) com sinais, depois os números.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Peça para tirarem um print desta tela.</p>
+  </aside>
+</section>
+
+<!-- A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Física · PISM I</span>
+    <p class="aula">A seguir · Colisões · Parte 1 de 2</p>
+    <h1>Colisão inelástica e restituição</h1>
+    <p class="sub">Antes e depois do choque</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M40 430 L600 430" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/>
+    <rect x="90" y="300" width="200" height="100" rx="26" fill="#FFD10C"/><circle cx="140" cy="410" r="22" fill="#292B2C"/><circle cx="240" cy="410" r="22" fill="#292B2C"/>
+    <rect x="320" y="320" width="150" height="80" rx="22" fill="var(--d)" stroke="#fff" stroke-width="4"/><circle cx="360" cy="410" r="20" fill="#292B2C"/><circle cx="430" cy="410" r="20" fill="#292B2C"/>
+    <g fill="#fff"><path d="M300 270 L312 300 L290 300 Z"/><path d="M306 250 L330 240 L322 262 Z"/><path d="M296 250 L272 238 L278 262 Z"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próximo subcapítulo: Colisões. A conservação de Q é a ferramenta principal.</p></aside>
+</section>

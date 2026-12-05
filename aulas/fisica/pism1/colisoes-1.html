@@ -1,0 +1,497 @@
+<!--aula
+{"disciplina": "fisica", "curso": "PISM I", "assunto": "Colisões", "parte": "Parte 1 de 2", "titulo": "Colisão inelástica e restituição", "scripts": ["animacoes-impulso.js"]}
+-->
+<!-- Fonte: apostila PISM I, Física, cap. 4 (4.4 Colisões > Antes e depois da colisão, Colisão inelástica com o exemplo dos carrinhos, a energia perdida, o pêndulo balístico e a atenção “Q se conserva, energia não”; Coeficiente de restituição com a tabela, o saiba “choque superelástico” e a bola que quica) e questões: lote pism1-fisica-colisoes m001 (FIS-0992) e m009 (FIS-1000); oficial PISM I 2016 discursiva 2 (FIS-0346), sobra de Colisões em planejamento/questoes-pism1.md. -->
+<style>
+.painel-questao .figura { display: block; margin: 2px auto 0; flex-shrink: 0; }
+.conteudo.compacta .painel-questao .enunciado { line-height: 1.3; }
+.conteudo.compacta .painel-questao .alternativas { gap: 7px; }
+.conteudo.compacta .painel-questao .alternativas li { font-size: 22px; padding: 5px 14px; line-height: 1.25; }
+.painel-questao .lado { display: flex; gap: 18px; align-items: center; }
+.painel-questao .lado .enunciado { flex: 1; margin: 0; }
+.painel-questao .lado .figura { margin: 0; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 24px; line-height: 1.35; }
+.painel-questao .itens b { color: var(--roxo-titulo); }
+.questao .conteudo.larga .painel-questao { left: 900px; }
+.questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+.questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+.fig { position: absolute; overflow: visible; font-family: Figtree, 'Segoe UI', sans-serif; }
+.contas.p38 { font-size: 38px; row-gap: 10px; }
+.contas.p34 { font-size: 34px; row-gap: 8px; }
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 0 60px; }
+/* animações de CSS das figuras (só na tela aberta e depois que a figura aparece) */
+.slide.ativo .mostra .pulsa-seta, .slide.ativo .pulsa-seta.sempre { animation: pulsa-seta 5s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
+@keyframes pulsa-seta { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(1.06); } }
+.slide.ativo .mostra .desenha, .slide.ativo .desenha.sempre { stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: desenha 2.4s ease-out forwards; }
+@keyframes desenha { to { stroke-dashoffset: 0; } }
+.slide.ativo .mostra .vibra, .slide.ativo .vibra.sempre { animation: vibra 4s ease-in-out infinite; }
+@keyframes vibra { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(1.5px, -1px); } 50% { transform: translate(-1px, 1.5px); } 75% { transform: translate(1px, 1px); } }
+</style>
+
+<!-- Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Física · PISM I</span>
+    <p class="aula">Colisões · Parte 1 de 2</p>
+    <h1>Colisão inelástica e restituição</h1>
+    <p class="sub">Antes e depois do choque</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M40 430 L600 430" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/>
+    <rect x="90" y="300" width="200" height="100" rx="26" fill="#FFD10C"/><circle cx="140" cy="410" r="22" fill="#292B2C"/><circle cx="240" cy="410" r="22" fill="#292B2C"/>
+    <rect x="320" y="320" width="150" height="80" rx="22" fill="var(--d)" stroke="#fff" stroke-width="4"/><circle cx="360" cy="410" r="20" fill="#292B2C"/><circle cx="430" cy="410" r="20" fill="#292B2C"/>
+    <g fill="#fff"><path d="M300 270 L312 300 L290 300 Z"/><path d="M306 250 L330 240 L322 262 Z"/><path d="M296 250 L272 238 L278 262 Z"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira parte de Colisões: o que se conserva num choque, a colisão inelástica (com o pêndulo balístico) e o coeficiente de restituição.</p>
+  </aside>
+</section>
+
+<!-- Bilhar e carrinhos -->
+<section class="slide" data-nome="Bilhar e carrinhos">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">O que acontece depois do choque?</h2>
+
+    <div data-anima="imp-carrinhos" data-modo="elastica" data-anima-passo="1" style="position:absolute;left:760px;top:150px;width:1000px;height:330px"></div>
+    <div style="position:absolute;left:0;width:700px;top:160px;display:flex;flex-direction:column;gap:20px">
+      <div class="texto" style="font-size:33px">Uma bola de bilhar acerta outra; dois carrinhos se chocam. O choque dura uma fração de segundo e as forças são <b>enormes e difíceis de medir</b>.</div>
+      <div class="texto" data-passo="2" style="font-size:33px">Boa notícia: para saber o que acontece depois, <b>basta comparar o antes e o depois</b>.</div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:760px;right:0;top:540px;padding:20px 32px">
+      <span class="rotulo">Choque frontal</span>
+      <div class="texto" style="font-size:31px">Aqui os corpos andam sobre <b>uma mesma reta</b> antes e depois: escolha um sentido positivo e trabalhe com sinais.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a animação dos carrinhos (A de 2 kg a 6 m/s, B de 1 kg parado). Repare na placa de Q embaixo: é a mesma antes e depois.</p>
+    <p>Cliques 2 e 3: o método do subcapítulo. Choque frontal = unidimensional.</p>
+  </aside>
+</section>
+
+<!-- Q e energia no choque -->
+<section class="slide" data-nome="Q e energia no choque">
+  <div class="conteudo">
+    <p class="olho">Fundamental</p>
+    <h2 class="titulo">Q se conserva; a energia cinética, nem sempre</h2>
+
+    <div style="position:absolute;left:0;width:820px;top:150px;display:flex;flex-direction:column;gap:18px">
+      <div class="texto" style="font-size:32px">No choque, as forças entre os corpos são <b>internas</b> e muito maiores que as externas: a quantidade de movimento total se conserva (Parte 3 de Impulso).</div>
+      <div class="texto" data-passo="1" style="font-size:32px">A energia cinética é outra história: os corpos se amassam um pouco e parte dela vira <b>energia elástica</b>, como numa mola comprimida.</div>
+      <div class="texto" data-passo="2" style="font-size:32px">Voltam à forma sem perdas: ela volta toda a ser cinética. Ficam deformados, esquentam, fazem barulho: parte vira <b>calor, som e deformação</b>.</div>
+    </div>
+    <svg class="fig" viewBox="0 0 760 300" width="760" height="300" style="left:960px;top:160px" aria-hidden="true" data-passo="1">
+      <line x1="0" y1="250" x2="760" y2="250" stroke="#DCD6F3" stroke-width="6"/>
+      <g class="vibra"><ellipse cx="300" cy="170" rx="70" ry="80" fill="#C9C0F2"/><ellipse cx="452" cy="170" rx="70" ry="80" fill="#0F8B8D"/></g>
+      <path d="M362 110 L362 230 M390 110 L390 230" stroke="#fff" stroke-width="4" stroke-dasharray="6 6"/>
+      <text x="380" y="40" text-anchor="middle" font-size="28" font-weight="800" fill="#3F2FA0">contato: os corpos se amassam</text>
+    </svg>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:560px;right:0;top:560px;padding:22px 34px">
+      <div class="texto" style="font-size:32px">Em <b>toda</b> colisão, \(Q\) total se conserva. A energia cinética pode se conservar ou diminuir, e é ela que diz o <b>tipo</b> da colisão.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 e 2: o que acontece com a energia durante o contato. Clique 3: a regra fundamental do subcapítulo.</p>
+  </aside>
+</section>
+
+<!-- Tipos de colisão -->
+<section class="slide" data-nome="Tipos de colisão">
+  <div class="conteudo">
+    <p class="olho">Classificação</p>
+    <h2 class="titulo">Três tipos de colisão</h2>
+
+    <table class="tabela" style="position:absolute;left:0;right:0;top:160px;font-size:34px">
+      <tr><th>Tipo</th><th>Energia cinética</th><th>Depois do choque</th></tr>
+      <tr data-passo="1"><td><b>Elástica</b></td><td>se conserva</td><td>os corpos se separam</td></tr>
+      <tr data-passo="2"><td><b>Parcialmente elástica</b></td><td>parte se perde</td><td>os corpos se separam</td></tr>
+      <tr data-passo="3"><td><b>Inelástica</b></td><td>maior perda possível</td><td>os corpos seguem juntos</td></tr>
+    </table>
+    <div class="caixa" data-passo="4" style="position:absolute;left:560px;right:0;top:560px;padding:20px 32px">
+      <span class="rotulo">Nomes</span>
+      <div class="texto" style="font-size:31px">Muitas provas escrevem “<b>perfeitamente</b> elástica” e “<b>perfeitamente</b> inelástica” para o primeiro e o último tipo. São os mesmos choques.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Uma linha por clique. Em todas as linhas, Q se conserva; só a energia muda.</p>
+    <p>Clique 4: a UFJF usa as duas formas (a questão do chiclete diz “totalmente inelástica”).</p>
+  </aside>
+</section>
+
+<!-- Colisão inelástica -->
+<section class="slide" data-nome="Colisão inelástica">
+  <div class="conteudo">
+    <p class="olho">Colisão inelástica</p>
+    <h2 class="titulo">Carrinhos que se engatam</h2>
+
+    <div data-anima="imp-carrinhos" data-modo="inelastica" data-anima-passo="0" style="position:absolute;left:0;top:140px;width:1000px;height:330px"></div>
+    <p class="texto" style="position:absolute;left:0;width:980px;top:480px;margin:0;font-size:30px">A (<b>2 kg</b>, <b>6 m/s</b>) acerta B (<b>1 kg</b>, parado) e os dois se engatam: mesma \(v'\) final, <b>uma incógnita só</b>. (O apóstrofo marca o depois.)</p>
+    <div style="position:absolute;left:1080px;right:0;top:150px">
+      <div class="contas p34" style="">
+      <div class="eq" data-passo="1"><span>\(Q_{\text{antes}}\)</span><span>\(=\)</span><span>\(Q_{\text{depois}}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(m_A v_A + m_B v_B\)</span><span>\(=\)</span><span>\((m_A + m_B)\,v'\)</span></div>
+      <div class="eq" data-passo="3"><span>\(2 \cdot 6 + 1 \cdot 0\)</span><span>\(=\)</span><span>\((2 + 1)\,v'\)</span></div>
+      <div class="eq" data-passo="4"><span>\(12\)</span><span>\(=\)</span><span>\(3\,v'\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(v'\)</span><span>\(=\)</span><span>\(4\ \text{m/s}\)</span></div>
+    </div>
+      <p class="texto" data-passo="6" style="margin:16px 0 0;font-size:30px">4 m/s, no sentido em que A andava.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Essa montagem (A 2 kg a 6 m/s, B 1 kg parado) é usada em todo o subcapítulo. A animação roda desde que a tela abre: repare que Q = 12 kg·m/s antes e depois, mas Ec cai de 36 para 24 J.</p>
+    <p>Uma linha por clique.</p>
+  </aside>
+</section>
+
+<!-- Energia na inelástica -->
+<section class="slide" data-nome="Energia na inelástica">
+  <div class="conteudo">
+    <p class="olho">E a energia?</p>
+    <h2 class="titulo">Um terço da energia cinética some</h2>
+
+    <div class="duas" style="position:absolute;left:0;right:0;top:160px">
+      <div>
+        <p class="texto" style="margin:0 0 8px;font-size:32px"><b>Antes</b> (só A anda)</p>
+        <div class="contas p38" style="">
+      <div class="eq" data-passo="1"><span>\(E\)</span><span>\(=\)</span><span>\(\dfrac{m_A\,v_A^2}{2}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(E\)</span><span>\(=\)</span><span>\(\dfrac{2 \cdot 6^2}{2}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(E\)</span><span>\(=\)</span><span>\(36\ \text{J}\)</span></div>
+    </div>
+      </div>
+      <div>
+        <p class="texto" style="margin:0 0 8px;font-size:32px"><b>Depois</b> (os dois juntos)</p>
+        <div class="contas p38" style="">
+      <div class="eq" data-passo="4"><span>\(E'\)</span><span>\(=\)</span><span>\(\dfrac{(m_A + m_B)\,v'^2}{2}\)</span></div>
+      <div class="eq" data-passo="5"><span>\(E'\)</span><span>\(=\)</span><span>\(\dfrac{3 \cdot 4^2}{2}\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(E'\)</span><span>\(=\)</span><span>\(24\ \text{J}\)</span></div>
+    </div>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="7" style="position:absolute;left:560px;right:0;top:580px;padding:22px 34px">
+      <div class="texto" style="font-size:32px">Faltam <b>12 J</b>, um terço. Não desapareceram: viraram deformação do engate, calor e som.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Uma linha por clique. É a maior perda possível para esse choque, mas não é perda total: o conjunto ainda anda.</p>
+  </aside>
+</section>
+
+<!-- Pêndulo balístico -->
+<section class="slide" data-nome="Pêndulo balístico">
+  <div class="conteudo">
+    <p class="olho">Duas etapas, duas leis</p>
+    <h2 class="titulo">Pêndulo balístico</h2>
+
+    <div data-anima="imp-balistico" data-anima-passo="1" style="position:absolute;left:960px;top:130px;width:760px;height:460px"></div>
+    <div style="position:absolute;left:0;width:860px;top:150px;display:flex;flex-direction:column;gap:18px">
+      <div class="texto" style="font-size:32px">Para medir a velocidade de uma bala, ela é disparada contra um bloco pendurado. A bala fica presa (inelástica) e o conjunto sobe até uma altura \(h\).</div>
+      <div class="caixa" data-passo="2" style="padding:18px 28px"><span class="rotulo">1) No choque</span><div class="texto" style="font-size:31px">conserva-se a <b>quantidade de movimento</b>.</div></div>
+      <div class="caixa" data-passo="3" style="padding:18px 28px"><span class="rotulo">2) Na subida</span><div class="texto" style="font-size:31px">só o peso trabalha (a tração é perpendicular ao movimento): conserva-se a <b>energia mecânica</b>.</div></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a animação mostra as duas etapas, com o letreiro de qual lei vale em cada uma.</p>
+    <p>É a ligação entre os dois assuntos do capítulo: energia (Energia mecânica e conservação) e quantidade de movimento.</p>
+  </aside>
+</section>
+
+<!-- Exemplo: bala -->
+<section class="slide" data-nome="Exemplo: bala">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Medindo a velocidade da bala</h2>
+
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:31px">Uma bala de <b>10 g</b> entra num bloco de <b>990 g</b>, parado, e o conjunto sobe <b>5 cm</b>. Qual era a velocidade da bala?</p>
+    <div style="position:absolute;left:0;width:760px;top:240px">
+      <p class="texto" style="margin:0 0 6px;font-size:31px"><b>Subida</b> (energia): velocidade \(V\) logo após o choque</p>
+      <div class="contas p34" style="">
+      <div class="eq" data-passo="1"><span>\(V\)</span><span>\(=\)</span><span>\(\sqrt{2\,g\,h}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(V\)</span><span>\(=\)</span><span>\(\sqrt{2 \cdot 10 \cdot 0{,}05}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(V\)</span><span>\(=\)</span><span>\(1\ \text{m/s}\)</span></div>
+    </div>
+    </div>
+    <div style="position:absolute;left:880px;right:0;top:240px">
+      <p class="texto" data-passo="4" style="margin:0 0 6px;font-size:31px"><b>Choque</b> (quantidade de movimento)</p>
+      <div class="contas p34" style="">
+      <div class="eq" data-passo="4"><span>\(m\,v\)</span><span>\(=\)</span><span>\((m + M)\,V\)</span></div>
+      <div class="eq" data-passo="5"><span>\(0{,}01\,v\)</span><span>\(=\)</span><span>\((0{,}01 + 0{,}99) \cdot 1\)</span></div>
+      <div class="eq" data-passo="6"><span>\(0{,}01\,v\)</span><span>\(=\)</span><span>\(1\)</span></div>
+      <div class="eq final" data-passo="7"><span>\(v\)</span><span>\(=\)</span><span>\(100\ \text{m/s}\)</span></div>
+    </div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="8" style="position:absolute;left:560px;right:0;top:640px;padding:18px 30px">
+      <div class="texto" style="font-size:30px">Energia: bala \(\tfrac{0{,}01 \cdot 100^2}{2} = 50\ \text{J}\); conjunto \(\tfrac{1 \cdot 1^2}{2} = 0{,}5\ \text{J}\). Sobra <b>1%</b>: não dá para igualar energias no choque.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Resolve-se de trás para a frente: primeiro a subida (dá V), depois o choque (dá v). Uma linha por clique.</p>
+    <p>Clique 8: 99% viraram calor e deformação da madeira.</p>
+  </aside>
+</section>
+
+<!-- Atenção: só Q -->
+<section class="slide" data-nome="Atenção: só Q">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Q se conserva, energia não</h2>
+
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:150px">
+      <div class="texto">Num problema de colisão, a equação que <b>sempre</b> vale é a da quantidade de movimento. Não iguale a energia cinética antes e depois, a não ser que o enunciado diga que a colisão é <b>elástica</b>.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;right:0;top:420px">
+      <span class="rotulo">Maior perda não é perda total</span>
+      <div class="texto" style="font-size:32px">Os carrinhos engatados ainda andam a 4 m/s, com 24 J. A energia cinética só vai a zero se a Q total for zero.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Armadilha da questão 1 desta parte (o dardo no alvo): a alternativa que diz que a energia vai a zero está errada.</p>
+  </aside>
+</section>
+
+<!-- Coeficiente de restituição -->
+<section class="slide" data-nome="Coeficiente de restituição">
+  <div class="conteudo">
+    <p class="olho">Definição</p>
+    <h2 class="titulo">Coeficiente de restituição</h2>
+
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:31px">Bola de borracha e bola de massa de modelar soltas da mesma altura: uma volta alto, a outra fica no chão. Quanto da velocidade o choque <b>devolve</b>?</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:760px;top:250px;text-align:center;padding:22px">
+      <div style="font-size:84px">\(e = \dfrac{v_{\text{afast}}}{v_{\text{aprox}}}\)</div>
+      <div class="texto" style="font-size:28px">velocidades <b>relativas</b>; \(e\) não tem unidade</div>
+    </div>
+    <div style="position:absolute;left:860px;right:0;top:250px;display:flex;flex-direction:column;gap:14px">
+      <div class="texto" data-passo="2" style="font-size:31px">A atrás de B, positivo de A para B:</div>
+      <div data-passo="2" style="font-size:40px">\(v_{\text{aprox}} = v_A - v_B\)</div>
+      <div data-passo="3" style="font-size:40px">\(v_{\text{afast}} = v_B' - v_A'\)</div>
+      <div class="caixa" data-passo="4" style="padding:16px 26px"><div class="texto" style="font-size:29px">B vindo ao encontro: \(v_B\) negativo, as rapidezes se somam. A a 6 m/s e B a 3 m/s contra: \(6 - (-3) = 9\ \text{m/s}\).</div></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Velocidades relativas, como em Movimento uniforme. Clique 4: com sinais, a fórmula soma sozinha as rapidezes.</p>
+  </aside>
+</section>
+
+<!-- Valores de e -->
+<section class="slide" data-nome="Valores de e">
+  <div class="conteudo">
+    <p class="olho">Classificação</p>
+    <h2 class="titulo">O valor de e diz o tipo</h2>
+
+    <table class="tabela" style="position:absolute;left:0;width:1100px;top:160px;font-size:34px">
+      <tr><th>Coeficiente</th><th>Tipo de colisão</th><th>Energia cinética</th></tr>
+      <tr data-passo="1"><td>\(e = 1\)</td><td>elástica</td><td>se conserva</td></tr>
+      <tr data-passo="2"><td>\(0 &lt; e &lt; 1\)</td><td>parcialmente elástica</td><td>perda parcial</td></tr>
+      <tr data-passo="3"><td>\(e = 0\)</td><td>inelástica</td><td>perda máxima</td></tr>
+    </table>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:1180px;right:0;top:160px;padding:20px 28px">
+      <div class="texto" style="font-size:29px"><b>e = 1:</b> afastam-se com a mesma velocidade relativa com que se aproximaram. <b>e = 0:</b> seguem juntos.</div>
+    </div>
+    <div class="caixa" data-passo="5" style="position:absolute;left:560px;right:0;top:540px;padding:20px 32px">
+      <span class="rotulo">Saiba mais: choque superelástico</span>
+      <div class="texto" style="font-size:29px">Com \(e &gt; 1\), os corpos saem com <b>mais</b> energia cinética: ela vem de outra forma de energia (uma mola travada que se solta, uma pequena explosão, uma reação nuclear).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Juntando Q e energia, dá para mostrar que e = 1 equivale a conservar a energia cinética e que, sempre que se perde energia, e < 1.</p>
+    <p>Clique 5: curiosidade da apostila; não costuma cair.</p>
+  </aside>
+</section>
+
+<!-- Bola que quica -->
+<section class="slide" data-nome="Bola que quica">
+  <div class="conteudo">
+    <p class="olho">Bola que quica</p>
+    <h2 class="titulo">O coeficiente pela altura do quique</h2>
+
+    <div data-anima="imp-quique" data-anima-passo="0" style="position:absolute;left:1180px;top:120px;width:560px;height:560px"></div>
+    <div style="position:absolute;left:0;width:520px;top:150px">
+      <p class="texto" style="margin:0 0 6px;font-size:27px">O chão fica parado: \(v_{\text{aprox}} = v\) (chegada) e \(v_{\text{afast}} = v'\) (volta). Sem ar, \(v = \sqrt{2gh}\):</p>
+      <div class="contas p34" style="">
+      <div class="eq" data-passo="1"><span>\(e\)</span><span>\(=\)</span><span>\(\dfrac{v'}{v}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(e\)</span><span>\(=\)</span><span>\(\dfrac{\sqrt{2\,g\,h'}}{\sqrt{2\,g\,h}}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(e\)</span><span>\(=\)</span><span>\(\sqrt{\dfrac{h'}{h}}\)</span></div>
+    </div>
+    </div>
+    <div style="position:absolute;left:600px;width:520px;top:150px">
+      <p class="texto" data-passo="4" style="margin:0 0 10px;font-size:30px"><b>Exemplo:</b> solta de <b>80 cm</b>, sobe até <b>20 cm</b>.</p>
+      <div class="contas p34" style="">
+      <div class="eq" data-passo="4"><span>\(e\)</span><span>\(=\)</span><span>\(\sqrt{\dfrac{0{,}2}{0{,}8}}\)</span></div>
+      <div class="eq" data-passo="5"><span>\(e\)</span><span>\(=\)</span><span>\(\sqrt{0{,}25}\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(e\)</span><span>\(=\)</span><span>\(0{,}5\)</span></div>
+    </div>
+      <p class="texto" data-passo="7" style="margin:14px 0 0;font-size:28px">Pelas velocidades: chega a 4 m/s e volta a 2 m/s.</p>
+    </div>
+    <div class="caixa" data-passo="8" style="position:absolute;left:560px;width:600px;top:620px;padding:16px 26px">
+      <div class="texto" style="font-size:28px">A cada quique, a altura × \(e^2 = 0{,}25\): 20 cm, 5 cm, ... <b>Não divida as alturas</b>: e é a raiz da razão.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A animação (câmera lenta de 4x) roda desde que a tela abre: 80 cm, 20 cm, 5 cm. Cliques 1 a 3: a dedução. Cliques 4 a 6: o exemplo da apostila.</p>
+    <p>Clique 8: erro comum é fazer 20/80 = 0,25 e chamar de e. A questão 3 desta parte cobra isso.</p>
+  </aside>
+</section>
+
+<!-- Questão 1. Questão 1 · Modelo PISM -->
+<section class="slide questao" data-nome="Questão 1 · Dardo no alvo">
+  <div class="conteudo compacta">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:27px">Num jogo de dardos de velcro, um dardo é lançado horizontalmente contra um alvo de feltro pendurado por um fio e fica grudado nele. Logo depois do choque, o dardo e o alvo passam a se mover juntos.</p>
+      <p class="enunciado" style="font-size:27px">Considerando o sistema dardo + alvo durante o choque, que é muito rápido, é correto afirmar que</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>a energia cinética total se conserva, mas a quantidade de movimento total diminui.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>a quantidade de movimento total e a energia cinética total se conservam.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>a quantidade de movimento total e a energia cinética total diminuem.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>a quantidade de movimento total se conserva, e a energia cinética total passa a ser zero, porque o dardo para no alvo.</span></li>
+        <li data-em="2:certo"><b>E</b><span>a quantidade de movimento total se conserva, e a energia cinética total diminui.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> Choque rápido; dardo e alvo seguem juntos.</p>
+    <ol class="passos">
+      <li>Forças internas ≫ externas: Q se conserva</li>
+      <li>Seguem juntos: colisão inelástica</li>
+      <li>Inelástica: Ec diminui (perda máxima)</li>
+      <li>O conjunto ainda anda: Ec ≠ 0</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> Q se conserva e a energia cinética diminui. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Maior perda possível não é perda total.</p>
+    <ul class="erros">
+      <li><b>A</b> Troca os papéis: Q é que sempre se conserva.</li>
+      <li><b>B</b> Só na elástica a Ec se conserva.</li>
+      <li><b>C</b> Q não diminui: forças internas.</li>
+      <li><b>D</b> O conjunto segue andando: ainda tem Ec.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito E.</p>
+    <p>Questão Modelo PISM I, lote pism1-fisica-colisoes, m001, FIS-0992.</p>
+  </aside>
+</section>
+
+<!-- Questão 2. Questão 2 · PISM I 2016 · Discursiva 2 -->
+<section class="slide questao" data-nome="Questão 2 · Chiclete e aranha">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 2 · PISM I 2016 · Discursiva 2</p>
+      <p class="enunciado" style="font-size:21px"><b>Na solução da prova use, quando necessário: \(g = 10\ \text{m/s}^2\), \(\text{sen}\,45^\circ = 0{,}7\).</b></p>
+      <p class="enunciado" style="font-size:23px">Uma aranha radioativa de massa \(m_a = 3{,}0\ \text{g}\) fugiu do laboratório e foi parar na sala de aula. Ela está parada e pendurada no teto através de um fio fino feito de sua teia, de massa desprezível. Um estudante, mascando um chiclete com massa \(m_c = 10{,}0\ \text{g}\), se apavora e atira o chiclete contra a aranha com uma velocidade de \(v_c = 20\ \text{m/s}\). Considere que a colisão entre o chiclete e a aranha é totalmente inelástica e que possa ser tratada como unidimensional. Com base nestas informações, <b>CALCULE</b>:</p>
+      <ul class="itens" style="font-size:23px">
+        <li><b>a)</b> Os módulos dos momentos lineares da aranha e do chiclete imediatamente antes da colisão.</li>
+        <li><b>b)</b> A velocidade final do conjunto aranha-chiclete imediatamente após a colisão.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) chiclete \(0{,}2\ \text{kg}\cdot\text{m/s}\); aranha \(0\) · b) \(\approx 15{,}4\ \text{m/s}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(m_a = 0{,}003\ \text{kg}\) (parada); \(m_c = 0{,}010\ \text{kg}\); \(v_c = 20\ \text{m/s}\).</p>
+    <ol class="passos">
+      <li><b>a)</b> \(Q_c = 0{,}010 \cdot 20 = 0{,}2\ \text{kg}\cdot\text{m/s}\)</li>
+      <li>\(Q_a = 0{,}003 \cdot 0 = 0\)</li>
+      <li><b>b)</b> \(m_c v_c = (m_c + m_a)\,v_f\)</li>
+      <li>\(0{,}2 = 0{,}013\,v_f\)</li>
+      <li>\(v_f \approx 15{,}4\ \text{m/s}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) \(0{,}2\ \text{kg}\cdot\text{m/s}\) e \(0\); b) \(\approx 15{,}4\ \text{m/s}\). <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Momento linear (p, na prova) é a quantidade de movimento Q. Converta g para kg.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: deixar a massa em gramas (200 em vez de 0,2).</li>
+      <li><b>b)</b> Erro comum: dividir só pela massa do chiclete, ou igualar energias.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: as respostas. O seno de 45° do cabeçalho é da prova toda; não é usado aqui.</p>
+    <p>Questão oficial do PISM I 2016, discursiva 2 (f-a2), FIS-0346. Sobra de Colisões (fora dos blocos). Pontuação da UFJF: a) 2 pontos; b) 3 pontos.</p>
+  </aside>
+</section>
+
+<!-- Questão 3. Questão 3 · Modelo PISM · Discursiva -->
+<section class="slide questao" data-nome="Questão 3 · Bola de basquete">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:14px">
+      <p class="olho">Questão 3 · Modelo PISM · Discursiva</p>
+      <p class="enunciado" style="font-size:23px"><b>Considere \(g = 10\ \text{m/s}^2\) e despreze a resistência do ar.</b></p>
+      <p class="enunciado" style="font-size:25px">Para testar uma bola de basquete antes de um treino, uma estudante a solta, a partir do repouso, de uma altura de \(1{,}25\ \text{m}\) acima do piso da quadra. Depois de quicar uma vez, a bola sobe até \(0{,}80\ \text{m}\) de altura.</p>
+      <ul class="itens" style="font-size:24px">
+        <li><b>A)</b> Calcule o módulo da velocidade com que a bola chega ao piso e o módulo da velocidade com que ela sai do piso logo depois de quicar.</li>
+        <li><b>B)</b> Calcule o coeficiente de restituição do choque entre a bola e o piso e classifique a colisão como elástica, parcialmente elástica ou inelástica.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>A) \(5{,}0\ \text{m/s}\) e \(4{,}0\ \text{m/s}\) · B) \(e = 0{,}8\), parcialmente elástica</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(h = 1{,}25\ \text{m}\); \(h' = 0{,}80\ \text{m}\); \(g = 10\ \text{m/s}^2\).</p>
+    <ol class="passos">
+      <li><b>A)</b> \(v^2 = 2 \cdot 10 \cdot 1{,}25 = 25\)</li>
+      <li>\(v = 5{,}0\ \text{m/s}\)</li>
+      <li>\(v'^2 = 2 \cdot 10 \cdot 0{,}80 = 16\)</li>
+      <li>\(v' = 4{,}0\ \text{m/s}\)</li>
+      <li><b>B)</b> \(e = \dfrac{4{,}0}{5{,}0} = 0{,}8\)</li>
+      <li>\(0 &lt; e &lt; 1\): parcialmente elástica</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> A) \(5{,}0\) e \(4{,}0\ \text{m/s}\); B) \(e = 0{,}8\), parcialmente elástica. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> e é a razão das velocidades (raiz da razão das alturas), não das alturas.</p>
+    <ul class="erros">
+      <li><b>A)</b> Erro comum: usar a mesma altura para as duas velocidades.</li>
+      <li><b>B)</b> Erro comum: e = 0,80/1,25 = 0,64 (razão das alturas).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: as respostas. Confira: √(0,80/1,25) = √0,64 = 0,8.</p>
+    <p>Questão Modelo PISM I, lote pism1-fisica-colisoes, m009, FIS-1000. Critério sugerido pelo Quarks: cada item vale metade.</p>
+  </aside>
+</section>
+
+<!-- Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Toda colisão:</b> \(Q\) total se conserva; a energia cinética pode diminuir e diz o tipo.</div>
+      <div><b>Inelástica</b> (perfeitamente inelástica): seguem juntos, \(v'\) único, maior perda (mas não total).</div>
+      <div><b>Pêndulo balístico:</b> \(Q\) no choque, energia mecânica na subida.</div>
+      <div><b>Restituição:</b> \(e = \dfrac{v_{\text{afast}}}{v_{\text{aprox}}}\), com velocidades relativas (sinais!).</div>
+      <div>\(e = 1\) elástica · \(0 &lt; e &lt; 1\) parcialmente elástica · \(e = 0\) inelástica.</div>
+      <div><b>Bola que quica:</b> \(e = \sqrt{h'/h}\); cada quique multiplica a altura por \(e^2\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Peça para tirarem um print desta tela.</p>
+  </aside>
+</section>
+
+<!-- A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Física · PISM I</span>
+    <p class="aula">A seguir · Colisões · Parte 2 de 2</p>
+    <h1>Colisões elástica e parcialmente elástica</h1>
+    <p class="sub">Duas incógnitas, duas equações</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M60 540 L580 540" stroke="#fff" stroke-opacity=".75" stroke-width="5" stroke-linecap="round"/>
+    <path d="M110 120 L180 515 Q 230 300 280 515 Q 310 420 340 515 Q 356 470 372 515" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-dasharray="10 10"/>
+    <circle cx="110" cy="120" r="34" fill="#FFD10C"/>
+    <circle cx="230" cy="340" r="34" fill="#FFD10C" fill-opacity=".55"/>
+    <text x="420" y="300" fill="#fff" font-size="64" font-weight="800" font-family="Figtree,'Segoe UI',sans-serif">e</text>
+    <g class="gira"><circle cx="320" cy="320" r="280" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" stroke-dasharray="3 14"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: quando os corpos se separam, Q e e juntos dão as duas velocidades.</p></aside>
+</section>

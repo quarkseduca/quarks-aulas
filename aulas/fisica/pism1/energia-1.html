@@ -1,0 +1,502 @@
+<!--aula
+{"disciplina": "fisica", "curso": "PISM I", "assunto": "Energia mecânica e conservação", "parte": "Parte 1 de 4", "titulo": "Energia cinética", "scripts": ["animacoes-energia.js"]}
+-->
+<!-- Fonte: apostila PISM I, Física, cap. 4, teoria de 08/11/2026 (4.2 Energia mecânica e conservação > Energia cinética, com o exemplo O dobro da velocidade e a atenção Velocidade em m/s; Teorema da energia cinética, com a dedução por Torricelli, a freada de 25 m e 100 m, o exemplo Força variável no gráfico e a atenção Trabalho de todas as forças) e questões: Modelo PISM I do lote pism1-fisica-energia-mecanica-e-conservacao: m004 (FIS-0730) e m019 (FIS-0745); oficial do PISM I 2024, discursiva 2 (FIS-0259), sobra de Energia mecânica e conservação. Animações em CSS: as barras do gancho e os dois carros freando com a mesma força. -->
+<style>
+.en-cartoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.en-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 24px 22px; font-size: 28px; line-height: 1.32; }
+.en-cartoes h3 { margin: 0 0 4px; font: 800 34px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.painel-questao .figura { display: block; margin: 2px auto 0; flex-shrink: 0; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 24px; line-height: 1.35; }
+.painel-questao .itens b { color: var(--roxo-titulo); }
+.questao .conteudo.larga .painel-questao { left: 900px; }
+.questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+.questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+.resumo.compacto > div { font-size: 28px; padding: 16px 24px; }
+.rot-fig { font-family: Figtree, "Segoe UI", sans-serif; font-weight: 700; font-size: 26px; fill: #5E5A70; }
+.rot-forte { font-family: Figtree, "Segoe UI", sans-serif; font-weight: 800; font-size: 28px; fill: #3F2FA0; }
+/* gancho: as barras de energia crescem (1 e 4) */
+@keyframes enCresce { 0%, 8% { transform: scaleX(0); } 40%, 100% { transform: scaleX(1); } }
+.en-barra { transform-box: fill-box; transform-origin: left center; }
+.slide.ativo .mostra .en-barra { animation: enCresce 6s ease-out infinite; }
+/* freada: mesma força, o dobro da velocidade. x(t) = 2s - s² (desaceleração constante) é exatamente a curva cubic-bezier(.333,.667,.667,1) */
+@keyframes enFreiaA { 0% { transform: translateX(0); animation-timing-function: cubic-bezier(.333,.667,.667,1); } 36% { transform: translateX(250px); } 100% { transform: translateX(250px); } }
+@keyframes enFreiaB { 0% { transform: translateX(0); animation-timing-function: cubic-bezier(.333,.667,.667,1); } 72% { transform: translateX(1000px); } 100% { transform: translateX(1000px); } }
+.en-carro { transform-box: view-box; }
+.slide.ativo .mostra .en-carro.a { animation: enFreiaA 7s infinite; }
+.slide.ativo .mostra .en-carro.b { animation: enFreiaB 7s infinite; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Física · PISM I</span>
+    <p class="aula">Energia mecânica e conservação · Parte 1 de 4</p>
+    <h1>Energia cinética</h1>
+    <p class="sub">A energia do movimento e o teorema que liga trabalho e velocidade</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <line x1="80" y1="470" x2="580" y2="470" stroke="#fff" stroke-opacity=".8" stroke-width="5"/>
+    <rect x="220" y="370" width="200" height="70" rx="26" fill="#FFD10C"/>
+    <path d="M260 370 Q280 320 330 320 L360 320 Q395 320 405 370 Z" fill="#FFD10C"/>
+    <circle cx="265" cy="445" r="24" fill="#292B2C" stroke="#fff" stroke-width="4"/><circle cx="380" cy="445" r="24" fill="#292B2C" stroke="#fff" stroke-width="4"/>
+    <path d="M100 360 L190 360 M120 400 L190 400" stroke="#fff" stroke-opacity=".7" stroke-width="8" stroke-linecap="round"/>
+    <text x="320" y="230" text-anchor="middle" fill="#fff" font-size="64" font-weight="800" font-family="Figtree,'Segoe UI',sans-serif">m v²/2</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Abre Energia mecânica e conservação, o subcapítulo de maior peso do capítulo. Esta parte: energia cinética e o teorema da energia cinética.</p>
+  </aside>
+</section>
+
+<!-- 2. Gancho -->
+<section class="slide" data-nome="O dobro da velocidade">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">O dobro da velocidade, o dobro da energia?</h2>
+    <svg viewBox="0 0 860 400" width="860" height="400" style="position:absolute;left:0;top:140px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true">
+      <rect x="800" y="20" width="40" height="300" rx="6" fill="#B4A9EE"/>
+      <g stroke="#fff" stroke-width="3"><line x1="800" y1="80" x2="840" y2="80"/><line x1="800" y1="140" x2="840" y2="140"/><line x1="800" y1="200" x2="840" y2="200"/><line x1="800" y1="260" x2="840" y2="260"/></g>
+      <g transform="translate(40 40)"><rect width="150" height="56" rx="20" fill="var(--d)"/><circle cx="34" cy="60" r="16" fill="#292B2C"/><circle cx="116" cy="60" r="16" fill="#292B2C"/></g>
+      <text x="220" y="84" class="rot-forte" style="fill:#0B6B6D">40 km/h</text>
+      <g transform="translate(40 190)"><rect width="150" height="56" rx="20" fill="#6551D1"/><circle cx="34" cy="60" r="16" fill="#292B2C"/><circle cx="116" cy="60" r="16" fill="#292B2C"/></g>
+      <text x="220" y="234" class="rot-forte">80 km/h</text>
+      <g data-passo="2">
+        <text x="40" y="330" class="rot-fig">energia de movimento</text>
+        <rect class="en-barra" x="40" y="345" width="150" height="34" rx="8" fill="var(--d)"/>
+        <rect class="en-barra" x="40" y="390" width="600" height="34" rx="8" fill="#6551D1"/>
+        <text x="200" y="371" class="rot-forte" style="fill:#0B6B6D">1</text>
+        <text x="650" y="416" class="rot-forte">4</text>
+      </g>
+    </svg>
+    <div style="position:absolute;left:960px;right:0;top:170px;display:flex;flex-direction:column;gap:24px">
+      <p class="texto" style="margin:0;font-size:33px">Dois carros iguais batem num muro: um a <b>40 km/h</b>, outro a <b>80 km/h</b>.</p>
+      <p class="texto" data-passo="1" style="margin:0;font-size:33px">O segundo chega com o dobro de energia para descarregar na batida?</p>
+      <div class="caixa caixa-fundamental" data-passo="2" style="padding:18px 28px">
+        <div class="texto" style="font-size:31px">Não: chega com <b>quatro vezes</b> mais. Para entender esse "quatro", precisamos de uma grandeza nova.</div>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Pergunte antes do clique 2. A maioria responde "o dobro". Clique 2: as barras crescem, 1 e 4.</p>
+  </aside>
+</section>
+
+<!-- 3. Definição -->
+<section class="slide" data-nome="Energia cinética">
+  <div class="conteudo">
+    <p class="olho">Definição</p>
+    <h2 class="titulo">Energia cinética</h2>
+    <p class="texto" style="position:absolute;left:0;width:800px;top:130px;margin:0;font-size:31px">Um corpo tem <b>energia</b> quando é capaz de realizar trabalho. Um carro em movimento, freado por um obstáculo, empurra esse obstáculo por um deslocamento: tem energia de movimento.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:800px;top:320px;text-align:center;padding:12px">
+      <div style="font-size:80px">\(E_c = \dfrac{m\,v^2}{2}\)</div>
+    </div>
+    <div style="position:absolute;left:900px;right:0;top:160px;display:flex;flex-direction:column;gap:20px">
+      <p class="texto" data-passo="2" style="margin:0;font-size:32px">\(m\) em <b>quilograma</b> (kg)</p>
+      <p class="texto" data-passo="2" style="margin:0;font-size:32px">\(v\) em <b>metro por segundo</b> (m/s)</p>
+      <p class="texto" data-passo="3" style="margin:0;font-size:32px">\(E_c\) em <b>joule</b> (J), a mesma unidade do trabalho</p>
+      <div class="caixa caixa-atencao" data-passo="4" style="padding:16px 26px">
+        <div class="texto" style="font-size:29px">A massa entra no <b>primeiro grau</b>; a velocidade, <b>ao quadrado</b>.</div>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A definição da apostila: energia é capacidade de realizar trabalho; a do movimento se chama energia cinética. Unidades do SI, um item por clique.</p>
+  </aside>
+</section>
+
+<!-- 4. Propriedades -->
+<section class="slide" data-nome="Três propriedades">
+  <div class="conteudo">
+    <p class="olho">Direto da fórmula</p>
+    <h2 class="titulo">Três propriedades</h2>
+    <div class="en-cartoes" style="position:absolute;left:0;right:0;top:150px">
+      <div data-passo="1"><h3>Escalar</h3>Tem valor e unidade, sem direção nem sentido. Carros iguais a 20 m/s para o norte e para o sul: <b>mesma</b> \(E_c\).</div>
+      <div data-passo="2"><h3>Nunca negativa</h3>\(v^2\) nunca é negativo. Só é <b>nula</b> com o corpo parado.</div>
+      <div data-passo="3"><h3>Depende do referencial</h3>A mochila no colo do passageiro: \(E_c = 0\) para ele, \(E_c \neq 0\) para quem está na calçada.</div>
+    </div>
+    <svg viewBox="0 0 1100 160" width="1100" height="160" style="position:absolute;right:0;top:470px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true" data-passo="1">
+      <line x1="40" y1="120" x2="1080" y2="120" stroke="#292B2C" stroke-width="4"/>
+      <g transform="translate(330 60)"><rect width="130" height="50" rx="18" fill="var(--d)"/><circle cx="30" cy="54" r="14" fill="#292B2C"/><circle cx="100" cy="54" r="14" fill="#292B2C"/></g>
+      <path d="M470 85 L590 85" stroke="var(--d)" stroke-width="6"/><path d="M590 72 L614 85 L590 98 Z" fill="var(--d)"/>
+      <g transform="translate(840 60)"><rect width="130" height="50" rx="18" fill="#6551D1"/><circle cx="30" cy="54" r="14" fill="#292B2C"/><circle cx="100" cy="54" r="14" fill="#292B2C"/></g>
+      <path d="M830 85 L710 85" stroke="#6551D1" stroke-width="6"/><path d="M710 72 L686 85 L710 98 Z" fill="#6551D1"/>
+      <text x="400" y="40" text-anchor="middle" class="rot-forte" style="fill:#0B6B6D">20 m/s</text>
+      <text x="905" y="40" text-anchor="middle" class="rot-forte">20 m/s</text>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>Um cartão por clique. A figura mostra o primeiro: sentidos opostos, mesma energia cinética (diferente da quantidade de movimento, vetorial, que aparece em Impulso e quantidade de movimento).</p>
+  </aside>
+</section>
+
+<!-- 5. Proporções -->
+<section class="slide" data-nome="Massa e velocidade">
+  <div class="conteudo">
+    <p class="olho">Proporções</p>
+    <h2 class="titulo">Velocidade ao quadrado</h2>
+    <div class="en-cartoes" style="position:absolute;left:0;right:0;top:150px">
+      <div data-passo="1"><h3>Dobro da massa</h3>\(E_c\) <b>dobra</b>: \(\times 2\)</div>
+      <div data-passo="2"><h3>Dobro da velocidade</h3>\(E_c\) fica <b>4 vezes</b> maior: \(2^2 = 4\)</div>
+      <div data-passo="3"><h3>Triplo da velocidade</h3>\(E_c\) fica <b>9 vezes</b> maior: \(3^2 = 9\)</div>
+    </div>
+    <svg viewBox="0 0 1100 260" width="1100" height="260" style="position:absolute;right:0;top:380px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true" data-passo="2">
+      <text x="0" y="40" class="rot-fig">v</text><rect x="90" y="14" width="100" height="36" rx="8" fill="var(--d)"/>
+      <text x="0" y="110" class="rot-fig">2v</text><rect x="90" y="84" width="400" height="36" rx="8" fill="#6551D1"/>
+      <g data-passo="3"><text x="0" y="180" class="rot-fig">3v</text><rect x="90" y="154" width="900" height="36" rx="8" fill="#4B39B3"/></g>
+      <text x="200" y="42" class="rot-forte" style="fill:#0B6B6D">1</text><text x="500" y="112" class="rot-forte">4</text><text x="1000" y="182" class="rot-forte" data-passo="3">9</text>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>É o "quatro" do carro a 80 km/h. As barras mostram a energia para v, 2v e 3v com a mesma massa.</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo: dobro da velocidade -->
+<section class="slide" data-nome="Exemplo: 72 e 144 km/h">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">O dobro da velocidade</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:130px;margin:0;font-size:30px">Um carro de <b>1000 kg</b> anda a <b>72 km/h</b>. Calcule a energia cinética dele e a energia cinética a <b>144 km/h</b>.</p>
+    <div style="position:absolute;left:0;width:820px;top:220px">
+      <div class="contas" style="font-size:38px;row-gap:12px">
+        <div class="eq" data-passo="1"><span>\(v\)</span><span>\(=\)</span><span>\(72 \div 3{,}6 = 20\ \text{m/s}\)</span></div>
+        <div class="eq" data-passo="2"><span>\(E_c\)</span><span>\(=\)</span><span>\(\dfrac{m\,v^2}{2}\)</span></div>
+        <div class="eq" data-passo="3"><span>\(E_c\)</span><span>\(=\)</span><span>\(\dfrac{1000 \cdot 20^2}{2}\)</span></div>
+        <div class="eq final" data-passo="4"><span>\(E_c\)</span><span>\(=\)</span><span>\(200\,000\ \text{J}\)</span></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:940px;right:0;top:220px">
+      <div class="contas" style="font-size:38px;row-gap:12px">
+        <div class="eq" data-passo="5"><span>\(v\)</span><span>\(=\)</span><span>\(144 \div 3{,}6 = 40\ \text{m/s}\)</span></div>
+        <div class="eq" data-passo="6"><span>\(E_c\)</span><span>\(=\)</span><span>\(\dfrac{1000 \cdot 40^2}{2}\)</span></div>
+        <div class="eq final" data-passo="7"><span>\(E_c\)</span><span>\(=\)</span><span>\(800\,000\ \text{J}\)</span></div>
+      </div>
+      <p class="texto" data-passo="8" style="margin:22px 0 0;font-size:30px"><b>200 kJ</b> e <b>800 kJ</b>: velocidade dobrada, energia quatro vezes maior.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A conversão para m/s é a primeira linha de cada lado. Depois, a fórmula.</p>
+  </aside>
+</section>
+
+<!-- 7. Atenção: m/s -->
+<section class="slide" data-nome="Atenção: velocidade em m/s">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Velocidade em m/s</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:150px;padding:22px 34px">
+      <div class="texto" style="font-size:33px">A fórmula só dá joule com a velocidade em <b>m/s</b>. Quem usa 72 em vez de 20 encontra um valor quase <b>13 vezes maior</b>, e essa conta errada costuma estar entre as alternativas.</div>
+    </div>
+    <div style="position:absolute;left:600px;right:0;top:360px">
+      <div class="contas" style="font-size:40px;row-gap:12px">
+        <div class="eq" data-passo="1"><span>errado:</span><span></span><span>\(\dfrac{1000 \cdot 72^2}{2} = 2\,592\,000\ \text{J}\)</span></div>
+        <div class="eq final" data-passo="2"><span>certo:</span><span></span><span>\(\dfrac{1000 \cdot 20^2}{2} = 200\,000\ \text{J}\)</span></div>
+      </div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="3" style="position:absolute;right:0;top:660px">Primeira linha da conta: km/h ÷ 3,6</span>
+  </div>
+  <aside class="notas">
+    <p>2 592 000 ÷ 200 000 ≈ 13 (é 3,6², porque a velocidade entra ao quadrado). Frase-armadilha desta parte: energia cinética com km/h na fórmula.</p>
+  </aside>
+</section>
+
+<!-- 8. Teorema: dedução -->
+<section class="slide" data-nome="Teorema: dedução">
+  <div class="conteudo">
+    <p class="olho">Teorema da energia cinética</p>
+    <h2 class="titulo">Por que \(m v^2/2\)?</h2>
+    <p class="texto" style="position:absolute;left:0;width:800px;top:140px;margin:0;font-size:30px">Corpo de massa \(m\), de A até B, num deslocamento \(d\), com resultante \(F_R\) constante, no sentido do movimento.</p>
+    <div style="position:absolute;left:0;width:800px;top:280px">
+      <div class="contas" style="font-size:40px;row-gap:12px">
+        <div class="eq" data-passo="1"><span>\(\tau_R\)</span><span>\(=\)</span><span>\(F_R \cdot d\)</span></div>
+        <div class="eq" data-passo="2"><span>\(\tau_R\)</span><span>\(=\)</span><span>\(m\,a\,d\)</span></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:900px;right:0;top:140px">
+      <p class="texto" data-passo="3" style="margin:0 0 12px;font-size:28px">Torricelli: \(v_B^2 = v_A^2 + 2\,a\,d\)</p>
+      <div class="contas" style="font-size:40px;row-gap:12px">
+        <div class="eq" data-passo="3"><span>\(a\,d\)</span><span>\(=\)</span><span>\(\dfrac{v_B^2 - v_A^2}{2}\)</span></div>
+        <div class="eq" data-passo="4"><span>\(\tau_R\)</span><span>\(=\)</span><span>\(m \cdot \dfrac{v_B^2 - v_A^2}{2}\)</span></div>
+        <div class="eq final" data-passo="5"><span>\(\tau_R\)</span><span>\(=\)</span><span>\(\dfrac{m\,v_B^2}{2} - \dfrac{m\,v_A^2}{2}\)</span></div>
+      </div>
+      <p class="texto" data-passo="6" style="margin:20px 0 0;font-size:29px">Os dois termos são a energia cinética em B e em A.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A dedução da apostila: segunda lei (F = m a) e Torricelli. O 1/2 nasce da equação de Torricelli. Vale também para força variável e qualquer trajetória.</p>
+  </aside>
+</section>
+
+<!-- 9. Teorema -->
+<section class="slide" data-nome="Teorema da energia cinética">
+  <div class="conteudo">
+    <p class="olho">Teorema da energia cinética</p>
+    <h2 class="titulo">Trabalho total = variação da \(E_c\)</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:140px;padding:18px 30px">
+      <div style="font-size:66px;text-align:center">\(\tau_R = \Delta E_c = E_{c,B} - E_{c,A}\)</div>
+      <div class="texto" style="font-size:28px;text-align:center">\(\tau_R\): trabalho da resultante = soma dos trabalhos de <b>todas</b> as forças</div>
+    </div>
+    <div class="en-cartoes" style="position:absolute;left:600px;right:0;top:400px">
+      <div data-passo="1"><h3>Positivo</h3>Resultante a favor: \(E_c\) <b>aumenta</b>, o corpo acelera.</div>
+      <div data-passo="2"><h3>Negativo</h3>Resultante contra: \(E_c\) <b>diminui</b>, o corpo freia.</div>
+      <div data-passo="3"><h3>Nulo</h3>\(E_c\) não muda: movimento uniforme, inclusive o MCU.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Um caso por clique. No MCU a resultante (centrípeta) é perpendicular ao movimento: trabalho nulo, rapidez constante.</p>
+  </aside>
+</section>
+
+<!-- 10. Freada -->
+<section class="slide" data-nome="Distância de frenagem">
+  <div class="conteudo">
+    <p class="olho">Aplicação</p>
+    <h2 class="titulo">A freada: distância cresce com \(v^2\)</h2>
+    <svg viewBox="0 0 1760 230" width="1760" height="230" style="position:absolute;left:0;top:120px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true" data-passo="1">
+      <line x1="40" y1="90" x2="1500" y2="90" stroke="#B4A9EE" stroke-width="3"/>
+      <line x1="40" y1="200" x2="1500" y2="200" stroke="#B4A9EE" stroke-width="3"/>
+      <g class="rot-fig" text-anchor="middle" style="font-size:22px"><text x="160" y="226">0</text><text x="410" y="226">25 m</text><text x="1160" y="226">100 m</text></g>
+      <line x1="410" y1="20" x2="410" y2="96" stroke="var(--d)" stroke-width="3" stroke-dasharray="8 6"/>
+      <line x1="1160" y1="130" x2="1160" y2="206" stroke="#6551D1" stroke-width="3" stroke-dasharray="8 6"/>
+      <g class="en-carro a"><g transform="translate(40 34)"><rect width="120" height="44" rx="16" fill="var(--d)"/><circle cx="28" cy="48" r="12" fill="#292B2C"/><circle cx="92" cy="48" r="12" fill="#292B2C"/></g></g>
+      <g class="en-carro b"><g transform="translate(40 144)"><rect width="120" height="44" rx="16" fill="#6551D1"/><circle cx="28" cy="48" r="12" fill="#292B2C"/><circle cx="92" cy="48" r="12" fill="#292B2C"/></g></g>
+      <text x="1520" y="72" class="rot-forte" style="fill:#0B6B6D">20 m/s</text>
+      <text x="1520" y="182" class="rot-forte">40 m/s</text>
+    </svg>
+    <div style="position:absolute;left:600px;width:560px;top:380px">
+      <p class="texto" style="margin:0 0 10px;font-size:26px">1000 kg a 20 m/s (200 kJ), atrito de 8000 N:</p>
+      <div class="contas" style="font-size:34px;row-gap:8px">
+        <div class="eq" data-passo="2"><span>\(-F_{at}\,d\)</span><span>\(=\)</span><span>\(0 - E_{c,A}\)</span></div>
+        <div class="eq" data-passo="3"><span>\(-8000\,d\)</span><span>\(=\)</span><span>\(-200\,000\)</span></div>
+        <div class="eq final" data-passo="4"><span>\(d\)</span><span>\(=\)</span><span>\(25\ \text{m}\)</span></div>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="5" style="position:absolute;left:1220px;right:0;top:390px;padding:16px 24px">
+      <div class="texto" style="font-size:28px">A <b>40 m/s</b>: energia 4 vezes maior (800 kJ). Mesma força: <b>100 m</b>, 4 vezes mais.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: os dois carros freiam com a mesma força. O de cima (20 m/s) para em 25 m; o de baixo (40 m/s) leva o dobro do tempo e para em 100 m.</p>
+    <p>Cliques 2 a 4: o atrito é a resultante, trabalho −F d. Clique 5: dobro da velocidade, quatro vezes a distância.</p>
+  </aside>
+</section>
+
+<!-- 11. Exemplo: força variável -->
+<section class="slide" data-nome="Exemplo: força variável no gráfico">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Força variável no gráfico</h2>
+    <p class="texto" style="position:absolute;left:0;width:820px;top:130px;margin:0;font-size:29px">Carrinho de <b>10 kg</b> parte do repouso. A resultante, no sentido do movimento, varia como no gráfico. Velocidade ao fim dos 10 m?</p>
+    <svg viewBox="0 0 820 340" width="820" height="340" style="position:absolute;left:0;top:250px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true">
+      <rect x="90" y="80" width="360" height="200" fill="#0F8B8D" fill-opacity=".22" data-passo="1"/>
+      <path d="M450 80 L690 280 L450 280 Z" fill="#6551D1" fill-opacity=".22" data-passo="2"/>
+      <path d="M90 300 L90 10 M80 280 L780 280" stroke="#292B2C" stroke-width="4" fill="none"/>
+      <path d="M90 80 L450 80 L690 280" fill="none" stroke="var(--d)" stroke-width="6" stroke-linejoin="round"/>
+      <text x="102" y="24" class="rot-forte" style="fill:#292B2C">F (N)</text><text x="740" y="320" class="rot-forte" style="fill:#292B2C">d (m)</text>
+      <text x="80" y="88" text-anchor="end" class="rot-fig">10</text>
+      <g class="rot-fig" text-anchor="middle"><text x="450" y="312">6</text><text x="690" y="312">10</text></g>
+      <text x="270" y="190" text-anchor="middle" class="rot-forte" style="fill:#0B6B6D" data-passo="1">60 J</text>
+      <text x="530" y="250" text-anchor="middle" class="rot-forte" data-passo="2">20 J</text>
+    </svg>
+    <div style="position:absolute;left:940px;right:0;top:140px">
+      <div class="contas" style="font-size:36px;row-gap:10px">
+        <div class="eq" data-passo="1"><span>\(\tau_1\)</span><span>\(=\)</span><span>\(6 \cdot 10 = 60\ \text{J}\)</span></div>
+        <div class="eq" data-passo="2"><span>\(\tau_2\)</span><span>\(=\)</span><span>\(\dfrac{4 \cdot 10}{2} = 20\ \text{J}\)</span></div>
+        <div class="eq" data-passo="3"><span>\(\tau_R\)</span><span>\(=\)</span><span>\(60 + 20 = 80\ \text{J}\)</span></div>
+        <div class="eq" data-passo="4"><span>\(80\)</span><span>\(=\)</span><span>\(\dfrac{10\,v_B^2}{2} - 0\)</span></div>
+        <div class="eq" data-passo="5"><span>\(v_B^2\)</span><span>\(=\)</span><span>\(16\)</span></div>
+        <div class="eq final" data-passo="6"><span>\(v_B\)</span><span>\(=\)</span><span>\(4\ \text{m/s}\)</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Duas etapas: a área do gráfico F × d dá o trabalho (retângulo + triângulo, 80 J); o teorema dá a velocidade.</p>
+    <p>Força variável: não dá para usar F d direto. A área resolve.</p>
+  </aside>
+</section>
+
+<!-- 12. Atenção: todas as forças -->
+<section class="slide" data-nome="Atenção: trabalho de todas as forças">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">No teorema, entram todas as forças</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:150px;padding:22px 34px">
+      <div class="texto" style="font-size:32px">\(\tau_R\) é a soma dos trabalhos de <b>todas</b> as forças, inclusive peso e atrito. Usar só o trabalho da força que "empurra" é o erro mais comum. O teorema vale para um corpo tratado como ponto material.</div>
+    </div>
+    <div style="position:absolute;left:600px;right:0;top:380px">
+      <p class="texto" data-passo="1" style="margin:0 0 12px;font-size:30px">Partindo do repouso: \(\tau_R = \dfrac{m\,v^2}{2}\), então</p>
+      <div class="contas" data-passo="1" style="font-size:44px"><div class="eq final"><span>\(v\)</span><span>\(=\)</span><span>\(\sqrt{\dfrac{2\,\tau_R}{m}}\)</span></div></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="2" style="position:absolute;right:0;top:640px">Dobrar o trabalho não dobra a velocidade: ela vai × √2</span>
+  </div>
+  <aside class="notas">
+    <p>A velocidade cresce com a raiz do trabalho e cai com a raiz da massa: nada de proporção direta. Com o dobro do trabalho, v vezes √2 ≈ 1,41.</p>
+    <p>Numa pessoa que sobe uma escada, a força muscular é interna e também trabalha: por isso o teorema é para ponto material.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · carro a 54 km/h">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Um carro de passeio de massa \(1200\ \text{kg}\), com o motorista, trafega a \(54\ \text{km/h}\) numa avenida de Juiz de Fora.</p>
+      <p class="enunciado">A energia cinética do carro nesse instante é de</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(0{,}135\ \text{kJ}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(9\ \text{kJ}\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(18\ \text{kJ}\)</span></li>
+        <li data-em="2:certo"><b>D</b><span>\(135\ \text{kJ}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(270\ \text{kJ}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(m = 1200\ \text{kg}\); \(v = 54\ \text{km/h}\).</p>
+    <ol class="passos">
+      <li>\(v = 54 \div 3{,}6 = 15\ \text{m/s}\)</li>
+      <li>\(E_c = \dfrac{m\,v^2}{2}\)</li>
+      <li>\(E_c = \dfrac{1200 \cdot 15^2}{2}\)</li>
+      <li>\(E_c = \dfrac{1200 \cdot 225}{2}\)</li>
+      <li>\(E_c = 135\,000\ \text{J} = 135\ \text{kJ}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(E_c = 135\ \text{kJ}\). <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Converta km/h para m/s antes de elevar ao quadrado.</p>
+    <ul class="erros">
+      <li><b>A</b> Massa em toneladas (1,2): mil vezes menos.</li>
+      <li><b>B</b> Esquece o quadrado: \(1200 \cdot 15 / 2\).</li>
+      <li><b>C</b> Calcula \(m v\) (quantidade de movimento).</li>
+      <li><b>E</b> Esquece de dividir por 2.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa; clique 2: gabarito D. 54 ÷ 3,6 = 15 m/s; 1200 · 225 / 2 = 135 000 J.</p>
+    <p>Erros: A massa em toneladas; B sem o quadrado; C m v; E sem o 1/2.</p>
+    <p>Questão Modelo PISM I: lote pism1-fisica-energia-mecanica-e-conservacao, m004, FIS-0730.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · frenagem da van">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Num teste de frenagem numa pista plana, um carro de \(1000\ \text{kg}\) a \(60\ \text{km/h}\) trava as rodas e para depois de deslizar \(20\ \text{m}\). Em seguida, uma van de \(2000\ \text{kg}\), com pneus do mesmo tipo e na mesma pista (mesmo coeficiente de atrito cinético), trava as rodas a \(90\ \text{km/h}\). Considere que o atrito é a única força que realiza trabalho nas duas freadas.</p>
+      <p class="enunciado">A distância que a van desliza até parar é de</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(22{,}5\ \text{m}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(30\ \text{m}\)</span></li>
+        <li data-em="2:certo"><b>C</b><span>\(45\ \text{m}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(60\ \text{m}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(90\ \text{m}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> carro 1000 kg, 60 km/h, 20 m; van 2000 kg, 90 km/h; mesmo \(\mu_c\).</p>
+    <ol class="passos">
+      <li>\(-\mu_c\,m\,g\,d = 0 - \dfrac{m\,v_0^2}{2}\)</li>
+      <li>\(d = \dfrac{v_0^2}{2\,\mu_c\,g}\) (sem a massa)</li>
+      <li>\(\dfrac{d_{van}}{d_{carro}} = \left(\dfrac{90}{60}\right)^2\)</li>
+      <li>\(\dfrac{d_{van}}{20} = 2{,}25\)</li>
+      <li>\(d_{van} = 45\ \text{m}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(d = 45\ \text{m}\). <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> A massa se cancela (o atrito cresce junto com ela); a distância vai com \(v^2\).</p>
+    <ul class="erros">
+      <li><b>A</b> Divide pela razão das massas: 45/2.</li>
+      <li><b>B</b> Sem o quadrado: \(20 \cdot 1{,}5\).</li>
+      <li><b>D</b> Linear em v e em m: \(20 \cdot 1{,}5 \cdot 2\).</li>
+      <li><b>E</b> Quadrado, mas multiplica pela massa: \(45 \cdot 2\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa; clique 2: gabarito C. Pelo teorema, d = v²/(2 μ g): a massa some. A razão das velocidades não tem unidade, então nem precisa converter km/h.</p>
+    <p>Erros: A divide pelas massas; B linear em v; D linear em v e em m; E quadrado e massa.</p>
+    <p>Questão Modelo PISM I: lote pism1-fisica-energia-mecanica-e-conservacao, m019, FIS-0745.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 3 (discursiva) -->
+<section class="slide questao" data-nome="PISM I 2024 · Discursiva 2">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">PISM I 2024 · Discursiva 2</p>
+      <p class="enunciado" style="font-size:23px">Considere \(g = 10\ \text{m/s}^2\). Caixas de mercadorias, com massa total \(40\ \text{kg}\), devem ser impulsionadas a uma determinada velocidade inicial por um sistema eletromecânico, deslizando por uma pista horizontal de \(6{,}0\ \text{m}\) até pararem bem próximas da carroceria do caminhão que irá transportá-las. Durante este movimento, somente a força de atrito entre as caixas e o piso deve ser considerada. Um operador do sistema verificou em um manual técnico que o coeficiente de atrito cinético entre a madeira das caixas e o piso da pista é \(0{,}3\).</p>
+      <ul class="itens" style="font-size:22px">
+        <li><b>A)</b> Calcule o trabalho realizado pela força de atrito sobre as caixas, durante seu deslizamento entre o local do impulso inicial e a carroceria do caminhão.</li>
+        <li><b>B)</b> Calcule o valor da velocidade inicial que o operador deve digitar no computador para que as caixas sejam impulsionadas pelo sistema eletromecânico e cheguem até o caminhão.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>A) \(-720\ \text{J}\) · B) \(6{,}0\ \text{m/s}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(m = 40\ \text{kg}\); \(d = 6{,}0\ \text{m}\); \(\mu_c = 0{,}3\); \(v = 0\) no fim.</p>
+    <ol class="passos">
+      <li><b>A)</b> \(F_{at} = \mu_c\,m\,g = 0{,}3 \cdot 40 \cdot 10\)</li>
+      <li>\(F_{at} = 120\ \text{N}\)</li>
+      <li>\(\tau_{at} = -120 \cdot 6{,}0 = -720\ \text{J}\)</li>
+      <li><b>B)</b> \(\tau_{at} = 0 - \dfrac{m\,v_0^2}{2}\)</li>
+      <li>\(-720 = -20\,v_0^2\)</li>
+      <li>\(v_0^2 = 36 \Rightarrow v_0 = 6{,}0\ \text{m/s}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> A) \(-720\ \text{J}\); B) \(6{,}0\ \text{m/s}\). <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Peso e normal não trabalham na pista horizontal: o atrito é a resultante e tira toda a \(E_c\).</p>
+    <ul class="erros">
+      <li><b>A)</b> Erro comum: esquecer o sinal negativo (trabalho resistente) ou responder a força (120 N).</li>
+      <li><b>B)</b> Erro comum: esquecer o 1/2 (\(v_0 \approx 4{,}2\) m/s) ou parar em \(v_0^2 = 36\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os dois itens na área. Clique 2: as respostas finais. Discursiva: escreva o desenvolvimento.</p>
+    <p>Critério sugerido pelo Quarks (a UFJF não publicou a pontuação): metade de cada item pela montagem (F = μ m g; teorema τ = 0 − m v0²/2 ou Torricelli com a = μ g), metade pelo resultado com unidade e sinal.</p>
+    <p>Questão oficial do PISM I 2024, discursiva 2, FIS-0259. Sobra de Energia mecânica e conservação fora do bloco.</p>
+  </aside>
+</section>
+
+<!-- 16. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo compacto" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Energia cinética:</b> \(E_c = \dfrac{m\,v^2}{2}\), em joules; escalar, nunca negativa, depende do referencial.</div>
+      <div><b>Proporções:</b> dobro da massa, dobro da energia; dobro da velocidade, <b>4 vezes</b>.</div>
+      <div><b>Teorema:</b> \(\tau_R = \Delta E_c\); \(\tau_R\) é o trabalho de <b>todas</b> as forças.</div>
+      <div><b>Freada:</b> a distância cresce com \(v^2\) e, com o mesmo \(\mu\), não depende da massa.</div>
+      <div><b>Armadilha:</b> km/h na fórmula (13 vezes mais); \(v\) cresce com a raiz do trabalho.</div>
+      <div><b>Força variável:</b> trabalho pela área do gráfico F × d, depois o teorema.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Peça para tirarem um print desta tela.</p>
+  </aside>
+</section>
+
+<!-- 17. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Física · PISM I</span>
+    <p class="aula">A seguir · Energia mecânica e conservação · Parte 2 de 4</p>
+    <h1>Energia potencial e conservação</h1>
+    <p class="sub">A energia guardada na altura e na mola</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M60 200 C160 200 200 470 320 470 C420 470 450 300 580 300" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="8"/>
+    <circle cx="90" cy="180" r="26" fill="#FFD10C"/>
+    <rect x="420" y="520" width="40" height="60" rx="6" fill="#fff" fill-opacity=".8"/><rect x="500" y="470" width="40" height="110" rx="6" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: energia potencial gravitacional e elástica, e a conservação da energia mecânica.</p></aside>
+</section>
