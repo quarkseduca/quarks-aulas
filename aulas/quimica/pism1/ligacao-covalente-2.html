@@ -1,0 +1,584 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM I", "assunto": "Ligação covalente", "parte": "Parte 2 de 2", "titulo": "Fórmulas e compostos moleculares", "scripts": ["animacoes-qui-e.js"]}
+-->
+<!-- Fonte: apostila PISM I, Química, cap. 3 (Ligações químicas), 3.2 Ligação covalente, blocos "Teoria: Fórmula molecular e fórmula estrutural" (H₂O não diz quem se liga a quem; definição "Molecular e estrutural" com H₂O, NH₃, CH₄ e CO₂ e a figura das estruturais; montar pela valência, maior valência no centro, H na ponta; O=C=O; N₂ e N≡N; a estrutural é plana e a água é dobrada (próximo módulo); exemplos "A estrutura do HCN" (H–C≡N) e "O ácido carbônico") e "Teoria: Compostos moleculares e compostos iônicos" (definição "Molecular ou iônico"; NaNO₃ e o nitrato NO₃⁻; íons simples e compostos (NO₃⁻, SO₄²⁻), Funções inorgânicas; ligações dentro × interações entre moléculas, a água que ferve; gases e líquidos de PE baixo, açúcar e parafina, não conduzem puras, água com açúcar; tabela Iônico × Molecular; exemplo "Iônico ou molecular" (X 800 °C, Y 60 °C); atenção "Moleculares que conduzem em água" (HCl)). O essencial (3.2, seis itens). Tela "Fórmula eletrônica (de Lewis)" decidida pelo dono em 05/12/2026 (PLANO.md, decisão 3), só com moléculas simples (H₂O, NH₃, CH₄, PH₃), teoria de PISM II pism2/quimica/novo-u-lewis.md ("Fórmula de Lewis das moléculas": pares ligantes e não ligantes, 8 em volta e 2 no H, a estrutural é resumo da de Lewis), com a nota de que a UFJF aceitou a estrutural no lugar da de Lewis em 2022 (QUI-0034, metano). Questões: Modelo PISM I, lote pism1-quimica-ligacao-covalente: m003 (QUI-0612, gabarito E; figura das cinco propostas refeita em SVG) e m009 (QUI-0618, B); oficiais, sobras de Ligação covalente: PISM I 2021, discursiva (QUI-0041: A) 1s² 2s² 2p⁶ 3s² 3p³; B) Lewis do PH₃ com um par não ligante) e PISM I 2016, discursiva (QUI-0108, itens a, c e d: IRENE; KI sólido e HI gasoso; gases nobres, grupo 18, camada de valência completa; o item b, Lewis do I₂, fica fora, figura da forca refeita em SVG). Contas conferidas em Python (2+2+6+2+3 = 15; 3·2 + 2 = 8; valências das cinco propostas). Animações: qe-ferve (a água fervendo: as moléculas inteiras se soltam umas das outras e sobem como vapor) em animacoes-qui-e.js; em CSS, as moléculas das fórmulas estruturais vibrando de leve. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .qe-linhas { display: flex; flex-direction: column; gap: 16px; }
+  .qe-linhas > div { box-sizing: border-box; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 13px 26px; font-size: 29px; line-height: 1.3; }
+  .qe-linhas b { color: var(--roxo-titulo); }
+  .qe-cartoes { display: grid; gap: 22px; }
+  .qe-cartoes > div { box-sizing: border-box; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 16px 22px 20px; font-size: 27px; line-height: 1.3; }
+  .qe-cartoes h3 { margin: 0 0 6px; font: 800 34px var(--fonte-titulo); color: var(--roxo-titulo); }
+  .qe-cartoes p { margin: 0; }
+  .qe-cartoes b { color: var(--roxo-titulo); }
+  .qe-grande { font: 800 64px var(--fonte-titulo); color: var(--roxo-titulo); }
+  .qe-mol text { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; }
+  /* as estruturais vibram de leve, cada átomo no seu ritmo */
+  @keyframes qeVibra { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(1.5px, -1px); } 50% { transform: translate(-1px, 1.5px); } 75% { transform: translate(1px, 1px); } }
+  .slide.ativo .mostra .qe-vibra > * { animation: qeVibra 5s ease-in-out infinite; }
+  .slide.ativo .mostra .qe-vibra > *:nth-child(2n) { animation-duration: 6.2s; animation-delay: -1.4s; }
+  .slide.ativo .mostra .qe-vibra > *:nth-child(3n) { animation-duration: 4.4s; animation-delay: -2.6s; }
+  .qe-lw .lig { fill: #292B2C; }
+  .qe-lw .nl { fill: #C63C28; }
+  .painel-questao .itens .fora { opacity: .45; }
+  .questao .conteudo.larga .painel-questao { left: 900px; }
+  .questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+  .questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM I</span>
+    <p class="aula">Ligação covalente · Parte 2 de 2</p>
+    <h1 style="font-size:112px;line-height:.98">Fórmulas e compostos moleculares</h1>
+    <p class="sub">Fórmula molecular, estrutural e de Lewis; moleculares × iônicos</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g font-family="Bricolage Grotesque,sans-serif" font-weight="800" text-anchor="middle" fill="#fff">
+      <text x="170" y="340" font-size="110" fill-opacity=".9">O</text><text x="320" y="340" font-size="110">C</text><text x="470" y="340" font-size="110" fill-opacity=".9">O</text>
+    </g>
+    <path d="M215 290 H275 M215 318 H275 M365 290 H425 M365 318 H425" stroke="#FFD10C" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="320" cy="304" r="230" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="3"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda parte da Ligação covalente: como escrever quem está ligado a quem (fórmula estrutural e, numa tela de atenção, a de Lewis) e como distinguir composto molecular de iônico pelas propriedades.</p>
+    <p>O emblema é o gás carbônico, O=C=O.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">H₂O diz quantos, mas não diz como</h2>
+    <p class="qe-grande" data-passo="1" style="position:absolute;left:0;width:700px;top:200px;margin:0;font-size:150px;text-align:center">H₂O</p>
+    <div class="qe-linhas" style="position:absolute;left:780px;right:0;top:190px">
+      <div data-passo="1">Dois hidrogênios e um oxigênio.</div>
+      <div data-passo="2">Mas <b>quem está ligado a quem</b>? H–H–O? H–O–H?</div>
+      <div data-passo="3">Para isso existe outra representação: a <b>fórmula estrutural</b>.</div>
+    </div>
+    <p class="qe-grande" data-passo="3" style="position:absolute;left:780px;top:560px;margin:0;font-size:96px">H–O–H</p>
+  </div>
+  <aside class="notas">
+    <p>A pergunta da apostila. Clique 2: deixe a turma decidir pela valência da Parte 1 (O faz 2, H faz 1). Clique 3: a resposta, a estrutural.</p>
+  </aside>
+</section>
+
+<!-- 3. Molecular e estrutural -->
+<section class="slide" data-nome="Fórmula molecular e estrutural">
+  <div class="conteudo">
+    <p class="olho">Definição</p>
+    <h2 class="titulo">Molecular e estrutural</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:120px;padding:16px 30px">
+      <div class="texto" style="font-size:29px">A <b>fórmula molecular</b> mostra quais átomos formam a molécula e quantos há de cada. A <b>fórmula estrutural plana</b> mostra também as ligações: um traço na simples, dois na dupla e três na tripla.</div>
+    </div>
+    <div class="qe-cartoes" style="position:absolute;left:0;right:0;top:330px;grid-template-columns:repeat(4,1fr);text-align:center">
+      <div data-passo="1"><h3>H₂O</h3>
+        <svg class="qe-mol" viewBox="0 0 300 180" width="300" height="180" aria-hidden="true" style="display:block;margin:0 auto"><g class="qe-vibra"><text x="60" y="110" font-size="56" text-anchor="middle" fill="#5E5A70">H</text><text x="150" y="110" font-size="56" text-anchor="middle" fill="#C8301F">O</text><text x="240" y="110" font-size="56" text-anchor="middle" fill="#5E5A70">H</text></g><path d="M86 92 H122 M178 92 H214" stroke="#292B2C" stroke-width="6" stroke-linecap="round"/></svg></div>
+      <div data-passo="2"><h3>NH₃</h3>
+        <svg class="qe-mol" viewBox="0 0 300 180" width="300" height="180" aria-hidden="true" style="display:block;margin:0 auto"><g class="qe-vibra"><text x="60" y="80" font-size="56" text-anchor="middle" fill="#5E5A70">H</text><text x="150" y="80" font-size="56" text-anchor="middle" fill="#2A5BD0">N</text><text x="240" y="80" font-size="56" text-anchor="middle" fill="#5E5A70">H</text><text x="150" y="170" font-size="56" text-anchor="middle" fill="#5E5A70">H</text></g><path d="M86 62 H122 M178 62 H214 M150 92 V124" stroke="#292B2C" stroke-width="6" stroke-linecap="round"/></svg></div>
+      <div data-passo="3"><h3>CH₄</h3>
+        <svg class="qe-mol" viewBox="0 0 300 180" width="300" height="180" aria-hidden="true" style="display:block;margin:0 auto"><g class="qe-vibra"><text x="60" y="108" font-size="48" text-anchor="middle" fill="#5E5A70">H</text><text x="150" y="108" font-size="48" text-anchor="middle" fill="#2E2E36">C</text><text x="240" y="108" font-size="48" text-anchor="middle" fill="#5E5A70">H</text><text x="150" y="40" font-size="48" text-anchor="middle" fill="#5E5A70">H</text><text x="150" y="176" font-size="48" text-anchor="middle" fill="#5E5A70">H</text></g><path d="M84 92 H124 M176 92 H216 M150 50 V68 M150 116 V134" stroke="#292B2C" stroke-width="6" stroke-linecap="round"/></svg></div>
+      <div data-passo="4"><h3>CO₂</h3>
+        <svg class="qe-mol" viewBox="0 0 300 180" width="300" height="180" aria-hidden="true" style="display:block;margin:0 auto"><g class="qe-vibra"><text x="50" y="110" font-size="56" text-anchor="middle" fill="#C8301F">O</text><text x="150" y="110" font-size="56" text-anchor="middle" fill="#2E2E36">C</text><text x="250" y="110" font-size="56" text-anchor="middle" fill="#C8301F">O</text></g><path d="M80 84 H122 M80 100 H122 M178 84 H220 M178 100 H220" stroke="#292B2C" stroke-width="6" stroke-linecap="round"/></svg></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A definição e a figura da apostila (fórmulas estruturais planas da água, da amônia, do metano e do gás carbônico), uma por clique. Peça para conferir a valência de cada átomo contando os traços: no CO₂, o C tem 4 e cada O tem 2.</p>
+  </aside>
+</section>
+
+<!-- 4. Montando pela valência -->
+<section class="slide" data-nome="Montando a estrutural">
+  <div class="conteudo">
+    <p class="olho">Como montar</p>
+    <h2 class="titulo">Cada átomo com o seu número de traços</h2>
+    <div class="qe-linhas" style="position:absolute;left:0;width:1000px;top:160px">
+      <div data-passo="1">O átomo de <b>maior valência</b> costuma ficar no <b>centro</b>.</div>
+      <div data-passo="2">O <b>hidrogênio</b>, que só faz uma ligação, fica sempre na <b>ponta</b>.</div>
+      <div data-passo="3">CO₂: o C faz 4 e cada O faz 2. A arrumação que fecha é <b>O=C=O</b>.</div>
+      <div data-passo="4">A mesma substância, dos dois jeitos: <b>N₂</b> (molecular) e <b>N≡N</b> (estrutural).</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="5" style="position:absolute;left:1080px;right:0;top:160px;padding:20px 28px">
+      <span class="rotulo">Só no plano</span>
+      <div class="texto" style="font-size:28px">A estrutural é desenhada no papel e não mostra a forma real. A água "em linha" (H–O–H) é, na verdade, <b>dobrada</b>, assunto do próximo módulo.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As regras práticas da apostila. Cliques 1 e 2: centro e ponta. Clique 3: o CO₂ (O–C–O com simples deixaria o C com 2 e cada O com 1). Clique 4: N₂ e N≡N.</p>
+    <p>Clique 5: o aviso da apostila; a geometria (água dobrada) é do Módulo II.</p>
+  </aside>
+</section>
+
+<!-- 5. Exemplo HCN -->
+<section class="slide" data-nome="Exemplo: a estrutura do HCN">
+  <div class="conteudo">
+    <p class="olho">Exemplo · a estrutura do HCN</p>
+    <h2 class="titulo" style="font-size:58px">Monte a fórmula estrutural do gás cianídrico, HCN</h2>
+    <div class="qe-linhas" style="position:absolute;left:0;width:1000px;top:180px">
+      <div data-passo="1"><b>Valências:</b> H faz 1 ligação, C faz 4 e N faz 3.</div>
+      <div data-passo="2"><b>Centro:</b> o carbono, de maior valência. O H usa a sua única ligação com o C.</div>
+      <div data-passo="3">Sobram <b>3</b> ligações no C, e o N precisa exatamente de 3: entre eles, uma <b>tripla</b>.</div>
+    </div>
+    <p class="qe-grande" data-passo="4" style="position:absolute;left:1100px;top:220px;margin:0;font-size:110px">H–C≡N</p>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:580px;right:0;top:560px;padding:18px 30px">
+      <span class="rotulo">Confira</span>
+      <div class="texto" style="font-size:30px">H tem 1 traço, C tem 4 (1 + 3) e N tem 3.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "A estrutura do HCN" da apostila, um clique por linha. Clique 4: a resposta e a conferência dos traços.</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo H2CO3 -->
+<section class="slide" data-nome="Exemplo: o ácido carbônico">
+  <div class="conteudo">
+    <p class="olho">Exemplo · o ácido carbônico</p>
+    <h2 class="titulo" style="font-size:56px">H₂CO₃: cada H num O, os três O no C</h2>
+    <div class="qe-linhas" style="position:absolute;left:0;width:980px;top:180px">
+      <div data-passo="1"><b>Valências:</b> H faz 1, O faz 2 e C faz 4.</div>
+      <div data-passo="2">Dois O se ligam a um H e ao C: já têm <b>2</b> ligações.</div>
+      <div data-passo="3">O C tem, até aqui, 2 e precisa de mais 2. O terceiro O só se liga ao C: uma <b>dupla</b>.</div>
+    </div>
+    <svg class="qe-mol" data-passo="4" viewBox="0 0 560 420" width="560" height="420" style="position:absolute;left:1100px;top:150px" role="img" aria-label="Fórmula estrutural do ácido carbônico: o carbono ligado por simples a dois grupos O–H e por dupla ao terceiro oxigênio">
+      <g class="qe-vibra">
+        <text x="280" y="96" font-size="64" text-anchor="middle" fill="#C8301F">O</text>
+        <text x="280" y="246" font-size="64" text-anchor="middle" fill="#2E2E36">C</text>
+        <text x="130" y="326" font-size="64" text-anchor="middle" fill="#C8301F">O</text>
+        <text x="430" y="326" font-size="64" text-anchor="middle" fill="#C8301F">O</text>
+        <text x="40" y="326" font-size="64" text-anchor="middle" fill="#5E5A70">H</text>
+        <text x="520" y="326" font-size="64" text-anchor="middle" fill="#5E5A70">H</text>
+      </g>
+      <path d="M268 112 V180 M292 112 V180" stroke="#292B2C" stroke-width="7" stroke-linecap="round"/>
+      <path d="M252 244 L162 290 M308 244 L398 290 M72 304 H102 M458 304 H488" stroke="#292B2C" stroke-width="7" stroke-linecap="round"/>
+    </svg>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:580px;width:440px;top:560px;padding:16px 26px">
+      <div class="texto" style="font-size:28px"><b>Confira:</b> C tem 1 + 1 + 2 = 4 traços.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "O ácido carbônico" da apostila (o ácido da água com gás), um clique por linha. Clique 4: a figura da apostila, refeita: duas simples com os grupos O–H e uma dupla com o terceiro oxigênio.</p>
+  </aside>
+</section>
+
+<!-- 7. Lewis -->
+<section class="slide" data-nome="Fórmula eletrônica (de Lewis)">
+  <div class="conteudo">
+    <p class="olho">Atenção · a prova já pediu</p>
+    <h2 class="titulo">Fórmula eletrônica (de Lewis)</h2>
+    <div class="qe-cartoes qe-lw" style="position:absolute;left:0;right:0;top:120px;grid-template-columns:repeat(4,1fr);text-align:center;gap:18px">
+      <div data-passo="1" style="padding:8px 10px 12px">
+        <svg class="qe-mol" viewBox="0 0 300 250" width="300" height="250" aria-hidden="true" style="display:block;margin:0 auto">
+          <text x="50" y="148" font-size="56" text-anchor="middle" fill="#5E5A70">H</text><text x="150" y="148" font-size="56" text-anchor="middle" fill="#C8301F">O</text><text x="250" y="148" font-size="56" text-anchor="middle" fill="#5E5A70">H</text>
+          <circle class="lig" cx="96" cy="118" r="6"/><circle class="lig" cx="96" cy="140" r="6"/><circle class="lig" cx="204" cy="118" r="6"/><circle class="lig" cx="204" cy="140" r="6"/>
+          <circle class="nl" cx="139" cy="78" r="6"/><circle class="nl" cx="161" cy="78" r="6"/><circle class="nl" cx="139" cy="180" r="6"/><circle class="nl" cx="161" cy="180" r="6"/>
+          <text x="150" y="238" font-size="34" text-anchor="middle" fill="#3F2FA0">H–O–H</text>
+        </svg><h3>H₂O</h3></div>
+      <div data-passo="2" style="padding:8px 10px 12px">
+        <svg class="qe-mol" viewBox="0 0 300 250" width="300" height="250" aria-hidden="true" style="display:block;margin:0 auto">
+          <text x="50" y="128" font-size="56" text-anchor="middle" fill="#5E5A70">H</text><text x="150" y="128" font-size="56" text-anchor="middle" fill="#2A5BD0">N</text><text x="250" y="128" font-size="56" text-anchor="middle" fill="#5E5A70">H</text><text x="150" y="214" font-size="56" text-anchor="middle" fill="#5E5A70">H</text>
+          <circle class="lig" cx="96" cy="98" r="6"/><circle class="lig" cx="96" cy="120" r="6"/><circle class="lig" cx="204" cy="98" r="6"/><circle class="lig" cx="204" cy="120" r="6"/><circle class="lig" cx="139" cy="152" r="6"/><circle class="lig" cx="161" cy="152" r="6"/>
+          <circle class="nl" cx="139" cy="60" r="6"/><circle class="nl" cx="161" cy="60" r="6"/>
+          <text x="250" y="240" font-size="30" text-anchor="middle" fill="#3F2FA0">NH₃</text>
+        </svg><h3>NH₃</h3></div>
+      <div data-passo="3" style="padding:8px 10px 12px">
+        <svg class="qe-mol" viewBox="0 0 300 250" width="300" height="250" aria-hidden="true" style="display:block;margin:0 auto">
+          <text x="50" y="146" font-size="52" text-anchor="middle" fill="#5E5A70">H</text><text x="150" y="146" font-size="52" text-anchor="middle" fill="#2E2E36">C</text><text x="250" y="146" font-size="52" text-anchor="middle" fill="#5E5A70">H</text><text x="150" y="58" font-size="52" text-anchor="middle" fill="#5E5A70">H</text><text x="150" y="234" font-size="52" text-anchor="middle" fill="#5E5A70">H</text>
+          <circle class="lig" cx="96" cy="118" r="6"/><circle class="lig" cx="96" cy="138" r="6"/><circle class="lig" cx="204" cy="118" r="6"/><circle class="lig" cx="204" cy="138" r="6"/>
+          <circle class="lig" cx="139" cy="80" r="6"/><circle class="lig" cx="161" cy="80" r="6"/><circle class="lig" cx="139" cy="172" r="6"/><circle class="lig" cx="161" cy="172" r="6"/>
+        </svg><h3>CH₄</h3></div>
+      <div data-passo="4" style="padding:8px 10px 12px">
+        <svg class="qe-mol" viewBox="0 0 300 250" width="300" height="250" aria-hidden="true" style="display:block;margin:0 auto">
+          <text x="50" y="128" font-size="56" text-anchor="middle" fill="#5E5A70">H</text><text x="150" y="128" font-size="56" text-anchor="middle" fill="#D9701A">P</text><text x="250" y="128" font-size="56" text-anchor="middle" fill="#5E5A70">H</text><text x="150" y="214" font-size="56" text-anchor="middle" fill="#5E5A70">H</text>
+          <circle class="lig" cx="96" cy="98" r="6"/><circle class="lig" cx="96" cy="120" r="6"/><circle class="lig" cx="204" cy="98" r="6"/><circle class="lig" cx="204" cy="120" r="6"/><circle class="lig" cx="139" cy="152" r="6"/><circle class="lig" cx="161" cy="152" r="6"/>
+          <circle class="nl" cx="139" cy="60" r="6"/><circle class="nl" cx="161" cy="60" r="6"/>
+        </svg><h3>PH₃</h3></div>
+    </div>
+    <div class="qe-linhas" style="position:absolute;left:0;width:1000px;top:470px">
+      <div data-passo="1">Um ponto para cada <b>elétron de valência</b>. Os <b>pares ligantes</b> (pretos) ficam entre os átomos; os <b>não ligantes</b> (vermelhos), num átomo só.</div>
+      <div data-passo="3">Cada átomo fica com <b>8</b> em volta; o H, com <b>2</b>. A estrutural é um <b>resumo</b> da de Lewis: cada par ligante vira um traço e os não ligantes somem.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="5" style="position:absolute;left:1080px;right:0;top:470px;padding:16px 26px">
+      <span class="rotulo">UFJF</span>
+      <div class="texto" style="font-size:26px">A prova pediu Lewis várias vezes até 2022. Em 2022 (metano), a UFJF <b>aceitou a estrutural</b> no lugar da de Lewis.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Tela decidida pelo dono (05/12/2026): a fórmula de Lewis é do Módulo II, mas a banca já a pediu em discursivas do PISM I (2016 a 2022). Só moléculas simples, sem octeto expandido nem ligação dativa; teoria da apostila do PISM II ("Fórmula de Lewis das moléculas").</p>
+    <p>Cliques 1 a 4: H₂O (2 pares ligantes e 2 não ligantes no O), NH₃ (3 e 1), CH₄ (4 e nenhum) e PH₃ (igual à amônia: P e N estão no mesmo grupo). Conte com a turma: O tem 2·2 + 2·2 = 8; cada H tem 2. Clique 5: em 2022 (QUI-0034, metano) a resposta oficial aceitou a estrutural; mesmo assim, saber os pontos garante a nota.</p>
+  </aside>
+</section>
+
+<!-- 8. Moleculares e iônicos -->
+<section class="slide" data-nome="Composto molecular ou iônico">
+  <div class="conteudo">
+    <p class="olho">Compostos moleculares e compostos iônicos</p>
+    <h2 class="titulo">Basta uma ligação iônica</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:130px;padding:18px 30px">
+      <div class="texto" style="font-size:30px"><b>Molecular:</b> só ligações covalentes (H₂O, CO₂, H₂CO₃). <b>Iônico:</b> pelo menos uma ligação iônica, mesmo com covalentes também (NaCl, NaNO₃).</div>
+    </div>
+    <div class="qe-linhas" style="position:absolute;left:0;width:980px;top:330px">
+      <div data-passo="1">No <b>NaNO₃</b>, N e três O, por covalentes, formam um íon só: o nitrato, <b>NO₃⁻</b>, que se atrai com o Na⁺ por ligação iônica.</div>
+      <div data-passo="2"><b>Íons simples:</b> de um átomo só (Na⁺, Cl⁻). <b>Íons compostos:</b> de vários átomos (NO₃⁻, SO₄²⁻).</div>
+    </div>
+    <svg data-passo="1" viewBox="0 0 620 330" width="620" height="330" style="position:absolute;left:1080px;top:320px" role="img" aria-label="O íon nitrato, NO₃⁻, entre colchetes com carga −1, ao lado do Na⁺">
+      <g class="qe-mol qe-vibra" font-family="Bricolage Grotesque,sans-serif" font-weight="800" text-anchor="middle">
+        <text x="100" y="190" font-size="62" fill="#5340B8">Na⁺</text>
+        <text x="390" y="190" font-size="56" fill="#2A5BD0">N</text>
+        <text x="390" y="80" font-size="56" fill="#C8301F">O</text>
+        <text x="290" y="260" font-size="56" fill="#C8301F">O</text>
+        <text x="490" y="260" font-size="56" fill="#C8301F">O</text>
+      </g>
+      <path d="M378 98 V146 M402 98 V146 M370 196 L312 226 M410 196 L468 226" stroke="#292B2C" stroke-width="6" stroke-linecap="round"/>
+      <path d="M240 30 H220 V300 H240 M540 30 H560 V300 H540" fill="none" stroke="#14864E" stroke-width="5"/>
+      <text x="590" y="44" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="44" fill="#14864E">−</text>
+    </svg>
+    <p class="texto" data-passo="2" style="position:absolute;left:580px;right:0;top:640px;margin:0;font-size:28px">Você vai usá-los o tempo todo em <b>Funções inorgânicas</b>.</p>
+  </div>
+  <aside class="notas">
+    <p>A definição "Molecular ou iônico" da apostila: para classificar, procure pelo menos uma ligação iônica. Clique 1: o nitrato de sódio; dentro do colchete tudo é covalente (uma dupla e duas simples nesta representação simplificada), e o grupo inteiro carrega a carga −1.</p>
+    <p>Clique 2: íons simples e compostos, que voltam em ácidos, bases e sais.</p>
+  </aside>
+</section>
+
+<!-- 9. Dentro e entre moléculas -->
+<section class="slide" data-nome="Dentro e entre as moléculas">
+  <div class="conteudo">
+    <p class="olho">Quando a água ferve</p>
+    <h2 class="titulo">Ligação dentro, interação entre</h2>
+    <div data-anima="qe-ferve" data-anima-passo="2" data-w="640" data-h="520" role="img" aria-label="Água fervendo: as moléculas de H₂O, inteiras, se soltam umas das outras e sobem como vapor" style="position:absolute;left:1100px;top:130px;width:640px;height:520px"></div>
+    <div class="qe-linhas" style="position:absolute;left:0;width:1000px;top:160px">
+      <div data-passo="1"><b>Dentro</b> da molécula de água: ligações covalentes <b>fortes</b>.</div>
+      <div data-passo="1"><b>Entre</b> uma molécula e a vizinha: interações bem mais <b>fracas</b>.</div>
+      <div data-passo="2">Ao ferver, rompem-se as interações <b>entre</b> as moléculas (Fenômenos físicos e químicos).</div>
+      <div data-passo="3">As moléculas de H₂O continuam <b>inteiras</b> no vapor.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a distinção que a prova mais cobra neste bloco. Clique 2 inicia a animação: as moléculas no líquido vibram juntas; ao ferver, moléculas inteiras se soltam e sobem. Nenhuma se parte em H e O.</p>
+    <p>Clique 3: por isso a ebulição é fenômeno físico. A Questão 4 cobra exatamente isso.</p>
+  </aside>
+</section>
+
+<!-- 10. Propriedades dos moleculares -->
+<section class="slide" data-nome="Propriedades dos compostos moleculares">
+  <div class="conteudo">
+    <p class="olho">Interações fracas entre moléculas</p>
+    <h2 class="titulo">As propriedades das substâncias moleculares</h2>
+    <div class="qe-cartoes" style="position:absolute;left:0;right:0;top:160px;grid-template-columns:repeat(3,1fr)">
+      <div data-passo="1"><h3>Gases ou líquidos</h3><p>Muitas são gases (<b>O₂, CO₂</b>) ou líquidos de PE baixo (<b>H₂O</b>, álcool).</p></div>
+      <div data-passo="2"><h3>Sólidos de PF baixo</h3><p>Açúcar e parafina fundem bem abaixo dos compostos iônicos.</p></div>
+      <div data-passo="3"><h3>Não conduzem</h3><p>Puras, nem sólidas nem líquidas: <b>sem íons</b> nem elétrons livres.</p></div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:580px;right:0;top:520px;padding:18px 30px">
+      <div class="texto" style="font-size:29px">A <b>água com açúcar</b> também não conduz: o açúcar se espalha em moléculas, <b>sem carga</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O texto da apostila, uma propriedade por clique. Compare com a Ligação iônica: lá, sólidos de PF alto que conduzem fundidos.</p>
+    <p>Clique 4: dissolver não basta para conduzir; é preciso formar íons.</p>
+  </aside>
+</section>
+
+<!-- 11. Tabela iônico × molecular -->
+<section class="slide" data-nome="Iônico × molecular">
+  <div class="conteudo">
+    <p class="olho">Comparação</p>
+    <h2 class="titulo">Iônico × molecular</h2>
+    <table class="tabela" style="position:absolute;left:0;top:150px;font-size:32px">
+      <tr><th style="padding:12px 34px;text-align:left">Propriedade</th><th style="padding:12px 34px">Iônico</th><th style="padding:12px 34px">Molecular</th></tr>
+      <tr data-passo="1"><td style="padding:10px 34px;text-align:left">Estado a 25 °C</td><td style="padding:10px 34px">sólido</td><td style="padding:10px 34px">sólido, líquido ou gás</td></tr>
+      <tr data-passo="2"><td style="padding:10px 34px;text-align:left">Ponto de fusão</td><td style="padding:10px 34px">alto</td><td style="padding:10px 34px">baixo, em geral</td></tr>
+      <tr data-passo="3"><td style="padding:10px 34px;text-align:left">Conduz sólido</td><td style="padding:10px 34px">não</td><td style="padding:10px 34px">não</td></tr>
+      <tr data-passo="4"><td style="padding:10px 34px;text-align:left">Conduz líquido puro</td><td style="padding:10px 34px">sim</td><td style="padding:10px 34px">não</td></tr>
+      <tr data-passo="5"><td style="padding:10px 34px;text-align:left">Conduz em água</td><td style="padding:10px 34px">sim, se dissolve</td><td style="padding:10px 34px">depende da substância</td></tr>
+    </table>
+    <p class="texto" data-passo="3" style="position:absolute;left:1240px;right:0;top:330px;margin:0;font-size:28px">Sólido, <b>nenhum</b> dos dois conduz.</p>
+  </div>
+  <aside class="notas">
+    <p>A tabela da apostila, uma linha por clique. Clique 3: a linha que confunde, sólido iônico também não conduz. Clique 5: "depende" por causa do HCl, na tela depois do exemplo.</p>
+  </aside>
+</section>
+
+<!-- 12. Exemplo X e Y -->
+<section class="slide" data-nome="Exemplo: iônico ou molecular">
+  <div class="conteudo">
+    <p class="olho">Exemplo · iônico ou molecular</p>
+    <h2 class="titulo" style="font-size:56px">X funde a 800 °C e, fundida, conduz. Y ferve a 60 °C e não conduz.</h2>
+    <div class="qe-linhas" style="position:absolute;left:0;right:0;top:230px">
+      <div data-passo="1"><b>X:</b> PF alto e condução no líquido indicam íons que ficam livres na fusão: <b>iônico</b>.</div>
+      <div data-passo="2"><b>Y:</b> PE baixo indica interações fracas; sem condução, não há íons: <b>molecular</b>.</div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="3" style="position:absolute;left:640px;top:520px;font-size:38px">X é iônico e Y é molecular.</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Iônico ou molecular" da apostila, um clique por linha. Peça a classificação antes de mostrar.</p>
+  </aside>
+</section>
+
+<!-- 13. Atenção HCl -->
+<section class="slide" data-nome="Atenção: moleculares que conduzem em água">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Moleculares que conduzem em água</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:1100px;top:150px;padding:22px 32px">
+      <div class="texto" style="font-size:31px">O cloreto de hidrogênio, HCl, é um gás <b>molecular</b> (H–Cl), mas a solução dele em água <b>conduz bem</b>: em contato com a água, as moléculas <b>formam íons</b>.</div>
+    </div>
+    <div class="qe-linhas" style="position:absolute;left:580px;width:900px;top:420px">
+      <div data-passo="1">É o comportamento dos <b>ácidos</b> (Funções inorgânicas).</div>
+      <div data-passo="2">Por isso a tabela diz "<b>depende da substância</b>".</div>
+    </div>
+    <p class="qe-grande" style="position:absolute;left:1240px;top:180px;margin:0;font-size:96px">H–Cl</p>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila. O HCl puro não conduz (é molecular); a solução em água conduz porque a água forma íons a partir dele. Clique 1: a ponte com ácidos. Clique 2: o "depende" da tabela.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · estrutural do metanal">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:23px">O formol, usado para conservar peças anatômicas em laboratórios, é uma solução em água do metanal, cuja fórmula molecular é CH₂O. Para representar a molécula de metanal, cinco estudantes propuseram as fórmulas estruturais abaixo.</p>
+      <svg viewBox="0 0 600 270" width="600" height="270" role="img" aria-label="Cinco propostas: I H–C–O–H; II H–C=O–H; III carbono com dois H e um O, todas simples; IV O=C–H–H; V H₂C=O, com os dois H no carbono e dupla com o O" style="display:block;margin:2px 0 4px">
+        <g font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="30" text-anchor="middle" fill="#292B2C">
+          <text x="14" y="30" font-size="22" fill="#6551D1">I</text>
+          <text x="40" y="74">H</text><text x="90" y="74">C</text><text x="140" y="74">O</text><text x="190" y="74">H</text>
+          <text x="222" y="30" font-size="22" fill="#6551D1">II</text>
+          <text x="250" y="74">H</text><text x="300" y="74">C</text><text x="350" y="74">O</text><text x="400" y="74">H</text>
+          <text x="440" y="30" font-size="22" fill="#6551D1">III</text>
+          <text x="500" y="34">H</text><text x="500" y="84">C</text><text x="500" y="134">H</text><text x="555" y="84">O</text>
+          <text x="14" y="176" font-size="22" fill="#6551D1">IV</text>
+          <text x="50" y="220">O</text><text x="105" y="220">C</text><text x="155" y="220">H</text><text x="205" y="220">H</text>
+          <text x="300" y="176" font-size="22" fill="#6551D1">V</text>
+          <text x="330" y="190">H</text><text x="330" y="260">H</text><text x="390" y="225">C</text><text x="450" y="225">O</text>
+        </g>
+        <g stroke="#292B2C" stroke-width="3.5" stroke-linecap="round">
+          <path d="M53 63 H77 M103 63 H127 M153 63 H177"/>
+          <path d="M263 63 H287 M313 56 H337 M313 66 H337 M363 63 H387"/>
+          <path d="M500 42 V62 M500 92 V112 M513 73 H540"/>
+          <path d="M65 204 H90 M65 214 H90 M120 209 H140 M168 209 H190"/>
+          <path d="M344 186 L376 206 M344 248 L376 226 M404 209 H436 M404 219 H436"/>
+        </g>
+      </svg>
+      <p class="enunciado" style="font-size:23px">A única proposta que respeita a valência de todos os átomos é a</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>I.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>II.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>III.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>IV.</span></li>
+        <li data-em="2:certo"><b>E</b><span>V.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> C faz 4 traços, O faz 2, H faz 1.</p>
+    <ol class="passos">
+      <li>I: C com 2 traços (não)</li>
+      <li>II: C com 3, O com 3 (não)</li>
+      <li>III: C com 3, O com 1 (não)</li>
+      <li>IV: H do meio com 2 (não)</li>
+      <li>V: C 1 + 1 + 2 = 4; O 2; H 1</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a proposta V (H₂C=O). <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Conte os traços de cada átomo; a dupla vale dois.</p>
+    <ul class="erros">
+      <li><b>A</b> Na I o carbono faz só 2 ligações.</li>
+      <li><b>B</b> Na II o oxigênio faz 3 ligações e o carbono, 3.</li>
+      <li><b>C</b> Na III, tudo simples: C fica com 3 e O com 1 (esqueceu a dupla).</li>
+      <li><b>D</b> Na IV o H do meio faz 2 ligações: H nunca fica entre dois átomos.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito E. Faça a tabela de traços de cada proposta no quadro.</p>
+    <p>Modelo PISM I, lote pism1-quimica-ligacao-covalente, m003. Figura refeita em SVG a partir da do banco; valências das cinco propostas conferidas em Python.</p>
+    <p>No banco: código QUI-0612.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 2 (oficial 2021, discursiva) -->
+<section class="slide questao" data-nome="Questão 2 · a fosfina de Vênus">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · PISM I 2021 · discursiva</p>
+      <p class="enunciado" style="font-size:24px">Astrônomos do Reino Unido anunciaram, em 14 de setembro de 2020, a existência de fosfina na atmosfera do planeta Vênus. A presença dessa molécula despertou o interesse de muitos cientistas por sugerir que há alguma forma de vida naquele planeta. A fosfina é composta por três átomos de hidrogênio e um átomo de fósforo. Sobre esse composto:</p>
+      <ul class="itens" style="font-size:24px">
+        <li><b>A)</b> Faça a distribuição eletrônica do átomo de fósforo.</li>
+        <li><b>B)</b> Demonstre a estrutura de Lewis da molécula de fosfina.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>A) 1s² 2s² 2p⁶ 3s² 3p³. B) P no centro, um par com cada H e um par não ligante no P.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> fósforo, Z = 15 (tabela da prova); PH₃.</p>
+    <ol class="passos">
+      <li>A) 1s² 2s² 2p⁶ 3s² 3p³</li>
+      <li>A) confere: 2+2+6+2+3 = 15</li>
+      <li>B) P: 5 de valência, faltam 3</li>
+      <li>B) um par com cada H (3 pares)</li>
+      <li>B) sobra 1 par não ligante no P</li>
+      <li>B) P: 3·2 + 2 = 8; cada H: 2</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> A) 1s² 2s² 2p⁶ 3s² 3p³; B) Lewis do PH₃ como a da amônia, com um par não ligante no P. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> P está no grupo do N: a fosfina se escreve como a amônia.</p>
+    <ul class="erros">
+      <li><b>A)</b> Erro comum: parar em 3p⁵ ou 3s² 3p⁵ (contar 17 elétrons, como o cloro).</li>
+      <li><b>B)</b> Erro comum: esquecer o par não ligante no P, que fica com só 6 em volta.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os dois itens. Clique 2: as respostas. O item A revisa Distribuição eletrônica. Desenhe no quadro a Lewis do PH₃ com os pontos, como na tela de Lewis.</p>
+    <p>Critério sugerido pelo Quarks (a UFJF não publicou a pontuação): cada item vale metade; em B, metade pelos três pares P–H e metade pelo par não ligante no P. Em 2022 a UFJF aceitou a estrutural no lugar da de Lewis; aqui, com o par não ligante, a de Lewis é a resposta completa.</p>
+    <p>Questão oficial do PISM I 2021, discursiva, sobra de Ligação covalente (o item B, Lewis, é do Módulo II no edital de hoje e fica pela tela de Lewis decidida pelo dono).</p>
+    <p>No banco: código QUI-0041.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 3 (oficial 2016, discursiva, itens a, c, d) -->
+<section class="slide questao" data-nome="Questão 3 · a charada da forca">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · PISM I 2016 · discursiva</p>
+      <svg viewBox="0 0 150 120" width="112" height="90" role="img" aria-label="Forca com cinco espaços em branco para as letras" style="float:right;margin:0 0 4px 10px">
+        <path d="M20 112 H80 M40 112 V12 H100 V28" fill="none" stroke="#292B2C" stroke-width="5" stroke-linecap="round"/>
+        <g stroke="#6551D1" stroke-width="4" stroke-linecap="round"><path d="M8 100 H22 M30 100 H44"/></g>
+        <g stroke="#6551D1" stroke-width="4" stroke-linecap="round"><path d="M60 80 H74 M82 80 H96 M104 80 H118"/></g>
+      </svg>
+      <p class="enunciado" style="font-size:19px">Dois estudantes do ensino médio estavam brincando de forca durante a aula de Química. O professor resolveu dar-lhes uma charada baseada no assunto da aula: Propriedades periódicas! Siga as dicas e veja se consegue matar a charada!</p>
+      <p class="enunciado" style="font-size:19px">Dicas: I. É um nome próprio feminino com três sílabas. II. A primeira sílaba corresponde a um elemento que possui 7 elétrons de valência e está no quinto período da Tabela Periódica. III. A segunda sílaba corresponde a um metal de número atômico 75. IV. A terceira sílaba corresponde ao elemento que possui 10 prótons, 10 elétrons e 10 nêutrons.</p>
+      <ul class="itens" style="font-size:19px">
+        <li><b>a)</b> Você "matou" a charada! Então, qual é o nome?</li>
+        <li class="fora"><b>b)</b> (…) Represente a estrutura de Lewis para o gás diatômico formado. <i>(Fica para o PISM II.)</i></li>
+        <li><b>c)</b> Qual é a fórmula dos compostos formados entre o elemento correspondente a dica 2 da charada e os elementos químicos potássio e hidrogênio? De acordo com os dados da tabela, qual o estado físico destes compostos a 25 °C?<br>Composto com potássio: PF 681 °C, PE 1330 °C. Composto com hidrogênio: PF −51 °C, PE −35,4 °C.</li>
+        <li><b>d)</b> Qual a família do elemento correspondente à terceira sílaba da charada? Cite uma característica desta família?</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) IRENE; c) KI sólido, HI gasoso; d) gases nobres (grupo 18): camada de valência completa.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 7 de valência e 5º período; Z = 75; Z = 10.</p>
+    <ol class="passos">
+      <li>a) grupo 17, 5º período: I</li>
+      <li>a) Z = 75: Re; Z = 10: Ne</li>
+      <li>a) I + RE + NE = IRENE</li>
+      <li>c) I ganha 1: I⁻ (valência 1)</li>
+      <li>c) K⁺ e I⁻: KI; H–I: HI</li>
+      <li>c) KI: 25 °C entre PF e... abaixo do PF: sólido</li>
+      <li>c) HI: PE −35,4 °C &lt; 25 °C: gás</li>
+      <li>d) Ne: gases nobres, grupo 18</li>
+      <li>d) camada de valência completa</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) IRENE; c) KI, sólido; HI, gasoso; d) gases nobres (grupo 18), com a camada de valência completa. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> KI é iônico (metal + ametal); HI é molecular (H + ametal): daí sólido × gás.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: confundir o iodo (5º período) com o bromo (4º).</li>
+      <li><b>c)</b> Erro comum: escrever KI₂ ou dizer que o HI é líquido (a 25 °C já passou do PE).</li>
+      <li><b>d)</b> Erro comum: "halogênios", trocando a dica IV pela II.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os itens a, c e d. Clique 2: as respostas. O item c liga as duas ligações: KI iônico, sólido de PF alto; HI molecular, gás a 25 °C.</p>
+    <p>O item b (estrutura de Lewis do I₂) fica fora: além do Módulo I (decisão do dono, 05/12/2026). A figura da forca foi refeita em SVG e a tabela do item c virou texto.</p>
+    <p>Critério da UFJF (5,0 pontos): a) 1,0; b) 1,0 (fora); c) 0,5 por fórmula e 0,5 por estado físico; d) 0,5 a família e 0,5 a característica. Sem o b, a questão vale 4,0.</p>
+    <p>Questão oficial do PISM I 2016, discursiva, sobra de Ligação covalente.</p>
+    <p>No banco: código QUI-0108.</p>
+  </aside>
+</section>
+
+<!-- 17. Questão 4 -->
+<section class="slide questao" data-nome="Questão 4 · o que se rompe na ebulição">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 4 · Modelo PISM</p>
+      <p class="enunciado">Ao ferver água numa chaleira para passar um café, formam-se bolhas no meio do líquido, e o vapor de água sai pelo bico. A água é uma substância molecular: cada molécula de H₂O tem dois átomos de hidrogênio ligados ao átomo de oxigênio por ligações covalentes.</p>
+      <p class="enunciado">Durante a ebulição da água, rompem-se</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>as ligações covalentes entre o oxigênio e os hidrogênios, e as bolhas são de gás hidrogênio e gás oxigênio.</span></li>
+        <li data-em="2:certo"><b>B</b><span>as interações entre as moléculas de água, que são mais fracas que as ligações covalentes dentro de cada molécula.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>as ligações iônicas entre os íons H⁺ e O²⁻ que formam a água.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>as ligações covalentes entre os dois átomos de hidrogênio de cada molécula.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>as ligações entre os elétrons livres e os núcleos dos átomos de oxigênio.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> H₂O molecular; ebulição.</p>
+    <ol class="passos">
+      <li>Dentro: covalentes fortes (O–H)</li>
+      <li>Entre moléculas: interações fracas</li>
+      <li>Ebulição: fenômeno físico</li>
+      <li>Rompem-se as interações entre</li>
+      <li>Bolhas: vapor de H₂O inteiro</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> as interações entre as moléculas. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Mudança de estado não quebra a molécula.</p>
+    <ul class="erros">
+      <li><b>A</b> Romper O–H seria transformação química; as bolhas são de vapor.</li>
+      <li><b>C</b> A água não é iônica: não há íons O²⁻ nela.</li>
+      <li><b>D</b> Os hidrogênios não se ligam entre si: H–O–H.</li>
+      <li><b>E</b> Elétrons livres são dos metais.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B. Volte à animação da água fervendo se precisar.</p>
+    <p>Modelo PISM I, lote pism1-quimica-ligacao-covalente, m009.</p>
+    <p>No banco: código QUI-0618.</p>
+  </aside>
+</section>
+
+<!-- 18. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Ligação covalente:</b> pares compartilhados entre ametais, ou entre ametal e hidrogênio.</div>
+      <div><b>Valência</b> = número de ligações = 8 − e<sub>v</sub> (H: 1); simples, dupla e tripla, cada traço conta.</div>
+      <div><b>Fórmula molecular</b> conta os átomos; a <b>estrutural plana</b> mostra as ligações.</div>
+      <div><b>Lewis:</b> todos os elétrons de valência; a estrutural é o resumo dela.</div>
+      <div><b>Molecular:</b> só covalentes. Com uma ligação iônica que seja, o composto é <b>iônico</b>.</div>
+      <div><b>Moleculares:</b> PF e PE baixos, em geral, e não conduzem puras.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O "O essencial" da seção 3.2 da apostila (os dois primeiros itens juntos), mais a linha da fórmula de Lewis. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 19. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:230px">
+    <span class="selo">Química · PISM I</span>
+    <p class="aula">A seguir · Ligação metálica · Parte 1 de 2</p>
+    <h1 style="font-size:106px;line-height:.98">Mar de elétrons e propriedades dos metais</h1>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="110" y="170" width="420" height="300" rx="60" fill="#fff" fill-opacity=".1" stroke="#fff" stroke-opacity=".5" stroke-width="3"/>
+    <g fill="#C9BEFA">
+      <circle cx="190" cy="250" r="34"/><circle cx="320" cy="250" r="34"/><circle cx="450" cy="250" r="34"/>
+      <circle cx="190" cy="390" r="34"/><circle cx="320" cy="390" r="34"/><circle cx="450" cy="390" r="34"/>
+    </g>
+    <g fill="#FFD10C"><circle cx="255" cy="215" r="10"/><circle cx="385" cy="320" r="10"/><circle cx="150" cy="320" r="10"/><circle cx="255" cy="440" r="10"/><circle cx="490" cy="320" r="10"/><circle cx="385" cy="200" r="10"/><circle cx="420" cy="440" r="10"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: Ligação metálica, Parte 1 (modelo do mar de elétrons; propriedades dos metais). O emblema mostra cátions metálicos num mar de elétrons (amarelo).</p></aside>
+</section>

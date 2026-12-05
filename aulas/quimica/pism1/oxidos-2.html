@@ -1,0 +1,623 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM I", "assunto": "Óxidos", "parte": "Parte 2 de 2", "titulo": "Óxidos importantes e chuva ácida", "scripts": ["animacoes-qui-g.js"]}
+-->
+<!-- Fonte: apostila PISM I, Química, cap. 4 (Funções inorgânicas), 4.4 Óxidos, blocos "Teoria: Óxidos importantes" (cal virgem CaO, acima de 2500 °C, do calcário; cal hidratada, água de cal; CaO + 2HCl; reação "Do calcário à cal"; usos e o ciclo da cal; gás carbônico: fontes, refrigerante e H2CO3 → H2O + CO2, gelo-seco a −78 °C; sílica SiO2: areia, quartzo, ametista, rede 3D, óxido ácido insolúvel, vidro, concreto e sílica-gel; atenção "Gelo-seco não é gelo de água"), "Teoria: Ácido, base, sal ou óxido" (mesmo grupo, fórmulas parecidas; caráter dos óxidos na tabela; reconhecer a função pelos íons, com a correção de 12/11/2026 "em geral, a fórmula começa com H"; exemplos "Por analogia na tabela" e "Qual é a função") e "Teoria: Chuva ácida" (toda chuva é levemente ácida; SO2 → SO3 → H2SO4; N2 + O2 → 2NO, 2NO + O2 → 2NO2, HNO3; efeitos, Profetas de Aleijadinho em Congonhas; controle; exemplo "A estátua de mármore"; atenção "Chuva ácida não é efeito estufa"; resumo). Questões: Modelo PISM I, lote pism1-quimica-oxidos, m001 (QUI-1220, C), m006 (QUI-1225, A) e m010 (QUI-1229, discursiva). Balanceamentos conferidos em Python. Animações (animacoes-qui-g.js): q1g-ciclocal, q1g-bolhas (garrafa e marmore), q1g-silica e q1g-chuva. -->
+<style>
+  .caixa, .cartao, .linha-f { box-sizing: border-box; }
+  .fq { white-space: nowrap; }
+  .fq sub, .fq sup { font-size: .68em; line-height: 0; }
+  .fq .est { font-size: .62em; font-weight: 600; color: var(--cinza); margin-left: 1px; }
+  .sr { position: relative; display: inline-block; padding: 0 .35em; }
+  .sr i { position: absolute; left: 50%; transform: translateX(-50%); top: -.62em; font-style: normal; font-size: .45em; font-weight: 700; color: var(--d-forte); white-space: nowrap; }
+  .eqq { font: 700 34px var(--fonte-titulo); color: var(--carvao); letter-spacing: -.01em; }
+  .eqq.g { font-size: 42px; }
+  .cartao { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px; font-size: 28px; line-height: 1.32; }
+  .cartao h3 { margin: 0 0 8px; font: 800 32px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+  .cartao p { margin: 0; }
+  .cartao b, .lista b { color: var(--roxo-titulo); }
+  .grade2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grade3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .grade4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px; }
+  .lista li { font-size: 30px; line-height: 1.32; padding-left: 34px; position: relative; }
+  .lista li::before { content: ""; position: absolute; left: 4px; top: 14px; width: 14px; height: 14px; border-radius: 50%; background: var(--d); }
+  .lista.num { counter-reset: n; }
+  .lista.num li { padding-left: 62px; }
+  .lista.num li::before { counter-increment: n; content: counter(n); width: 44px; height: 44px; top: -2px; left: 0; display: grid; place-items: center; color: #fff; font: 800 24px var(--fonte-titulo); }
+  .linha-f { display: grid; grid-template-columns: 300px 1fr; align-items: center; gap: 20px; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 20px; padding: 10px 24px; font-size: 28px; line-height: 1.25; }
+  .linha-f .f { font: 800 36px var(--fonte-titulo); color: var(--roxo-titulo); }
+  .linhas-f { display: flex; flex-direction: column; gap: 12px; }
+  .tabela.q td, .tabela.q th { padding: 9px 30px; font-size: 30px; }
+  .tabela.q td { text-align: left; }
+  .tag { display: inline-block; padding: 4px 16px; border-radius: 999px; font-weight: 800; font-size: 24px; background: var(--d-clara); color: var(--d-forte); }
+  .tag.ac { background: #FDE3E0; color: #A8321F; } .tag.ba { background: #E0ECFB; color: #1F5FA8; } .tag.ne { background: #EEEDF2; color: #4A4757; }
+  .painel-anim { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; overflow: hidden; }
+  .conteudo.compacta .painel-questao { gap: 10px; }
+  .conteudo.compacta .painel-questao .enunciado { line-height: 1.3; }
+  .conteudo.compacta .painel-questao .alternativas { gap: 7px; }
+  .conteudo.compacta .painel-questao .alternativas li { font-size: 22px; padding: 5px 14px; line-height: 1.25; }
+  .painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 24px; line-height: 1.35; }
+  .painel-questao .itens b { color: var(--roxo-titulo); }
+  .painel-questao .tabela.q td, .painel-questao .tabela.q th { padding: 5px 14px; font-size: 22px; }
+  .painel-questao .figura { display: block; margin: 0 auto; flex-shrink: 0; }
+  .questao .conteudo.larga .painel-questao { left: 900px; }
+  .questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+  .questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM I</span>
+    <p class="aula">Óxidos · Parte 2 de 2</p>
+    <h1 style="font-size:104px;line-height:1">Óxidos importantes e chuva ácida</h1>
+    <p class="sub">Cal, gás carbônico, sílica e a chuva que corrói</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M60 520 H580" stroke="#fff" stroke-opacity=".6" stroke-width="4"/>
+    <rect x="120" y="360" width="120" height="160" rx="10" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-width="4"/>
+    <rect x="200" y="200" width="34" height="165" fill="#fff" fill-opacity=".35" stroke="#fff" stroke-width="4"/>
+    <g fill="#fff"><circle cx="400" cy="130" r="60"/><circle cx="470" cy="110" r="70"/><circle cx="540" cy="140" r="52"/></g>
+    <g fill="#FFD10C"><path d="M420 240 q8 12 8 18 a8 8 0 0 1 -16 0 q0 -6 8 -18z"/><path d="M480 290 q8 12 8 18 a8 8 0 0 1 -16 0 q0 -6 8 -18z"/><path d="M530 230 q8 12 8 18 a8 8 0 0 1 -16 0 q0 -6 8 -18z"/><path d="M450 360 q8 12 8 18 a8 8 0 0 1 -16 0 q0 -6 8 -18z"/></g>
+    <g fill="#fff" fill-opacity=".8"><circle cx="220" cy="160" r="12"/><circle cx="250" cy="110" r="10"/><circle cx="300" cy="80" r="9"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda parte de Óxidos: os três óxidos do dia a dia (cal, gás carbônico e sílica), como reconhecer ácido, base, sal ou óxido pela fórmula e pela tabela, e a chuva ácida. Fecha com três questões (uma discursiva).</p>
+    <p>O emblema: a chaminé solta gases, a nuvem devolve gotas ácidas.</p>
+  </aside>
+</section>
+
+<!-- 2. Três óxidos do dia a dia -->
+<section class="slide" data-nome="Três óxidos do dia a dia">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Três óxidos aparecem o tempo todo</h2>
+
+    <div class="grade3" style="position:absolute;left:0px;right:0px;top:160px;">
+      <div class="cartao" style="text-align:center"><h3>Cal</h3><p class="eqq g" style="font-size:60px"><span class="fq">CaO</span></p><p>óxido de cálcio</p></div>
+      <div class="cartao" style="text-align:center" data-passo="1"><h3>Gás carbônico</h3><p class="eqq g" style="font-size:60px"><span class="fq">CO<sub>2</sub></span></p><p>dióxido de carbono</p></div>
+      <div class="cartao" style="text-align:center" data-passo="2"><h3>Sílica</h3><p class="eqq g" style="font-size:60px"><span class="fq">SiO<sub>2</sub></span></p><p>dióxido de silício</p></div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:560px;right:0px;top:520px;padding:18px 30px">
+      <div class="texto" style="font-size:30px">Estão na obra, no refrigerante e na areia, e caem <b>muito</b> nas provas.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A apostila abre o bloco com três óxidos que aparecem no dia a dia e nas provas. Pergunte onde o aluno já viu cada um antes de cada clique.</p>
+    <p>Cal: obra e reboco. Gás carbônico: respiração e refrigerante. Sílica: areia e vidro.</p>
+  </aside>
+</section>
+
+<!-- 3. Cal virgem -->
+<section class="slide" data-nome="Cal virgem">
+  <div class="conteudo">
+    <p class="olho">Óxido de cálcio</p>
+    <h2 class="titulo">Cal virgem, <span class="fq">CaO</span></h2>
+
+    <ul class="lista" style="position:absolute;left:0px;width:860px;top:150px;">
+      <li>A <b>cal virgem</b> (ou cal viva): sólido branco que só funde acima de <b>2500 °C</b>.</li>
+      <li data-passo="1">Obtida <b>aquecendo o calcário</b>, que perde gás carbônico.</li>
+      <li data-passo="2">Com água, <b>esquenta muito</b> e vira <b>cal hidratada</b> (ou apagada), <span class="fq">Ca(OH)<sub>2</sub></span>, pouco solúvel; a solução límpida é a <b>água de cal</b>.</li>
+    </ul>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:940px;right:0px;top:150px;padding:20px 30px">
+      <span class="rotulo">Do calcário à cal</span>
+      <div class="eqq"><span class="fq">CaCO<sub>3</sub> <span class="sr">→<i>calor</i></span> CaO + CO<sub>2</sub></span></div>
+      <div class="eqq" data-passo="2" style="margin-top:12px"><span class="fq">CaO + H<sub>2</sub>O → Ca(OH)<sub>2</sub></span></div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:940px;right:0px;top:430px;padding:18px 30px">
+      <span class="rotulo">Óxido básico: reage com ácido</span>
+      <div class="eqq"><span class="fq">CaO + 2HCl → CaCl<sub>2</sub> + H<sub>2</sub>O</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O óxido de cálcio pela apostila. Clique 1: do calcário (CaCO₃) aquecido sai a cal virgem e o gás carbônico.</p>
+    <p>Clique 2: com água, a cal esquenta muito e forma a cal hidratada. Clique 3: como todo óxido básico, reage com ácido formando sal e água.</p>
+  </aside>
+</section>
+
+<!-- 4. O ciclo da cal -->
+<section class="slide" data-nome="O ciclo da cal">
+  <div class="conteudo">
+    <p class="olho">Óxido de cálcio</p>
+    <h2 class="titulo">O ciclo da cal se fecha</h2>
+
+    <div class="painel-anim" style="position:absolute;left:0px;width:860px;top:140px;height:450px">
+      <div data-anima="q1g-ciclocal" data-anima-passo="0" role="img" aria-label="Ciclo da cal: o calcário aquecido vira cal virgem e solta CO2; com água, cal hidratada; com o CO2 do ar, volta a ser calcário" style="width:100%;height:100%;padding:14px;box-sizing:border-box"></div>
+    </div>
+    <p class="texto" style="position:absolute;left:920px;right:0px;top:150px;margin:0;font-size:29px">Cal virgem e cal hidratada são os materiais de caráter básico <b>mais baratos</b> que existem.</p>
+    <ul class="lista" style="position:absolute;left:920px;right:0px;top:290px;gap:10px">
+      <li data-passo="1">argamassa e reboco</li>
+      <li data-passo="1">pintura a cal (caiação)</li>
+      <li data-passo="1">correção de solos ácidos</li>
+      <li data-passo="1">tratamento de água</li>
+    </ul>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:920px;right:0px;top:560px;padding:16px 28px">
+      <div class="texto" style="font-size:27px">Na argamassa, a cal hidratada absorve <span class="fq">CO<sub>2</sub></span> do ar e volta a ser <b><span class="fq">CaCO<sub>3</sub></span></b>, que endurece.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A animação percorre o ciclo da figura da apostila: calcário → (calor, sai CO₂) → cal virgem → (+ água) → cal hidratada → (+ CO₂ do ar) → calcário.</p>
+    <p>Clique 2: a argamassa endurece pela mesma reação da água de cal (CO₂ + Ca(OH)₂ → CaCO₃ + H₂O). O ciclo se fecha.</p>
+  </aside>
+</section>
+
+<!-- 5. Gás carbônico -->
+<section class="slide" data-nome="Gás carbônico">
+  <div class="conteudo">
+    <p class="olho">Dióxido de carbono</p>
+    <h2 class="titulo">O gás das bolhas: <span class="fq">CO<sub>2</sub></span></h2>
+
+    <p class="texto" style="position:absolute;left:0px;width:1000px;top:150px;margin:0;font-size:29px"><b>De onde sai:</b> queima do carvão e de materiais orgânicos, respiração, fermentação e decomposição do calcário.</p>
+    <div class="linha-f" style="position:absolute;left:0px;width:1000px;top:270px;grid-template-columns:1fr"><span class="eqq"><span class="fq">C + O<sub>2</sub> → CO<sub>2</sub></span></span></div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0px;width:1000px;top:380px;margin:0;font-size:29px">No refrigerante, ele é dissolvido <b>sob pressão</b> e forma ácido carbônico. Abriu a garrafa: a reação <b>se inverte</b> e o gás escapa.</p>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:560px;width:440px;top:530px;padding:16px 26px">
+      <div class="eqq"><span class="fq">H<sub>2</sub>CO<sub>3</sub> → H<sub>2</sub>O + CO<sub>2</sub></span></div>
+    </div>
+    <div class="painel-anim" data-passo="1" style="position:absolute;left:1060px;right:0px;top:140px;height:560px">
+      <div data-anima="q1g-bolhas" data-modo="garrafa" data-anima-passo="1" role="img" aria-label="Garrafa de refrigerante aberta: bolhas de CO2 sobem e escapam" style="width:100%;height:100%;padding:20px;box-sizing:border-box"></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O dióxido de carbono pela apostila: as fontes e a queima do carbono.</p>
+    <p>Cliques 1 e 2 (animação): o refrigerante é água com CO₂ sob pressão (ácido carbônico); ao abrir, o H₂CO₃ se decompõe e o gás escapa em bolhas.</p>
+  </aside>
+</section>
+
+<!-- 6. Gelo-seco -->
+<section class="slide" data-nome="Gelo-seco">
+  <div class="conteudo">
+    <p class="olho">Dióxido de carbono</p>
+    <h2 class="titulo">Gelo-seco: <span class="fq">CO<sub>2</sub></span> sólido</h2>
+
+    <ul class="lista" style="position:absolute;left:0px;width:900px;top:150px;">
+      <li>Abaixo de <b>−78 °C</b>, o <span class="fq">CO<sub>2</sub></span> é sólido: o <b>gelo-seco</b>.</li>
+      <li data-passo="1">Não derrete: <b>sublima</b> (sólido → gás).</li>
+      <li data-passo="2">Serve para resfriar <b>sem molhar</b> e para a "fumaça" dos shows.</li>
+    </ul>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:960px;right:0px;top:150px;padding:20px 30px">
+      <span class="rotulo">Gelo-seco não é gelo de água</span>
+      <div class="texto" style="font-size:28px">É <span class="fq">CO<sub>2</sub></span> sólido, muito abaixo de 0 °C, e <b>queima a pele</b> no contato. A "fumaça" em volta dele é <b>vapor de água do ar</b> que se condensou com o frio.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Ainda o CO₂: o gelo-seco. A palavra-chave é sublimação (vista em Estados físicos, no capítulo 1).</p>
+    <p>Clique 3: a atenção da apostila. A névoa branca não é CO₂ visível: é água do ar condensada pelo frio.</p>
+  </aside>
+</section>
+
+<!-- 7. Sílica -->
+<section class="slide" data-nome="Sílica">
+  <div class="conteudo">
+    <p class="olho">Dióxido de silício</p>
+    <h2 class="titulo">Sílica, <span class="fq">SiO<sub>2</sub></span>: areia e quartzo</h2>
+
+    <ul class="lista" style="position:absolute;left:0px;width:880px;top:150px;gap:12px">
+      <li>O óxido <b>mais abundante</b> da crosta: areia e quartzo (com impurezas, pedras como a <b>ametista</b>).</li>
+      <li data-passo="1"><span class="fq">SiO<sub>2</sub></span> só indica a <b>proporção</b>: rede 3D, cada Si ligado a <b>4 O</b> e cada O a <b>2 Si</b>, sem moléculas separadas.</li>
+      <li data-passo="2">Óxido <b>ácido</b> que <b>não</b> se dissolve em água.</li>
+      <li data-passo="3">Vai para o vidro, o concreto e a <b>sílica-gel</b>.</li>
+    </ul>
+    <div class="painel-anim" data-passo="1" style="position:absolute;left:940px;right:0px;top:140px;height:520px">
+      <div data-anima="q1g-silica" data-anima-passo="1" role="img" aria-label="Trecho plano da rede da sílica: átomos de silício ligados por pontes de oxigênio, vibrando de leve" style="width:100%;height:100%;padding:24px;box-sizing:border-box"></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A sílica pela apostila. Clique 1: a figura é um corte plano da rede (no cristal de verdade, cada Si tem 4 O em volta, num arranjo tridimensional; no plano, aparecem até 4 pontes). Cada O fica entre dois Si.</p>
+    <p>Clique 2: é a exceção lembrada na Parte 1, um óxido ácido que não é molecular e não se dissolve. Clique 3: usos; a sílica-gel é o saquinho que absorve umidade.</p>
+  </aside>
+</section>
+
+<!-- 8. Mesmo grupo, fórmulas parecidas -->
+<section class="slide" data-nome="Mesmo grupo, fórmulas parecidas">
+  <div class="conteudo">
+    <p class="olho">Ácido, base, sal ou óxido</p>
+    <h2 class="titulo">A tabela organiza as fórmulas</h2>
+
+    <p class="texto" style="position:absolute;left:0px;right:0px;top:150px;margin:0;font-size:29px">No mesmo grupo: mesmos elétrons de valência, íons de <b>mesma carga</b>, fórmulas e nomes parecidos.</p>
+    <table class="tabela q" style="position:absolute;left:0px;top:270px;">
+      <tr><th></th><th>Grupo 1 (+1)</th><th>Grupo 2 (+2)</th></tr>
+      <tr data-passo="1"><td><b>Sais</b> (com grupo 17, −1)</td><td><span class="fq">NaCl</span>, <span class="fq">KI</span>, <span class="fq">LiF</span>, <span class="fq">CsBr</span></td><td></td></tr>
+      <tr data-passo="2"><td><b>Bases</b></td><td><span class="fq">NaOH</span>, <span class="fq">KOH</span></td><td><span class="fq">Ca(OH)<sub>2</sub></span>, <span class="fq">Ba(OH)<sub>2</sub></span></td></tr>
+      <tr data-passo="3"><td><b>Óxidos</b></td><td><span class="fq">Na<sub>2</sub>O</span>, <span class="fq">K<sub>2</sub>O</span></td><td><span class="fq">MgO</span>, <span class="fq">CaO</span></td></tr>
+    </table>
+    <div class="caixa" data-passo="4" style="position:absolute;left:1240px;right:0px;top:270px;padding:18px 26px">
+      <span class="rotulo">Ácidos do grupo 17</span>
+      <div class="eqq"><span class="fq">HCl</span>, <span class="fq">HBr</span>, <span class="fq">HI</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A apostila: você não precisa decorar cada fórmula. Na é +1 como K; Cl é −1 como I e Br.</p>
+    <p>Cliques 1 a 4: sais (cloreto de sódio, iodeto de potássio, fluoreto de lítio, brometo de césio), bases, óxidos e os hidrácidos do grupo 17: todos com a mesma forma.</p>
+  </aside>
+</section>
+
+<!-- 9. O caráter dos óxidos na tabela -->
+<section class="slide" data-nome="O caráter dos óxidos na tabela">
+  <div class="conteudo">
+    <p class="olho">Ácido, base, sal ou óxido</p>
+    <h2 class="titulo">Metal à esquerda, ametal à direita</h2>
+
+    <p class="texto" style="position:absolute;left:0px;right:0px;top:150px;margin:0;font-size:29px">Óxidos do <b>terceiro período</b>, da esquerda para a direita:</p>
+    <div style="position:absolute;left:0px;right:0px;top:230px;display:flex;gap:12px"><div style="flex:1;text-align:center;padding:16px 4px;border-radius:18px;background:#6D5BD6;color:#fff;font:800 34px var(--fonte-titulo)"><span class="fq">Na<sub>2</sub>O</span></div><div style="flex:1;text-align:center;padding:16px 4px;border-radius:18px;background:#7E6CD9;color:#fff;font:800 34px var(--fonte-titulo)"><span class="fq">MgO</span></div><div style="flex:1;text-align:center;padding:16px 4px;border-radius:18px;background:#9A8CDB;color:#fff;font:800 34px var(--fonte-titulo)"><span class="fq">Al<sub>2</sub>O<sub>3</sub></span></div><div style="flex:1;text-align:center;padding:16px 4px;border-radius:18px;background:#C59A8E;color:#fff;font:800 34px var(--fonte-titulo)"><span class="fq">SiO<sub>2</sub></span></div><div style="flex:1;text-align:center;padding:16px 4px;border-radius:18px;background:#D9796A;color:#fff;font:800 34px var(--fonte-titulo)"><span class="fq">P<sub>2</sub>O<sub>5</sub></span></div><div style="flex:1;text-align:center;padding:16px 4px;border-radius:18px;background:#D85A47;color:#fff;font:800 34px var(--fonte-titulo)"><span class="fq">SO<sub>3</sub></span></div><div style="flex:1;text-align:center;padding:16px 4px;border-radius:18px;background:#C8301F;color:#fff;font:800 34px var(--fonte-titulo)"><span class="fq">Cl<sub>2</sub>O<sub>7</sub></span></div></div>
+    <div style="position:absolute;left:0px;right:0px;top:340px;height:14px;border-radius:7px;background:linear-gradient(90deg,#6D5BD6,#C8301F)"></div>
+    <div class="grade2" style="position:absolute;left:0px;right:0px;top:400px;">
+      <div class="caixa" data-passo="1" style="padding:18px 28px"><span class="rotulo">Metais: esquerda e embaixo</span><div class="texto" style="font-size:28px">Óxidos <b>básicos</b>, iônicos, e bases.</div></div>
+      <div class="caixa" data-passo="2" style="padding:18px 28px"><span class="rotulo">Ametais: direita e em cima</span><div class="texto" style="font-size:28px">Óxidos <b>ácidos</b>, que formam ácidos.</div></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:560px;right:0px;top:600px;padding:14px 28px">
+      <div class="texto" style="font-size:29px">A mudança ao longo do período é <b>gradual</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A figura da apostila: óxidos do terceiro período (Na a Cl). A cor vai do básico (roxo) ao ácido (vermelho) sem salto.</p>
+    <p>Não classifique o Al₂O₃ como ácido ou básico: ele fica no meio da passagem, e o PISM I não cobra esse caso. Cobre só o sentido: metal → básico; ametal → ácido.</p>
+  </aside>
+</section>
+
+<!-- 10. Reconhecer a função pela fórmula -->
+<section class="slide" data-nome="Reconhecer a função pela fórmula">
+  <div class="conteudo">
+    <p class="olho">Ácido, base, sal ou óxido</p>
+    <h2 class="titulo">Olhe os íons</h2>
+
+    <div class="grade2" style="position:absolute;left:0px;right:0px;top:150px;">
+      <div class="cartao"><h3><span class="tag ac">Ácido</span></h3><p>Único cátion em água: <span class="fq">H<sup>+</sup></span>. Em geral, a fórmula começa com H: <span class="fq">HNO<sub>3</sub></span>.</p></div>
+      <div class="cartao" data-passo="1"><h3><span class="tag ba">Base</span></h3><p>Único ânion: <span class="fq">OH<sup>−</sup></span>. Exemplo: <span class="fq">KOH</span>.</p></div>
+      <div class="cartao" data-passo="2"><h3><span class="tag">Sal</span></h3><p>Cátion diferente de <span class="fq">H<sup>+</sup></span> e ânion diferente de <span class="fq">OH<sup>−</sup></span>: <span class="fq">KNO<sub>3</sub></span>.</p></div>
+      <div class="cartao" data-passo="3"><h3><span class="tag ne">Óxido</span></h3><p>Só dois elementos, um deles o oxigênio: <span class="fq">K<sub>2</sub>O</span>, <span class="fq">SO<sub>2</sub></span>.</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Para reconhecer a função, a apostila manda olhar os íons. Repare no "em geral" (correção de 12/11/2026): há ácidos cuja fórmula não começa com H, mas o critério é o íon H⁺.</p>
+    <p>Os quatro exemplos são do mesmo potássio e nitrogênio: HNO₃, KOH, KNO₃, K₂O. Eles voltam no exemplo seguinte.</p>
+  </aside>
+</section>
+
+<!-- 11. Exemplo: por analogia na tabela -->
+<section class="slide" data-nome="Exemplo: por analogia na tabela">
+  <div class="conteudo">
+    <p class="olho">Exemplo · por analogia na tabela</p>
+    <h2 class="titulo">Estrôncio e selênio</h2>
+
+    <p class="texto" style="position:absolute;left:1140px;right:0px;top:150px;margin:0;font-size:29px"><b>Sr</b>: grupo 2, abaixo do cálcio. <b>Se</b>: grupo 16, abaixo do enxofre. Óxido, hidróxido e carbonato de estrôncio; ácido selênico?</p>
+    <div class="linhas-f" style="position:absolute;left:0px;width:1080px;top:150px;">
+      <div class="linha-f" data-passo="1" style="grid-template-columns:420px 1fr"><span class="f"><span class="fq">Ca<sup>2+</sup></span> → <span class="fq">Sr<sup>2+</sup></span></span><span>basta trocar o símbolo</span></div>
+      <div class="linha-f" data-passo="2" style="grid-template-columns:420px 1fr"><span class="f"><span class="fq">CaO</span> → <span class="fq">SrO</span></span><span>óxido de estrôncio</span></div>
+      <div class="linha-f" data-passo="3" style="grid-template-columns:420px 1fr"><span class="f"><span class="fq">Ca(OH)<sub>2</sub></span> → <span class="fq">Sr(OH)<sub>2</sub></span></span><span>hidróxido de estrôncio</span></div>
+      <div class="linha-f" data-passo="4" style="grid-template-columns:420px 1fr"><span class="f"><span class="fq">CaCO<sub>3</sub></span> → <span class="fq">SrCO<sub>3</sub></span></span><span>carbonato de estrôncio</span></div>
+      <div class="linha-f" data-passo="5" style="grid-template-columns:420px 1fr"><span class="f"><span class="fq">H<sub>2</sub>SO<sub>4</sub></span> → <span class="fq">H<sub>2</sub>SeO<sub>4</sub></span></span><span>ácido selênico</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Por analogia na tabela" da apostila, um clique por linha. O estrôncio forma Sr²⁺ como o cálcio forma Ca²⁺.</p>
+    <p>Clique 5: o ácido selênico corresponde ao sulfúrico, com Se no lugar de S.</p>
+  </aside>
+</section>
+
+<!-- 12. Exemplo: qual é a função -->
+<section class="slide" data-nome="Exemplo: qual é a função">
+  <div class="conteudo">
+    <p class="olho">Exemplo · qual é a função</p>
+    <h2 class="titulo">Classifique cinco fórmulas</h2>
+
+    <table class="tabela q" style="position:absolute;left:0px;top:150px;">
+      <tr><th>Fórmula</th><th>O que se vê</th><th>Função</th></tr>
+      <tr data-passo="1"><td><span class="fq">HNO<sub>3</sub></span></td><td>libera <span class="fq">H<sup>+</sup></span> como único cátion</td><td><span class="tag ac">ácido</span> nítrico</td></tr>
+      <tr data-passo="2"><td><span class="fq">KOH</span></td><td>libera <span class="fq">OH<sup>−</sup></span> como único ânion</td><td><span class="tag ba">base</span> hidróxido de potássio</td></tr>
+      <tr data-passo="3"><td><span class="fq">K<sub>2</sub>O</span></td><td>só K e O, de metal</td><td><span class="tag ne">óxido básico</span> óxido de potássio</td></tr>
+      <tr data-passo="4"><td><span class="fq">KNO<sub>3</sub></span></td><td>cátion <span class="fq">K<sup>+</sup></span> e ânion <span class="fq">NO<sub>3</sub><sup>−</sup></span></td><td><span class="tag">sal</span> nitrato de potássio</td></tr>
+      <tr data-passo="5"><td><span class="fq">SO<sub>2</sub></span></td><td>só S e O, de ametal</td><td><span class="tag ne">óxido ácido</span> dióxido de enxofre</td></tr>
+    </table>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Qual é a função" da apostila. Antes de cada clique, peça a classificação à turma: procure os íons ou os dois elementos.</p>
+    <p>Os óxidos aparecem com o caráter: K₂O (metal) básico; SO₂ (ametal) ácido.</p>
+  </aside>
+</section>
+
+<!-- 13. Chuva ácida -->
+<section class="slide" data-nome="Chuva ácida">
+  <div class="conteudo">
+    <p class="olho">Chuva ácida</p>
+    <h2 class="titulo">Toda chuva é levemente ácida</h2>
+
+    <p class="texto" style="position:absolute;left:0px;width:700px;top:150px;margin:0;font-size:29px">O <span class="fq">CO<sub>2</sub></span> do ar se dissolve nas gotas e forma ácido carbônico, um ácido <b>fraco</b>.</p>
+    <div class="linha-f" style="position:absolute;left:0px;width:700px;top:290px;grid-template-columns:1fr"><span class="eqq"><span class="fq">CO<sub>2</sub> + H<sub>2</sub>O → H<sub>2</sub>CO<sub>3</sub></span></span></div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0px;width:700px;top:400px;padding:18px 28px">
+      <span class="rotulo">Chuva ácida</span>
+      <div class="texto" style="font-size:28px">Só quando a acidez fica <b>bem maior</b>, por causa de <b>outros óxidos ácidos</b> lançados no ar.</div>
+    </div>
+    <div class="painel-anim" data-passo="1" style="position:absolute;left:760px;right:0px;top:140px;height:560px">
+      <div data-anima="q1g-chuva" data-anima-passo="1" role="img" aria-label="Fábrica e carro soltam SO2 e NO2, que sobem até a nuvem; a nuvem escurece e a chuva ácida mancha uma estátua" style="width:100%;height:100%"></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Ponto de partida da apostila: toda chuva já é levemente ácida pelo CO₂. Isso ainda não é chuva ácida.</p>
+    <p>Clique 1 (animação): a chaminé solta SO₂ e o carro solta NO₂; os gases sobem, a nuvem escurece, e a chuva ácida mancha a estátua. São os dois vilões das próximas telas.</p>
+  </aside>
+</section>
+
+<!-- 14. Primeiro vilão: SO₂ -->
+<section class="slide" data-nome="Primeiro vilão: SO₂">
+  <div class="conteudo">
+    <p class="olho">Chuva ácida</p>
+    <h2 class="titulo">Primeiro vilão: <span class="fq">SO<sub>2</sub></span></h2>
+
+    <ul class="lista" style="position:absolute;left:0px;width:860px;top:150px;">
+      <li>Uma parte vem de <b>vulcões</b> e da decomposição de matéria orgânica.</li>
+      <li data-passo="1">A maior fonte é <b>humana</b>: carvão mineral, óleo diesel e derivados do petróleo têm <b>enxofre</b> como impureza, que vira <span class="fq">SO<sub>2</sub></span> na queima.</li>
+    </ul>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:940px;right:0px;top:150px;padding:20px 30px">
+      <span class="rotulo">Ácido sulfúrico na chuva</span>
+      <div class="eqq g"><span class="fq">2SO<sub>2</sub> + O<sub>2</sub> → 2SO<sub>3</sub></span></div>
+      <div class="eqq g" data-passo="3" style="margin-top:14px"><span class="fq">SO<sub>3</sub> + H<sub>2</sub>O → H<sub>2</sub>SO<sub>4</sub></span></div>
+    </div>
+    <p class="texto" data-passo="3" style="position:absolute;left:940px;right:0px;top:450px;margin:0;font-size:28px">dióxido de enxofre → trióxido de enxofre → <b>ácido sulfúrico</b></p>
+  </div>
+  <aside class="notas">
+    <p>O dióxido de enxofre pela apostila. Clique 1: o enxofre é impureza dos combustíveis fósseis.</p>
+    <p>Cliques 2 e 3: no ar, o SO₂ vira SO₃ com o oxigênio, e o SO₃ forma ácido sulfúrico com a água das nuvens. Confira os átomos com a turma.</p>
+  </aside>
+</section>
+
+<!-- 15. Segundo vilão: óxidos de nitrogênio -->
+<section class="slide" data-nome="Segundo vilão: óxidos de nitrogênio">
+  <div class="conteudo">
+    <p class="olho">Chuva ácida</p>
+    <h2 class="titulo">Segundo vilão: óxidos de nitrogênio</h2>
+
+    <p class="texto" style="position:absolute;left:0px;width:860px;top:150px;margin:0;font-size:29px">Em motores, fornalhas e <b>raios</b>, a temperatura é tão alta que o <span class="fq">N<sub>2</sub></span> e o <span class="fq">O<sub>2</sub></span> <b>do próprio ar</b> reagem.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0px;width:860px;top:330px;padding:20px 30px">
+      <span class="rotulo">Óxidos de nitrogênio no ar</span>
+      <div class="eqq g"><span class="fq">N<sub>2</sub> + O<sub>2</sub> → 2NO</span></div>
+      <div class="eqq g" data-passo="2" style="margin-top:14px"><span class="fq">2NO + O<sub>2</sub> → 2NO<sub>2</sub></span></div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:940px;right:0px;top:150px;padding:20px 30px">
+      <div class="texto" style="font-size:29px">O <span class="fq">NO<sub>2</sub></span> reage com a água e o oxigênio e forma <b>ácido nítrico</b>, <span class="fq">HNO<sub>3</sub></span>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os óxidos de nitrogênio pela apostila. O nitrogênio não vem do combustível: vem do ar, que entra quente no motor.</p>
+    <p>Cliques 1 e 2: as duas equações. Clique 3: o NO₂ forma ácido nítrico. A equação completa dessa etapa não é cobrada aqui (a Questão 3 a traz na resolução do professor).</p>
+  </aside>
+</section>
+
+<!-- 16. Efeitos e controle -->
+<section class="slide" data-nome="Efeitos e controle">
+  <div class="conteudo">
+    <p class="olho">Chuva ácida</p>
+    <h2 class="titulo">O que a chuva ácida faz</h2>
+
+    <ul class="lista" style="position:absolute;left:0px;width:880px;top:150px;gap:12px">
+      <li>Corrói <b>metais</b>, prédios e monumentos de <b>mármore e calcário</b>.</li>
+      <li data-passo="1">Acidifica <b>lagos e solos</b>, mata peixes, danifica folhas e raízes; os gases irritam as vias respiratórias.</li>
+      <li data-passo="2">O vento leva a poluição: cai a <b>centenas de quilômetros</b> da fonte.</li>
+    </ul>
+    <div class="caixa" data-passo="3" style="position:absolute;left:940px;right:0px;top:150px;padding:18px 28px">
+      <span class="rotulo">Em Minas</span>
+      <div class="texto" style="font-size:27px">Os <b>Profetas de Aleijadinho</b>, em pedra-sabão, ao ar livre em Congonhas, sofrem com a chuva e a poluição.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:940px;right:0px;top:390px;padding:18px 28px">
+      <span class="rotulo">Para reduzir</span>
+      <div class="texto" style="font-size:27px">Tirar o enxofre dos combustíveis, filtros de <span class="fq">SO<sub>2</sub></span> nas chaminés, catalisadores e transporte coletivo.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Efeitos da chuva ácida pela apostila. Clique 2: efeito regional, os ventos levam os óxidos para longe.</p>
+    <p>Clique 3: os Profetas, esculpidos no início do século XIX. Clique 4: as quatro medidas de controle da apostila.</p>
+  </aside>
+</section>
+
+<!-- 17. Exemplo: a estátua de mármore -->
+<section class="slide" data-nome="Exemplo: a estátua de mármore">
+  <div class="conteudo">
+    <p class="olho">Exemplo · a estátua de mármore</p>
+    <h2 class="titulo">Por que o mármore se desgasta?</h2>
+
+    <p class="texto" style="position:absolute;left:0px;width:1060px;top:150px;margin:0;font-size:29px">O mármore é principalmente <span class="fq">CaCO<sub>3</sub></span>. O <span class="fq">H<sub>2</sub>SO<sub>4</sub></span> da chuva reage com ele: forma <b>sulfato de cálcio</b> e ácido carbônico, que se decompõe em água e gás.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0px;width:1060px;top:330px;padding:18px 28px">
+      <div class="eqq g"><span class="fq">CaCO<sub>3</sub> + H<sub>2</sub>SO<sub>4</sub> → CaSO<sub>4</sub> + H<sub>2</sub>O + CO<sub>2</sub></span></div>
+    </div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:560px;width:500px;top:480px;padding:16px 26px">
+      <div class="texto" style="font-size:28px">Confira: <b>1 Ca, 1 C, 1 S, 2 H e 7 O</b> de cada lado.</div>
+    </div>
+    <div class="painel-anim" data-passo="1" style="position:absolute;left:1160px;right:0px;top:140px;height:440px">
+      <div data-anima="q1g-bolhas" data-modo="marmore" data-anima-passo="1" role="img" aria-label="Pedaço de mármore no ácido soltando bolhas de gás carbônico" style="width:100%;height:100%;padding:20px;box-sizing:border-box"></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="3" style="position:absolute;left:560px;top:630px;">O mármore é consumido e o gás escapa: a pedra perde detalhes</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "A estátua de mármore" da apostila. Clique 1: a equação; a animação mostra o gás carbônico saindo.</p>
+    <p>Clique 2: a conferência dos átomos (2 H: os do ácido; 7 O: 3 + 4 = 4 + 1 + 2). Clique 3: a resposta da apostila.</p>
+  </aside>
+</section>
+
+<!-- 18. Atenção: chuva ácida não é efeito estufa -->
+<section class="slide" data-nome="Atenção: chuva ácida não é efeito estufa">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Chuva ácida não é efeito estufa</h2>
+
+    <div class="grade2" style="position:absolute;left:0px;right:0px;top:160px;">
+      <div class="cartao" data-passo="1"><h3>Chuva ácida</h3><p>Principalmente <span class="fq">SO<sub>2</sub></span> e óxidos de nitrogênio. Efeito <b>regional</b>.</p></div>
+      <div class="cartao" data-passo="2"><h3>Efeito estufa</h3><p>Gases que <b>retêm calor</b>, como o <span class="fq">CO<sub>2</sub></span>. Age no <b>planeta inteiro</b>.</p></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:560px;right:0px;top:460px;padding:20px 30px">
+      <div class="texto" style="font-size:30px">Problemas <b>diferentes</b>, com causas que às vezes se misturam, como a queima de combustíveis.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila: a troca entre chuva ácida e efeito estufa é erro que a banca explora.</p>
+    <p>O CO₂ deixa a chuva levemente ácida, mas não é o vilão da chuva ácida; é o principal gás do efeito estufa.</p>
+  </aside>
+</section>
+
+<!-- 19. Questão 1 · qual é o óxido -->
+<section class="slide questao" data-nome="Questão 1 · qual é o óxido">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Vários compostos de cálcio aparecem no dia a dia. Numa obra, usam-se a cal hidratada, <span class="fq">Ca(OH)<sub>2</sub></span>, o calcário, <span class="fq">CaCO<sub>3</sub></span>, a cal virgem, <span class="fq">CaO</span>, e o gesso, <span class="fq">CaSO<sub>4</sub></span>. Dentro de casa, os produtos antimofo costumam ter cloreto de cálcio, <span class="fq">CaCl<sub>2</sub></span>, que absorve a umidade do ar.</p>
+      <p class="enunciado">Dentre esses compostos, o único que é classificado como <b>óxido</b> é:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span><span class="fq">Ca(OH)<sub>2</sub></span></span></li>
+        <li data-em="2:apaga"><b>B</b><span><span class="fq">CaCO<sub>3</sub></span></span></li>
+        <li data-em="2:certo"><b>C</b><span><span class="fq">CaO</span></span></li>
+        <li data-em="2:apaga"><b>D</b><span><span class="fq">CaSO<sub>4</sub></span></span></li>
+        <li data-em="2:apaga"><b>E</b><span><span class="fq">CaCl<sub>2</sub></span></span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> óxido = dois elementos, um deles o O.</p>
+    <ol class="passos">
+      <li><span class="fq">Ca(OH)<sub>2</sub></span>: Ca, O, H → base</li>
+      <li><span class="fq">CaCO<sub>3</sub></span>: Ca, C, O → sal</li>
+      <li><span class="fq">CaO</span>: Ca e O → óxido</li>
+      <li><span class="fq">CaSO<sub>4</sub></span>: Ca, S, O → sal</li>
+      <li><span class="fq">CaCl<sub>2</sub></span>: sem oxigênio → sal</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> <span class="fq">CaO</span>, a cal virgem. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Ter oxigênio não basta: são dois elementos.</p>
+    <ul class="erros">
+      <li><b>A</b> Três elementos e o ânion <span class="fq">OH<sup>−</sup></span>: é base.</li>
+      <li><b>B</b> Três elementos: é o sal carbonato de cálcio.</li>
+      <li><b>D</b> Três elementos: é o sal sulfato de cálcio.</li>
+      <li><b>E</b> Dois elementos, mas sem oxigênio: é sal.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C. Liga a definição da Parte 1 à cal desta parte.</p>
+    <p>Modelo PISM I, lote pism1-quimica-oxidos, m001, QUI-1220.</p>
+  </aside>
+</section>
+
+<!-- 20. Questão 2 · LiOH e o gás carbônico -->
+<section class="slide questao" data-nome="Questão 2 · LiOH e o gás carbônico">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Nas naves espaciais do programa Apollo, o gás carbônico expirado pelos astronautas era retirado do ar por filtros com hidróxido de lítio, <span class="fq">LiOH</span>, uma base. O gás carbônico reage com essa base como óxido ácido, formando um sal e água. O lítio forma o cátion <span class="fq">Li<sup>+</sup></span>.</p>
+      <p class="enunciado">A equação que representa corretamente essa reação, balanceada, é:</p>
+      <ol class="alternativas">
+        <li data-em="2:certo"><b>A</b><span><span class="fq">2LiOH + CO<sub>2</sub> → Li<sub>2</sub>CO<sub>3</sub> + H<sub>2</sub>O</span></span></li>
+        <li data-em="2:apaga"><b>B</b><span><span class="fq">LiOH + CO<sub>2</sub> → LiCO<sub>3</sub> + H<sub>2</sub>O</span></span></li>
+        <li data-em="2:apaga"><b>C</b><span><span class="fq">2LiOH + CO<sub>2</sub> → Li<sub>2</sub>CO<sub>3</sub> + H<sub>2</sub></span></span></li>
+        <li data-em="2:apaga"><b>D</b><span><span class="fq">LiOH + CO<sub>2</sub> → Li<sub>2</sub>CO<sub>3</sub> + H<sub>2</sub>O</span></span></li>
+        <li data-em="2:apaga"><b>E</b><span><span class="fq">2LiOH + CO<sub>2</sub> → Li<sub>2</sub>O + H<sub>2</sub>CO<sub>3</sub></span></span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> óxido ácido + base → sal + água; <span class="fq">Li<sup>+</sup></span>.</p>
+    <ol class="passos">
+      <li><span class="fq">CO<sub>2</sub></span> ↔ <span class="fq">H<sub>2</sub>CO<sub>3</sub></span>: ânion <span class="fq">CO<sub>3</sub><sup>2−</sup></span></li>
+      <li>Sal: <span class="fq">Li<sup>+</sup></span> e <span class="fq">CO<sub>3</sub><sup>2−</sup></span> → <span class="fq">Li<sub>2</sub>CO<sub>3</sub></span></li>
+      <li>Dois Li no produto: <span class="fq">2LiOH</span></li>
+      <li><span class="fq">2LiOH + CO<sub>2</sub> → Li<sub>2</sub>CO<sub>3</sub> + H<sub>2</sub>O</span></li>
+      <li>2 Li, 1 C, 4 O, 2 H de cada lado</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> <span class="fq">2LiOH + CO<sub>2</sub> → Li<sub>2</sub>CO<sub>3</sub> + H<sub>2</sub>O</span>. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> O óxido ácido reage como o ácido que forma.</p>
+    <ul class="erros">
+      <li><b>B</b> <span class="fq">LiCO<sub>3</sub></span> não zera as cargas (+1 e −2).</li>
+      <li><b>C</b> Neutralização forma água, não <span class="fq">H<sub>2</sub></span>.</li>
+      <li><b>D</b> Fórmulas certas, mas 1 Li à esquerda e 2 à direita.</li>
+      <li><b>E</b> Átomos conservados, mas óxido ácido + base dá sal e água.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A. É a reação da água de cal com outra base.</p>
+    <p>Modelo PISM I, lote pism1-quimica-oxidos, m006, QUI-1225.</p>
+  </aside>
+</section>
+
+<!-- 21. Questão 3 · três conclusões sobre a chuva -->
+<section class="slide questao" data-nome="Questão 3 · três conclusões sobre a chuva">
+  <div class="conteudo compacta">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado">Um grupo de estudantes recolheu água da chuva num bairro sem indústrias e verificou que ela era levemente ácida. Na discussão, surgiram três conclusões:</p>
+      <ul class="itens">
+        <li><b>I.</b> "Se a chuva está ácida, o bairro com certeza recebeu poluição de óxidos de enxofre ou de nitrogênio."</li>
+        <li><b>II.</b> "Nas cidades, o principal responsável pela chuva ácida é o monóxido de carbono, <span class="fq">CO</span>, que sai do escapamento dos carros."</li>
+        <li><b>III.</b> "Como a fábrica mais próxima fica a muitos quilômetros, a poluição dela não pode tornar a chuva do bairro mais ácida."</li>
+      </ul>
+      <p class="enunciado">Avalie cada conclusão, dizendo se está correta ou não e justificando com conceitos de Química. Use equações químicas quando elas ajudarem na justificativa.</p>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>I, II e III estão incorretas. I: o <span class="fq">CO<sub>2</sub></span> do ar deixa toda chuva levemente ácida (<span class="fq">CO<sub>2</sub> + H<sub>2</sub>O → H<sub>2</sub>CO<sub>3</sub></span>). II: o <span class="fq">CO</span> é neutro; a chuva ácida vem do <span class="fq">SO<sub>2</sub></span> e dos óxidos de nitrogênio. III: o vento leva os óxidos a centenas de quilômetros.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> três conclusões para avaliar (I, II, III).</p>
+    <ol class="passos">
+      <li>I: toda chuva é levemente ácida</li>
+      <li><span class="fq">CO<sub>2</sub> + H<sub>2</sub>O → H<sub>2</sub>CO<sub>3</sub></span> (fraco)</li>
+      <li>I incorreta: acidez leve não prova</li>
+      <li>II: <span class="fq">CO</span> é óxido neutro</li>
+      <li>Vilões: <span class="fq">SO<sub>2</sub></span> e óxidos de N</li>
+      <li>II incorreta</li>
+      <li>III: o vento leva os óxidos</li>
+      <li>Cai a centenas de km</li>
+      <li>III incorreta</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> I, II e III incorretas. I: o <span class="fq">CO<sub>2</sub></span> deixa toda chuva levemente ácida. II: o <span class="fq">CO</span> é neutro; os responsáveis são <span class="fq">SO<sub>2</sub></span> e óxidos de nitrogênio. III: os ventos levam os óxidos para longe. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Chuva levemente ácida é natural; CO não forma ácido.</p>
+    <ul class="erros">
+      <li><b>I</b> Confunde a acidez natural (pelo <span class="fq">CO<sub>2</sub></span>) com chuva ácida.</li>
+      <li><b>II</b> Troca <span class="fq">CO</span> (neutro) pelos óxidos de N e S.</li>
+      <li><b>III</b> Ignora o transporte dos gases pelo vento.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Discursiva. Clique 1 tira o aviso de pausa; clique 2 mostra a resposta esperada. Na resolução do professor, a equação do HNO₃ (4NO₂ + O₂ + 2H₂O → 4HNO₃) pode ir ao quadro como complemento do item II.</p>
+    <p>Critério sugerido (do lote): cada conclusão vale um terço; metade por dizer "incorreta" e metade pela justificativa (I: CO₂ forma ácido carbônico; II: CO é neutro e os responsáveis são os óxidos de N e S; III: o vento leva os poluentes).</p>
+    <p>Modelo PISM I, lote pism1-quimica-oxidos, m010, QUI-1229.</p>
+  </aside>
+</section>
+
+<!-- 22. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Cal virgem</b> <span class="fq">CaO</span>: do calcário aquecido; com água, cal hidratada <span class="fq">Ca(OH)<sub>2</sub></span> (água de cal).</div>
+      <div><b>Gás carbônico</b> <span class="fq">CO<sub>2</sub></span>: queima, respiração; turva a água de cal; sólido é o gelo-seco (sublima).</div>
+      <div><b>Sílica</b> <span class="fq">SiO<sub>2</sub></span>: areia e quartzo; rede 3D; óxido ácido insolúvel.</div>
+      <div><b>Mesmo grupo</b>, fórmulas parecidas; metais → óxidos básicos, ametais → óxidos ácidos.</div>
+      <div><b>Função pelos íons:</b> <span class="fq">H<sup>+</sup></span> ácido, <span class="fq">OH<sup>−</sup></span> base, outros íons sal, dois elementos com O óxido.</div>
+      <div><b>Chuva ácida:</b> <span class="fq">SO<sub>2</sub></span> e óxidos de N formam <span class="fq">H<sub>2</sub>SO<sub>4</sub></span> e <span class="fq">HNO<sub>3</sub></span>; corrói mármore e metais. Não é efeito estufa.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O resumo da apostila (a parte de óxidos, nomenclatura e neutros, ficou no resumo da Parte 1). Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 23. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Química · PISM I</span>
+    <p class="aula">A seguir · Reações inorgânicas · Parte 1 de 3</p>
+    <h1 style="font-size:104px;line-height:1">Equação química e balanceamento</h1>
+    <p class="sub">Os átomos se rearranjam, nenhum some</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="90" cy="220" r="30" fill="#FFFFFF" stroke="#fff" stroke-width="3"/><text x="90" y="229" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="26" fill="#3F2FA0">H</text><circle cx="146" cy="220" r="30" fill="#FFFFFF" stroke="#fff" stroke-width="3"/><text x="146" y="229" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="26" fill="#3F2FA0">H</text><circle cx="90" cy="340" r="30" fill="#FFFFFF" stroke="#fff" stroke-width="3"/><text x="90" y="349" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="26" fill="#3F2FA0">H</text><circle cx="146" cy="340" r="30" fill="#FFFFFF" stroke="#fff" stroke-width="3"/><text x="146" y="349" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="26" fill="#3F2FA0">H</text><circle cx="240" cy="280" r="38" fill="#E5533D" stroke="#fff" stroke-width="3"/><text x="240" y="292" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="32" fill="#fff">O</text><circle cx="312" cy="280" r="38" fill="#E5533D" stroke="#fff" stroke-width="3"/><text x="312" y="292" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="32" fill="#fff">O</text><path d="M370 280 H440 M420 262 L442 280 L420 298" fill="none" stroke="#FFD10C" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="530" cy="220" r="38" fill="#E5533D" stroke="#fff" stroke-width="3"/><text x="530" y="232" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="32" fill="#fff">O</text><circle cx="486" cy="186" r="30" fill="#FFFFFF" stroke="#fff" stroke-width="3"/><text x="486" y="195" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="26" fill="#3F2FA0">H</text><circle cx="574" cy="186" r="30" fill="#FFFFFF" stroke="#fff" stroke-width="3"/><text x="574" y="195" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="26" fill="#3F2FA0">H</text><circle cx="530" cy="360" r="38" fill="#E5533D" stroke="#fff" stroke-width="3"/><text x="530" y="372" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="32" fill="#fff">O</text><circle cx="486" cy="326" r="30" fill="#FFFFFF" stroke="#fff" stroke-width="3"/><text x="486" y="335" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="26" fill="#3F2FA0">H</text><circle cx="574" cy="326" r="30" fill="#FFFFFF" stroke="#fff" stroke-width="3"/><text x="574" y="335" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="26" fill="#3F2FA0">H</text><text x="320" y="480" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="46" fill="#fff">2H₂ + O₂ → 2H₂O</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Próxima parte do cronograma: Reações inorgânicas · Parte 1 de 3 (Equação química; Balanceamento). O emblema é a formação da água, com os átomos contados.</p>
+  </aside>
+</section>

@@ -1,0 +1,535 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM I", "assunto": "Reações inorgânicas", "parte": "Parte 1 de 3", "titulo": "Equação química e balanceamento", "scripts": ["animacoes-qui-g.js"]}
+-->
+<!-- Fonte: apostila PISM I, Química, cap. 4 (Funções inorgânicas), 4.5 Reações inorgânicas, blocos "Teoria: Equação química" (reações com e sem sinal, HCl + NaOH diluídos; a queima do hidrogênio no nível das partículas; 2H2 + O2 → 2H2O; definição de equação química; fórmulas, coeficientes e índices; tabela de sinais; fundamental "Os átomos se conservam"; contagem n = c · i: 2H2O, Ca3(PO4)2, 2Al2(SO4)3) e "Teoria: Balanceamento" (aspectos qualitativo e quantitativo; passo "Balanceando por tentativas"; 4Al + 3O2 → 2Al2O3; 3CaO + P2O5 → Ca3(PO4)2; proporção e menores inteiros; exemplos "Balanceando com um grupo" e "A queima do butano"; atenção "Nunca mexa nos índices"). Questões: Modelo PISM I, lote pism1-quimica-reacoes-inorganicas, m002 (QUI-1181, D), m005 (QUI-1184, D) e m008 (QUI-1187, discursiva). Balanceamentos conferidos em Python. Animações (animacoes-qui-g.js): q1g-rearranjo (h2o: 2H2 + O2 → 2H2O; al: 4Al + 3O2 → 2Al2O3). -->
+<style>
+  .caixa, .cartao, .linha-f { box-sizing: border-box; }
+  .fq { white-space: nowrap; }
+  .fq sub, .fq sup { font-size: .68em; line-height: 0; }
+  .fq .est { font-size: .62em; font-weight: 600; color: var(--cinza); margin-left: 1px; }
+  .sr { position: relative; display: inline-block; padding: 0 .35em; }
+  .sr i { position: absolute; left: 50%; transform: translateX(-50%); top: -.62em; font-style: normal; font-size: .45em; font-weight: 700; color: var(--d-forte); white-space: nowrap; }
+  .eqq { font: 700 34px var(--fonte-titulo); color: var(--carvao); letter-spacing: -.01em; }
+  .eqq.g { font-size: 42px; }
+  .cartao { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px; font-size: 28px; line-height: 1.32; }
+  .cartao h3 { margin: 0 0 8px; font: 800 32px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+  .cartao p { margin: 0; }
+  .cartao b, .lista b { color: var(--roxo-titulo); }
+  .grade2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grade3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .grade4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px; }
+  .lista li { font-size: 30px; line-height: 1.32; padding-left: 34px; position: relative; }
+  .lista li::before { content: ""; position: absolute; left: 4px; top: 14px; width: 14px; height: 14px; border-radius: 50%; background: var(--d); }
+  .lista.num { counter-reset: n; }
+  .lista.num li { padding-left: 62px; }
+  .lista.num li::before { counter-increment: n; content: counter(n); width: 44px; height: 44px; top: -2px; left: 0; display: grid; place-items: center; color: #fff; font: 800 24px var(--fonte-titulo); }
+  .linha-f { display: grid; grid-template-columns: 300px 1fr; align-items: center; gap: 20px; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 20px; padding: 10px 24px; font-size: 28px; line-height: 1.25; }
+  .linha-f .f { font: 800 36px var(--fonte-titulo); color: var(--roxo-titulo); }
+  .linhas-f { display: flex; flex-direction: column; gap: 12px; }
+  .tabela.q td, .tabela.q th { padding: 9px 30px; font-size: 30px; }
+  .tabela.q td { text-align: left; }
+  .tag { display: inline-block; padding: 4px 16px; border-radius: 999px; font-weight: 800; font-size: 24px; background: var(--d-clara); color: var(--d-forte); }
+  .tag.ac { background: #FDE3E0; color: #A8321F; } .tag.ba { background: #E0ECFB; color: #1F5FA8; } .tag.ne { background: #EEEDF2; color: #4A4757; }
+  .painel-anim { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; overflow: hidden; }
+  .conteudo.compacta .painel-questao { gap: 10px; }
+  .conteudo.compacta .painel-questao .enunciado { line-height: 1.3; }
+  .conteudo.compacta .painel-questao .alternativas { gap: 7px; }
+  .conteudo.compacta .painel-questao .alternativas li { font-size: 22px; padding: 5px 14px; line-height: 1.25; }
+  .painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 24px; line-height: 1.35; }
+  .painel-questao .itens b { color: var(--roxo-titulo); }
+  .painel-questao .tabela.q td, .painel-questao .tabela.q th { padding: 5px 14px; font-size: 22px; }
+  .painel-questao .figura { display: block; margin: 0 auto; flex-shrink: 0; }
+  .questao .conteudo.larga .painel-questao { left: 900px; }
+  .questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+  .questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM I</span>
+    <p class="aula">Reações inorgânicas · Parte 1 de 3</p>
+    <h1 style="font-size:104px;line-height:1">Equação química e balanceamento</h1>
+    <p class="sub">Os átomos se rearranjam, nenhum some</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="90" cy="220" r="30" fill="#FFFFFF" stroke="#fff" stroke-width="3"/><text x="90" y="229" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="26" fill="#3F2FA0">H</text><circle cx="146" cy="220" r="30" fill="#FFFFFF" stroke="#fff" stroke-width="3"/><text x="146" y="229" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="26" fill="#3F2FA0">H</text><circle cx="90" cy="340" r="30" fill="#FFFFFF" stroke="#fff" stroke-width="3"/><text x="90" y="349" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="26" fill="#3F2FA0">H</text><circle cx="146" cy="340" r="30" fill="#FFFFFF" stroke="#fff" stroke-width="3"/><text x="146" y="349" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="26" fill="#3F2FA0">H</text><circle cx="240" cy="280" r="38" fill="#E5533D" stroke="#fff" stroke-width="3"/><text x="240" y="292" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="32" fill="#fff">O</text><circle cx="312" cy="280" r="38" fill="#E5533D" stroke="#fff" stroke-width="3"/><text x="312" y="292" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="32" fill="#fff">O</text><path d="M370 280 H440 M420 262 L442 280 L420 298" fill="none" stroke="#FFD10C" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="530" cy="220" r="38" fill="#E5533D" stroke="#fff" stroke-width="3"/><text x="530" y="232" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="32" fill="#fff">O</text><circle cx="486" cy="186" r="30" fill="#FFFFFF" stroke="#fff" stroke-width="3"/><text x="486" y="195" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="26" fill="#3F2FA0">H</text><circle cx="574" cy="186" r="30" fill="#FFFFFF" stroke="#fff" stroke-width="3"/><text x="574" y="195" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="26" fill="#3F2FA0">H</text><circle cx="530" cy="360" r="38" fill="#E5533D" stroke="#fff" stroke-width="3"/><text x="530" y="372" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="32" fill="#fff">O</text><circle cx="486" cy="326" r="30" fill="#FFFFFF" stroke="#fff" stroke-width="3"/><text x="486" y="335" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="26" fill="#3F2FA0">H</text><circle cx="574" cy="326" r="30" fill="#FFFFFF" stroke="#fff" stroke-width="3"/><text x="574" y="335" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="26" fill="#3F2FA0">H</text><text x="320" y="480" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="46" fill="#fff">2H₂ + O₂ → 2H₂O</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira parte de Reações inorgânicas: o que a equação química conta (fórmulas, coeficientes, índices e sinais), por que os átomos se conservam e como balancear por tentativas. Fecha com três questões (uma discursiva).</p>
+    <p>O emblema: a queima do hidrogênio, com os mesmos 4 H e 2 O antes e depois.</p>
+  </aside>
+</section>
+
+<!-- 2. Reação com e sem sinal -->
+<section class="slide" data-nome="Reação com e sem sinal">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Às vezes a reação nem dá sinal</h2>
+
+    <div class="grade3" style="position:absolute;left:0px;right:0px;top:150px;">
+      <div class="cartao"><h3>A chama do fogão</h3><p>luz e calor</p></div>
+      <div class="cartao"><h3>O comprimido</h3><p>borbulha no copo</p></div>
+      <div class="cartao"><h3>O portão de ferro</h3><p>enferruja, devagar</p></div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0px;right:0px;top:330px;margin:0;font-size:29px">Sinais: luz, calor, mudança de cor, gás ou um sólido que aparece (veja <b>Fenômenos físicos e químicos</b>).</p>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:560px;right:0px;top:450px;padding:20px 30px">
+      <div class="texto" style="font-size:29px">Ácido clorídrico + hidróxido de sódio, diluídos: nada muda de cor, nenhum sólido aparece, o aquecimento mal se percebe. <b>Mesmo assim, há reação.</b></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila: em todos os casos, substâncias se transformam em outras. Clique 1: os sinais já vistos no capítulo 1.</p>
+    <p>Clique 2: a ferrugem é lenta demais, e a neutralização diluída quase não dá sinal. Pergunta para a turma: como saber o que acontece? Resposta: descer ao nível das partículas (próxima tela).</p>
+  </aside>
+</section>
+
+<!-- 3. No nível das partículas -->
+<section class="slide" data-nome="No nível das partículas">
+  <div class="conteudo">
+    <p class="olho">No nível das partículas</p>
+    <h2 class="titulo">Os mesmos átomos, reagrupados</h2>
+
+    <div class="painel-anim" style="position:absolute;left:0px;width:1000px;top:140px;height:340px">
+      <div data-anima="q1g-rearranjo" data-reacao="h2o" data-anima-passo="0" role="img" aria-label="Duas moléculas de H2 e uma de O2 se desmontam e os mesmos átomos formam duas moléculas de água" style="width:100%;height:100%;padding:16px 30px;box-sizing:border-box"></div>
+    </div>
+    <ul class="lista" style="position:absolute;left:1060px;right:0px;top:150px;">
+      <li data-passo="1">As moléculas dos reagentes são <b>desmontadas</b>.</li>
+      <li data-passo="2">Os <b>mesmos átomos</b> montam as substâncias novas.</li>
+    </ul>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:560px;right:0px;top:530px;padding:18px 30px">
+      <div class="texto" style="font-size:30px">Antes e depois: <b>4 átomos de H e 2 de O</b>, agrupados de outro jeito.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A figura da apostila em movimento: duas moléculas de H₂ e uma de O₂ se desfazem, e os átomos formam duas moléculas de água. Conte os átomos antes e depois com a turma.</p>
+    <p>O mesmo vale para aglomerados de íons (nos compostos iônicos).</p>
+  </aside>
+</section>
+
+<!-- 4. A equação química -->
+<section class="slide" data-nome="A equação química">
+  <div class="conteudo">
+    <p class="olho">Equação química</p>
+    <h2 class="titulo">A história numa linha só</h2>
+
+    <div class="linha-f" style="position:absolute;left:0px;width:860px;top:150px;grid-template-columns:1fr;padding:18px 30px"><span class="eqq g" style="font-size:56px"><span class="fq">2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O</span></span></div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0px;width:860px;top:300px;margin:0;font-size:29px">"O hidrogênio <b>reage com</b> o oxigênio e <b>produz</b> água": o + se lê "reage com"; a seta, "produz". Linguagem <b>universal</b>.</p>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:920px;right:0px;top:150px;padding:20px 30px">
+      <span class="rotulo">Equação química</span>
+      <div class="texto" style="font-size:28px">Representação simbólica e abreviada de uma reação. À esquerda da seta (<b>1º membro</b>), os <b>reagentes</b>; à direita (<b>2º membro</b>), os <b>produtos</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Como o químico escreve a queima do hidrogênio. Clique 1: como se lê (um químico do Japão lê a mesma linha).</p>
+    <p>Clique 2: a definição da apostila. Reagentes reagem; produtos se formam.</p>
+  </aside>
+</section>
+
+<!-- 5. Fórmulas, coeficientes e índices -->
+<section class="slide" data-nome="Fórmulas, coeficientes e índices">
+  <div class="conteudo">
+    <p class="olho">Equação química</p>
+    <h2 class="titulo">Cada número tem uma função</h2>
+
+    <div class="grade3" style="position:absolute;left:0px;right:0px;top:150px;">
+      <div class="cartao"><h3>Fórmulas</h3><p><b>Quais</b> substâncias participam: o aspecto <b>qualitativo</b>.</p></div>
+      <div class="cartao" data-passo="1"><h3>Coeficientes</h3><p>Números <b>na frente</b> das fórmulas: a <b>proporção</b> de moléculas. Aspecto <b>quantitativo</b>. O 1 não se escreve.</p></div>
+      <div class="cartao" data-passo="2"><h3>Índices</h3><p>Números <b>pequenos dentro</b> da fórmula: átomos de cada elemento numa unidade. Fazem parte da fórmula.</p></div>
+    </div>
+    <div class="linha-f" data-passo="3" style="position:absolute;left:560px;right:0px;top:480px;grid-template-columns:1fr;padding:14px 30px"><span class="eqq g"><span style="color:#C8301F">2</span>H<sub style="color:#1F5FA8;font-size:.68em">2</sub> + O<sub style="color:#1F5FA8;font-size:.68em">2</sub> → <span style="color:#C8301F">2</span>H<sub style="color:#1F5FA8;font-size:.68em">2</sub>O</span><span class="texto" style="font-size:26px;margin-left:24px"><b style="color:#C8301F">coeficientes</b> · <b style="color:#1F5FA8">índices</b></span></div>
+  </div>
+  <aside class="notas">
+    <p>As três partes da equação, pela apostila. Clique 2: o índice muda a substância; o coeficiente só muda a quantidade.</p>
+    <p>Clique 3: na equação da água, os coeficientes em vermelho e os índices em azul. O coeficiente do O₂ é 1, subentendido.</p>
+  </aside>
+</section>
+
+<!-- 6. Os sinais da equação -->
+<section class="slide" data-nome="Os sinais da equação">
+  <div class="conteudo">
+    <p class="olho">Equação química</p>
+    <h2 class="titulo">Sinais que dão mais informação</h2>
+
+    <table class="tabela q" style="position:absolute;left:0px;top:150px;">
+      <tr><th>Sinal</th><th>Significado</th></tr>
+      <tr><td>(s), (l), (g)</td><td>sólido, líquido, gasoso</td></tr>
+      <tr data-passo="1"><td>(aq)</td><td>dissolvido em água (aquoso)</td></tr>
+      <tr data-passo="2"><td>Δ sobre a seta</td><td>a reação precisa de aquecimento</td></tr>
+      <tr data-passo="3"><td>↑ depois da fórmula</td><td>gás que se desprende</td></tr>
+      <tr data-passo="4"><td>↓ depois da fórmula</td><td>sólido que se forma (precipitado)</td></tr>
+    </table>
+    <div class="caixa" data-passo="5" style="position:absolute;left:1060px;right:0px;top:150px;padding:20px 28px">
+      <span class="rotulo">Exemplo</span>
+      <div class="eqq"><span class="fq">CaCO<sub>3</sub><span class="est">(s)</span> <span class="sr">→<i>Δ</i></span> CaO<span class="est">(s)</span> + CO<sub>2</sub><span class="est">(g)</span></span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A tabela de sinais da apostila, uma linha por clique.</p>
+    <p>Clique 5: a calcinação do calcário com os estados e o Δ. Ela volta na Parte 2 como exemplo de análise.</p>
+  </aside>
+</section>
+
+<!-- 7. Os átomos se conservam -->
+<section class="slide" data-nome="Os átomos se conservam">
+  <div class="conteudo">
+    <p class="olho">Conservação</p>
+    <h2 class="titulo">Contar átomos: coeficiente × índice</h2>
+
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0px;right:0px;top:140px;padding:18px 30px">
+      <span class="rotulo">Os átomos se conservam</span>
+      <div class="texto" style="font-size:28px">Não são criados, destruídos nem viram outro elemento: são <b>rearranjados</b>. Cada elemento tem o <b>mesmo número de átomos</b> dos dois lados: a equação está <b>balanceada</b>.</div>
+    </div>
+    <div class="linhas-f" style="position:absolute;left:0px;width:1100px;top:340px;">
+      <div class="linha-f" data-passo="1" style="grid-template-columns:360px 1fr"><span class="f"><span class="fq">2H<sub>2</sub>O</span></span><span>2 moléculas × 2 H = <b>4 H</b></span></div>
+      <div class="linha-f" data-passo="2" style="grid-template-columns:360px 1fr"><span class="f"><span class="fq">Ca<sub>3</sub>(PO<sub>4</sub>)<sub>2</sub></span></span><span>o 2 de fora multiplica: <b>2 P e 8 O</b></span></div>
+      <div class="linha-f" data-passo="3" style="grid-template-columns:360px 1fr"><span class="f"><span class="fq">2Al<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub></span></span><span>2 × 3 × 4 = <b>24 O</b></span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O quadro fundamental da apostila: é a lei de conservação vista pelos átomos (Dalton). A contagem: coeficiente vezes índice.</p>
+    <p>Clique 2: o índice fora dos parênteses multiplica tudo o que está dentro. Clique 3: com coeficiente e parênteses, tudo se multiplica.</p>
+  </aside>
+</section>
+
+<!-- 8. Balancear por tentativas -->
+<section class="slide" data-nome="Balancear por tentativas">
+  <div class="conteudo">
+    <p class="olho">Balanceamento</p>
+    <h2 class="titulo">O método das tentativas</h2>
+
+    <p class="texto" style="position:absolute;left:0px;right:0px;top:145px;margin:0;font-size:28px"><b>Balancear</b> é acertar os coeficientes: o mesmo total de átomos de cada elemento nos dois membros.</p>
+    <ol class="lista num" style="position:absolute;left:0px;width:1300px;top:250px;gap:12px">
+      <li data-passo="1">Ache um elemento (ou grupo, como o <span class="fq">SO<sub>4</sub></span>) que aparece <b>uma só vez</b> em cada membro.</li>
+      <li data-passo="2">Entre esses, prefira o de <b>maiores índices</b>.</li>
+      <li data-passo="3">Os índices <b>trocam de lado</b> e viram coeficientes.</li>
+      <li data-passo="4">Siga elemento por elemento; <b>H e O</b> quase sempre por último.</li>
+      <li data-passo="5"><b>Confira</b> elemento por elemento.</li>
+    </ol>
+  </div>
+  <aside class="notas">
+    <p>Primeiro as fórmulas certas (qualitativo); depois os coeficientes (quantitativo). O passo a passo da apostila, um clique por item.</p>
+    <p>É o método que resolve as equações da prova.</p>
+  </aside>
+</section>
+
+<!-- 9. Exemplo: a queima do alumínio -->
+<section class="slide" data-nome="Exemplo: a queima do alumínio">
+  <div class="conteudo">
+    <p class="olho">Exemplo · a queima do alumínio</p>
+    <h2 class="titulo"><span class="fq">Al + O<sub>2</sub> → Al<sub>2</sub>O<sub>3</sub></span></h2>
+
+    <div class="painel-anim" data-passo="4" style="position:absolute;left:0px;width:880px;top:140px;height:300px">
+      <div data-anima="q1g-rearranjo" data-reacao="al" data-anima-passo="4" role="img" aria-label="Quatro átomos de alumínio e três moléculas de O2 formam duas unidades de Al2O3" style="width:100%;height:100%;padding:10px 24px;box-sizing:border-box"></div>
+    </div>
+    <ul class="lista" style="position:absolute;left:940px;right:0px;top:150px;gap:12px">
+      <li data-passo="1">Al e O aparecem uma vez; o <b>O</b> tem os maiores índices (2 e 3).</li>
+      <li data-passo="2">Trocam de lado: <b>3</b><span class="fq">O<sub>2</sub></span> e <b>2</b><span class="fq">Al<sub>2</sub>O<sub>3</sub></span>: 6 O de cada lado.</li>
+      <li data-passo="3">À direita, 2 × 2 = 4 Al: <b>4</b>Al.</li>
+    </ul>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:560px;right:0px;top:500px;padding:16px 30px">
+      <div class="eqq g"><span class="fq">4Al + 3O<sub>2</sub> → 2Al<sub>2</sub>O<sub>3</sub></span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O exemplo da apostila, um clique por passo. Clique 2: o 3 do Al₂O₃ vai para o O₂ e o 2 do O₂ vai para o Al₂O₃.</p>
+    <p>Clique 4: a equação e a animação com os 4 Al e os 6 O se rearranjando.</p>
+  </aside>
+</section>
+
+<!-- 10. Exemplo: o oxigênio aparece duas vezes -->
+<section class="slide" data-nome="Exemplo: o oxigênio aparece duas vezes">
+  <div class="conteudo">
+    <p class="olho">Exemplo · quando o O aparece duas vezes</p>
+    <h2 class="titulo"><span class="fq">CaO + P<sub>2</sub>O<sub>5</sub> → Ca<sub>3</sub>(PO<sub>4</sub>)<sub>2</sub></span></h2>
+
+    <ul class="lista" style="position:absolute;left:0px;width:1100px;top:150px;gap:14px">
+      <li data-passo="1">O oxigênio está em <b>duas</b> substâncias do 1º membro: <b>não comece por ele</b>.</li>
+      <li data-passo="2">Entre Ca e P, o Ca tem os maiores índices (1 e 3): <b>3</b><span class="fq">CaO</span> e <b>1</b><span class="fq">Ca<sub>3</sub>(PO<sub>4</sub>)<sub>2</sub></span>.</li>
+      <li data-passo="3">2 P à direita: <b>1</b><span class="fq">P<sub>2</sub>O<sub>5</sub></span>.</li>
+      <li data-passo="4">O oxigênio fecha sozinho: 3 + 5 = <b>8</b>; no fosfato, <b>8</b>.</li>
+    </ul>
+    <div class="caixa caixa-fundamental" data-passo="5" style="position:absolute;left:560px;right:0px;top:520px;padding:16px 30px">
+      <div class="eqq g"><span class="fq">3CaO + P<sub>2</sub>O<sub>5</sub> → Ca<sub>3</sub>(PO<sub>4</sub>)<sub>2</sub></span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Segundo exemplo da apostila: aqui o O aparece duas vezes, então fica por último.</p>
+    <p>Dica da apostila: deixar o coeficiente 1 escrito durante o trabalho ajuda a lembrar que aquela substância já foi acertada; na resposta, ele some.</p>
+  </aside>
+</section>
+
+<!-- 11. Proporção e menores inteiros -->
+<section class="slide" data-nome="Proporção e menores inteiros">
+  <div class="conteudo">
+    <p class="olho">Balanceamento</p>
+    <h2 class="titulo">O que importa é a proporção</h2>
+
+    <div class="linhas-f" style="position:absolute;left:0px;width:1100px;top:150px;">
+      <div class="linha-f" style="grid-template-columns:520px 1fr"><span class="f"><span class="fq">8Al + 6O<sub>2</sub> → 4Al<sub>2</sub>O<sub>3</sub></span></span><span>balanceada (o dobro)</span></div>
+      <div class="linha-f" data-passo="1" style="grid-template-columns:520px 1fr"><span class="f"><span class="fq">2Al + 3/2O<sub>2</sub> → Al<sub>2</sub>O<sub>3</sub></span></span><span>balanceada (a metade)</span></div>
+      <div class="linha-f" data-passo="2" style="grid-template-columns:520px 1fr;border-color:var(--d)"><span class="f"><span class="fq">4Al + 3O<sub>2</sub> → 2Al<sub>2</sub>O<sub>3</sub></span></span><span><b>a resposta</b></span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:560px;right:0px;top:440px;padding:18px 30px">
+      <div class="texto" style="font-size:30px">Por convenção, a resposta usa os <b>menores números inteiros</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As três equações estão balanceadas: o que importa é a proporção 4 : 3 : 2.</p>
+    <p>Clique 2: a convenção da apostila. É o erro de uma alternativa típica (coeficientes que não são os menores).</p>
+  </aside>
+</section>
+
+<!-- 12. Exemplo: balanceando com um grupo -->
+<section class="slide" data-nome="Exemplo: balanceando com um grupo">
+  <div class="conteudo">
+    <p class="olho">Exemplo · balanceando com um grupo</p>
+    <h2 class="titulo"><span class="fq">Al(OH)<sub>3</sub> + H<sub>2</sub>SO<sub>4</sub> → Al<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub> + H<sub>2</sub>O</span></h2>
+
+    <ul class="lista" style="position:absolute;left:0px;width:900px;top:150px;gap:12px">
+      <li data-passo="1">O <span class="fq">SO<sub>4</sub></span> passa inteiro: <b>bloco</b>. <b>3</b><span class="fq">H<sub>2</sub>SO<sub>4</sub></span> e <b>1</b><span class="fq">Al<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub></span>.</li>
+      <li data-passo="2">2 Al à direita: <b>2</b><span class="fq">Al(OH)<sub>3</sub></span>.</li>
+      <li data-passo="3">Falta a água: conte os H à esquerda.</li>
+    </ul>
+    <div class="contas" style="position:absolute;left:980px;top:150px;font-size:38px;row-gap:10px">
+      <div class="eq" data-passo="4"><span>\(n_{\text{H}}\)</span><span>\(=\)</span><span>\(3 \cdot 2 + 2 \cdot 3\)</span></div>
+      <div class="eq" data-passo="5"><span>\(n_{\text{H}}\)</span><span>\(=\)</span><span>\(6 + 6\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(n_{\text{H}}\)</span><span>\(=\)</span><span>\(12\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="7" style="position:absolute;left:560px;right:0px;top:470px;padding:16px 30px">
+      <div class="eqq g"><span class="fq">2Al(OH)<sub>3</sub> + 3H<sub>2</sub>SO<sub>4</sub> → Al<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub> + 6H<sub>2</sub>O</span></div>
+      <div class="texto" style="font-size:26px;margin-top:6px">12 H ÷ 2 = 6 águas. Confira o O: <b>18</b> de cada lado (6 + 12; 12 + 6).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Balanceando com um grupo" da apostila (obtenção do sulfato de alumínio). O grupo SO₄ tem os maiores índices (1 e 3) e passa inteiro.</p>
+    <p>Contas: n_H = 3·c(Al(OH)₃) + 2·c(H₂SO₄). Cada água tem 2 H: 6 águas.</p>
+  </aside>
+</section>
+
+<!-- 13. Exemplo: a queima do butano -->
+<section class="slide" data-nome="Exemplo: a queima do butano">
+  <div class="conteudo">
+    <p class="olho">Exemplo · a queima do butano</p>
+    <h2 class="titulo"><span class="fq">C<sub>4</sub>H<sub>10</sub> + O<sub>2</sub> → CO<sub>2</sub> + H<sub>2</sub>O</span></h2>
+
+    <ul class="lista" style="position:absolute;left:0px;width:900px;top:150px;gap:12px">
+      <li data-passo="1">4 C → <b>4</b><span class="fq">CO<sub>2</sub></span>. 10 H → <b>5</b><span class="fq">H<sub>2</sub>O</span>.</li>
+      <li data-passo="2">O por último, à direita:</li>
+    </ul>
+    <div class="contas" style="position:absolute;left:60px;top:300px;font-size:38px;row-gap:10px">
+      <div class="eq" data-passo="3"><span>\(n_{\text{O}}\)</span><span>\(=\)</span><span>\(2 \cdot 4 + 5 = 13\)</span></div>
+      <div class="eq" data-passo="4"><span>\(c_{\text{O}_2}\)</span><span>\(=\)</span><span>\(\tfrac{13}{2}\)</span></div>
+    </div>
+    <p class="texto" data-passo="5" style="position:absolute;left:960px;right:0px;top:150px;margin:0;font-size:29px">Fração: multiplique <b>todos</b> os coeficientes por 2.</p>
+    <div class="caixa caixa-fundamental" data-passo="6" style="position:absolute;left:960px;right:0px;top:260px;padding:16px 28px">
+      <div class="eqq g"><span class="fq">2C<sub>4</sub>H<sub>10</sub> + 13O<sub>2</sub> → 8CO<sub>2</sub> + 10H<sub>2</sub>O</span></div>
+      <div class="texto" style="font-size:26px;margin-top:6px">2, 13, 8 e 10. Confira: <b>8 C, 20 H e 26 O</b> de cada lado.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "A queima do butano" (gás do botijão). Comece pelo C, depois o H; o O, em três substâncias, por último.</p>
+    <p>Clique 4: 13/2 de O₂ é possível como proporção, mas a resposta usa inteiros. Clique 6: a resposta da apostila.</p>
+  </aside>
+</section>
+
+<!-- 14. Atenção: nunca mexa nos índices -->
+<section class="slide" data-nome="Atenção: nunca mexa nos índices">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Nunca mexa nos índices</h2>
+
+    <div class="grade2" style="position:absolute;left:0px;right:0px;top:160px;">
+      <div class="cartao" style="text-align:center"><p class="eqq g" style="font-size:60px"><span class="fq">H<sub>2</sub>O</span></p><p><b>água</b></p></div>
+      <div class="cartao" data-passo="1" style="text-align:center"><p class="eqq g" style="font-size:60px"><span class="fq">H<sub>2</sub>O<sub>2</sub></span></p><p><b>água oxigenada</b></p></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:560px;right:0px;top:440px;padding:20px 30px">
+      <div class="texto" style="font-size:30px">Para balancear, só se mudam os <b>coeficientes</b>. Mudar um índice muda a substância: a equação passa a descrever <b>outra reação</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila. Mostre: H₂ + O₂ → H₂O₂ "fecha" os átomos, mas é outra substância, outra reação, que não é a do enunciado.</p>
+    <p>O certo: 2H₂ + O₂ → 2H₂O.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 1 · queima do metano -->
+<section class="slide questao" data-nome="Questão 1 · queima do metano">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">O gás natural veicular (GNV), usado em táxis e carros de aplicativo, é formado principalmente por metano, <span class="fq">CH<sub>4</sub></span>. No motor, o metano queima com o oxigênio do ar e forma gás carbônico e água:</p>
+      <p class="enunciado" style="text-align:center"><span class="fq">CH<sub>4</sub> + O<sub>2</sub> → CO<sub>2</sub> + H<sub>2</sub>O</span></p>
+      <p class="enunciado">Os menores coeficientes inteiros que balanceiam essa equação, na ordem em que as substâncias aparecem, são:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>1, 1, 1 e 1.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>1, 2, 1 e 1.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>2, 4, 2 e 4.</span></li>
+        <li data-em="2:certo"><b>D</b><span>1, 2, 1 e 2.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>1, 3, 1 e 2.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> <span class="fq">CH<sub>4</sub> + O<sub>2</sub> → CO<sub>2</sub> + H<sub>2</sub>O</span>; menores inteiros.</p>
+    <ol class="passos">
+      <li>C: 1 no <span class="fq">CH<sub>4</sub></span> → 1 <span class="fq">CO<sub>2</sub></span></li>
+      <li>H: 4 → 2 <span class="fq">H<sub>2</sub>O</span></li>
+      <li>O à direita: 2 · 1 + 2 = 4</li>
+      <li>4 O → 2 <span class="fq">O<sub>2</sub></span></li>
+      <li><span class="fq">CH<sub>4</sub> + 2O<sub>2</sub> → CO<sub>2</sub> + 2H<sub>2</sub>O</span></li>
+      <li>1 C, 4 H, 4 O de cada lado</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 1, 2, 1 e 2. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> O por último; água tem um O só.</p>
+    <ul class="erros">
+      <li><b>A</b> Sem balancear: 4 H contra 2; 2 O contra 3.</li>
+      <li><b>B</b> Esquece o H: com 1 água, sobram H.</li>
+      <li><b>C</b> Proporção certa, mas não são os menores inteiros.</li>
+      <li><b>E</b> Conta 2 O em cada água: dá 3 <span class="fq">O<sub>2</sub></span>.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito D. Mesmo roteiro do butano.</p>
+    <p>Modelo PISM I, lote pism1-quimica-reacoes-inorganicas, m002, QUI-1181.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 2 · ustulação da blenda -->
+<section class="slide questao" data-nome="Questão 2 · ustulação da blenda">
+  <div class="conteudo compacta">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Na metalurgia do zinco, o minério blenda, formado principalmente por sulfeto de zinco, <span class="fq">ZnS</span>, é aquecido em contato com o ar. Forma-se óxido de zinco e dióxido de enxofre, um gás que, se lançado na atmosfera, contribui para a chuva ácida; por isso ele é recolhido e aproveitado na fabricação de ácido sulfúrico.</p>
+      <p class="enunciado" style="text-align:center"><span class="fq">ZnS + O<sub>2</sub> → ZnO + SO<sub>2</sub></span></p>
+      <p class="enunciado">Depois de balanceada com os menores coeficientes inteiros, a soma dos coeficientes da equação é:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>4</span></li>
+        <li data-em="2:apaga"><b>B</b><span>5</span></li>
+        <li data-em="2:apaga"><b>C</b><span>7</span></li>
+        <li data-em="2:certo"><b>D</b><span>9</span></li>
+        <li data-em="2:apaga"><b>E</b><span>18</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> <span class="fq">ZnS + O<sub>2</sub> → ZnO + SO<sub>2</sub></span>; menores inteiros.</p>
+    <ol class="passos">
+      <li>Zn e S: 1 de cada lado</li>
+      <li>O à direita: 1 + 2 · 1 = 3</li>
+      <li><span class="fq">O<sub>2</sub></span>: 3/2 → fração</li>
+      <li>Tudo × 2: 2, 3, 2, 2</li>
+      <li>2 Zn, 2 S, 6 O de cada lado</li>
+      <li>Soma: 2 + 3 + 2 + 2 = 9</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> soma 9 (<span class="fq">2ZnS + 3O<sub>2</sub> → 2ZnO + 2SO<sub>2</sub></span>). <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Fração? Multiplique todos por 2.</p>
+    <ul class="erros">
+      <li><b>A</b> Soma a equação sem balancear (tudo 1).</li>
+      <li><b>B</b> Soma só os reagentes (2 + 3).</li>
+      <li><b>C</b> Esquece um produto (2 + 3 + 2).</li>
+      <li><b>E</b> Usa o dobro (4, 6, 4, 4).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito D. O SO₂ liga com a chuva ácida da parte anterior.</p>
+    <p>Modelo PISM I, lote pism1-quimica-reacoes-inorganicas, m005, QUI-1184.</p>
+  </aside>
+</section>
+
+<!-- 17. Questão 3 · NO₂ na chuva ácida -->
+<section class="slide questao" data-nome="Questão 3 · NO₂ na chuva ácida">
+  <div class="conteudo compacta larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado">Nos motores dos carros, o nitrogênio e o oxigênio do ar reagem e formam óxidos de nitrogênio. Na atmosfera, o dióxido de nitrogênio, <span class="fq">NO<sub>2</sub></span>, reage com a água das nuvens e forma ácido nítrico, <span class="fq">HNO<sub>3</sub></span>, um dos responsáveis pela chuva ácida, e monóxido de nitrogênio, <span class="fq">NO</span>:</p>
+      <p class="enunciado" style="text-align:center"><span class="fq">NO<sub>2</sub><span class="est">(g)</span> + H<sub>2</sub>O<span class="est">(l)</span> → HNO<sub>3</sub><span class="est">(aq)</span> + NO<span class="est">(g)</span></span></p>
+      <ul class="itens">
+        <li><b>a)</b> Balanceie a equação com os menores coeficientes inteiros, sabendo que se formam 2 moléculas de <span class="fq">HNO<sub>3</sub></span> para cada molécula de água que reage.</li>
+        <li><b>b)</b> Mostre, numa contagem por elemento, que a equação do item a está balanceada.</li>
+        <li><b>c)</b> Um estudante notou que, na equação balanceada, o número de moléculas dos reagentes é diferente do número de moléculas dos produtos, e concluiu que alguns átomos "desapareceram". Use o modelo de Dalton para explicar por que a conclusão está errada.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) <span class="fq">3NO<sub>2</sub> + H<sub>2</sub>O → 2HNO<sub>3</sub> + NO</span>. b) N: 3 = 2 + 1; H: 2 = 2; O: 6 + 1 = 7 = 6 + 1. c) Pelo modelo de Dalton, os átomos só se rearranjam: conserva-se o número de átomos de cada elemento, não o de moléculas (4 moléculas viram 3 com os mesmos 3 N, 2 H e 7 O).</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 1 <span class="fq">H<sub>2</sub>O</span> para 2 <span class="fq">HNO<sub>3</sub></span> (dado no enunciado).</p>
+    <ol class="passos">
+      <li>a) H: 1 <span class="fq">H<sub>2</sub>O</span> e 2 <span class="fq">HNO<sub>3</sub></span> (2 H)</li>
+      <li>N: a = 2 + d</li>
+      <li>O: 2a + 1 = 6 + d</li>
+      <li>2(2 + d) + 1 = 6 + d → d = 1</li>
+      <li>a = 3</li>
+      <li><span class="fq">3NO<sub>2</sub> + H<sub>2</sub>O → 2HNO<sub>3</sub> + NO</span></li>
+      <li>b) N: 3 = 2 + 1</li>
+      <li>H: 2 = 2</li>
+      <li>O: 3 · 2 + 1 = 7 = 2 · 3 + 1</li>
+      <li>c) átomos só se rearranjam</li>
+      <li>Conserva átomo, não molécula</li>
+      <li>4 moléculas → 3, mesmos átomos</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) <span class="fq">3NO<sub>2</sub> + H<sub>2</sub>O → 2HNO<sub>3</sub> + NO</span>. b) N 3 = 3; H 2 = 2; O 7 = 7. c) Para Dalton, os átomos não são criados nem destruídos, só rearranjados: conserva-se o número de átomos de cada elemento, não o de moléculas. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Conserva átomo de cada elemento, não número de moléculas.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: mexer no índice (<span class="fq">HNO<sub>2</sub></span>) em vez do coeficiente.</li>
+      <li><b>c)</b> Erro comum: achar que a soma dos coeficientes precisa ser igual dos dois lados.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Discursiva. Clique 1 tira o aviso de pausa; clique 2 mostra a resposta esperada.</p>
+    <p>Critério sugerido (do lote): cada item vale um terço. a) metade pelo 2 do HNO₃ e 1 da água; metade pelo 3 do NO₂ e 1 do NO. b) um terço do item por elemento contado certo dos dois lados. c) metade: átomos se conservam (só se rearranjam); metade: conserva-se o número de átomos de cada elemento, não o de moléculas.</p>
+    <p>Modelo PISM I, lote pism1-quimica-reacoes-inorganicas, m008, QUI-1187.</p>
+  </aside>
+</section>
+
+<!-- 18. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Equação química:</b> reagentes (1º membro) → produtos (2º membro); + "reage com", seta "produz".</div>
+      <div><b>Fórmulas</b> (quais), <b>coeficientes</b> (proporção) e <b>índices</b> (átomos na unidade). Sinais: (s), (l), (g), (aq), Δ, ↑, ↓.</div>
+      <div><b>Átomos se conservam:</b> só se rearranjam. Átomos = coeficiente × índice.</div>
+      <div><b>Tentativas:</b> elemento que aparece uma vez, maiores índices, índices trocam de lado; H e O por último.</div>
+      <div><b>Menores inteiros</b> na resposta; fração? multiplique tudo.</div>
+      <div><b>Nunca mexa nos índices:</b> muda a substância.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O essencial dos dois blocos da apostila. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 19. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Química · PISM I</span>
+    <p class="aula">A seguir · Reações inorgânicas · Parte 2 de 3</p>
+    <h1 style="font-size:104px;line-height:1">Síntese, análise e simples troca</h1>
+    <p class="sub">Casais que se formam, se separam ou trocam de par</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="120" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" transform="rotate(-12 320 320)"/></g>
+    <circle cx="150" cy="200" r="46" fill="#8F7CF0" stroke="#fff" stroke-width="3"/><text x="150" y="214" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="40" fill="#fff">A</text><circle cx="240" cy="200" r="46" fill="#FFD10C" stroke="#fff" stroke-width="3"/><text x="240" y="214" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="40" fill="#3F2FA0">B</text>
+    <path d="M320 200 H400 M380 182 L402 200 L380 218" fill="none" stroke="#FFD10C" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="470" cy="160" r="46" fill="#8F7CF0" stroke="#fff" stroke-width="3"/><text x="470" y="174" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="40" fill="#fff">A</text><circle cx="540" cy="250" r="46" fill="#FFD10C" stroke="#fff" stroke-width="3"/><text x="540" y="264" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="40" fill="#3F2FA0">B</text>
+    <text x="320" y="400" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="44" fill="#fff">AB → A + B</text>
+    <text x="320" y="470" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="40" fill="#FFD10C">A + BC → AC + B</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Próxima parte do cronograma: Reações inorgânicas · Parte 2 de 3 (Síntese e análise; Simples troca e reatividade).</p>
+  </aside>
+</section>

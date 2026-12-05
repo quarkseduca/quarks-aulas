@@ -86,12 +86,12 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     caco3: { w: 1000, h: 280, setas: [[360, 450, 140]], at: [
       ["Ca", 70, 140, 600, 140], ["C", 210, 140, 850, 140], ["O", 210, 76, 666, 140], ["O", 156, 176, 790, 140], ["O", 264, 176, 910, 140]],
       txt: [[180, 260, "CaCO₃", "ini"], [633, 230, "CaO", "fim"], [850, 230, "CO₂", "fim"]] },
-    cargas: { w: 1100, h: 400, setas: [[460, 530, 70], [460, 530, 200], [460, 530, 330]], at: [
-      ["Na", 70, 70, 630, 70, "Na⁺", 30], ["Na", 230, 70, 758, 70, "Na⁺", 30], ["O", 380, 70, 694, 70, "O²⁻", 32],
-      ["Ca", 90, 200, 660, 200, "Ca²⁺", 33], ["O", 330, 200, 728, 200, "O²⁻", 32],
-      ["Al", 60, 330, 632, 330, "Al³⁺", 29], ["Al", 140, 330, 756, 330, "Al³⁺", 29],
-      ["O", 240, 330, 570, 330, "O²⁻", 32], ["O", 320, 330, 694, 330, "O²⁻", 32], ["O", 400, 330, 818, 330, "O²⁻", 32]],
-      txt: [[1000, 80, "Na₂O", "fim", 34], [1000, 210, "CaO", "fim", 34], [1000, 340, "Al₂O₃", "fim", 34]] },
+    cargas: { w: 1000, h: 420, setas: [[435, 505, 70], [435, 505, 210], [435, 505, 350]], at: [
+      ["Na", 60, 70, 560, 70, "Na⁺", 36], ["Na", 200, 70, 720, 70, "Na⁺", 36], ["O", 340, 70, 640, 70, "O²⁻", 40],
+      ["Ca", 80, 210, 600, 210, "Ca²⁺", 40], ["O", 300, 210, 682, 210, "O²⁻", 40],
+      ["Al", 44, 350, 624, 350, "Al³⁺", 34], ["Al", 124, 350, 782, 350, "Al³⁺", 34],
+      ["O", 206, 350, 545, 350, "O²⁻", 38], ["O", 290, 350, 703, 350, "O²⁻", 38], ["O", 374, 350, 861, 350, "O²⁻", 38]],
+      txt: [[950, 82, "Na₂O", "fim", 34], [950, 222, "CaO", "fim", 34], [950, 362, "Al₂O₃", "fim", 34]] },
     tipos: { w: 1200, h: 380, arco: .35, setas: [[180, 270, 80], [770, 860, 80], [210, 290, 270], [840, 910, 270]], at: [
       ["A", 40, 80, 370, 80, "A"], ["B", 120, 80, 426, 80, "B"],
       ["A", 640, 80, 960, 80, "A"], ["B", 696, 80, 1070, 80, "B"],
@@ -134,7 +134,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var lista = R.at.map(function (a, i) {
       var g = el("g", {}, camada), r = a[6] || RAIO[a[0]], rot = a[5] || a[0];
       el("circle", { r: r, fill: "url(#q1g-" + a[0] + ")", stroke: COR[a[0]][2], "stroke-width": 2 }, g);
-      var fs = rot.length > 2 ? 18 : (r > 25 ? (rot.length > 1 ? 24 : 28) : 21);
+      var fs = rot.length > 2 ? (r > 33 ? 22 : 18) : (r > 25 ? (rot.length > 1 ? 24 : 28) : 21);
       var t = el("text", { "text-anchor": "middle", y: fs * .36, "font-family": "Figtree,sans-serif", "font-weight": 800, "font-size": fs, fill: ESCURO[a[0]] ? "#3F2FA0" : "#fff" }, g);
       t.textContent = rot;
       var ini = inv ? [a[3], a[4]] : [a[1], a[2]], fim = inv ? [a[1], a[2]] : [a[3], a[4]];
@@ -186,6 +186,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     el("path", { d: "M300 30 V385", stroke: "#F4F2FD", "stroke-width": 8, "stroke-linecap": "round" }, svg);
     txt(svg, 380, 46, "sopro: CO₂", { "font-size": 24, "text-anchor": "start" });
     txt(svg, 280, 450, "Ca(OH)₂ (aq)  →  CaCO₃ turva", { "font-size": 22 });
+    box.appendChild(svg);
     box._S = { rnd: rnd, t: 0, turvo: turvo, graos: graos, camB: camB, bolhas: [], esp: 0, sup: sup, n: 0 };
   }
   function passoCal(S, dt) {
@@ -376,6 +377,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       nos.push(g);
     }
     var ponto = el("circle", { r: 14, fill: "#FFD10C", stroke: "#292B2C", "stroke-width": 3 }, svg);
+    box.appendChild(svg);
     box._S = { t: 0, arcos: arcos, ponto: ponto, nos: nos };
     passoCiclo(box._S, 0);
   }
@@ -416,6 +418,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       if (a.si) txt(a.g, 0, 7, "Si", { "font-size": 18, fill: "#3B2F1F" });
       a.px = a.x; a.py = a.y;
     });
+    box.appendChild(svg);
     box._S = { t: 0, at: at, liga: liga };
     passoSilica(box._S, 0);
   }
@@ -442,6 +445,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var cobre = el("path", { d: "M244 196 h32 v186 l-16 32 l-16 -32 z", fill: "#C0602F", opacity: 0 }, svg);
     var graos = el("g", {}, svg);
     txt(svg, 260, 462, "Fe + CuSO₄ → FeSO₄ + Cu", { "font-size": 24 });
+    box.appendChild(svg);
     box._S = { t: 0, rnd: rnd, azul: azul, cobre: cobre, graos: graos, n: 0 };
   }
   function passoPrego(S, dt) {
@@ -471,6 +475,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       ions.push({ g: g, k: k, par: i, bx: 130 + rnd() * 360, by: 110 + rnd() * 230, f: rnd() * 6.3, v: .5 + rnd() * .5 });
     });
     var rotulo = txt(svg, 310, 462, "Ag⁺ + Cl⁻ → AgCl (s)", { "font-size": 24, opacity: 0 });
+    box.appendChild(svg);
     box._S = { t: 0, ions: ions, rotulo: rotulo };
     passoDupla(box._S, 0);
   }

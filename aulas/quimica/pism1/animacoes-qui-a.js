@@ -96,8 +96,10 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
         S.x0 = +(box.dataset.x0 || 30); S.x1 = +(box.dataset.x1 || W - 30);
         S.emb = el("g", {});
         S.emb.appendChild(el("rect", { x: 0, y: 6, width: 16, height: H - 12, rx: 6, fill: "#8C7BEA", stroke: "#4B39B3", "stroke-width": 2 }));
-        S.emb.appendChild(el("rect", { x: 16, y: H / 2 - 8, width: W, height: 16, rx: 8, fill: "#C9C1F2", stroke: "#8C7BEA", "stroke-width": 2 }));
+        S.haste = el("rect", { x: 16, y: H / 2 - 8, width: 1, height: 16, rx: 8, fill: "#C9C1F2", stroke: "#8C7BEA", "stroke-width": 2 });
+        S.emb.appendChild(S.haste);
         frente.appendChild(S.emb);
+        svg.style.overflow = "hidden"; // a haste do êmbolo some ao sair do tubo
         S.dir = S.x1;
       }
     }
@@ -145,6 +147,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       var k = (1 - Math.cos(S.t * 2 * Math.PI / 6)) / 2;
       S.dir = S.x1 - (S.x1 - S.x0) * 0.55 * k;
       S.emb.setAttribute("transform", "translate(" + S.dir.toFixed(1) + " 0)");
+      S.haste.setAttribute("width", Math.max(1, S.W - S.dir - 16).toFixed(1));
     }
     if (S.modo === "aquecimento") aquece(S);
     if (S.modo === "evaporacao" || S.modo === "ebulicao") escapa(S, dt);
@@ -209,7 +212,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       var X = +S.ponto.dataset.x0 + t * +S.ponto.dataset.kx, Y = +S.ponto.dataset.y0 - (T - +S.ponto.dataset.t0) * +S.ponto.dataset.ky;
       S.ponto.setAttribute("transform", "translate(" + X.toFixed(1) + " " + Y.toFixed(1) + ")");
     }
-    if (S.leitura) S.leitura.textContent = Math.round(t) + " min · " + Math.round(T) + " °C";
+    if (S.leitura) S.leitura.textContent = Math.round(t) + " min · " + String(Math.round(T)).replace("-", "−") + " °C";
   }
 
   function reinicia(S) { S.ps.forEach(function (p) { p.f = "s"; p.x = p.hx; p.y = p.hy; p.vx = 0; p.vy = 0; }); }
@@ -263,7 +266,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var cur = box.querySelector("[data-cursor]");
     if (cur) cur.setAttribute("transform", "translate(" + x.toFixed(1) + " 0)");
     var tt = box.querySelector("[data-temp]");
-    if (tt) tt.textContent = Math.round(T) + " °C";
+    if (tt) tt.textContent = String(Math.round(T)).replace("-", "−") + " °C";
     box.querySelectorAll("[data-est]").forEach(function (e) {
       var pf = +e.dataset.pf, pe = +e.dataset.pe, nome = T < pf ? "sólido" : T < pe ? "líquido" : "gás";
       if (e.textContent !== nome) e.textContent = nome;
@@ -275,9 +278,9 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     roda: function (box) {
       var fim = +(box.dataset.fim || 40), a = +box.dataset.t0 + 10, b = +box.dataset.t1 - 10, P = 16;
       if (parado()) { faixas(box, fim); return; }
-      // vai e volta devagar (16 s por volta) em torno de 40 °C: sobe até o fim da reta, desce até o começo e volta
+      // uma volta devagar (16 s) em torno de 40 °C: sobe até o fim da reta, desce até o começo e para em 40 °C por 8 s
       laco(box, function (t) {
-        var s = Math.sin(t * 2 * Math.PI / P);
+        var tc = t % (P + 8), s = tc < P ? Math.sin(tc * 2 * Math.PI / P) : 0;
         faixas(box, s >= 0 ? fim + (b - fim) * s : fim + (fim - a) * s);
       });
     }

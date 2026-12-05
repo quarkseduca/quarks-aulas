@@ -1,0 +1,596 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM I", "assunto": "Modelo atômico de Bohr", "parte": "Parte 2 de 2", "titulo": "Absorção e emissão de luz", "scripts": ["animacoes-qui-c.js"]}
+-->
+<!-- Fonte: unidade do AE "Modelo atômico de Bohr" (apostilas/ae/pism1/quimica/modelo-de-bohr.md: Aula 2 = absorção e emissão, teste de chama, fogos; erros esperados "emite ao subir" e "a cor é do não metal") e a teoria que ela aponta, apostila PISM III, Química, cap. 2, 2.1: "Espectros de emissão e de absorção" (prisma, 400 a 700 nm, espectro contínuo, de linhas, impressão digital, absorção, hélio no Sol em 1868), "Saltos de energia no hidrogênio" (ΔE = E_final − E_inicial, E1 = −13,6, E2 = −3,4, E3 = −1,5, E4 = −0,85 eV; exemplos "Saltos no hidrogênio" e "Qual salto é o vermelho"; linhas 656, 486, 434 e 410 nm; UV e infravermelho; atenção "Absorve ao subir, emite ao descer") e "Teste de chama, fogos e lâmpadas" (tabela de 7 elementos, fogos, atenção "A cor é do metal", lâmpadas de sódio, neônio e fluorescente, fosforescência, limites de Bohr, dica dos três passos). Só o qualitativo, no nível do PISM I: sem ondas e sem E = h·f; a conta ΔE entra porque as questões do Portal do AE a cobram (energias dadas). Questões: Modelo PISM I do Portal do AE, lote ae-portal-modelo-de-bohr-q1, p02 (QUI-5026, D), p04 (QUI-5028, E), p05 (QUI-5029, C) e p06 (QUI-5030, B). Animações: quic-niveis (animacoes-qui-c.js); em CSS, as linhas do espectro que acendem, as chamas que tremulam e os fogos que estouram. -->
+
+<style>
+  .caixa { box-sizing: border-box; }
+  .linha-ex { box-sizing: border-box; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 14px 26px; font-size: 30px; line-height: 1.32; }
+  .linha-ex b { color: var(--roxo-titulo); }
+  .rot-esp { font: 800 28px Figtree, sans-serif; fill: #3F2FA0; }
+  .rot-nm { font: 600 20px Figtree, sans-serif; fill: #5E5A70; }
+  .linha-esp { transform-box: fill-box; transform-origin: 50% 50%; transform: scaleY(0); transition: transform .5s ease-out; }
+  .mostra .linha-esp { transform: scaleY(1); }
+  .chama { transform-box: fill-box; transform-origin: 50% 100%; }
+  .slide.ativo .mostra .chama { animation: qcChama2 2.2s ease-in-out infinite; }
+  .chama.c2 { animation-delay: -.5s !important; } .chama.c3 { animation-delay: -1.1s !important; } .chama.c4 { animation-delay: -1.6s !important; }
+  .chama.c5 { animation-delay: -.8s !important; } .chama.c6 { animation-delay: -1.9s !important; } .chama.c7 { animation-delay: -.3s !important; }
+  @keyframes qcChama2 { 0%, 100% { transform: scaleY(1) scaleX(1); } 35% { transform: scaleY(.9) scaleX(1.04); } 70% { transform: scaleY(1.05) scaleX(.97); } }
+  .bico text { font: 800 22px Figtree, sans-serif; fill: #292B2C; }
+  .fogo { transform-box: fill-box; transform-origin: center; opacity: 0; }
+  .slide.ativo .mostra .fogo { animation: qcEstouro 5.5s ease-out infinite; }
+  .fogo.f2 { animation-delay: -1.4s !important; } .fogo.f3 { animation-delay: -2.8s !important; } .fogo.f4 { animation-delay: -4.1s !important; }
+  @keyframes qcEstouro { 0% { transform: scale(.05); opacity: 0; } 8% { opacity: 1; } 55% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.12); opacity: 0; } }
+  .tab-q { border-collapse: separate; border-spacing: 0; font-size: 22px; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 16px; overflow: hidden; text-align: center; }
+  .tab-q th { background: var(--d-clara); color: var(--d-forte); padding: 4px 18px; }
+  .tab-q td { padding: 3px 18px; border-top: 2px solid var(--lilas); }
+  .painel-questao .itens { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 22px; line-height: 1.3; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gEspectro" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7F1FFF"/><stop offset=".133" stop-color="#3B3BFF"/><stop offset=".267" stop-color="#00B4FF"/><stop offset=".333" stop-color="#00FF9C"/><stop offset=".433" stop-color="#4CFF00"/>
+      <stop offset=".567" stop-color="#E6FF00"/><stop offset=".633" stop-color="#FFC000"/><stop offset=".733" stop-color="#FF6A00"/><stop offset=".833" stop-color="#FF2A00"/><stop offset="1" stop-color="#B00000"/>
+    </linearGradient>
+    <linearGradient id="chNa" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFF3B0"/><stop offset=".45" stop-color="#FFC000"/><stop offset="1" stop-color="#FF9A00" stop-opacity=".2"/></linearGradient>
+    <linearGradient id="chK" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#F0D8FF"/><stop offset=".45" stop-color="#B57BFF"/><stop offset="1" stop-color="#8A3FE0" stop-opacity=".2"/></linearGradient>
+    <linearGradient id="chLi" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFC4C4"/><stop offset=".45" stop-color="#E5233D"/><stop offset="1" stop-color="#B0102A" stop-opacity=".2"/></linearGradient>
+    <linearGradient id="chCa" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFD0A8"/><stop offset=".45" stop-color="#FF6A2A"/><stop offset="1" stop-color="#E0461A" stop-opacity=".2"/></linearGradient>
+    <linearGradient id="chSr" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFB8C0"/><stop offset=".45" stop-color="#E8102E"/><stop offset="1" stop-color="#B0001C" stop-opacity=".2"/></linearGradient>
+    <linearGradient id="chBa" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#F2FFC8"/><stop offset=".45" stop-color="#B8E33B"/><stop offset="1" stop-color="#7CB01A" stop-opacity=".2"/></linearGradient>
+    <linearGradient id="chCu" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#C8FFF2"/><stop offset=".45" stop-color="#19C9A5"/><stop offset="1" stop-color="#0E8F86" stop-opacity=".2"/></linearGradient>
+  </defs>
+  <symbol id="chama" viewBox="0 0 120 220"><path d="M60 6 C 84 60, 112 96, 108 150 C 104 192, 82 214, 60 214 C 38 214, 16 192, 12 150 C 8 96, 36 60, 60 6 Z"/></symbol>
+</svg>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM I</span>
+    <p class="aula">Modelo atômico de Bohr · Parte 2 de 2</p>
+    <h1>Absorção e emissão de luz</h1>
+    <p class="sub">Espectros, saltos e o teste de chama</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="60" y="250" width="520" height="140" rx="20" fill="#15112B" stroke="#fff" stroke-opacity=".5" stroke-width="3"/>
+    <rect x="110" y="262" width="12" height="116" fill="#7B2CFF"/><rect x="170" y="262" width="12" height="116" fill="#3F35FF"/>
+    <rect x="300" y="262" width="12" height="116" fill="#00B8FF"/><rect x="500" y="262" width="12" height="116" fill="#FF2200"/>
+    <path d="M320 120 C 350 160, 380 180, 376 214 C 372 236, 350 244, 320 244 C 290 244, 268 236, 264 214 C 260 180, 290 160, 320 120 Z" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda parte de Bohr: a resposta à pergunta do sal na chama. Espectros, a energia de um salto no hidrogênio (com as energias dadas, sem ondas), teste de chama, fogos e lâmpadas.</p>
+  </aside>
+</section>
+
+<!-- 2. Espectro contínuo e de linhas -->
+<section class="slide" data-nome="Espectro contínuo e de linhas">
+  <div class="conteudo">
+    <p class="olho">A luz separada em cores</p>
+    <h2 class="titulo">Espectro contínuo e de linhas</h2>
+    <svg viewBox="0 0 1100 400" style="position:absolute;left:660px;top:160px;width:1100px;height:400px;overflow:visible" aria-hidden="true">
+      <g data-passo="1">
+        <text x="0" y="28" class="rot-esp">luz branca (Sol ou lâmpada incandescente)</text>
+        <rect x="0" y="44" width="1100" height="90" rx="12" fill="url(#gEspectro)"/>
+        <g class="rot-nm"><text x="0" y="164">400 nm (violeta)</text><text x="1100" y="164" text-anchor="end">700 nm (vermelho)</text></g>
+      </g>
+      <g data-passo="2">
+        <text x="0" y="234" class="rot-esp">luz do gás hidrogênio aquecido</text>
+        <g transform="translate(0 250)">
+          <rect x="0" y="0" width="1100" height="90" rx="10" fill="#15112B"/>
+          <rect class="linha-esp" x="33.7" y="4" width="6" height="82" fill="#7B2CFF" style="transition-delay:.3s"/>
+          <rect class="linha-esp" x="121.7" y="4" width="6" height="82" fill="#3F35FF" style="transition-delay:.6s"/>
+          <rect class="linha-esp" x="312.3" y="4" width="6" height="82" fill="#00B8FF" style="transition-delay:.9s"/>
+          <rect class="linha-esp" x="935.7" y="4" width="6" height="82" fill="#FF2200" style="transition-delay:1.2s"/>
+        </g>
+      </g>
+    </svg>
+    <div style="position:absolute;left:0;width:600px;top:170px;display:flex;flex-direction:column;gap:16px">
+      <div class="linha-ex" data-passo="1" style="font-size:28px">No prisma, a luz branca vira um <b>arco-íris</b> sem falhas: espectro <b>contínuo</b>.</div>
+      <div class="linha-ex" data-passo="2" style="font-size:28px">Um gás aquecido ou com <b>descarga elétrica</b> dá só <b>algumas linhas</b>: espectro <b>de linhas</b> (raias).</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:660px;right:0;top:620px">
+      <div class="texto" style="font-size:30px">As linhas de cada elemento são <b>sempre as mesmas</b> e só dele: são a sua <b>impressão digital</b>. É o <b>espectro de emissão</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: o espectro contínuo, de cerca de 400 nm (violeta) a 700 nm (vermelho); 1 nm = 10⁻⁹ m. O arco-íris é o mesmo fenômeno nas gotas de chuva. Clique 2: o hidrogênio; as quatro linhas acendem uma a uma, nas posições de verdade (410, 434, 486 e 656 nm).</p>
+    <p>Clique 3: hélio, sódio e neônio dão, cada um, linhas diferentes. Dentro do visível, o violeta é o que tem mais energia; o vermelho, o que tem menos.</p>
+  </aside>
+</section>
+
+<!-- 3. Absorção -->
+<section class="slide" data-nome="Espectro de absorção">
+  <div class="conteudo">
+    <p class="olho">O caminho inverso</p>
+    <h2 class="titulo">Espectro de absorção</h2>
+    <svg viewBox="0 0 1100 330" style="position:absolute;left:660px;top:160px;width:1100px;height:330px;overflow:visible" aria-hidden="true">
+      <g data-passo="1">
+        <text x="0" y="28" class="rot-esp">emissão do hidrogênio</text>
+        <rect x="0" y="44" width="1100" height="80" rx="10" fill="#15112B"/>
+        <rect x="33.7" y="48" width="6" height="72" fill="#7B2CFF"/><rect x="121.7" y="48" width="6" height="72" fill="#3F35FF"/>
+        <rect x="312.3" y="48" width="6" height="72" fill="#00B8FF"/><rect x="935.7" y="48" width="6" height="72" fill="#FF2200"/>
+      </g>
+      <g data-passo="2">
+        <text x="0" y="198" class="rot-esp">luz branca depois do hidrogênio frio</text>
+        <rect x="0" y="214" width="1100" height="80" rx="10" fill="url(#gEspectro)"/>
+        <g fill="#15112B"><rect class="linha-esp" x="33.7" y="218" width="6" height="72" style="transition-delay:.3s"/><rect class="linha-esp" x="121.7" y="218" width="6" height="72" style="transition-delay:.5s"/><rect class="linha-esp" x="312.3" y="218" width="6" height="72" style="transition-delay:.7s"/><rect class="linha-esp" x="935.7" y="218" width="6" height="72" style="transition-delay:.9s"/></g>
+      </g>
+    </svg>
+    <div style="position:absolute;left:0;width:600px;top:170px;display:flex;flex-direction:column;gap:16px">
+      <div class="linha-ex" data-passo="2" style="font-size:28px">A luz branca atravessa o gás <b>frio</b>: surgem linhas <b>escuras</b> nas mesmas posições das coloridas.</div>
+      <div class="linha-ex" data-passo="3" style="font-size:28px">O gás <b>absorve</b> justamente as cores que sabe <b>emitir</b>.</div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:660px;right:0;top:540px">
+      <span class="rotulo">Hélio, o elemento do Sol</span>
+      <div class="texto" style="font-size:28px">Em 1868, uma linha amarela na luz do Sol não batia com nenhum elemento conhecido: era o <b>hélio</b> (<i>hélios</i> = Sol), só achado na Terra em 1895.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 2: as linhas escuras aparecem uma a uma. Clique 3: absorção e emissão são o mesmo fenômeno, em sentidos opostos.</p>
+    <p>Clique 4: os espectroscópios identificam elementos numa amostra, mesmo em quantidade minúscula, e nas estrelas, sem ninguém ir até lá. O hélio foi descoberto durante um eclipse.</p>
+  </aside>
+</section>
+
+<!-- 4. Bohr explica os espectros -->
+<section class="slide" data-nome="Bohr explica as linhas">
+  <div class="conteudo">
+    <p class="olho">Fundamental</p>
+    <h2 class="titulo">Por que só algumas linhas?</h2>
+    <div data-anima="quic-bohr-salto" data-anima-passo="1" data-cor="#00B8FF" style="position:absolute;left:1060px;top:140px;width:700px;height:480px"></div>
+    <div style="position:absolute;left:0;width:980px;top:170px;display:flex;flex-direction:column;gap:14px">
+      <div class="linha-ex" data-passo="1">Os níveis têm <b>energias fixas</b>: só existem <b>alguns saltos</b>, cada um com energia certa.</div>
+      <div class="linha-ex" data-passo="2">Cada salto de volta dá luz de <b>uma cor</b>: o espectro sai em <b>linhas</b>.</div>
+      <div class="linha-ex" data-passo="3">Os níveis de cada elemento são <b>diferentes</b>, então as linhas também são.</div>
+      <div class="linha-ex" data-passo="4">Na absorção, o elétron só aceita a luz com a energia <b>exata</b> de um salto.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A explicação de Bohr para os espectros, da apostila do PISM III. A animação é o salto da Parte 1, agora soltando luz azul: cada salto, uma cor.</p>
+    <p>Clique 4: por isso o gás frio "apaga" as mesmas cores que emite.</p>
+  </aside>
+</section>
+
+<!-- 5. Energia de um salto -->
+<section class="slide" data-nome="Energia de um salto">
+  <div class="conteudo">
+    <p class="olho">Fundamental · hidrogênio</p>
+    <h2 class="titulo">A energia de um salto</h2>
+    <div data-anima="quic-niveis" data-anima-passo="3" style="position:absolute;left:1000px;top:130px;width:760px;height:520px"></div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:940px;top:160px;padding:18px 28px">
+      <div class="texto" style="font-size:44px;text-align:center">\(\Delta E = E_{\text{final}} - E_{\text{inicial}}\)</div>
+    </div>
+    <div style="position:absolute;left:0;width:940px;top:300px;display:flex;flex-direction:column;gap:14px">
+      <div class="linha-ex" data-passo="2" style="font-size:28px">\(\Delta E > 0\): subiu e <b>absorveu</b>. \(\Delta E < 0\): desceu e <b>emitiu</b> luz. Em <b>elétron-volt</b> (eV).</div>
+      <div class="linha-ex" data-passo="3" style="font-size:28px">Energias <b>negativas</b>: o zero é o elétron <b>livre</b>, fora do átomo. Do nível 1, arrancá-lo custa 13,6 eV.</div>
+      <div class="linha-ex" data-passo="4" style="font-size:28px">Os níveis ficam <b>mais próximos</b> à medida que se afastam do núcleo.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 3 liga a animação dos níveis do hidrogênio: E1 = −13,6, E2 = −3,4, E3 = −1,5 e E4 = −0,85 eV (aproximados). O elétron absorve 12,1 eV e sobe de 1 para 3; volta para 2 soltando 1,9 eV (luz vermelha) e para 1 soltando 10,2 eV (ultravioleta, invisível; onda roxa).</p>
+    <p>O hidrogênio, com um só elétron, é onde o modelo de Bohr funciona melhor. As energias sempre vêm dadas na prova.</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo: saltos no hidrogênio -->
+<section class="slide" data-nome="Exemplo: saltos no hidrogênio">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Saltos no hidrogênio</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:120px;margin:0;font-size:28px">Que energia o elétron emite de 3 para 2? E quanto absorve de 1 para 2? (E1 = −13,6; E2 = −3,4; E3 = −1,5 eV)</p>
+    <div class="contas" style="position:absolute;left:0;width:820px;top:220px;font-size:36px">
+      <div class="eq" data-passo="1"><span>\(\Delta E_{3\to2}\)</span><span>\(=\)</span><span>\(E_2 - E_3\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\Delta E_{3\to2}\)</span><span>\(=\)</span><span>\(-3{,}4 - (-1{,}5)\)</span></div>
+      <div class="eq" data-passo="3"><span>\(\Delta E_{3\to2}\)</span><span>\(=\)</span><span>\(-3{,}4 + 1{,}5\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(\Delta E_{3\to2}\)</span><span>\(=\)</span><span>\(-1{,}9\ \text{eV}\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:900px;right:0;top:220px;font-size:36px">
+      <div class="eq" data-passo="5"><span>\(\Delta E_{1\to2}\)</span><span>\(=\)</span><span>\(E_2 - E_1\)</span></div>
+      <div class="eq" data-passo="6"><span>\(\Delta E_{1\to2}\)</span><span>\(=\)</span><span>\(-3{,}4 - (-13{,}6)\)</span></div>
+      <div class="eq" data-passo="7"><span>\(\Delta E_{1\to2}\)</span><span>\(=\)</span><span>\(-3{,}4 + 13{,}6\)</span></div>
+      <div class="eq final" data-passo="8"><span>\(\Delta E_{1\to2}\)</span><span>\(=\)</span><span>\(10{,}2\ \text{eV}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="9" style="position:absolute;left:600px;top:560px">Emite 1,9 eV · absorve 10,2 eV</span>
+    <div class="caixa caixa-atencao" data-passo="10" style="position:absolute;left:600px;right:0;top:650px;padding:14px 26px">
+      <div class="texto" style="font-size:27px">Um fóton de <b>5 eV</b> não é absorvido no nível 1: não corresponde a <b>nenhum salto</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Saltos no hidrogênio", da apostila do PISM III. Sempre final menos inicial; o sinal negativo indica emissão. Cuidado com o "menos menos" na segunda linha.</p>
+    <p>Clique 10: só a energia exata de um salto é absorvida. É o que a Questão 2 cobra.</p>
+  </aside>
+</section>
+
+<!-- 7. Cor e energia -->
+<section class="slide" data-nome="Cor e energia do salto">
+  <div class="conteudo">
+    <p class="olho">Cada salto, uma cor</p>
+    <h2 class="titulo">Mais energia, mais perto do violeta</h2>
+    <svg viewBox="0 0 1100 200" style="position:absolute;left:660px;top:160px;width:1100px;height:200px;overflow:visible" aria-hidden="true">
+      <g data-passo="1">
+        <rect x="0" y="0" width="1100" height="90" rx="10" fill="#15112B"/>
+        <rect class="linha-esp" x="935.7" y="4" width="6" height="82" fill="#FF2200" style="transition-delay:.1s"/>
+        <rect class="linha-esp" x="312.3" y="4" width="6" height="82" fill="#00B8FF" style="transition-delay:.5s"/>
+        <rect class="linha-esp" x="121.7" y="4" width="6" height="82" fill="#3F35FF" style="transition-delay:.9s"/>
+        <rect class="linha-esp" x="33.7" y="4" width="6" height="82" fill="#7B2CFF" style="transition-delay:1.3s"/>
+        <g class="rot-nm" text-anchor="middle" style="font-size:22px;font-weight:800">
+          <text x="939" y="122">3 → 2</text><text x="315" y="122">4 → 2</text><text x="125" y="122">5 → 2</text><text x="37" y="150">6 → 2</text>
+          <text x="939" y="148">656 nm</text><text x="315" y="148">486</text><text x="125" y="148">434</text><text x="37" y="176">410</text>
+        </g>
+      </g>
+    </svg>
+    <div style="position:absolute;left:0;width:600px;top:170px;display:flex;flex-direction:column;gap:14px">
+      <div class="linha-ex" data-passo="1" style="font-size:27px">Os saltos que <b>terminam no nível 2</b> dão as quatro linhas <b>visíveis</b> do hidrogênio.</div>
+      <div class="linha-ex" data-passo="2" style="font-size:27px">Salto <b>maior</b>, mais energia, cor mais perto do <b>violeta</b>.</div>
+    </div>
+    <div style="position:absolute;left:660px;right:0;top:420px;display:grid;grid-template-columns:1fr 1fr;gap:24px">
+      <div class="caixa" data-passo="3"><span class="rotulo">Terminam no nível 1</span><div class="texto" style="font-size:27px">10 eV ou mais: <b>ultravioleta</b>, invisível.</div></div>
+      <div class="caixa" data-passo="3"><span class="rotulo">Terminam no nível 3</span><div class="texto" style="font-size:27px">Menos de 1,9 eV: <b>infravermelho</b>.</div></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:660px;right:0;top:640px;padding:14px 26px">
+      <div class="texto" style="font-size:27px">Mais energia recebida, mais alto sobem os elétrons e <b>mais linhas</b> aparecem.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: as linhas acendem da vermelha (3 → 2, o menor salto) à violeta (6 → 2). Clique 3: nem todo salto dá luz visível. Clique 4: átomos com muitos elétrons têm espectros cheios de linhas.</p>
+  </aside>
+</section>
+
+<!-- 8. Exemplo: qual salto é o vermelho -->
+<section class="slide" data-nome="Exemplo: qual salto é o vermelho">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Qual salto é o vermelho?</h2>
+    <p class="texto" style="position:absolute;left:0;width:1060px;top:130px;margin:0;font-size:29px">O elétron volta ao nível 2 vindo do 3 ou do 4. Um salto dá a linha vermelha; o outro, a azul-esverdeada. Qual é qual? (E2 = −3,4; E4 = −0,85 eV; o salto 3 → 2 emite 1,9 eV)</p>
+    <div class="contas" style="position:absolute;left:600px;width:720px;top:290px;font-size:38px">
+      <div class="eq" data-passo="1"><span>\(\Delta E_{4\to2}\)</span><span>\(=\)</span><span>\(E_2 - E_4\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\Delta E_{4\to2}\)</span><span>\(=\)</span><span>\(-3{,}4 - (-0{,}85)\)</span></div>
+      <div class="eq" data-passo="3"><span>\(\Delta E_{4\to2}\)</span><span>\(=\)</span><span>\(-3{,}4 + 0{,}85\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(\Delta E_{4\to2}\)</span><span>\(=\)</span><span>\(-2{,}55\ \text{eV}\)</span></div>
+    </div>
+    <div style="position:absolute;left:1380px;right:0;top:290px;display:flex;flex-direction:column;gap:14px">
+      <div class="linha-ex" data-passo="5" style="font-size:26px;border-color:#FF2200">3 → 2: <b>1,9 eV</b>, menos energia: <b>vermelha</b>.</div>
+      <div class="linha-ex" data-passo="5" style="font-size:26px;border-color:#00B8FF">4 → 2: <b>2,55 eV</b>: <b>azul-esverdeada</b>.</div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="6" style="position:absolute;left:600px;top:620px">Vermelha: 3 → 2 · azul-esverdeada: 4 → 2</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Qual salto é o vermelho", da apostila do PISM III. A luz vermelha tem menos energia, então vem do salto menor.</p>
+  </aside>
+</section>
+
+<!-- 9. Atenção -->
+<section class="slide" data-nome="Atenção: absorve e emite">
+  <div class="conteudo">
+    <p class="olho">Como a prova cobra</p>
+    <h2 class="titulo">Absorve ao subir, emite ao descer</h2>
+    <div class="caixa caixa-atencao" data-passo="1" style="position:absolute;left:0;right:0;top:160px">
+      <span class="rotulo">Frase-armadilha</span>
+      <div class="texto" style="font-size:34px">"Ao passar do nível 1 para o nível 3, o elétron <b>emite</b> 12,1 eV."</div>
+    </div>
+    <div class="linha-ex" data-passo="2" style="position:absolute;left:600px;right:0;top:360px">O valor está certo, o <b>sentido</b> não: para se <b>afastar</b> do núcleo, o elétron <b>absorve</b>.</div>
+    <div class="linha-ex" data-passo="3" style="position:absolute;left:600px;right:0;top:470px">Leia o sentido do salto antes de marcar. As alternativas <b>trocam</b> essas palavras.</div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:600px;right:0;top:600px">
+      <div class="texto" style="font-size:30px">Salto maior: mais energia, cor mais perto do <b>violeta</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Atenção "Absorve ao subir, emite ao descer", da apostila do PISM III, e o erro esperado do AE. A frase é a alternativa A da Questão 1, que vem depois.</p>
+  </aside>
+</section>
+
+<!-- 10. Teste de chama -->
+<section class="slide" data-nome="Teste de chama">
+  <div class="conteudo">
+    <p class="olho">No laboratório</p>
+    <h2 class="titulo">O teste de chama</h2>
+    <svg viewBox="0 0 1160 340" style="position:absolute;left:600px;top:130px;width:1160px;height:340px;overflow:visible" aria-hidden="true">
+      <g data-passo="1">
+        <g class="bico"><use href="#chama" class="chama" x="20" y="20" width="100" height="180" fill="url(#chNa)"/><rect x="54" y="200" width="32" height="64" rx="6" fill="#9C98A8"/><rect x="34" y="260" width="72" height="14" rx="7" fill="#5E5A70"/><text x="70" y="310" text-anchor="middle">sódio</text></g>
+        <g class="bico"><use href="#chama" class="chama c2" x="180" y="20" width="100" height="180" fill="url(#chK)"/><rect x="214" y="200" width="32" height="64" rx="6" fill="#9C98A8"/><rect x="194" y="260" width="72" height="14" rx="7" fill="#5E5A70"/><text x="230" y="310" text-anchor="middle">potássio</text></g>
+        <g class="bico"><use href="#chama" class="chama c3" x="340" y="20" width="100" height="180" fill="url(#chLi)"/><rect x="374" y="200" width="32" height="64" rx="6" fill="#9C98A8"/><rect x="354" y="260" width="72" height="14" rx="7" fill="#5E5A70"/><text x="390" y="310" text-anchor="middle">lítio</text></g>
+        <g class="bico"><use href="#chama" class="chama c4" x="500" y="20" width="100" height="180" fill="url(#chCa)"/><rect x="534" y="200" width="32" height="64" rx="6" fill="#9C98A8"/><rect x="514" y="260" width="72" height="14" rx="7" fill="#5E5A70"/><text x="550" y="310" text-anchor="middle">cálcio</text></g>
+        <g class="bico"><use href="#chama" class="chama c5" x="660" y="20" width="100" height="180" fill="url(#chSr)"/><rect x="694" y="200" width="32" height="64" rx="6" fill="#9C98A8"/><rect x="674" y="260" width="72" height="14" rx="7" fill="#5E5A70"/><text x="710" y="310" text-anchor="middle">estrôncio</text></g>
+        <g class="bico"><use href="#chama" class="chama c6" x="820" y="20" width="100" height="180" fill="url(#chBa)"/><rect x="854" y="200" width="32" height="64" rx="6" fill="#9C98A8"/><rect x="834" y="260" width="72" height="14" rx="7" fill="#5E5A70"/><text x="870" y="310" text-anchor="middle">bário</text></g>
+        <g class="bico"><use href="#chama" class="chama c7" x="980" y="20" width="100" height="180" fill="url(#chCu)"/><rect x="1014" y="200" width="32" height="64" rx="6" fill="#9C98A8"/><rect x="994" y="260" width="72" height="14" rx="7" fill="#5E5A70"/><text x="1030" y="310" text-anchor="middle">cobre</text></g>
+      </g>
+    </svg>
+    <div style="position:absolute;left:0;width:540px;top:170px;display:flex;flex-direction:column;gap:14px">
+      <div class="linha-ex" data-passo="1" style="font-size:27px">Um fio limpo, mergulhado no sal, vai à chama do <b>bico de Bunsen</b>.</div>
+      <div class="linha-ex" data-passo="2" style="font-size:27px">O calor <b>excita</b> os elétrons do metal; ao <b>voltar</b>, emitem a luz do elemento.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:600px;right:0;top:520px">
+      <div class="texto" style="font-size:29px">A <b>cor da chama</b> denuncia o metal. O sódio do sal de cozinha dá o <b>amarelo</b> (589 nm).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A tabela da apostila do PISM III em chamas: sódio amarela; potássio violeta (lilás); lítio vermelha; cálcio vermelho-alaranjada; estrôncio vermelha intensa; bário verde-amarelada; cobre verde-azulada.</p>
+    <p>O fio é de platina ou de níquel-cromo, limpo com ácido clorídrico. É o mesmo fenômeno do sal na chama do fogão, a pergunta do começo de Bohr.</p>
+  </aside>
+</section>
+
+<!-- 11. Fogos e lâmpadas -->
+<section class="slide" data-nome="Fogos e lâmpadas">
+  <div class="conteudo">
+    <p class="olho">No dia a dia</p>
+    <h2 class="titulo">Fogos, lâmpadas e o brilho no escuro</h2>
+    <svg data-passo="1" viewBox="0 0 560 400" style="position:absolute;left:1200px;top:140px;width:560px;height:400px" aria-hidden="true">
+      <rect x="0" y="0" width="560" height="400" rx="30" fill="#1C1433"/>
+      <g class="fogo" stroke="#E8102E"><circle cx="150" cy="140" r="96" fill="none" stroke="none"/><g stroke-width="5" stroke-linecap="round"><path d="M150 140 m0 -40 v-50"/><path d="M150 140 m0 40 v50"/><path d="M150 140 m40 0 h50"/><path d="M150 140 m-40 0 h-50"/><path d="M150 140 m28 -28 l36 -36"/><path d="M150 140 m-28 28 l-36 36"/><path d="M150 140 m28 28 l36 36"/><path d="M150 140 m-28 -28 l-36 -36"/></g></g>
+      <g class="fogo f2" stroke="#B8E33B"><circle cx="400" cy="120" r="96" fill="none" stroke="none"/><g stroke-width="5" stroke-linecap="round"><path d="M400 120 m0 -40 v-50"/><path d="M400 120 m0 40 v50"/><path d="M400 120 m40 0 h50"/><path d="M400 120 m-40 0 h-50"/><path d="M400 120 m28 -28 l36 -36"/><path d="M400 120 m-28 28 l-36 36"/><path d="M400 120 m28 28 l36 36"/><path d="M400 120 m-28 -28 l-36 -36"/></g></g>
+      <g class="fogo f3" stroke="#FFC000"><circle cx="260" cy="280" r="96" fill="none" stroke="none"/><g stroke-width="5" stroke-linecap="round"><path d="M260 280 m0 -40 v-50"/><path d="M260 280 m0 40 v50"/><path d="M260 280 m40 0 h50"/><path d="M260 280 m-40 0 h-50"/><path d="M260 280 m28 -28 l36 -36"/><path d="M260 280 m-28 28 l-36 36"/><path d="M260 280 m28 28 l36 36"/><path d="M260 280 m-28 -28 l-36 -36"/></g></g>
+      <g class="fogo f4" stroke="#3FA9FF"><circle cx="450" cy="290" r="96" fill="none" stroke="none"/><g stroke-width="5" stroke-linecap="round"><path d="M450 290 m0 -40 v-50"/><path d="M450 290 m0 40 v50"/><path d="M450 290 m40 0 h50"/><path d="M450 290 m-40 0 h-50"/><path d="M450 290 m28 -28 l36 -36"/><path d="M450 290 m-28 28 l-36 36"/><path d="M450 290 m28 28 l36 36"/><path d="M450 290 m-28 -28 l-36 -36"/></g></g>
+    </svg>
+    <div style="position:absolute;left:0;width:1120px;top:160px;display:flex;flex-direction:column;gap:12px">
+      <div class="linha-ex" data-passo="1" style="font-size:27px"><b>Fogos:</b> a explosão excita os sais. Estrôncio, <b>vermelho</b>; bário, <b>verde</b>; sódio, <b>amarelo</b>; cobre, <b>azul</b>.</div>
+      <div class="linha-ex" data-passo="2" style="font-size:27px"><b>Lâmpada de vapor de sódio</b> (ruas e rodovias): luz amarela. <b>Neônio</b> puro: vermelho-alaranjada.</div>
+      <div class="linha-ex" data-passo="3" style="font-size:27px"><b>Fluorescente:</b> o mercúrio emite ultravioleta; o pó do tubo o absorve e emite luz visível.</div>
+      <div class="linha-ex" data-passo="4" style="font-size:27px"><b>Brilha no escuro</b> (fosforescência): absorve luz de dia e devolve aos poucos, por minutos ou horas.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: os estouros (vermelho, verde, amarelo, azul). Magnésio e alumínio em pó dão o brilho branco-prateado; sinalizadores no mar funcionam igual.</p>
+    <p>Cliques 2 a 4: as lâmpadas são gás excitado por descarga elétrica. A fosforescência é o mesmo salto, só que a volta é lenta (o sulfeto de zinco é um exemplo antigo).</p>
+  </aside>
+</section>
+
+<!-- 12. A cor é do metal + dica -->
+<section class="slide" data-nome="A cor é do metal">
+  <div class="conteudo">
+    <p class="olho">Atenção · discursiva</p>
+    <h2 class="titulo">A cor é do metal</h2>
+    <div class="caixa caixa-atencao" data-passo="1" style="position:absolute;left:0;right:0;top:150px;padding:18px 28px">
+      <div class="texto" style="font-size:29px">No cloreto de sódio, quem dá o amarelo é o <b>sódio</b>, não o cloro: o cloreto de <b>potássio</b> dá chama violeta. O sal é <b>branco</b>; a cor vem da <b>luz emitida</b>.</div>
+    </div>
+    <div style="position:absolute;left:600px;right:0;top:330px;display:flex;flex-direction:column;gap:12px">
+      <p class="rotulo" data-passo="2" style="margin:0">Explicar a cor em três passos</p>
+      <div class="linha-ex" data-passo="2" style="font-size:27px"><b>1.</b> O calor fornece energia e os elétrons <b>sobem</b> de nível (excitado).</div>
+      <div class="linha-ex" data-passo="3" style="font-size:27px"><b>2.</b> Ao <b>voltar</b>, eles <b>emitem</b> a diferença de energia como luz.</div>
+      <div class="linha-ex" data-passo="4" style="font-size:27px"><b>3.</b> Os níveis de cada elemento são próprios: a cor <b>identifica</b> o elemento. Cite <b>Bohr</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Atenção "A cor é do metal" (erro esperado do AE: atribuir a cor ao não metal) e a dica de resposta discursiva da apostila do PISM III. Na prova escrita, os três passos e o nome do modelo garantem a nota.</p>
+  </aside>
+</section>
+
+<!-- 13. Limites de Bohr -->
+<section class="slide" data-nome="Limites do modelo de Bohr">
+  <div class="conteudo">
+    <p class="olho">Até onde Bohr vai</p>
+    <h2 class="titulo">Os limites do modelo de Bohr</h2>
+    <div style="position:absolute;left:0;right:0;top:160px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px">
+      <div class="caixa" data-passo="1"><span class="rotulo">Muitos elétrons</span><div class="texto" style="font-size:28px">Ótimo para o <b>hidrogênio</b>; com vários elétrons, as contas não batem com as medidas.</div></div>
+      <div class="caixa" data-passo="2"><span class="rotulo">Linhas duplas</span><div class="texto" style="font-size:28px">Muitas linhas eram duas ou mais, muito próximas: daí a ideia de <b>subníveis</b>.</div></div>
+      <div class="caixa" data-passo="3"><span class="rotulo">Sem porquê</span><div class="texto" style="font-size:28px">Bohr não explicou <b>por que</b> só certas órbitas: ele <b>postulou</b>.</div></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:600px;right:0;top:560px">
+      <div class="texto" style="font-size:29px">O modelo atual (década de 1920) troca as órbitas por <b>regiões prováveis</b>, mas mantém: a energia do elétron é <b>quantizada</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os limites, da apostila do PISM III. O modelo atual trata o elétron também como onda; os subníveis aparecem em Distribuição eletrônica.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · do nível 1 ao nível 3">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">No átomo de hidrogênio, as energias dos níveis 1 e 3 valem, aproximadamente, \(E_1 = -13{,}6\ \text{eV}\) e \(E_3 = -1{,}5\ \text{eV}\).</p>
+      <p class="enunciado">Para passar do nível 1 para o nível 3, o elétron</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>emite 12,1 eV.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>absorve 1,5 eV.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>absorve 13,6 eV.</span></li>
+        <li data-em="2:certo"><b>D</b><span>absorve 12,1 eV.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>absorve 15,1 eV.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(E_1 = -13{,}6\) eV (início); \(E_3 = -1{,}5\) eV (fim).</p>
+    <ol class="passos">
+      <li>\(\Delta E = E_{\text{final}} - E_{\text{inicial}}\)</li>
+      <li>\(\Delta E = -1{,}5 - (-13{,}6)\)</li>
+      <li>\(\Delta E = -1{,}5 + 13{,}6\)</li>
+      <li>\(\Delta E = 12{,}1\ \text{eV}\)</li>
+      <li>Positivo: subiu e absorveu</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> absorve 12,1 eV. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Final menos inicial; sinal + é absorção.</p>
+    <ul class="erros">
+      <li><b>A</b> Valor certo, sentido trocado: para se afastar, o elétron absorve.</li>
+      <li><b>B</b> Usa só o valor do nível final, sem subtrair o inicial.</li>
+      <li><b>C</b> 13,6 eV arrancaria o elétron do átomo, não o levaria ao nível 3.</li>
+      <li><b>E</b> Erra o sinal: soma 1,5 e 13,6.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso. Clique 2: gabarito D. A alternativa A é a frase-armadilha da tela "Absorve ao subir, emite ao descer".</p>
+    <p>Questão Modelo PISM I do Portal do AE: lote ae-portal-modelo-de-bohr-q1, p02. No banco: código QUI-5026.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · quais energias o elétron absorve">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:23px">A tabela traz, aproximadamente, as energias dos primeiros níveis do átomo de hidrogênio.</p>
+      <table class="tab-q">
+        <tr><th>Nível</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+        <tr><td>Energia (eV)</td><td>−13,6</td><td>−3,4</td><td>−1,5</td><td>−0,85</td></tr>
+      </table>
+      <p class="enunciado" style="font-size:23px">Um elétron está no nível 2 e recebe luz de várias energias: I. 1,9 eV; II. 2,55 eV; III. 1,5 eV; IV. 0,85 eV. Pelo modelo de Bohr, o elétron pode absorver apenas as energias</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>I.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>III e IV.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>I e III.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>I, II, III e IV.</span></li>
+        <li data-em="2:certo"><b>E</b><span>I e II.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> elétron no nível 2; \(E_2 = -3{,}4\); \(E_3 = -1{,}5\); \(E_4 = -0{,}85\) eV.</p>
+    <ol class="passos">
+      <li>Só absorve a energia de um salto</li>
+      <li>\(2 \to 3:\ -1{,}5 - (-3{,}4) = 1{,}9\)</li>
+      <li>\(2 \to 4:\ -0{,}85 - (-3{,}4) = 2{,}55\)</li>
+      <li>1,5 e 0,85: nenhum salto</li>
+      <li>Absorve só I e II</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> I e II. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> A energia absorvida é a diferença entre dois níveis, não o valor de um nível.</p>
+    <ul class="erros">
+      <li><b>A</b> Esquece o salto do nível 2 para o 4 (2,55 eV).</li>
+      <li><b>B</b> Lê as energias dos níveis 3 e 4 como energias de salto.</li>
+      <li><b>C</b> 1,5 eV é só o valor do nível 3; e falta o salto para o 4.</li>
+      <li><b>D</b> No modelo de Bohr, só certas quantidades são absorvidas.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso. Clique 2: gabarito E. Ligue com o fóton de 5 eV do exemplo "Saltos no hidrogênio".</p>
+    <p>Questão Modelo PISM I do Portal do AE: lote ae-portal-modelo-de-bohr-q1, p04. No banco: código QUI-5028.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · o salto mais perto do violeta">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:23px">No átomo de hidrogênio, as energias de alguns níveis valem, aproximadamente:</p>
+      <table class="tab-q">
+        <tr><th>Nível</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+        <tr><td>Energia (eV)</td><td>−3,4</td><td>−1,5</td><td>−0,85</td><td>−0,54</td></tr>
+      </table>
+      <p class="enunciado" style="font-size:23px">Os saltos que terminam no nível 2 emitem luz visível, e a energia cresce do vermelho para o violeta. Entre os saltos 3 → 2, 4 → 2 e 5 → 2, qual emite a luz de <b>maior</b> energia, mais perto do violeta?</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>O salto 3 → 2, que emite 1,9 eV, porque é o salto mais curto.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>O salto 4 → 2, que emite 2,55 eV, porque fica no meio do espectro.</span></li>
+        <li data-em="2:certo"><b>C</b><span>O salto 5 → 2, que emite 2,86 eV.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>O salto 5 → 2, que absorve 2,86 eV.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>Os três emitem a mesma energia, porque todos terminam no nível 2.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(E_2 = -3{,}4\); \(E_3 = -1{,}5\); \(E_4 = -0{,}85\); \(E_5 = -0{,}54\) eV.</p>
+    <ol class="passos">
+      <li>\(3 \to 2:\ -3{,}4 - (-1{,}5) = -1{,}9\)</li>
+      <li>\(4 \to 2:\ -3{,}4 - (-0{,}85) = -2{,}55\)</li>
+      <li>\(5 \to 2:\ -3{,}4 - (-0{,}54) = -2{,}86\)</li>
+      <li>Negativo: todos emitem</li>
+      <li>Maior: 2,86 eV, de 5 para 2</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> o salto 5 → 2, que emite 2,86 eV. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Partida mais afastada, salto maior, luz mais perto do violeta.</p>
+    <ul class="erros">
+      <li><b>A</b> O salto mais curto é o de menor energia (a luz vermelha).</li>
+      <li><b>B</b> O 4 → 2 emite mais que o 3 → 2, mas menos que o 5 → 2.</li>
+      <li><b>D</b> Ao voltar para o nível 2, o elétron emite, não absorve.</li>
+      <li><b>E</b> A energia depende dos dois níveis do salto.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso. Clique 2: gabarito C. Mesmo raciocínio do exemplo "Qual salto é o vermelho".</p>
+    <p>Questão Modelo PISM I do Portal do AE: lote ae-portal-modelo-de-bohr-q1, p05. No banco: código QUI-5029.</p>
+  </aside>
+</section>
+
+<!-- 17. Questão 4 -->
+<section class="slide questao" data-nome="Questão 4 · a lâmpada de vapor de sódio">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 4 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:22px">As lâmpadas de vapor de sódio, usadas em rodovias, emitem uma luz amarela. Quando essa luz passa por um prisma, aparecem só algumas linhas coloridas, e não todas as cores. Considere as afirmações.</p>
+      <ul class="itens">
+        <li>I. A luz é emitida quando elétrons do sódio, que receberam energia, voltam para níveis mais próximos do núcleo.</li>
+        <li>II. O espectro do vapor de sódio é contínuo, como o da luz branca.</li>
+        <li>III. Aparecem só certas cores porque o elétron só ocupa certos níveis, e por isso só certas diferenças de energia existem.</li>
+        <li>IV. Se o elétron pudesse ocupar qualquer posição entre os níveis, o gás emitiria uma única linha.</li>
+      </ul>
+      <p class="enunciado" style="font-size:22px">Estão corretas apenas</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>I e II.</span></li>
+        <li data-em="2:certo"><b>B</b><span>I e III.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>II e IV.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>III e IV.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>I, III e IV.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> lâmpada de sódio; o prisma mostra só algumas linhas.</p>
+    <ol class="passos">
+      <li>I: certa, emite ao voltar</li>
+      <li>II: errada, é espectro de linhas</li>
+      <li>III: certa, níveis de energia fixa</li>
+      <li>IV: errada, daria todas as cores</li>
+      <li>Corretas: I e III</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> I e III. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Níveis fixos, linhas; energia livre, espectro contínuo.</p>
+    <ul class="erros">
+      <li><b>A</b> A II contradiz o enunciado: só aparecem algumas linhas.</li>
+      <li><b>C</b> Junta as duas incorretas.</li>
+      <li><b>D</b> Deixa de fora a I e aceita a IV, que inverte a consequência.</li>
+      <li><b>E</b> Sem níveis fixos, apareceriam todas as cores, não uma linha.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso. Clique 2: gabarito B. A IV é a mais difícil: qualquer energia daria qualquer cor, ou seja, um espectro contínuo.</p>
+    <p>Questão Modelo PISM I do Portal do AE: lote ae-portal-modelo-de-bohr-q1, p06. No banco: código QUI-5030.</p>
+  </aside>
+</section>
+
+<!-- 18. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Luz branca:</b> espectro contínuo. <b>Elemento:</b> só algumas linhas, sempre as mesmas (impressão digital).</div>
+      <div><b>Absorção:</b> o gás frio apaga as mesmas cores que emite.</div>
+      <div><b>Bohr:</b> níveis fixos, poucos saltos, cada salto uma cor.</div>
+      <div>\(\Delta E = E_{\text{final}} - E_{\text{inicial}}\): positivo absorve; negativo emite.</div>
+      <div><b>Salto maior:</b> mais energia, mais perto do violeta.</div>
+      <div><b>Chama, fogos e lâmpadas:</b> a cor é do <b>metal</b> e identifica o elemento.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Resumo da teoria de espectros e saltos. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 19. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:220px">
+    <span class="selo">Química · PISM I</span>
+    <p class="aula" style="font-size:28px">A seguir · Número atômico e de massa · Parte 1 de 2</p>
+    <h1>Partículas subatômicas e íons</h1>
+    <p class="sub">Z, A, nêutrons, cátions e ânions</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="230" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3"/>
+    <circle cx="300" cy="300" r="40" fill="#FFD10C"/><circle cx="345" cy="305" r="40" fill="#fff" fill-opacity=".85"/><circle cx="322" cy="345" r="40" fill="#FFD10C"/>
+    <text x="300" y="314" text-anchor="middle" font-size="40" font-weight="800" fill="#8A6A00">+</text>
+    <circle cx="550" cy="320" r="20" fill="#fff"/><circle cx="90" cy="320" r="20" fill="#fff"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: prótons, nêutrons e elétrons, número atômico e de massa, a notação do nuclídeo e os íons.</p></aside>
+</section>

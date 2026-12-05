@@ -1,0 +1,601 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM I", "assunto": "Estados físicos", "parte": "Parte 2 de 3", "titulo": "Gráficos de mudança de estado e estado físico", "scripts": ["animacoes-qui-a.js"]}
+-->
+<!-- Fonte: apostila PISM I, Química, cap. 1 (Matéria e transformações), 1.1 Estados físicos, blocos "Teoria: Gráficos de mudança de estado" (o termômetro na panela com gelo; para onde vai o calor; PF e PE, água pura 0 °C e 100 °C ao nível do mar; curva de aquecimento e de resfriamento, figura t-estados-agua; trechos inclinados e patamares; fundamental "Patamar indica substância pura", figura t-estados-pura-mistura; água com sal e critério de pureza; exemplo "Lendo uma curva de aquecimento"; misturas eutéticas e azeotrópicas; atenção "A quantidade não muda o PF") e "Teoria: Ponto de fusão, ponto de ebulição e estado físico" (tabela de PF e PE ao nível do mar; regra abaixo do PF, entre PF e PE, acima do PE; exemplo "Qual é o estado a 40 °C", figura t-estados-faixas; altitude, Juiz de Fora, La Paz, Everest e panela de pressão; dica "Como a prova cobra"; a linguagem cuidadosa). Questões: Modelo PISM I, lote pism1-quimica-estados-fisicos, m003 (QUI-0507, gabarito D) e m002 (QUI-0506, B); sobra oficial PISM II 2022, questão 17 (QUI-0117, C), conteúdo do Módulo I. Animações: qa-particulas (aquecimento da água com o ponto correndo a curva) e qa-faixas (a temperatura que varre a tabela) em animacoes-qui-a.js; em CSS, as curvas que se desenham e o gelo que derrete na panela com o termômetro parado. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .recip { box-sizing: content-box; background: var(--branco); border: 3px solid #B9B0E6; border-radius: 24px; overflow: hidden; }
+  .linha-ex { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 22px; padding: 12px 24px; font-size: 28px; line-height: 1.3; }
+  .linha-ex b { color: var(--roxo-titulo); }
+  .selo-estado { display: inline-block; padding: 6px 22px; border-radius: 999px; background: var(--d-clara); color: var(--d-forte); font-size: 28px; font-weight: 800; }
+  .leitura { font: 700 26px Figtree, sans-serif; color: #5E5A70; font-variant-numeric: tabular-nums; }
+  .rot-fig { font-family: Figtree, sans-serif; font-weight: 700; font-size: 22px; fill: #5E5A70; }
+  .rot-forte { font-family: Figtree, sans-serif; font-weight: 800; font-size: 24px; fill: #3F2FA0; }
+  .eixo { stroke: #292B2C; stroke-width: 3; fill: none; }
+  .grade { stroke: #E2DEF2; stroke-width: 2; }
+  .tique { font-family: Figtree, sans-serif; font-weight: 600; font-size: 21px; fill: #292B2C; }
+  .curva { fill: none; stroke: #6551D1; stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; }
+  .desenha .curva { stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 2.6s ease-in-out; }
+  .desenha.mostra .curva { stroke-dashoffset: 0; }
+  .faixa-band { fill: #FFF1A8; opacity: .85; }
+  .guia { stroke: #D64545; stroke-width: 3; stroke-dasharray: 8 7; fill: none; }
+  .tabela.marca-lin tr.marca td { background: #FFF4C2; font-weight: 800; }
+  .resumo-28 > div { font-size: 28px; padding: 18px 26px; }
+  .cartao2 { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 24px; font-size: 27px; line-height: 1.3; box-sizing: border-box; }
+  .cartao2 h3 { margin: 0 0 6px; font: 800 32px var(--fonte-titulo); color: var(--roxo-titulo); }
+  /* questões: painel largo para enunciado longo (E ainda amplia a área) */
+  .questao[data-largo="1"] .painel-questao { left: 960px; }
+  .questao[data-largo="1"]:not(.amplia) .area-resolucao { width: 920px; }
+  .questao[data-largo="1"]:not(.amplia) .pilula-pausa { left: 460px; }
+  .questao[data-largo="1"] .painel-questao .alternativas li { font-size: 23px; }
+  /* gelo que derrete na panela enquanto o termômetro não sai do 0 °C */
+  @keyframes qaDerrete { 0%, 10% { transform: scale(1); } 90%, 100% { transform: scale(.4); } }
+  .qa-cubo { transform-box: fill-box; transform-origin: 50% 60%; }
+  .slide.ativo .qa-cubo { animation: qaDerrete 9s ease-in-out infinite alternate; }
+  .slide.ativo .qa-cubo:nth-of-type(2) { animation-delay: -2s; } .slide.ativo .qa-cubo:nth-of-type(3) { animation-delay: -4s; }
+  @keyframes qaChama { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.12); } }
+  .qa-chama path { transform-box: fill-box; transform-origin: 50% 100%; }
+  .slide.ativo .qa-chama path { animation: qaChama 2.4s ease-in-out infinite; }
+  .slide.ativo .qa-chama path:nth-child(2) { animation-delay: -.8s; } .slide.ativo .qa-chama path:nth-child(3) { animation-delay: -1.6s; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="qaPart" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#B7AAF6"/><stop offset="1" stop-color="#5340B8"/></radialGradient>
+    <linearGradient id="qaAgua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4DEFB"/><stop offset="1" stop-color="#C9C0F0"/></linearGradient>
+    <marker id="qaSeta" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#292B2C"/></marker>
+  </defs>
+</svg>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM I</span>
+    <p class="aula">Estados físicos · Parte 2 de 3</p>
+    <h1>Gráficos de mudança de estado e estado físico</h1>
+    <p class="sub">Patamares, ponto de fusão, ponto de ebulição e o estado numa temperatura</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <path d="M150 500 V140 M150 500 H520" stroke="#fff" stroke-opacity=".7" stroke-width="8" stroke-linecap="round" fill="none"/>
+    <polyline points="170,460 230,380 320,380 420,220 500,220" fill="none" stroke="#FFD10C" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda parte de Estados físicos. Roteiro: para onde vai o calor quando a temperatura para, a curva de aquecimento e a de resfriamento, como o gráfico separa substância pura de mistura, a tabela de PF e PE para achar o estado físico e o efeito da altitude.</p>
+    <p>O emblema é uma curva de aquecimento: os trechos horizontais são as mudanças de estado.</p>
+  </aside>
+</section>
+
+<!-- 2. Para onde vai o calor -->
+<section class="slide" data-nome="Para onde vai o calor · PF e PE">
+  <div class="conteudo">
+    <p class="olho">Gráficos de mudança de estado</p>
+    <h2 class="titulo">Para onde vai o calor?</h2>
+    <p class="texto" style="position:absolute;left:0;width:920px;top:120px;margin:0;font-size:30px">Um termômetro numa panela com gelo, no fogo. Enquanto ainda há gelo, a temperatura fica <b>parada em 0 °C</b>, mesmo com o fogo aceso.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:920px;top:270px;padding:18px 28px">
+      <div class="texto" style="font-size:28px">Na <b>fusão</b>, a energia recebida não aumenta a agitação: ela é usada para <b>desfazer a organização do sólido</b>. Só quando todo o gelo derrete a temperatura volta a subir.</div>
+    </div>
+    <div class="linha-ex" data-passo="2" style="position:absolute;left:0;width:920px;top:470px;box-sizing:border-box">Na <b>ebulição</b> é igual: a energia serve para <b>separar as partículas</b> do líquido.</div>
+    <svg viewBox="0 0 640 460" width="640" height="460" style="position:absolute;left:1060px;top:110px;overflow:visible" aria-label="Panela com gelo no fogo; o gelo derrete e o termômetro continua marcando 0 °C">
+      <path d="M90 190 h360 v170 a24 24 0 0 1 -24 24 h-312 a24 24 0 0 1 -24 -24 z" fill="url(#qaAgua)" stroke="#5E5A70" stroke-width="5"/>
+      <path d="M60 190 h420" stroke="#5E5A70" stroke-width="8" stroke-linecap="round"/>
+      <rect class="qa-cubo" x="115" y="215" width="70" height="62" rx="10" fill="#FFFFFF" stroke="#8C7BEA" stroke-width="3"/>
+      <rect class="qa-cubo" x="200" y="236" width="64" height="58" rx="10" fill="#FFFFFF" stroke="#8C7BEA" stroke-width="3"/>
+      <rect class="qa-cubo" x="278" y="210" width="60" height="56" rx="10" fill="#FFFFFF" stroke="#8C7BEA" stroke-width="3"/>
+      <g class="qa-chama" fill="#FF9A3D"><path d="M190 446 q-18 -24 0 -46 q18 22 0 46 z"/><path d="M270 446 q-22 -30 0 -56 q22 26 0 56 z"/><path d="M350 446 q-18 -24 0 -46 q18 22 0 46 z"/></g>
+      <rect x="367" y="40" width="26" height="300" rx="13" fill="#FFFFFF" stroke="#5E5A70" stroke-width="4"/>
+      <circle cx="380" cy="342" r="22" fill="#D64545" stroke="#5E5A70" stroke-width="4"/>
+      <rect x="374" y="250" width="12" height="90" rx="6" fill="#D64545"/>
+      <text x="500" y="150" class="rot-forte" style="font-size:44px">0 °C</text>
+      <text x="500" y="184" class="rot-fig">não muda</text>
+    </svg>
+    <div class="caixa" data-passo="3" style="position:absolute;left:580px;right:0;top:620px;padding:18px 28px">
+      <div class="texto" style="font-size:28px"><b>Ponto de fusão (PF):</b> a temperatura em que o sólido funde. <b>Ponto de ebulição (PE):</b> a temperatura em que o líquido ferve. Água pura, ao nível do mar: <b>PF = 0 °C</b> e <b>PE = 100 °C</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Gancho da apostila: o termômetro na panela com gelo. Pergunte antes de clicar: para onde vai o calor, se a temperatura não sobe? A figura mostra o gelo diminuindo e o termômetro parado em 0 °C.</p>
+    <p>Clique 1: a resposta (o calor desfaz a organização do sólido). Clique 2: o mesmo na ebulição. Clique 3: as definições de PF e PE e os valores da água pura ao nível do mar.</p>
+  </aside>
+</section>
+
+<!-- 3. Curva de aquecimento da água -->
+<section class="slide" data-nome="A curva de aquecimento da água">
+  <div class="conteudo">
+    <p class="olho">Gráficos de mudança de estado</p>
+    <h2 class="titulo">A curva de aquecimento</h2>
+    <svg viewBox="0 0 900 500" width="900" height="500" style="position:absolute;left:0;top:100px;overflow:visible" aria-label="Curva de aquecimento da água pura ao nível do mar">
+      <g class="grade"><path d="M110 378 H860 M110 118 H860"/></g>
+      <path class="eixo" d="M110 470 V40" marker-end="url(#qaSeta)"/>
+      <path class="eixo" d="M110 450 H880" marker-end="url(#qaSeta)"/>
+      <g class="tique" text-anchor="end"><text x="98" y="385">0</text><text x="98" y="125">100</text></g>
+      <g class="tique" text-anchor="middle"><text x="280" y="482">5</text><text x="450" y="482">10</text><text x="620" y="482">15</text><text x="790" y="482">20</text></g>
+      <text x="126" y="50" class="tique">T (°C)</text>
+      <text x="880" y="430" class="tique" text-anchor="end">tempo (min)</text>
+      <g class="desenha" data-passo="1"><polyline class="curva" pathLength="100" points="110,430 178,378 348,378 518,118 756,118 824,66"/></g>
+      <g data-passo="2">
+        <text x="100" y="452" class="rot-fig" text-anchor="end">sólido</text>
+        <text x="263" y="362" class="rot-fig" text-anchor="middle">sólido + líquido</text>
+        <text x="263" y="420" class="rot-forte" text-anchor="middle">fusão</text>
+        <text x="450" y="268" class="rot-fig">líquido</text>
+        <text x="637" y="102" class="rot-fig" text-anchor="middle">líquido + gás</text>
+        <text x="637" y="158" class="rot-forte" text-anchor="middle">ebulição</text>
+        <text x="836" y="112" class="rot-fig">gás</text>
+      </g>
+      <g data-passo="3"><g data-ponto data-x0="110" data-kx="34" data-y0="430" data-t0="-20" data-ky="2.6" transform="translate(110 430)"><circle r="13" fill="#FFD10C" stroke="#4B39B3" stroke-width="4"/></g></g>
+    </svg>
+    <div data-passo="3" style="position:absolute;left:1000px;top:110px;display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div class="recip"><div data-anima="qa-particulas" data-modo="aquecimento" data-anima-passo="3" data-w="540" data-h="280" data-r="15" data-cols="8" data-linhas="4" data-semente="7" style="width:540px;height:280px"></div></div>
+      <div style="display:flex;gap:18px;align-items:center"><span class="selo-estado" data-estado-agua>sólido</span><span class="leitura" data-leitura>0 min · −20 °C</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:1000px;right:0;top:500px;padding:16px 26px">
+      <div class="texto" style="font-size:27px">Nos trechos <b>inclinados</b> há um só estado, e a temperatura muda. Nos trechos <b>horizontais</b>, os <b>patamares</b>, convivem dois estados.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A curva de aquecimento é o gráfico da temperatura em função do tempo, anotando a temperatura a cada minuto (figura t-estados-agua da apostila, água pura ao nível do mar). Clique 1: a curva se desenha. Clique 2: o nome de cada trecho.</p>
+    <p>Clique 3 (animação): o ponto corre a curva e as partículas acompanham; nos patamares, o rótulo mostra os dois estados juntos e a temperatura para. Clique 4: a regra de leitura (gelo e água na fusão; água e vapor na ebulição).</p>
+  </aside>
+</section>
+
+<!-- 4. Curva de resfriamento -->
+<section class="slide" data-nome="A curva de resfriamento">
+  <div class="conteudo">
+    <p class="olho">Gráficos de mudança de estado</p>
+    <h2 class="titulo">No resfriamento, de cabeça para baixo</h2>
+    <svg viewBox="0 0 900 500" width="900" height="500" style="position:absolute;left:0;top:100px;overflow:visible" aria-label="Curva de resfriamento da água pura ao nível do mar">
+      <g class="grade"><path d="M110 152 H860 M110 392 H860"/></g>
+      <path class="eixo" d="M110 470 V40" marker-end="url(#qaSeta)"/>
+      <path class="eixo" d="M110 460 H880" marker-end="url(#qaSeta)"/>
+      <g class="tique" text-anchor="end"><text x="98" y="159">100</text><text x="98" y="399">0</text></g>
+      <g class="tique" text-anchor="middle"><text x="270" y="490">5</text><text x="430" y="490">10</text><text x="590" y="490">15</text><text x="750" y="490">20</text></g>
+      <text x="126" y="50" class="tique">T (°C)</text>
+      <text x="880" y="440" class="tique" text-anchor="end">tempo (min)</text>
+      <g class="desenha" data-passo="1"><polyline class="curva" pathLength="100" points="110,80 206,152 462,152 590,392 750,392 814,440" style="stroke:#8E8AA3"/></g>
+      <g data-passo="2">
+        <text x="150" y="96" class="rot-fig">gás</text>
+        <text x="334" y="136" class="rot-fig" text-anchor="middle">gás + líquido</text>
+        <text x="334" y="184" class="rot-forte" text-anchor="middle">condensação</text>
+        <text x="540" y="260" class="rot-fig">líquido</text>
+        <text x="670" y="376" class="rot-fig" text-anchor="middle">líquido + sólido</text>
+        <text x="670" y="424" class="rot-forte" text-anchor="middle">solidificação</text>
+      </g>
+    </svg>
+    <div style="position:absolute;left:1000px;right:0;top:130px;display:flex;flex-direction:column;gap:22px">
+      <p class="texto" style="margin:0;font-size:30px">Agora a água <b>perde</b> calor. A curva fica "de cabeça para baixo".</p>
+      <div class="linha-ex" data-passo="1">A temperatura para em <b>100 °C</b> durante a <b>condensação</b>.</div>
+      <div class="linha-ex" data-passo="2">E para em <b>0 °C</b> durante a <b>solidificação</b>.</div>
+      <div class="caixa caixa-fundamental" data-passo="3" style="padding:16px 26px">
+        <div class="texto" style="font-size:27px">Os patamares ficam nas <b>mesmas temperaturas</b> do aquecimento: em cada um, dois estados convivem.</div>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A segunda metade da figura t-estados-agua: o resfriamento. Clique 1: a curva se desenha, começando no vapor a 130 °C. Clique 2: os trechos. Clique 3: os patamares estão nas mesmas temperaturas, 100 °C e 0 °C.</p>
+    <p>Pergunte: durante a condensação, a água recebe ou libera calor? (Libera: é exotérmica, da Parte 1.)</p>
+  </aside>
+</section>
+
+<!-- 5. Pura × mistura -->
+<section class="slide" data-nome="Patamar indica substância pura">
+  <div class="conteudo">
+    <p class="olho">Gráficos de mudança de estado</p>
+    <h2 class="titulo">Pura ou mistura? Olhe os patamares</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:122px;padding:16px 28px">
+      <span class="rotulo">Patamar indica substância pura</span>
+      <div class="texto" style="font-size:27px">Numa <b>substância pura</b>, a temperatura fica constante durante toda a fusão e toda a ebulição: <b>dois patamares</b>. Numa <b>mistura</b> comum, a temperatura continua subindo: as mudanças acontecem numa <b>faixa</b> de temperatura.</div>
+    </div>
+    <svg data-passo="1" class="desenha" viewBox="0 0 560 300" width="560" height="300" style="position:absolute;left:0;top:300px;overflow:visible" aria-label="Curva de uma substância pura, com patamares">
+      <text x="300" y="24" class="rot-forte" text-anchor="middle">Substância pura</text>
+      <path class="eixo" d="M60 285 V36" marker-end="url(#qaSeta)"/><path class="eixo" d="M60 270 H545" marker-end="url(#qaSeta)"/>
+      <text x="48" y="48" class="tique" text-anchor="end">T</text><text x="545" y="292" class="tique" text-anchor="end" style="font-size:19px">t</text>
+      <polyline class="curva" pathLength="100" points="60,250 114,212 222,212 303,98 465,98 519,60"/>
+      <text x="168" y="200" class="rot-fig" text-anchor="middle">patamar</text><text x="384" y="86" class="rot-fig" text-anchor="middle">patamar</text>
+    </svg>
+    <svg data-passo="2" class="desenha" viewBox="0 0 560 300" width="560" height="300" style="position:absolute;left:600px;top:300px;overflow:visible" aria-label="Curva de uma mistura comum, com faixas">
+      <text x="300" y="24" class="rot-forte" text-anchor="middle">Mistura comum</text>
+      <rect class="faixa-band" x="62" y="202" width="480" height="20"/><rect class="faixa-band" x="62" y="79" width="480" height="38"/>
+      <path class="eixo" d="M60 285 V36" marker-end="url(#qaSeta)"/><path class="eixo" d="M60 270 H545" marker-end="url(#qaSeta)"/>
+      <text x="48" y="48" class="tique" text-anchor="end">T</text><text x="545" y="292" class="tique" text-anchor="end" style="font-size:19px">t</text>
+      <polyline class="curva" pathLength="100" points="60,250 114,221.5 195,202.5 276,117 411,79 465,50.5"/>
+      <text x="420" y="240" class="rot-fig" text-anchor="middle">faixa de fusão</text><text x="300" y="72" class="rot-fig" text-anchor="middle">faixa de ebulição</text>
+    </svg>
+    <div class="caixa" data-passo="3" style="position:absolute;left:1200px;right:0;top:300px;padding:18px 26px">
+      <div class="texto" style="font-size:26px"><b>Água com sal</b> é mistura: começa a congelar abaixo de 0 °C e a ferver acima de 100 °C, e a temperatura muda durante cada mudança.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="4" style="position:absolute;left:1200px;right:0;top:560px;padding:18px 26px">
+      <span class="rotulo">Critério de pureza</span>
+      <div class="texto" style="font-size:26px">Medir o PF e o PE: se a temperatura <b>não para</b>, o material não é puro.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O quadro "Patamar indica substância pura" e a figura t-estados-pura-mistura da apostila. Clique 1: a curva da substância pura (dois patamares). Clique 2: a da mistura comum; as faixas amarelas marcam onde a fusão e a ebulição acontecem, com a temperatura subindo.</p>
+    <p>Clique 3: a água com sal (ao nível do mar). Clique 4: por isso o PF e o PE servem de critério de pureza.</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo: lendo uma curva -->
+<section class="slide" data-nome="Exemplo · lendo uma curva de aquecimento">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Lendo uma curva de aquecimento</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:122px;margin:0;font-size:28px">Na curva da substância pura: qual é o <b>PF</b> e o <b>PE</b>? Quanto duram a fusão e a ebulição? Em que estado está o material <b>aos 4 min</b> e <b>a 50 °C</b>?</p>
+    <svg viewBox="0 0 660 390" width="660" height="390" style="position:absolute;left:0;top:200px;overflow:visible" aria-label="Curva de aquecimento da substância pura do exemplo">
+      <g class="grade"><path d="M70 274 H640 M70 190 H640 M70 106 H640"/><path d="M134 345 V40 M198 345 V40 M262 345 V40 M358 345 V40 M550 345 V40"/></g>
+      <path class="eixo" d="M70 360 V30" marker-end="url(#qaSeta)"/><path class="eixo" d="M70 345 H650" marker-end="url(#qaSeta)"/>
+      <g class="tique" text-anchor="end"><text x="60" y="281">20</text><text x="60" y="197">50</text><text x="60" y="113">80</text></g>
+      <g class="tique" text-anchor="middle"><text x="134" y="374">2</text><text x="198" y="374">4</text><text x="262" y="374">6</text><text x="358" y="374">9</text><text x="550" y="374">15</text></g>
+      <text x="84" y="34" class="tique">T (°C)</text><text x="650" y="330" class="tique" text-anchor="end">t (min)</text>
+      <polyline class="curva" points="70,330 134,274 262,274 358,106 550,106 614,50"/>
+      <g data-passo="1"><path d="M134 274 H262 M358 106 H550" stroke="#FFD10C" stroke-width="14" stroke-linecap="round" opacity=".75"/></g>
+      <g data-passo="6"><path class="guia" d="M198 345 V274"/><circle cx="198" cy="274" r="10" fill="#D64545"/></g>
+      <g data-passo="7"><path class="guia" d="M70 190 H310"/><circle cx="310" cy="190" r="10" fill="#D64545"/></g>
+    </svg>
+    <div style="position:absolute;left:720px;right:0;top:200px;display:flex;flex-direction:column;gap:16px">
+      <div class="linha-ex" data-passo="1" style="font-size:27px"><b>PF e PE:</b> os patamares. Fusão em <b>20 °C</b>, ebulição em <b>80 °C</b>.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div class="contas" style="font-size:34px">
+          <div class="eq" data-passo="2"><span>\(\Delta t_{\text{fusão}}\)</span><span>\(=\)</span><span>\(6 - 2\)</span></div>
+          <div class="eq final" data-passo="3"><span>\(\Delta t_{\text{fusão}}\)</span><span>\(=\)</span><span>\(4\ \text{min}\)</span></div>
+        </div>
+        <div class="contas" style="font-size:34px">
+          <div class="eq" data-passo="4"><span>\(\Delta t_{\text{ebulição}}\)</span><span>\(=\)</span><span>\(15 - 9\)</span></div>
+          <div class="eq final" data-passo="5"><span>\(\Delta t_{\text{ebulição}}\)</span><span>\(=\)</span><span>\(6\ \text{min}\)</span></div>
+        </div>
+      </div>
+      <div class="linha-ex" data-passo="6" style="font-size:27px"><b>Aos 4 min:</b> dentro do patamar da fusão: sólido e líquido juntos.</div>
+      <div class="linha-ex" data-passo="7" style="font-size:27px"><b>A 50 °C:</b> entre o PF e o PE, fora de patamar: só líquido.</div>
+      <div class="caixa caixa-fundamental" data-passo="8" style="padding:14px 26px">
+        <div class="texto" style="font-size:27px"><b>Resposta:</b> PF = 20 °C e PE = 80 °C; 4 min e 6 min; sólido e líquido; líquido.</div>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo da apostila, com a curva da substância pura do slide anterior. Clique 1: os patamares acendem. Cliques 2 a 5: duração = fim menos início de cada patamar, uma linha por clique (6 − 2 = 4 min; 15 − 9 = 6 min).</p>
+    <p>Clique 6: aos 4 min o ponto está no patamar da fusão. Clique 7: a 50 °C a curva está no trecho inclinado do líquido. Clique 8: a resposta.</p>
+  </aside>
+</section>
+
+<!-- 7. Eutéticas, azeotrópicas; a quantidade não muda o PF -->
+<section class="slide" data-nome="Misturas eutéticas e azeotrópicas">
+  <div class="conteudo">
+    <p class="olho">Gráficos de mudança de estado</p>
+    <h2 class="titulo">Misturas que fogem da regra</h2>
+    <div style="position:absolute;left:0;right:0;top:124px;display:grid;grid-template-columns:1fr 1fr;gap:40px">
+      <div class="cartao2" data-passo="1" style="display:flex;gap:16px;align-items:center">
+        <div style="flex:1"><h3>Eutética</h3>Certas ligas de <b>solda</b> (estanho e chumbo) <b>fundem</b> a temperatura constante, como se fossem puras.</div>
+        <svg viewBox="0 0 360 190" width="340" height="180" aria-label="Eutética: patamar na fusão e faixa na ebulição">
+          <rect class="faixa-band" x="42" y="55" width="300" height="30"/>
+          <path class="eixo" d="M40 185 V10"/><path class="eixo" d="M40 180 H350"/>
+          <polyline class="curva" points="40,170 90,130 170,130 230,85 300,55 340,25"/>
+          <text x="130" y="120" class="rot-fig" text-anchor="middle" style="font-size:19px">patamar</text><text x="56" y="77" class="rot-fig" style="font-size:19px">faixa</text>
+        </svg>
+      </div>
+      <div class="cartao2" data-passo="2" style="display:flex;gap:16px;align-items:center">
+        <div style="flex:1"><h3>Azeotrópica</h3>Cerca de <b>96% de álcool</b> e <b>4% de água</b> <b>ferve</b> a temperatura constante.</div>
+        <svg viewBox="0 0 360 190" width="340" height="180" aria-label="Azeotrópica: faixa na fusão e patamar na ebulição">
+          <rect class="faixa-band" x="42" y="110" width="300" height="30"/>
+          <path class="eixo" d="M40 185 V10"/><path class="eixo" d="M40 180 H350"/>
+          <polyline class="curva" points="40,170 80,140 150,110 210,65 290,65 335,30"/>
+          <text x="250" y="55" class="rot-fig" text-anchor="middle" style="font-size:19px">patamar</text><text x="200" y="134" class="rot-fig" style="font-size:19px">faixa</text>
+        </svg>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:0;right:0;top:362px;padding:14px 28px">
+      <div class="texto" style="font-size:28px">Mesmo assim, elas têm <b>um patamar só, nunca os dois</b>.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="4" style="position:absolute;left:580px;right:0;top:490px;padding:18px 28px;display:flex;gap:24px;align-items:center">
+      <div style="flex:1"><span class="rotulo">A quantidade não muda o PF</span>
+      <div class="texto" style="font-size:26px">20 g e 40 g da mesma substância fundem na <b>mesma temperatura</b>. A amostra maior só demora mais: o patamar fica <b>mais comprido</b>, na mesma altura.</div></div>
+      <svg viewBox="0 0 380 190" width="380" height="190" aria-label="Duas curvas: 20 g e 40 g, patamar na mesma temperatura">
+        <path class="eixo" d="M30 185 V10"/><path class="eixo" d="M30 175 H370"/>
+        <path d="M30 100 H370" stroke="#8A6A00" stroke-width="2" stroke-dasharray="6 6"/><text x="366" y="92" class="rot-fig" text-anchor="end" style="font-size:19px">PF</text>
+        <polyline class="curva" points="30,160 70,100 140,100 190,40"/>
+        <polyline class="curva" points="30,160 110,100 250,100 330,40" style="stroke:#D64545"/>
+        <text x="196" y="40" class="rot-fig" style="font-size:19px;fill:#6551D1">20 g</text><text x="290" y="40" class="rot-fig" text-anchor="end" style="font-size:19px;fill:#D64545">40 g</text>
+      </svg>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 e 2: as exceções da apostila; na eutética o patamar fica na fusão, na azeotrópica, na ebulição (faixa amarela: a outra mudança, com a temperatura subindo). Clique 3: um patamar só, nunca os dois; com dois patamares, é substância pura.</p>
+    <p>Clique 4: a atenção da apostila; com a mesma chama, a amostra maior esquenta mais devagar e derrete por mais tempo, mas na mesma temperatura.</p>
+  </aside>
+</section>
+
+<!-- 8. Tabela de PF e PE e a regra -->
+<section class="slide" data-nome="PF, PE e o estado físico">
+  <div class="conteudo">
+    <p class="olho">Ponto de fusão, ponto de ebulição e estado físico</p>
+    <h2 class="titulo">Cada substância pura tem o seu PF e PE</h2>
+    <table class="tabela" style="position:absolute;left:0;top:132px;font-size:26px">
+      <tr><th style="padding:8px 30px;text-align:left">Substância pura</th><th style="padding:8px 30px">PF (°C)</th><th style="padding:8px 30px">PE (°C)</th></tr>
+      <tr><td style="padding:5px 30px;text-align:left">Oxigênio</td><td style="padding:5px 30px">−219</td><td style="padding:5px 30px">−183</td></tr>
+      <tr><td style="padding:5px 30px;text-align:left">Nitrogênio</td><td style="padding:5px 30px">−210</td><td style="padding:5px 30px">−196</td></tr>
+      <tr><td style="padding:5px 30px;text-align:left">Éter etílico</td><td style="padding:5px 30px">−116</td><td style="padding:5px 30px">35</td></tr>
+      <tr><td style="padding:5px 30px;text-align:left">Etanol</td><td style="padding:5px 30px">−114</td><td style="padding:5px 30px">78</td></tr>
+      <tr><td style="padding:5px 30px;text-align:left">Água</td><td style="padding:5px 30px">0</td><td style="padding:5px 30px">100</td></tr>
+      <tr><td style="padding:5px 30px;text-align:left">Naftaleno</td><td style="padding:5px 30px">80</td><td style="padding:5px 30px">218</td></tr>
+      <tr><td style="padding:5px 30px;text-align:left">Chumbo</td><td style="padding:5px 30px">327</td><td style="padding:5px 30px">1749</td></tr>
+      <tr><td style="padding:5px 30px;text-align:left">Ferro</td><td style="padding:5px 30px">1538</td><td style="padding:5px 30px">2862</td></tr>
+    </table>
+    <p class="texto" style="position:absolute;left:720px;right:0;top:120px;margin:0;font-size:28px">Sempre os mesmos quando medidos nas <b>mesmas condições</b> (aqui, ao nível do mar). Com eles, você descobre o <b>estado físico</b> em qualquer temperatura:</p>
+    <svg viewBox="0 0 1040 150" width="1040" height="150" style="position:absolute;left:720px;top:270px;overflow:visible" aria-label="Abaixo do PF, sólido; entre o PF e o PE, líquido; acima do PE, gás">
+      <g data-passo="1"><rect x="0" y="30" width="330" height="70" rx="20" fill="#8C7BEA"/><text x="165" y="76" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="30" fill="#fff">sólido</text></g>
+      <g data-passo="2"><rect x="355" y="30" width="330" height="70" rx="20" fill="#C9C0F0"/><text x="520" y="76" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="30" fill="#3F2FA0">líquido</text></g>
+      <g data-passo="3"><rect x="710" y="30" width="330" height="70" rx="20" fill="#F1EEFD" stroke="#C9C0F0" stroke-width="3"/><text x="875" y="76" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="30" fill="#3F2FA0">gás</text></g>
+      <g data-passo="2"><path d="M342 10 V120" stroke="#292B2C" stroke-width="4"/><text x="342" y="148" text-anchor="middle" class="rot-forte">PF</text></g>
+      <g data-passo="3"><path d="M697 10 V120" stroke="#292B2C" stroke-width="4"/><text x="697" y="148" text-anchor="middle" class="rot-forte">PE</text></g>
+      <text x="1040" y="20" text-anchor="end" class="rot-fig">temperatura →</text>
+    </svg>
+    <div style="position:absolute;left:720px;right:0;top:450px;display:flex;flex-direction:column;gap:14px">
+      <div class="linha-ex" data-passo="1" style="font-size:26px"><b>Abaixo do PF:</b> sólido. <b>Entre o PF e o PE:</b> líquido. <b>Acima do PE:</b> gás.</div>
+      <div class="caixa caixa-fundamental" data-passo="4" style="padding:14px 24px"><div class="texto" style="font-size:26px">Exatamente no PF ou no PE pode haver <b>dois estados juntos</b>, enquanto a mudança acontece.</div></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A tabela da apostila (ao nível do mar). Cliques 1 a 3: a faixa de cada estado; clique 4: no PF e no PE, os patamares do gráfico.</p>
+    <p>Pergunte com a tabela: o oxigênio na sala está em que estado? (Gás: 25 °C passa muito do PE, −183 °C.) E o chumbo? (Sólido: abaixo de 327 °C.)</p>
+  </aside>
+</section>
+
+<!-- 9. Exemplo: 40 °C -->
+<section class="slide" data-nome="Exemplo · o estado a 40 °C">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Qual é o estado a 40 °C?</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:122px;margin:0;font-size:28px">Em que estado estão o <b>éter etílico</b>, o <b>etanol</b>, a <b>água</b> e o <b>naftaleno</b> a 40 °C, ao nível do mar? Compare 40 °C com o PF e o PE de cada um.</p>
+    <div data-passo="1" data-anima="qa-faixas" data-anima-passo="1" data-x0="170" data-x1="1040" data-t0="-140" data-t1="240" data-fim="40" style="position:absolute;left:0;top:200px;width:1180px;height:400px">
+      <svg viewBox="0 0 1180 400" width="1180" height="400" style="overflow:visible" aria-label="Faixas de temperatura de cada substância; uma linha marca a temperatura">
+        <g font-family="Figtree,sans-serif" font-weight="800" font-size="24" fill="#292B2C" text-anchor="end">
+          <text x="158" y="68">Éter</text><text x="158" y="148">Etanol</text><text x="158" y="228">Água</text><text x="158" y="308">Naftaleno</text>
+        </g>
+        <g>
+          <rect x="170" y="38" width="54.9" height="44" fill="#8C7BEA"/><rect x="224.9" y="38" width="345.8" height="44" fill="#C9C0F0"/><rect x="570.7" y="38" width="469.3" height="44" fill="#F1EEFD" stroke="#C9C0F0" stroke-width="2"/>
+          <rect x="170" y="118" width="59.5" height="44" fill="#8C7BEA"/><rect x="229.5" y="118" width="439.6" height="44" fill="#C9C0F0"/><rect x="669.1" y="118" width="370.9" height="44" fill="#F1EEFD" stroke="#C9C0F0" stroke-width="2"/>
+          <rect x="170" y="198" width="320.5" height="44" fill="#8C7BEA"/><rect x="490.5" y="198" width="229" height="44" fill="#C9C0F0"/><rect x="719.5" y="198" width="320.5" height="44" fill="#F1EEFD" stroke="#C9C0F0" stroke-width="2"/>
+          <rect x="170" y="278" width="503.7" height="44" fill="#8C7BEA"/><rect x="673.7" y="278" width="315.9" height="44" fill="#C9C0F0"/><rect x="989.6" y="278" width="50.4" height="44" fill="#F1EEFD" stroke="#C9C0F0" stroke-width="2"/>
+        </g>
+        <path class="eixo" d="M170 345 H1040"/>
+        <g class="tique" text-anchor="middle"><text x="261.6" y="378">−100</text><text x="490.5" y="378">0</text><text x="719.5" y="378">100</text><text x="948.2" y="378">200</text></g>
+        <g stroke="#292B2C" stroke-width="3"><path d="M261.6 345 v10 M490.5 345 v10 M719.5 345 v10 M948.2 345 v10"/></g>
+        <text x="1040" y="400" class="tique" text-anchor="end">T (°C)</text>
+        <g class="rot-fig" style="font-size:20px"><rect x="170" y="0" width="22" height="22" fill="#8C7BEA"/><text x="200" y="18">sólido</text><rect x="290" y="0" width="22" height="22" fill="#C9C0F0"/><text x="320" y="18">líquido</text><rect x="420" y="0" width="22" height="22" fill="#F1EEFD" stroke="#C9C0F0" stroke-width="2"/><text x="450" y="18">gás</text></g>
+        <g data-cursor transform="translate(582.1 0)">
+          <path d="M0 30 V345" stroke="#D64545" stroke-width="4" stroke-dasharray="10 8"/>
+          <rect x="-48" y="-6" width="96" height="34" rx="17" fill="#D64545"/><text data-temp x="0" y="19" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="22" fill="#fff">40 °C</text>
+        </g>
+        <g font-family="Figtree,sans-serif" font-weight="800" font-size="24" fill="#3F2FA0">
+          <text data-est data-pf="-116" data-pe="35" x="1056" y="68">gás</text>
+          <text data-est data-pf="-114" data-pe="78" x="1056" y="148">líquido</text>
+          <text data-est data-pf="0" data-pe="100" x="1056" y="228">líquido</text>
+          <text data-est data-pf="80" data-pe="218" x="1056" y="308">sólido</text>
+        </g>
+      </svg>
+    </div>
+    <div style="position:absolute;left:1220px;right:0;top:200px;display:flex;flex-direction:column;gap:12px">
+      <div class="linha-ex" data-passo="2" style="font-size:24px"><b>Éter:</b> 40 °C passa do PE (35 °C): <b>gás</b>.</div>
+      <div class="linha-ex" data-passo="3" style="font-size:24px"><b>Etanol:</b> entre −114 °C e 78 °C: <b>líquido</b>.</div>
+      <div class="linha-ex" data-passo="4" style="font-size:24px"><b>Água:</b> entre 0 °C e 100 °C: <b>líquida</b>.</div>
+      <div class="linha-ex" data-passo="5" style="font-size:24px"><b>Naftaleno:</b> abaixo do PF (80 °C): <b>sólido</b>.</div>
+      <div class="caixa caixa-fundamental" data-passo="6" style="padding:12px 22px"><div class="texto" style="font-size:24px"><b>Resposta:</b> éter gasoso; etanol e água líquidos; naftaleno sólido.</div></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo da apostila com a figura t-estados-faixas. Clique 1 (animação): a linha vermelha passeia pelas temperaturas e os estados à direita mudam; depois para em 40 °C. Cliques 2 a 5: a comparação de cada substância. Clique 6: a resposta.</p>
+    <p>Vale fazer a turma prever o estado antes de cada clique; a linha mostra que o que decide é a posição em relação ao PF e ao PE.</p>
+  </aside>
+</section>
+
+<!-- 10. Altitude e pressão -->
+<section class="slide" data-nome="O PE muda com a altitude">
+  <div class="conteudo">
+    <p class="olho">Ponto de fusão, ponto de ebulição e estado físico</p>
+    <h2 class="titulo">Lá no alto, a água ferve antes</h2>
+    <p class="texto" style="position:absolute;left:0;width:980px;top:122px;margin:0;font-size:28px">O PF quase não muda com a altitude, mas o <b>PE muda bastante</b>: com menos pressão do ar sobre o líquido, a ebulição fica mais fácil.</p>
+    <svg viewBox="0 0 1000 380" width="1000" height="380" style="position:absolute;left:0;top:215px;overflow:visible" aria-label="Montanha com a temperatura de ebulição da água em cada altitude">
+      <path d="M0 370 L180 330 L330 280 L470 190 L620 140 L760 40 L860 130 L1000 370 Z" fill="#F1EEFD" stroke="#B9B0E6" stroke-width="3"/>
+      <path d="M0 370 H1000" stroke="#C9C0F0" stroke-width="3"/>
+      <g data-passo="1"><circle cx="40" cy="362" r="10" fill="#6551D1"/><path d="M40 350 V292" stroke="#6551D1" stroke-width="2" stroke-dasharray="5 5"/><text x="12" y="282" class="rot-forte" style="font-size:22px">nível do mar: 100 °C</text></g>
+      <g data-passo="2"><circle cx="300" cy="288" r="10" fill="#6551D1"/><path d="M300 276 L240 214" stroke="#6551D1" stroke-width="2" stroke-dasharray="5 5"/><text x="40" y="204" class="rot-forte" style="font-size:22px">Juiz de Fora (700 m): ≈ 98 °C</text></g>
+      <g data-passo="3"><circle cx="560" cy="160" r="10" fill="#6551D1"/><text x="530" y="122" class="rot-forte" style="font-size:22px" text-anchor="end">La Paz (3600 m): ≈ 88 °C</text></g>
+      <g data-passo="4"><circle cx="760" cy="42" r="10" fill="#D64545"/><text x="790" y="40" class="rot-forte" style="font-size:22px">Everest: ≈ 70 °C</text></g>
+    </svg>
+    <div class="caixa" data-passo="5" style="position:absolute;left:1060px;right:0;top:110px;padding:16px 26px">
+      <span class="rotulo">Panela de pressão</span>
+      <div class="texto" style="font-size:26px">O contrário: a pressão <b>maior</b> faz a água ferver perto de <b>120 °C</b>, e o feijão cozinha mais depressa.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="6" style="position:absolute;left:1060px;right:0;top:330px;padding:16px 26px">
+      <span class="rotulo">Como a prova cobra</span>
+      <div class="texto" style="font-size:25px">Tabela de PF e PE ou curva de aquecimento: o estado numa temperatura, o PF e o PE, ou se o material é puro. Na tabela, compare; no gráfico, procure os <b>patamares</b>.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="7" style="position:absolute;left:1060px;right:0;top:600px;padding:16px 26px">
+      <div class="texto" style="font-size:25px">PF e PE só fazem sentido para <b>substância pura</b>, e o PE vem com a pressão: "o PE da água pura é 100 °C <b>ao nível do mar</b>".</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 a 4: a temperatura de ebulição da água cai com a altitude (valores aproximados da apostila: Juiz de Fora a cerca de 700 m, La Paz a mais de 3600 m, o alto do Everest). Clique 5: a panela de pressão, o caso contrário.</p>
+    <p>Clique 6: a dica da apostila sobre como a prova cobra. Clique 7: a linguagem cuidadosa. A questão 3 desta parte (seringa) usa a mesma ideia: menos pressão, a água ferve mais fria.</p>
+  </aside>
+</section>
+
+<!-- 11. Questão 1 -->
+<section class="slide questao" data-largo="1" data-nome="Questão 1 · a curva do naftaleno">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:23px">Numa aula de laboratório, uma amostra de naftaleno sólido, a 20 °C, foi aquecida com chama constante, e a temperatura foi anotada a cada minuto. O gráfico mostra o resultado.</p>
+      <svg viewBox="0 0 540 290" width="540" height="270" style="align-self:center;overflow:visible" aria-label="Temperatura do naftaleno: sobe de 20 °C a 80 °C até 3 min, fica em 80 °C de 3 a 9 min e sobe até cerca de 110 °C aos 12 min">
+        <g class="grade"><path d="M60 220 H520 M60 180 H520 M60 140 H520 M60 100 H520 M60 60 H520 M168 255 V20 M276 255 V20 M384 255 V20 M492 255 V20"/></g>
+        <path class="eixo" d="M60 262 V12" marker-end="url(#qaSeta)"/><path class="eixo" d="M60 255 H530" marker-end="url(#qaSeta)"/>
+        <g class="tique" text-anchor="end" style="font-size:19px"><text x="52" y="226">20</text><text x="52" y="186">40</text><text x="52" y="146">60</text><text x="52" y="106">80</text><text x="52" y="66">100</text></g>
+        <g class="tique" text-anchor="middle" style="font-size:19px"><text x="168" y="282">3</text><text x="276" y="282">6</text><text x="384" y="282">9</text><text x="492" y="282">12</text></g>
+        <text x="72" y="22" class="tique" style="font-size:19px">T (°C)</text><text x="520" y="242" class="tique" text-anchor="end" style="font-size:19px">tempo (min)</text>
+        <polyline class="curva" points="60,220 168,100 384,100 492,40" style="stroke-width:5"/>
+      </svg>
+      <p class="enunciado" style="font-size:23px">Sobre esse experimento, é <b>CORRETO</b> afirmar que</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>entre 3 min e 9 min, a temperatura ficou constante porque a amostra deixou de receber calor.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>aos 6 min, a amostra estava toda no estado líquido.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>o trecho horizontal a 80 °C indica que o naftaleno usado é uma mistura.</span></li>
+        <li data-em="2:certo"><b>D</b><span>entre 3 min e 9 min, o calor recebido foi usado para desfazer a organização do sólido, sem aumentar a temperatura.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>a 80 °C, o naftaleno entra em ebulição, passando de líquido para gás.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> chama constante; sólido a 20 °C; patamar de 3 a 9 min a 80 °C.</p>
+    <ol class="passos">
+      <li>0 a 3 min: só sólido, T sobe</li>
+      <li>3 a 9 min: patamar = fusão</li>
+      <li>Sólido e líquido juntos</li>
+      <li>O calor desfaz a organização</li>
+      <li>9 a 12 min: só líquido</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> o calor foi usado na fusão. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Patamar = mudança de estado; o calor continua entrando, mas não aumenta a temperatura.</p>
+    <ul class="erros">
+      <li><b>A</b> A chama ficou acesa o tempo todo: o calor foi gasto na fusão.</li>
+      <li><b>B</b> Aos 6 min ainda há sólido; só depois dos 9 min tudo é líquido.</li>
+      <li><b>C</b> É o contrário: patamar é sinal de substância pura.</li>
+      <li><b>E</b> O primeiro patamar de quem começou sólido é a fusão.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito D. Figura do lote refeita em SVG.</p>
+    <p>Modelo PISM I, lote pism1-quimica-estados-fisicos, m003.</p>
+    <p>No banco: código QUI-0507.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 2 -->
+<section class="slide questao" data-largo="1" data-nome="Questão 2 · quem está líquido a 40 °C">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:24px">A tabela mostra o ponto de fusão (PF) e o ponto de ebulição (PE), a 1 atm, de quatro substâncias.</p>
+      <table class="tabela" style="font-size:23px;align-self:flex-start">
+        <tr><th style="padding:6px 28px;text-align:left">Substância</th><th style="padding:6px 28px">PF (°C)</th><th style="padding:6px 28px">PE (°C)</th></tr>
+        <tr><td style="padding:4px 28px;text-align:left">I. Etanol</td><td style="padding:4px 28px">−114</td><td style="padding:4px 28px">78</td></tr>
+        <tr><td style="padding:4px 28px;text-align:left">II. Gálio</td><td style="padding:4px 28px">30</td><td style="padding:4px 28px">2400</td></tr>
+        <tr><td style="padding:4px 28px;text-align:left">III. Éter etílico</td><td style="padding:4px 28px">−116</td><td style="padding:4px 28px">35</td></tr>
+        <tr><td style="padding:4px 28px;text-align:left">IV. Naftaleno</td><td style="padding:4px 28px">80</td><td style="padding:4px 28px">218</td></tr>
+      </table>
+      <p class="enunciado" style="font-size:24px">A 40 °C e 1 atm, estão no estado <b>líquido</b> as substâncias</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>I, apenas.</span></li>
+        <li data-em="2:certo"><b>B</b><span>I e II, apenas.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>I, II e III, apenas.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>I, II e IV, apenas.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>III e IV, apenas.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> T = 40 °C; líquido se PF &lt; T &lt; PE.</p>
+    <ol class="passos">
+      <li>I: −114 &lt; 40 &lt; 78 → líquido</li>
+      <li>II: 30 &lt; 40 &lt; 2400 → líquido</li>
+      <li>III: 40 &gt; 35 (PE) → gás</li>
+      <li>IV: 40 &lt; 80 (PF) → sólido</li>
+      <li>Líquidos: I e II</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> I e II. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Líquido = entre o PF e o PE. Olhe sempre os dois.</p>
+    <ul class="erros">
+      <li><b>A</b> Esquece o gálio: o metal funde a 30 °C e já está líquido.</li>
+      <li><b>C</b> Olha só o PF: o éter já passou do PE e é gás.</li>
+      <li><b>D</b> Olha só o PE: o naftaleno não chegou ao PF e é sólido.</li>
+      <li><b>E</b> Inverte a regra: são justamente as duas fora da faixa.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito B. Mesmo raciocínio do exemplo de 40 °C; o gálio é a pegadinha (metal líquido).</p>
+    <p>Modelo PISM I, lote pism1-quimica-estados-fisicos, m002.</p>
+    <p>No banco: código QUI-0506.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 3: PISM II 2022 -->
+<section class="slide questao" data-largo="1" data-nome="Questão 3 · as bolhas na seringa">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 3 · PISM II 2022 (conteúdo do Módulo I)</p>
+      <p class="enunciado" style="font-size:24px">Uma professora de química realizou uma experiência com seus estudantes para demonstrar o comportamento da matéria quando se alteram algumas condições como: pressão, temperatura e volume. Ela sugou com uma seringa 2 mL de água a 50 °C, depois tampou a entrada da seringa e puxou o êmbolo como se fosse retirá-lo, no sentido contrário da entrada. Ao fazer esse movimento de puxar o êmbolo, bolhas se formaram no interior da seringa.</p>
+      <p class="enunciado" style="font-size:24px">Esse fato pode ser explicado, pois:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>a pressão no interior da seringa é maior, o que favorece a decomposição da água em H<sub>2</sub>(g) e O<sub>2</sub>(g).</span></li>
+        <li data-em="2:apaga"><b>B</b><span>a pressão no interior da seringa é maior, o que possibilita o aumento de temperatura da água.</span></li>
+        <li data-em="2:certo"><b>C</b><span>a pressão no interior da seringa é menor, o que permite a água entrar em ebulição.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>aumenta-se a temperatura no interior da seringa e o oxigênio dissolvido na água forma bolhas.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>aumenta-se o volume no interior da seringa e consequentemente a temperatura aumenta no interior da seringa.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> água a 50 °C; seringa tampada; êmbolo puxado.</p>
+    <ol class="passos">
+      <li>Volume maior, sem entrar ar</li>
+      <li>A pressão dentro da seringa cai</li>
+      <li>Menos pressão: PE menor</li>
+      <li>A 50 °C a água já ferve</li>
+      <li>Bolhas = vapor de água</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> pressão menor, a água ferve. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Menos pressão, menor PE: é o que acontece em La Paz e no Everest.</p>
+    <ul class="erros">
+      <li><b>A</b> A pressão cai; e quebrar H₂O em H₂ e O₂ é reação química.</li>
+      <li><b>B</b> A pressão diminui, e ninguém aquece a seringa.</li>
+      <li><b>D</b> Nada aquece a seringa: a temperatura não aumenta.</li>
+      <li><b>E</b> O volume maior baixa a pressão; não esquenta a água.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito C. Questão oficial do PISM II 2022 com conteúdo do Módulo I (efeito da pressão no PE). No PISM I basta a ideia da apostila: com menos pressão sobre o líquido, a ebulição fica mais fácil. A explicação com pressão de vapor fica para o PISM II.</p>
+    <p>Sobra oficial: PISM II 2022, dia 1, questão 17.</p>
+    <p>No banco: código QUI-0117.</p>
+  </aside>
+</section>
+
+<!-- 14. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo resumo-28" style="position:absolute;left:0;right:0;top:130px">
+      <div><b>Patamar</b> (trecho horizontal): mudança de estado, dois estados juntos; o calor desfaz a organização, a temperatura para.</div>
+      <div><b>PF e PE da água pura</b> ao nível do mar: 0 °C e 100 °C. No resfriamento, os patamares nas mesmas temperaturas.</div>
+      <div><b>Substância pura:</b> dois patamares. <b>Mistura comum:</b> faixas. Eutética e azeotrópica: um patamar só.</div>
+      <div><b>Abaixo do PF:</b> sólido. <b>Entre PF e PE:</b> líquido. <b>Acima do PE:</b> gás.</div>
+      <div><b>A quantidade não muda o PF:</b> só deixa o patamar mais comprido.</div>
+      <div><b>O PE cai com a altitude</b> (menos pressão) e sobe na panela de pressão.</div>
+    </div>
+  </div>
+  <aside class="notas"><p>O quarto item do "O essencial" da apostila (1.1), aberto em seis, com a atenção da quantidade e as exceções. Peça o print.</p></aside>
+</section>
+
+<!-- 15. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM I</span>
+    <p class="aula">A seguir · Estados físicos · Parte 3 de 3</p>
+    <h1>Propriedades da matéria e densidade</h1>
+    <p class="sub">Propriedades gerais e específicas, constantes físicas e d = m/V</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <rect x="150" y="280" width="140" height="140" rx="18" fill="#fff" fill-opacity=".85"/>
+    <rect x="360" y="330" width="90" height="90" rx="14" fill="#FFD10C"/>
+    <path d="M120 440 H520" stroke="#fff" stroke-opacity=".7" stroke-width="8" stroke-linecap="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: as propriedades que identificam um material (PF, PE e densidade são constantes físicas), por que massa e volume não identificam e a densidade, com as contas de d = m/V.</p></aside>
+</section>

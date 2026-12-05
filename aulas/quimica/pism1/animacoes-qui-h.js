@@ -323,7 +323,6 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       el("rect", { x: x0, y: 250, width: w, height: 120, rx: 14, fill: "#E3D3B8" }, svg);
       el("rect", { x: x0, y: 236, width: w, height: 22, rx: 8, fill: asf ? "#4A4A55" : "#5FAE72" }, svg);
       if (!asf) for (var k = 0; k < 18; k++) el("path", { d: "M" + (x0 + 10 + k * 20) + " 238 l4 -12 l4 12", fill: "#4E9A61" }, svg);
-      el("path", { d: "M" + (x0 + w - 4) + " 300 h10", stroke: "#3E7BD6", "stroke-width": 0 }, svg);
       var g = el("g", {}, svg), gotas = [];
       for (var i = 0; i < 20; i++) gotas.push(el("ellipse", { rx: 5, ry: 8, fill: "#3E7BD6" }, g));
       lados.push({ x0: x0, w: w, f: p[2], gotas: gotas });
