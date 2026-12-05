@@ -329,10 +329,19 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var d = [R[0] - Q[0], R[1] - Q[1]], u = ((P[0] - Q[0]) * d[0] + (P[1] - Q[1]) * d[1]) / (d[0] * d[0] + d[1] * d[1]);
     return [Q[0] + u * d[0], Q[1] + u * d[1]];
   }
+  function recorta(P, d, W, H) { // trecho da reta P + t·d dentro do retângulo [0, W] × [0, H]
+    var lo = -1e4, hi = 1e4;
+    [[d[0], P[0], W], [d[1], P[1], H]].forEach(function (c) {
+      if (Math.abs(c[0]) < 1e-9) return;
+      var t1 = (0 - c[1]) / c[0], t2 = (c[2] - c[1]) / c[0];
+      lo = Math.max(lo, Math.min(t1, t2)); hi = Math.min(hi, Math.max(t1, t2));
+    });
+    return hi > lo ? [lo, hi] : [0, 0];
+  }
   registra("gpa-pontos", function (box) {
     var tipo = box.dataset.tipo || "medianas", s = svg(box, 720, 520);
     var corte = el("clipPath", { id: "gpa-corte-" + tipo }, s);
-    el("rect", { x: -20, y: -20, width: 760, height: 560 }, corte);
+    el("rect", { x: 0, y: 0, width: 720, height: 470 }, corte);
     var g = el("g", { "clip-path": "url(#gpa-corte-" + tipo + ")" }, s);
     var circ = el("circle", { fill: "rgba(255,209,12,.12)", stroke: "#C9A300", "stroke-width": 4, "stroke-dasharray": "10 8" }, g);
     var extras = [];
@@ -379,8 +388,9 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       X = intersecao(M1, [-(B[1] - A[1]), B[0] - A[0]], M2, [-(C[1] - B[1]), C[0] - B[0]]);
       [[M1, A, B], [M2, B, C], [M3, C, A]].forEach(function (m, k) {
         var d = [-(m[2][1] - m[1][1]), m[2][0] - m[1][0]], n = Math.hypot(d[0], d[1]);
-        d = [d[0] / n * 900, d[1] / n * 900];
-        linha(e.ls[k], [m[0][0] - d[0], m[0][1] - d[1]], [m[0][0] + d[0], m[0][1] + d[1]]);
+        d = [d[0] / n, d[1] / n];
+        var ts = recorta(m[0], d, 720, 470);
+        linha(e.ls[k], [m[0][0] + ts[0] * d[0], m[0][1] + ts[0] * d[1]], [m[0][0] + ts[1] * d[0], m[0][1] + ts[1] * d[1]]);
         e.marcas[k].style.display = ""; e.marcas[k].setAttribute("cx", m[0][0].toFixed(1)); e.marcas[k].setAttribute("cy", m[0][1].toFixed(1));
       });
       mostraCirc = true; raio = dist(X, A);

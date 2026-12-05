@@ -1,0 +1,639 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM I", "assunto": "Geometria plana", "parte": "Parte única", "titulo": "Polígonos", "scripts": ["animacoes-geometria-pism-b.js"]}
+-->
+<!-- Fonte: apostila PISM I, Matemática, cap. 5 (Geometria plana), 5.5 Polígonos, blocos "Teoria: Classificação de polígonos" (gancho campo, placa "Pare" e favo; definição "Polígono"; elementos: lados, vértices, ângulos internos e externos (suplementares), diagonal (figura geoa-poligonos); tabela de nomes de 3 a 20 lados; convexo e não convexo com a reta r; definição "Polígono regular"; atenção "As duas condições juntas" com o losango e o retângulo), "Teoria: Soma dos ângulos internos e externos" (a divisão em n − 2 triângulos (figura cap05-triangulacao); fundamental Si = (n − 2) · 180° e Se = 360°; a dedução de Se e a volta em torno do polígono; exemplo "Soma dos internos": decágono e o polígono de 1080°), "Teoria: Polígonos regulares e ladrilhamento" (favos, pisos e o pentágono; fórmula "Ângulos do polígono regular"; tabela de 3 a 12 lados; ladrilhar; fundamental "A regra do ladrilhamento"; só triângulos, quadrados e hexágonos; dois octógonos e um quadrado (figura cap05-ladrilhamento); exemplo "Combinando peças"; exemplo "Descobrindo o polígono" com ai = 140°) e "Teoria: Número de diagonais" (n − 3 por vértice e a divisão por 2; fórmula d = n(n − 3)/2; exemplo "Diagonais": hexágono e o polígono de 20 diagonais por Bhaskara; atenção "Diagonal não é lado"). Resumo: "O essencial" de 5.5. Parte única por decisão do cronograma (Polígonos tem um item só). Questões: Modelo PISM I, lote pism1-matematica-poligonos, m001 (MAT-3353, gabarito C), m002 (MAT-3354, E), m005 (MAT-3357, B) e m003 (MAT-3355, A); gabaritos conferidos em Python com a conferência do lote. As oficiais de Polígonos (MAT-0035, ladrilhamento com duas respostas aceitas, e MAT-0128, discursiva) ficam reservadas para o bloco "Questões do PISM". Animações em animacoes-geometria-pism-b.js: gpb-triangulacao (n − 2 triângulos, adaptada de geob-diagonais do IF), gpb-volta (os giros da volta fecham 360°), gpb-ladrilho (peças em volta de um vértice) e gpb-diagonais (6 · 3 ÷ 2 = 9). -->
+<style>
+  .cartao { box-sizing: border-box; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 28px; padding: 16px 24px; }
+  .cartao h3 { margin: 0 0 4px; font: 800 34px var(--fonte-titulo); letter-spacing: -.02em; color: var(--roxo-titulo); }
+  .cartao p { margin: 0; font-size: 27px; line-height: 1.3; }
+  .fig { overflow: visible; font-family: Figtree, "Segoe UI", sans-serif; }
+  .fig text { font-weight: 800; }
+  .pol { fill: rgba(47,107,255,.1); stroke: var(--carvao); stroke-width: 5; stroke-linejoin: round; }
+  .nomes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 16px; }
+  .nomes > div { display: flex; align-items: baseline; gap: 14px; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 20px; padding: 10px 18px; font-size: 28px; }
+  .nomes b { font: 800 34px var(--fonte-titulo); color: var(--d-forte); min-width: 40px; text-align: right; }
+  .tabela { border-collapse: separate; border-spacing: 8px 8px; font-size: 30px; }
+  .tabela td { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 16px; padding: 8px 18px; text-align: center; }
+  .tabela tr td:first-child { font-weight: 800; color: var(--roxo-titulo); text-align: left; }
+  .tabela tr td:last-child { font-weight: 800; color: var(--d-forte); }
+  .tabela th { font-size: 22px; letter-spacing: .08em; text-transform: uppercase; color: var(--cinza); }
+  .slide.ativo .mostra .gpb-pisca { animation: gpbPisca 2.4s ease-in-out infinite; }
+  @keyframes gpbPisca { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { .slide.ativo .mostra .gpb-pisca { animation: none; } }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">Geometria plana</p>
+    <h1 style="font-size:150px;line-height:1">Polígonos</h1>
+    <p class="sub">Ângulos internos e externos, ladrilhamento e diagonais</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <g fill="#fff" fill-opacity=".14" stroke="#fff" stroke-width="5" stroke-linejoin="round">
+      <polygon points="320,200 389.3,240 389.3,320 320,360 250.7,320 250.7,240"/>
+      <polygon points="458.6,200 527.9,240 527.9,320 458.6,360 389.3,320 389.3,240"/>
+      <polygon points="181.4,200 250.7,240 250.7,320 181.4,360 112.1,320 112.1,240"/>
+      <polygon points="389.3,320 458.6,360 458.6,440 389.3,480 320,440 320,360"/>
+      <polygon points="250.7,320 320,360 320,440 250.7,480 181.4,440 181.4,360"/>
+    </g>
+    <polygon points="320,360 389.3,320 389.3,240 320,200 250.7,240 250.7,320" fill="#FFD10C" fill-opacity=".85" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="320" cy="360" r="14" fill="#6551D1" stroke="#fff" stroke-width="5"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Polígonos, em parte única: nomes e classificação (convexo, regular), a soma dos ângulos internos e externos, os ângulos do polígono regular e o ladrilhamento, e o número de diagonais.</p>
+    <p>O emblema é um favo de hexágonos regulares; no ponto roxo se encontram três deles, com 3 · 120° = 360°. É a ideia do ladrilhamento, que o PISM já cobrou (fica para o bloco de questões do capítulo).</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar: o que é polígono">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">"Muitos ângulos"</h2>
+    <svg class="fig" viewBox="0 0 1000 250" width="1000" height="250" style="position:absolute;left:0;top:140px" aria-label="Um campo retangular, uma placa octogonal de Pare e um favo de hexágonos">
+      <rect x="10" y="40" width="280" height="180" rx="4" fill="#BFE8C8" stroke="var(--carvao)" stroke-width="5"/>
+      <line x1="150" y1="40" x2="150" y2="220" stroke="#fff" stroke-width="4"/><circle cx="150" cy="130" r="34" fill="none" stroke="#fff" stroke-width="4"/>
+      <polygon points="447,20 553,20 628,95 628,201 553,276 447,276 372,201 372,95" transform="translate(0,-10) scale(1 .85) translate(0,18)" fill="#E04A5F" stroke="var(--carvao)" stroke-width="5"/>
+      <text x="500" y="146" text-anchor="middle" font-size="44" fill="#fff">PARE</text>
+      <g fill="#FFE680" stroke="var(--carvao)" stroke-width="4" stroke-linejoin="round">
+        <polygon points="780,60 832,90 832,150 780,180 728,150 728,90"/>
+        <polygon points="884,60 936,90 936,150 884,180 832,150 832,90"/>
+        <polygon points="832,150 884,180 884,240 832,270 780,240 780,180"/>
+      </g>
+    </svg>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:1000px;top:440px;padding:20px 32px">
+      <span class="rotulo">Polígono</span>
+      <div class="texto" style="font-size:30px">Linha <b>fechada</b> de segmentos (cada um só toca os dois vizinhos, nas pontas, e vizinhos não ficam na mesma reta) junto com a região que ela limita.</div>
+    </div>
+    <div style="position:absolute;left:1100px;right:0;top:150px;display:flex;flex-direction:column;gap:20px">
+      <div class="cartao" data-passo="2"><h3>Lados</h3><p>os segmentos</p></div>
+      <div class="cartao" data-passo="2"><h3>Vértices</h3><p>as pontas dos lados</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila: campo de futebol, placa de "Pare", favo de mel. São regiões do plano limitadas por segmentos; o nome vem do grego, "muitos ângulos".</p>
+    <p>Clique 1: a definição "Polígono" da apostila. Clique 2: lados e vértices. A linha mais a região de dentro formam o polígono.</p>
+  </aside>
+</section>
+
+<!-- 3. Elementos -->
+<section class="slide" data-nome="Elementos do polígono">
+  <div class="conteudo">
+    <p class="olho">Elementos</p>
+    <h2 class="titulo">Ângulos e diagonais</h2>
+    <svg class="fig" viewBox="0 0 520 380" width="520" height="380" style="position:absolute;left:0;top:150px" aria-label="Pentágono com um ângulo interno e o externo no mesmo vértice, e uma diagonal">
+      <polygon class="pol" points="120,330 380,330 450,140 250,20 60,150"/>
+      <path data-passo="1" d="M380 330 L395.9 286.8 A46 46 0 0 0 334.0 330.0 Z" fill="rgba(47,107,255,.3)" stroke="var(--d)" stroke-width="3"/>
+      <g data-passo="2"><line x1="380" y1="330" x2="500" y2="330" stroke="var(--cinza)" stroke-width="4" stroke-dasharray="10 8"/><path d="M380 330 L438.0 330.0 A58 58 0 0 0 400.1 275.6 Z" fill="rgba(255,209,12,.6)" stroke="#C99A00" stroke-width="3"/></g>
+      <line data-passo="3" x1="120" y1="330" x2="450" y2="140" stroke="#C2384F" stroke-width="5" stroke-dasharray="14 9"/>
+      <g fill="var(--carvao)"><circle cx="120" cy="330" r="8"/><circle cx="380" cy="330" r="8"/><circle cx="450" cy="140" r="8"/><circle cx="250" cy="20" r="8"/><circle cx="60" cy="150" r="8"/></g>
+      <g font-size="28"><text data-passo="1" x="300" y="312" fill="var(--d-forte)">i</text><text data-passo="2" x="440" y="312" fill="#9A6F00">e</text><text data-passo="3" x="230" y="250" fill="#C2384F">diagonal</text></g>
+    </svg>
+    <div style="position:absolute;left:640px;right:0;top:150px;display:flex;flex-direction:column;gap:18px">
+      <div class="cartao" data-passo="1"><h3 style="color:var(--d-forte)">Ângulo interno</h3><p>em cada vértice, entre dois lados vizinhos</p></div>
+      <div class="cartao" data-passo="2"><h3 style="color:#9A6F00">Ângulo externo</h3><p>entre um lado e o prolongamento do vizinho: \(i + e = 180^\circ\)</p></div>
+      <div class="cartao" data-passo="3"><h3 style="color:#C2384F">Diagonal</h3><p>liga dois vértices <b>não vizinhos</b></p></div>
+      <p class="texto" data-passo="4" style="margin:0;font-size:30px">Lados, vértices e ângulos internos: sempre a <b>mesma quantidade</b>.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os elementos da apostila (figura "os elementos de um pentágono convexo"). Clique 1: o ângulo interno. Clique 2: o externo, no mesmo vértice, entre o lado e o prolongamento do lado vizinho; interno e externo são suplementares. Clique 3: uma diagonal.</p>
+    <p>Clique 4: um polígono tem tantos lados quanto vértices e quanto ângulos internos.</p>
+  </aside>
+</section>
+
+<!-- 4. Nomes -->
+<section class="slide" data-nome="Os nomes pelo número de lados">
+  <div class="conteudo">
+    <p class="olho">Nomes</p>
+    <h2 class="titulo">O nome vem do número de lados</h2>
+    <div class="nomes" style="position:absolute;left:0;right:0;top:160px">
+      <div><b>3</b>triângulo</div><div><b>4</b>quadrilátero</div><div><b>5</b>pentágono</div><div><b>6</b>hexágono</div>
+      <div><b>7</b>heptágono</div><div><b>8</b>octógono</div><div><b>9</b>eneágono</div><div><b>10</b>decágono</div>
+      <div><b>11</b>undecágono</div><div><b>12</b>dodecágono</div><div><b>15</b>pentadecágono</div><div><b>20</b>icoságono</div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;right:0;top:470px;margin:0;font-size:31px">Acima disso, o mais comum é dizer "polígono de \(n\) lados".</p>
+  </div>
+  <aside class="notas">
+    <p>A tabela de nomes da apostila. Os que mais caem: pentágono, hexágono, octógono, decágono e dodecágono. Repare: eneágono tem 9 lados (não "nonágono"), e o de 11 é undecágono.</p>
+  </aside>
+</section>
+
+<!-- 5. Convexo -->
+<section class="slide" data-nome="Convexo e não convexo">
+  <div class="conteudo">
+    <p class="olho">Classificação</p>
+    <h2 class="titulo">Convexo ou não convexo?</h2>
+    <svg class="fig" viewBox="0 0 1100 360" width="1100" height="360" style="position:absolute;left:560px;top:140px" aria-label="À esquerda, um pentágono convexo: a reta de um lado deixa o polígono de um lado só. À direita, um polígono não convexo: a reta r de um lado o corta">
+      <g transform="translate(20,20) scale(.85)">
+        <polygon class="pol" points="120,330 380,330 450,140 250,20 60,150"/>
+        <line class="gpb-pisca" x1="-20" y1="330" x2="520" y2="330" stroke="var(--d)" stroke-width="5" stroke-dasharray="12 8"/>
+      </g>
+      <text x="200" y="350" text-anchor="middle" font-size="30" fill="var(--d-forte)">convexo</text>
+      <g data-passo="1">
+        <polygon class="pol" points="600,60 940,60 940,280 770,150 600,280"/>
+        <line class="gpb-pisca" x1="980" y1="310.6" x2="580" y2="4.7" stroke="#C2384F" stroke-width="5" stroke-dasharray="12 8"/>
+        <text x="990" y="300" font-size="32" fill="#C2384F" font-style="italic">r</text>
+        <text x="770" y="350" text-anchor="middle" font-size="30" fill="#C2384F">não convexo</text>
+      </g>
+    </svg>
+    <div style="position:absolute;left:0;width:500px;top:160px;display:flex;flex-direction:column;gap:20px">
+      <div class="caixa caixa-fundamental" style="padding:18px 26px"><span class="rotulo">Convexo</span><div class="texto" style="font-size:28px">A reta de <b>qualquer</b> lado deixa o resto do polígono de um lado só.</div></div>
+      <p class="texto" data-passo="2" style="margin:0;font-size:28px">Sem "reentrâncias": todos os ângulos internos <b>menores que 180°</b>.</p>
+      <p class="texto" data-passo="3" style="margin:0;font-size:28px">Daqui em diante, os polígonos são <b>convexos</b>.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A definição de convexo da apostila. No pentágono, a reta de qualquer lado (a tracejada, por exemplo) deixa todo o polígono de um lado só. Clique 1: no polígono da direita, a reta r, que contém um dos lados, corta o polígono em dois pedaços: não é convexo (figura "um polígono não convexo" da apostila, redesenhada).</p>
+    <p>Clique 2: na prática, convexo não tem reentrância; no não convexo, o ângulo da reentrância passa de 180°. Clique 3: todas as fórmulas desta parte valem para polígonos convexos.</p>
+  </aside>
+</section>
+
+<!-- 6. Regular -->
+<section class="slide" data-nome="Polígono regular">
+  <div class="conteudo">
+    <p class="olho">Definição</p>
+    <h2 class="titulo">Polígono regular</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:1000px;top:140px;padding:20px 32px">
+      <div class="texto" style="font-size:31px">Convexo com todos os <b>lados</b> congruentes <b>e</b> todos os <b>ângulos internos</b> congruentes.</div>
+    </div>
+    <p class="texto" style="position:absolute;left:0;width:1000px;top:290px;margin:0;font-size:30px">Triângulo regular: <b>equilátero</b>. Quadrilátero regular: <b>quadrado</b>.</p>
+    <div class="caixa caixa-atencao" data-passo="1" style="position:absolute;left:0;width:500px;top:380px;padding:18px 26px">
+      <span class="rotulo">As duas condições juntas</span>
+      <div class="texto" style="font-size:27px">Só uma não basta.</div>
+    </div>
+    <svg class="fig" viewBox="0 0 900 300" width="900" height="300" style="position:absolute;left:680px;top:360px" aria-label="Um losango de ângulos não retos e um retângulo de lados diferentes: nenhum dos dois é regular">
+      <g data-passo="2">
+        <polygon class="pol" points="40,150 200,40 360,150 200,260"/>
+        <text x="200" y="300" text-anchor="middle" font-size="28" fill="var(--carvao)">losango: lados iguais, ângulos não</text>
+      </g>
+      <g data-passo="3">
+        <rect class="pol" x="500" y="70" width="360" height="160"/>
+        <path d="M500 100 H530 V70" fill="none" stroke="var(--carvao)" stroke-width="3"/>
+        <text x="680" y="300" text-anchor="middle" font-size="28" fill="var(--carvao)">retângulo: ângulos iguais, lados não</text>
+      </g>
+    </svg>
+    <p class="texto" data-passo="4" style="position:absolute;left:0;width:500px;top:530px;margin:0;font-size:27px">No triângulo, uma puxa a outra.</p>
+  </div>
+  <aside class="notas">
+    <p>A definição "Polígono regular" da apostila e a atenção "As duas condições juntas". Clique 2: o losango tem os quatro lados iguais, mas, se os ângulos não forem retos, não é regular. Clique 3: o retângulo tem os quatro ângulos iguais, mas, com lados diferentes, também não é.</p>
+    <p>Clique 4: no triângulo, lados iguais dão ângulos iguais, e vice-versa (por isso equilátero e equiângulo são a mesma coisa).</p>
+  </aside>
+</section>
+
+<!-- 7. Soma dos internos -->
+<section class="slide" data-nome="Soma dos ângulos internos">
+  <div class="conteudo">
+    <p class="olho">Fundamental</p>
+    <h2 class="titulo">Soma dos ângulos internos</h2>
+    <div data-anima="gpb-triangulacao" role="img" aria-label="Polígonos de 3 a 8 lados: as diagonais de um vértice dividem cada um em n − 2 triângulos" style="position:absolute;left:600px;top:110px;width:500px;height:550px"></div>
+    <p class="texto" style="position:absolute;left:0;width:520px;top:160px;margin:0;font-size:30px">As diagonais de <b>um vértice</b> cortam o polígono de \(n\) lados em \(n - 2\) triângulos.</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:520px;top:310px;margin:0;font-size:28px">Cada triângulo usa um lado que <b>não toca</b> o vértice escolhido: são \(n - 2\) lados assim.</p>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:1180px;right:0;top:180px;padding:20px 28px;text-align:center">
+      <span class="rotulo">Polígono convexo de \(n\) lados</span>
+      <div style="font-size:58px;margin-top:8px">\(S_i = (n - 2) \cdot 180^\circ\)</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A ideia da apostila: os ângulos de um triângulo somam 180°; para os outros polígonos, basta cortá-los em triângulos. A animação passa pelos polígonos de 3 a 8 lados: do vértice amarelo saem as diagonais, os triângulos se acendem e a conta aparece (no hexágono, 4 triângulos e 720°).</p>
+    <p>Clique 1: por que são n − 2 triângulos. Clique 2: a fórmula (caixa "fundamental" da apostila).</p>
+  </aside>
+</section>
+
+<!-- 8. Soma dos externos -->
+<section class="slide" data-nome="Soma dos ângulos externos">
+  <div class="conteudo">
+    <p class="olho">Fundamental</p>
+    <h2 class="titulo">Os externos somam sempre 360°</h2>
+    <div class="contas" style="position:absolute;left:0;top:170px;font-size:34px;row-gap:16px">
+      <div class="eq" data-passo="1"><span>\(S_i + S_e\)</span><span>\(=\)</span><span>\(n \cdot 180^\circ\)</span></div>
+      <div class="eq" data-passo="2"><span>\((n - 2) \cdot 180^\circ + S_e\)</span><span>\(=\)</span><span>\(n \cdot 180^\circ\)</span></div>
+      <div class="eq" data-passo="3"><span>\(S_e\)</span><span>\(=\)</span><span>\(n \cdot 180^\circ - n \cdot 180^\circ + 360^\circ\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(S_e\)</span><span>\(=\)</span><span>\(360^\circ\)</span></div>
+    </div>
+    <div data-anima="gpb-volta" data-anima-passo="5" role="img" aria-label="Um ponto dá a volta num pentágono; em cada vértice ele gira o ângulo externo; os cinco giros se juntam num círculo completo" style="position:absolute;left:880px;right:0;top:300px;height:530px"></div>
+    <p class="texto" data-passo="5" style="position:absolute;left:880px;right:0;top:170px;margin:0;font-size:29px">Quem dá a volta vira um <b>externo</b> em cada vértice e, no fim, deu <b>uma volta completa</b>.</p>
+  </div>
+  <aside class="notas">
+    <p>A dedução da apostila, um clique por linha: em cada vértice, interno e externo somam 180°; nos n vértices, n · 180°. Tirando a soma dos internos, sobram 360°, qualquer que seja n.</p>
+    <p>Clique 5: a explicação intuitiva da apostila. A animação: o ponto amarelo anda pelos lados do pentágono; em cada vértice, ele gira o ângulo externo (cada um de uma cor). No fim, as cinco cunhas viajam para o círculo da direita e o fecham: 360°.</p>
+  </aside>
+</section>
+
+<!-- 9. Exemplo: soma dos internos -->
+<section class="slide" data-nome="Exemplo: soma dos internos">
+  <div class="conteudo">
+    <p class="olho">Exemplo · soma dos internos</p>
+    <h2 class="titulo">Decágono · e o polígono de 1080°</h2>
+    <div style="position:absolute;left:0;width:760px;top:150px">
+      <p class="texto" style="margin:0 0 14px;font-size:30px">Soma dos internos do <b>decágono</b>:</p>
+      <div class="contas" style="font-size:44px;row-gap:12px">
+        <div class="eq" data-passo="1"><span>\(S_i\)</span><span>\(=\)</span><span>\((n - 2) \cdot 180^\circ\)</span></div>
+        <div class="eq" data-passo="2"><span>\(S_i\)</span><span>\(=\)</span><span>\((10 - 2) \cdot 180^\circ\)</span></div>
+        <div class="eq" data-passo="3"><span>\(S_i\)</span><span>\(=\)</span><span>\(8 \cdot 180^\circ\)</span></div>
+        <div class="eq final" data-passo="4"><span>\(S_i\)</span><span>\(=\)</span><span>\(1440^\circ\)</span></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:900px;right:0;top:150px">
+      <p class="texto" style="margin:0 0 14px;font-size:30px">Qual polígono tem \(S_i = 1080^\circ\)?</p>
+      <div class="contas" style="font-size:44px;row-gap:12px">
+        <div class="eq" data-passo="5"><span>\(1080^\circ\)</span><span>\(=\)</span><span>\((n - 2) \cdot 180^\circ\)</span></div>
+        <div class="eq" data-passo="6"><span>\(n - 2\)</span><span>\(=\)</span><span>\(6\)</span></div>
+        <div class="eq final" data-passo="7"><span>\(n\)</span><span>\(=\)</span><span>\(8\)</span></div>
+      </div>
+      <span class="pilula pilula-resposta" data-passo="7" style="margin-top:22px">octógono</span>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Soma dos internos" da apostila, um clique por linha. À direita, a incógnita é n: 1080 ÷ 180 = 6. Conferido: 8 · 180 = 1440 e 6 · 180 = 1080.</p>
+  </aside>
+</section>
+
+<!-- 10. Ângulos do regular -->
+<section class="slide" data-nome="Ângulos do polígono regular">
+  <div class="conteudo">
+    <p class="olho">Polígono regular</p>
+    <h2 class="titulo">A soma dividida igualmente</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:520px;top:150px;padding:20px 26px;text-align:center">
+      <div style="font-size:50px">\(a_i = \dfrac{(n - 2) \cdot 180^\circ}{n}\)</div>
+      <div style="font-size:50px;margin-top:12px">\(a_e = \dfrac{360^\circ}{n}\)</div>
+      <div class="texto" style="font-size:26px;margin-top:10px">Em cada vértice, \(a_i + a_e = 180^\circ\).</div>
+    </div>
+    <table class="tabela" data-passo="1" style="position:absolute;left:660px;top:140px">
+      <tr><th>Regular</th><th>\(n\)</th><th>\(a_i\)</th></tr>
+      <tr><td>triângulo</td><td>3</td><td>60°</td></tr>
+      <tr><td>quadrado</td><td>4</td><td>90°</td></tr>
+      <tr><td>pentágono</td><td>5</td><td>108°</td></tr>
+      <tr><td>hexágono</td><td>6</td><td>120°</td></tr>
+      <tr><td>octógono</td><td>8</td><td>135°</td></tr>
+      <tr><td>dodecágono</td><td>12</td><td>150°</td></tr>
+    </table>
+    <div class="caixa" data-passo="2" style="position:absolute;left:1260px;right:0;top:200px;padding:18px 26px">
+      <div class="texto" style="font-size:28px">Quanto mais lados, maior o ângulo interno, sempre <b>abaixo de 180°</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A fórmula "Ângulos do polígono regular" e a tabela da apostila. No regular, os ângulos são todos iguais: a soma (n − 2) · 180° se divide pelos n vértices; os externos, 360° divididos por n.</p>
+    <p>Clique 2: observação do professor, a partir da tabela (prepara o ladrilhamento: do heptágono em diante, o ângulo passa de 120°).</p>
+  </aside>
+</section>
+
+<!-- 11. Ladrilhamento -->
+<section class="slide" data-nome="Ladrilhamento">
+  <div class="conteudo">
+    <p class="olho">Ladrilhamento</p>
+    <h2 class="titulo">Por que não há piso de pentágonos?</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:520px;top:150px;padding:18px 26px">
+      <span class="rotulo">A regra do ladrilhamento</span>
+      <div class="texto" style="font-size:28px">Em cada vértice, os ângulos das peças que se encontram somam <b>360°</b>.</div>
+    </div>
+    <p class="texto" style="position:absolute;left:0;width:520px;top:370px;margin:0;font-size:27px">Ladrilhar: cobrir o plano <b>sem buracos</b> e <b>sem sobreposição</b>.</p>
+    <div data-anima="gpb-ladrilho" role="img" aria-label="Em volta de um vértice: 6 triângulos, 4 quadrados e 3 hexágonos fecham 360°; 3 pentágonos deixam 36° de sobra" style="position:absolute;left:580px;top:110px;width:560px;height:525px"></div>
+    <div style="position:absolute;left:1200px;right:0;top:160px;display:flex;flex-direction:column;gap:18px">
+      <div class="cartao" data-passo="1"><h3>Um só tipo</h3><p>triângulos (6 · 60°), quadrados (4 · 90°) e hexágonos (3 · 120°)</p></div>
+      <div class="cartao" data-passo="2"><h3 style="color:#C2384F">Pentágono não</h3><p>360 ÷ 108 não é inteiro</p></div>
+      <div class="cartao" data-passo="3"><h3>Heptágono em diante</h3><p>3 peças passam de 360°; 2 não chegam</p></div>
+      <p class="texto" data-passo="4" style="margin:0;font-size:27px">Misturando: <b>2 octógonos e 1 quadrado</b>.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A regra da apostila. A animação monta, em volta de um mesmo vértice, 6 triângulos, 4 quadrados e 3 hexágonos regulares (todos fecham 360°) e depois 3 pentágonos, que deixam um buraco de 36° (3 · 108° = 324°).</p>
+    <p>Cliques 1 a 3: com um tipo só de polígono regular, só esses três servem. Do heptágono em diante, o ângulo interno passa de 120°: três peças já somam mais de 360°, e duas não chegam lá, porque cada ângulo é menor que 180°. Clique 4: misturando peças aparecem outras soluções (figura dos octógonos com quadrados da apostila; é o exemplo seguinte).</p>
+  </aside>
+</section>
+
+<!-- 12. Exemplo: combinando peças -->
+<section class="slide" data-nome="Exemplo: combinando peças">
+  <div class="conteudo">
+    <p class="olho">Exemplo · combinando peças</p>
+    <h2 class="titulo">Essas peças fecham um vértice?</h2>
+    <svg class="fig" viewBox="0 0 500 360" width="500" height="360" style="position:absolute;left:0;top:150px" aria-label="Dois octógonos regulares e um quadrado encontrando-se num vértice">
+      <g stroke="var(--carvao)" stroke-width="4" stroke-linejoin="round">
+        <polygon points="250,210 250,112.4 181,43.4 83.4,43.4 14.4,112.4 14.4,210 83.4,279 181,279" fill="#C9C0F0"/>
+        <polygon points="250,210 181,279 250,348 319,279" fill="#FFE680"/>
+        <polygon points="250,210 250,112.4 319,43.4 416.6,43.4 485.6,112.4 485.6,210 416.6,279 319,279" fill="#C9C0F0"/>
+      </g>
+      <g font-size="30" text-anchor="middle"><text x="140" y="175" fill="var(--roxo-titulo)">135°</text><text x="360" y="175" fill="var(--roxo-titulo)">135°</text><text x="250" y="300" fill="#9A6F00">90°</text></g>
+      <circle cx="250" cy="210" r="9" fill="var(--carvao)"/>
+    </svg>
+    <div style="position:absolute;left:620px;width:540px;top:150px">
+      <p class="texto" style="margin:0 0 14px;font-size:29px">2 octógonos e 1 quadrado:</p>
+      <div class="contas" style="font-size:42px;row-gap:12px">
+        <div class="eq" data-passo="1"><span>\(S\)</span><span>\(=\)</span><span>\(2 \cdot 135^\circ + 90^\circ\)</span></div>
+        <div class="eq" data-passo="2"><span>\(S\)</span><span>\(=\)</span><span>\(270^\circ + 90^\circ\)</span></div>
+        <div class="eq final" data-passo="3"><span>\(S\)</span><span>\(=\)</span><span>\(360^\circ\)</span></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:1200px;right:0;top:150px">
+      <p class="texto" style="margin:0 0 14px;font-size:29px">3 triângulos e 2 quadrados:</p>
+      <div class="contas" style="font-size:42px;row-gap:12px">
+        <div class="eq" data-passo="4"><span>\(S\)</span><span>\(=\)</span><span>\(3 \cdot 60^\circ + 2 \cdot 90^\circ\)</span></div>
+        <div class="eq" data-passo="5"><span>\(S\)</span><span>\(=\)</span><span>\(180^\circ + 180^\circ\)</span></div>
+        <div class="eq final" data-passo="6"><span>\(S\)</span><span>\(=\)</span><span>\(360^\circ\)</span></div>
+      </div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="6" style="position:absolute;left:620px;top:500px">As duas combinações servem.</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Combinando peças" da apostila. Sempre com os ângulos <b>internos</b> das peças. A figura mostra o vértice dos dois octógonos (135° cada) com o quadrado (90°), como na figura da apostila.</p>
+    <p>Conferido: 270 + 90 = 360 e 180 + 180 = 360.</p>
+  </aside>
+</section>
+
+<!-- 13. Exemplo: descobrindo o polígono -->
+<section class="slide" data-nome="Exemplo: descobrindo o polígono">
+  <div class="conteudo">
+    <p class="olho">Exemplo · descobrindo o polígono</p>
+    <h2 class="titulo">Ângulo interno de 140°</h2>
+    <p class="texto" style="position:absolute;left:0;width:520px;top:160px;margin:0;font-size:30px">Quantos lados tem o polígono regular?</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:520px;top:270px;margin:0;font-size:28px">Mais rápido pelo <b>externo</b>, o suplemento do interno.</p>
+    <div class="contas" style="position:absolute;left:640px;top:160px;font-size:46px;row-gap:14px">
+      <div class="eq" data-passo="1"><span>\(a_e\)</span><span>\(=\)</span><span>\(180^\circ - a_i\)</span></div>
+      <div class="eq" data-passo="2"><span>\(a_e\)</span><span>\(=\)</span><span>\(180^\circ - 140^\circ\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(a_e\)</span><span>\(=\)</span><span>\(40^\circ\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:1220px;top:160px;font-size:46px;row-gap:14px">
+      <div class="eq" data-passo="4"><span>\(a_e\)</span><span>\(=\)</span><span>\(\dfrac{360^\circ}{n}\)</span></div>
+      <div class="eq" data-passo="5"><span>\(40^\circ\)</span><span>\(=\)</span><span>\(\dfrac{360^\circ}{n}\)</span></div>
+      <div class="eq" data-passo="6"><span>\(40n\)</span><span>\(=\)</span><span>\(360\)</span></div>
+      <div class="eq final" data-passo="7"><span>\(n\)</span><span>\(=\)</span><span>\(9\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="7" style="position:absolute;left:1220px;top:620px">eneágono (9 lados)</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Descobrindo o polígono" da apostila. Pelo interno daria uma equação com n dos dois lados; pelo externo é uma divisão. Confira: (9 − 2) · 180° ÷ 9 = 1260° ÷ 9 = 140°.</p>
+  </aside>
+</section>
+
+<!-- 14. Número de diagonais -->
+<section class="slide" data-nome="Número de diagonais">
+  <div class="conteudo">
+    <p class="olho">Número de diagonais</p>
+    <h2 class="titulo">Conte por vértice e divida por 2</h2>
+    <div data-anima="gpb-diagonais" data-anima-passo="1" role="img" aria-label="Hexágono: de cada vértice saem 3 diagonais; as que já existiam piscam, porque cada diagonal é contada duas vezes" style="position:absolute;left:560px;top:110px;width:600px;height:600px"></div>
+    <div style="position:absolute;left:0;width:500px;top:160px;display:flex;flex-direction:column;gap:20px">
+      <p class="texto" style="margin:0;font-size:29px">De cada vértice saem \(n - 3\) diagonais: ele não se liga a <b>si mesmo</b> nem aos <b>dois vizinhos</b>.</p>
+      <p class="texto" data-passo="2" style="margin:0;font-size:29px">\(n\) vértices: cada diagonal é contada <b>duas vezes</b>, uma por ponta.</p>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:1220px;right:0;top:200px;padding:20px 28px;text-align:center">
+      <div style="font-size:64px">\(d = \dfrac{n\,(n - 3)}{2}\)</div>
+      <div class="texto" style="font-size:25px;margin-top:6px">polígono convexo de \(n\) lados</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O raciocínio da apostila. Clique 1 (animação): no hexágono, o vértice amarelo solta as suas 3 diagonais, um vértice de cada vez. A partir do quarto vértice, as diagonais dele já tinham sido desenhadas e piscam: estão sendo contadas pela segunda vez. No fim: 6 · 3 = 18 traços, 9 diagonais.</p>
+    <p>Cliques 2 e 3: a divisão por 2 e a fórmula. Para o hexágono: 6 · 3 ÷ 2 = 9.</p>
+  </aside>
+</section>
+
+<!-- 15. Exemplo: diagonais -->
+<section class="slide" data-nome="Exemplo: diagonais">
+  <div class="conteudo">
+    <p class="olho">Exemplo · diagonais</p>
+    <h2 class="titulo">Hexágono · e o polígono de 20 diagonais</h2>
+    <div class="contas" style="position:absolute;left:0;top:160px;font-size:40px;row-gap:14px">
+      <div class="eq" data-passo="1"><span>\(d\)</span><span>\(=\)</span><span>\(\dfrac{6 \cdot 3}{2}\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(d\)</span><span>\(=\)</span><span>\(9\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:600px;top:160px;font-size:40px;row-gap:14px">
+      <div class="eq" data-passo="3"><span>\(\dfrac{n\,(n - 3)}{2}\)</span><span>\(=\)</span><span>\(20\)</span></div>
+      <div class="eq" data-passo="4"><span>\(n^2 - 3n\)</span><span>\(=\)</span><span>\(40\)</span></div>
+      <div class="eq" data-passo="5"><span>\(n^2 - 3n - 40\)</span><span>\(=\)</span><span>\(0\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:1200px;top:160px;font-size:40px;row-gap:14px">
+      <div class="eq" data-passo="6"><span>\(\Delta\)</span><span>\(=\)</span><span>\((-3)^2 - 4 \cdot 1 \cdot (-40)\)</span></div>
+      <div class="eq" data-passo="7"><span>\(\Delta\)</span><span>\(=\)</span><span>\(169\)</span></div>
+      <div class="eq" data-passo="8"><span>\(n\)</span><span>\(=\)</span><span>\(\dfrac{3 \pm 13}{2}\)</span></div>
+      <div class="eq final" data-passo="9"><span>\(n\)</span><span>\(=\)</span><span>\(8\ \ (\text{ou } {-5})\)</span></div>
+    </div>
+    <div class="caixa" data-passo="10" style="position:absolute;left:600px;right:0;top:600px;padding:18px 30px">
+      <div class="texto" style="font-size:30px">Número de lados não é negativo: o polígono de 20 diagonais é o <b>octógono</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Diagonais" da apostila. Hexágono: 9 diagonais (a animação anterior). Polígono com 20 diagonais: a incógnita é n e aparece uma equação do 2º grau (Equações do 2º grau). Bhaskara com a = 1, b = −3 e c = −40.</p>
+    <p>Conferido: Δ = 9 + 160 = 169, raiz 13; n = 16/2 = 8 ou −10/2 = −5. Confira: 8 · 5 ÷ 2 = 20.</p>
+  </aside>
+</section>
+
+<!-- 16. Atenção: diagonal não é lado -->
+<section class="slide" data-nome="Atenção: diagonal não é lado">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Diagonal não é lado</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:1000px;top:150px;padding:20px 32px">
+      <div class="texto" style="font-size:31px">Os segmentos de um vértice aos <b>vizinhos</b> são lados, não diagonais.</div>
+    </div>
+    <svg class="fig" viewBox="0 0 900 300" width="900" height="300" style="position:absolute;left:620px;top:300px" aria-label="Triângulo sem diagonais e quadrilátero com 2 diagonais">
+      <g data-passo="1"><polygon class="pol" points="40,260 300,260 170,40"/><text x="170" y="300" text-anchor="middle" font-size="30" fill="var(--carvao)">n − 3 = 0: nenhuma</text></g>
+      <g data-passo="2"><rect class="pol" x="520" y="50" width="300" height="210"/><g stroke="#C2384F" stroke-width="5" stroke-dasharray="12 8"><line x1="520" y1="50" x2="820" y2="260"/><line x1="820" y1="50" x2="520" y2="260"/></g><text x="670" y="300" text-anchor="middle" font-size="30" fill="var(--carvao)">4 · 1 ÷ 2 = 2</text></g>
+    </svg>
+    <p class="texto" data-passo="3" style="position:absolute;left:0;width:500px;top:300px;margin:0;font-size:28px">Quem conta os lados junto acha \(n(n - 1) \div 2\): no dodecágono, 66 em vez de 54.</p>
+  </div>
+  <aside class="notas">
+    <p>Atenção "Diagonal não é lado" da apostila. Clique 1: o triângulo não tem nenhuma diagonal (n − 3 = 0). Clique 2: o quadrilátero tem só 2.</p>
+    <p>Clique 3 (do professor): contar todos os pares de vértices inclui os lados. É a frase-armadilha desta parte, testada na Questão 4 (alternativa D).</p>
+  </aside>
+</section>
+
+<!-- 17. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · a volta na pista">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Uma pista de caminhada tem a forma de um heptágono regular. Uma pessoa dá uma volta completa na pista e, em cada vértice, vira para seguir pelo lado seguinte. Ao voltar ao ponto de partida, olhando na mesma direção em que começou, a soma de todos os ângulos de que ela virou é</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>cerca de \(51{,}4^\circ\).</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(180^\circ\).</span></li>
+        <li data-em="2:certo"><b>C</b><span>\(360^\circ\).</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(900^\circ\).</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(1260^\circ\).</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> heptágono regular; uma volta completa.</p>
+    <ol class="passos">
+      <li>Em cada vértice: gira o externo</li>
+      <li>Soma dos giros = soma dos externos</li>
+      <li>\(S_e = 360^\circ\) (qualquer \(n\))</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(360^\circ\). <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Externos somam 360°: o número de lados não entra.</p>
+    <ul class="erros">
+      <li><b>A</b> Giro de um vértice só: \(360^\circ \div 7\).</li>
+      <li><b>B</b> Soma dos ângulos do triângulo.</li>
+      <li><b>D</b> Soma dos internos: \(5 \cdot 180^\circ\).</li>
+      <li><b>E</b> \(7 \cdot 180^\circ\): internos mais externos.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C. É a volta da animação, com 7 vértices.</p>
+    <p>Modelo PISM I, lote pism1-matematica-poligonos, m001, MAT-3353.</p>
+  </aside>
+</section>
+
+<!-- 18. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · ângulo da placa Pare">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">A placa de trânsito "PARE" tem a forma de um octógono regular. A medida de cada ângulo interno dessa placa é</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>\(45^\circ\).</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(157{,}5^\circ\).</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(180^\circ\).</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(1080^\circ\).</span></li>
+        <li data-em="2:certo"><b>E</b><span>\(135^\circ\).</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> octógono regular, \(n = 8\).</p>
+    <ol class="passos">
+      <li>\(a_i = \dfrac{(n - 2) \cdot 180^\circ}{n}\)</li>
+      <li>\(a_i = \dfrac{6 \cdot 180^\circ}{8}\)</li>
+      <li>\(a_i = \dfrac{1080^\circ}{8} = 135^\circ\)</li>
+      <li>Confira: \(a_e = 45^\circ\); soma 180°</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(135^\circ\). <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Divida a soma pelo número de vértices, \(n\).</p>
+    <ul class="erros">
+      <li><b>A</b> É o externo, \(360^\circ \div 8\).</li>
+      <li><b>B</b> Usa \(n - 1\): \(7 \cdot 180^\circ \div 8\).</li>
+      <li><b>C</b> Divide por \(n - 2 = 6\), não por 8.</li>
+      <li><b>D</b> É a soma; falta dividir por 8.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito E. Testa a armadilha "interno × externo" (alternativa A). Também sai da tabela: octógono, 135°.</p>
+    <p>Modelo PISM I, lote pism1-matematica-poligonos, m002, MAT-3354.</p>
+  </aside>
+</section>
+
+<!-- 19. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · peças num vértice">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:25px">Um arquiteto quer revestir uma calçada usando apenas peças com a forma de polígonos regulares, todas com lados de mesma medida, sem deixar buracos e sem sobrepor peças. Em cada vértice do revestimento, as peças devem se encontrar sem sobra nem falta de ângulo.</p>
+      <p class="enunciado" style="font-size:25px;margin:0">Das combinações a seguir, a única que pode se encontrar em torno de um mesmo vértice é</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>três pentágonos.</span></li>
+        <li data-em="2:certo"><b>B</b><span>um triângulo, dois quadrados e um hexágono.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>cinco pentágonos.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>dois hexágonos e um quadrado.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>dois dodecágonos e um quadrado.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> internos: 60°, 90°, 108°, 120°, 150°.</p>
+    <ol class="passos">
+      <li>Regra: soma no vértice = 360°</li>
+      <li>B: \(60^\circ + 2 \cdot 90^\circ + 120^\circ\)</li>
+      <li>B: \(60 + 180 + 120 = 360^\circ\)</li>
+      <li>A: 324°; C: 540°</li>
+      <li>D: 330°; E: 390°</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> um triângulo, dois quadrados e um hexágono. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Use os ângulos <b>internos</b> das peças.</p>
+    <ul class="erros">
+      <li><b>A</b> \(3 \cdot 108^\circ = 324^\circ\): sobra 36°.</li>
+      <li><b>C</b> Usa o externo (72°); com 108°, dá 540°.</li>
+      <li><b>D</b> \(2 \cdot 120^\circ + 90^\circ = 330^\circ\): falta 30°.</li>
+      <li><b>E</b> \(2 \cdot 150^\circ + 90^\circ = 390^\circ\): sobrepõe.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B. A alternativa C é a armadilha interno × externo de novo: 5 · 72° = 360° com o ângulo errado.</p>
+    <p>Modelo PISM I, lote pism1-matematica-poligonos, m005, MAT-3357. Conferido no lote: só B dá 360.</p>
+  </aside>
+</section>
+
+<!-- 20. Questão 4 -->
+<section class="slide questao" data-nome="Questão 4 · fios entre pregos">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 4 · Modelo PISM</p>
+      <p class="enunciado">Um artesão fixou 12 pregos numa placa de madeira, nos vértices de um dodecágono convexo. Ele vai esticar um fio entre cada par de pregos <b>não vizinhos</b>, sem repetir nenhum par. O número de fios que ele vai esticar é</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:certo"><b>A</b><span>54</span></li>
+        <li data-em="2:apaga"><b>B</b><span>9</span></li>
+        <li data-em="2:apaga"><b>C</b><span>60</span></li>
+        <li data-em="2:apaga"><b>D</b><span>66</span></li>
+        <li data-em="2:apaga"><b>E</b><span>108</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> dodecágono, \(n = 12\); fio = diagonal.</p>
+    <ol class="passos">
+      <li>\(d = \dfrac{n\,(n - 3)}{2}\)</li>
+      <li>\(d = \dfrac{12 \cdot 9}{2}\)</li>
+      <li>\(d = 54\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 54 fios. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Não vizinhos = diagonais: tire os lados e divida por 2.</p>
+    <ul class="erros">
+      <li><b>B</b> Só os fios de um prego: \(12 - 3\).</li>
+      <li><b>C</b> Usa \(n - 2\): \(12 \cdot 10 \div 2\).</li>
+      <li><b>D</b> Todos os pares: inclui os 12 lados.</li>
+      <li><b>E</b> Esquece o ÷ 2: \(12 \cdot 9\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A. Testa a armadilha "diagonal não é lado" (alternativa D) e o ÷ 2 (alternativa E).</p>
+    <p>Modelo PISM I, lote pism1-matematica-poligonos, m003, MAT-3355. Conferido: 12 · 9 ÷ 2 = 54; 66 − 12 = 54.</p>
+  </aside>
+</section>
+
+<!-- 21. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Convexo:</b> a reta de cada lado deixa o resto de um lado só. <b>Regular:</b> lados iguais <b>e</b> ângulos iguais.</div>
+      <div><b>Internos:</b> \(S_i = (n - 2) \cdot 180^\circ\). <b>Externos:</b> sempre \(360^\circ\).</div>
+      <div><b>Regular:</b> \(a_i = \dfrac{(n - 2) \cdot 180^\circ}{n}\) e \(a_e = \dfrac{360^\circ}{n}\), suplementares.</div>
+      <div><b>Ladrilhamento:</b> 360° em cada vértice. Sozinhos, só triângulos, quadrados e hexágonos.</div>
+      <div><b>Diagonais:</b> \(n - 3\) por vértice e \(\dfrac{n\,(n - 3)}{2}\) no total.</div>
+      <div><b>Armadilhas:</b> interno × externo; soma × um ângulo; diagonal não é lado.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>"O essencial" de Polígonos da apostila, com as armadilhas da parte na última caixa. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 22. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">A seguir · Geometria plana</p>
+    <h1>Quadriláteros</h1>
+    <p class="sub">Paralelogramos, retângulos, losangos, quadrados e trapézios</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <polygon points="110,430 410,430 530,230 230,230" fill="#fff" fill-opacity=".15" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+    <g stroke="#FFD10C" stroke-width="5" stroke-dasharray="14 10"><line x1="110" y1="430" x2="530" y2="230"/><line x1="410" y1="430" x2="230" y2="230"/></g>
+    <circle cx="320" cy="330" r="14" fill="#FFD10C" stroke="#fff" stroke-width="4"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Fim de Polígonos. Próximo subcapítulo do cronograma: Quadriláteros, em parte única (paralelogramos, propriedades dos quadriláteros e trapézios). O emblema é um paralelogramo com as diagonais, que se cortam ao meio (ponto amarelo).</p></aside>
+</section>

@@ -401,7 +401,7 @@
 
   /* =====================================================================
      9. rz-produto: retângulo a × b que muda; a grandeza acompanha o produto.
-        data-p = {"a":[6,8], "b":[10,12], "la":"largura (m)", "lb":"espessura (cm)", "g":[30,48], "lg":"t", "ex":40, "ey":22}
+        data-p = {"a":[6,8], "b":[10,12], "la":"m", "lb":"cm", "g":[30,48], "lg":"t", "ex":40, "ey":22}
      ===================================================================== */
   registra("rz-produto", function (box) {
     var o = dado(box, "data-p", { a: [6, 8], b: [10, 12], la: "a", lb: "b", g: [30, 48], lg: "", ex: 40, ey: 22 });
@@ -418,8 +418,8 @@
       grade.innerHTML = "";
       for (var i = 1; i < Math.ceil(a - 1e-6); i++) el("line", { x1: X0 + i * o.ex, y1: Y0 - h, x2: X0 + i * o.ex, y2: Y0, stroke: COR.lilas, "stroke-width": 2 }, grade);
       for (var j = 1; j < Math.ceil(b - 1e-6); j++) el("line", { x1: X0, y1: Y0 - j * o.ey, x2: X0 + w, y2: Y0 - j * o.ey, stroke: COR.lilas, "stroke-width": 2 }, grade);
-      ta.setAttribute("x", (X0 + w / 2).toFixed(1)); ta.textContent = fmt(a, 1) + " · " + o.la;
-      tb.setAttribute("y", (Y0 - h / 2 + 9).toFixed(1)); tb.textContent = fmt(b, 1);
+      ta.setAttribute("x", (X0 + w / 2).toFixed(1)); ta.textContent = fmt(a, 1) + " " + o.la;
+      tb.setAttribute("y", (Y0 - h / 2 + 9).toFixed(1)); tb.textContent = fmt(b, 1) + " " + o.lb;
       tg.setAttribute("x", (X0 + w / 2).toFixed(1)); tg.setAttribute("y", (Y0 - h / 2 + 14).toFixed(1));
       var g = o.g[0] * (a * b) / (o.a[0] * o.b[0]);
       tg.textContent = fmt(g, 1) + " " + o.lg;

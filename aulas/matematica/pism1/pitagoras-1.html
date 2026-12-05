@@ -1,0 +1,481 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM I", "assunto": "Teorema de Pitágoras", "parte": "Parte 1 de 2", "titulo": "Teorema de Pitágoras", "scripts": ["animacoes-geometria-pism-b.js"]}
+-->
+<!-- Fonte: apostila PISM I, Matemática, cap. 5 (Geometria plana), 5.4 Teorema de Pitágoras, blocos "Teoria: Teorema de Pitágoras" (gancho do pedreiro 3, 4 e 5 palmos; fundamental a² = b² + c²; demonstração por áreas com quatro triângulos no quadrado de lado b + c (figura cap05-pitagoras-prova); exemplo "Hipotenusa e cateto" (tela 40 por 30, escada de 10 m com o pé a 6 m; o −8 descartado); ternas pitagóricas 3, 4, 5; 5, 12, 13 e múltiplos 6, 8, 10; 9, 12, 15; 30, 40, 50; atenção "A hipotenusa fica sozinha") e "Teoria: Triângulo qualquer: agudo, reto ou obtuso" (o caminho inverso do pedreiro; definição "Recíproca e natureza do triângulo"; a ideia de abrir o ângulo; exemplo "Classificando pelos lados" 9, 12, 15; 6, 7, 8; 5, 6, 8; atenção "Use o maior lado" com 2, 3 e 6). Resumo: os dois primeiros itens de "O essencial" do subcapítulo. Questões: Modelo PISM I, lote pism1-matematica-teorema-de-pitagoras, m001 (MAT-1251, gabarito C) e m005 (MAT-1255, E); lote pism1-matematica-teorema-de-pitagoras-n2-a, a16 (MAT-11283, D; o lote n2 não traz as erradas: escritas aqui). Gabaritos conferidos em Python. As oficiais de Pitágoras (MAT-0056, MAT-0094, MAT-0110) ficam reservadas para o bloco "Questões do PISM" do capítulo. Animações em animacoes-geometria-pism-b.js: gpb-pitagoras-prova (os triângulos deslizam e a² vira b² + c²), gpb-quadradinhos (9 + 16 = 25, adaptada de pitagoras-pecas do IF) e gpb-tipo (o ângulo abre e fecha; adaptada de tipo-triangulo do IF); em CSS, a trena do pedreiro que se estica. -->
+<style>
+  .cartao { box-sizing: border-box; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 28px; padding: 16px 24px; }
+  .cartao h3 { margin: 0 0 4px; font: 800 34px var(--fonte-titulo); letter-spacing: -.02em; color: var(--roxo-titulo); }
+  .cartao p { margin: 0; font-size: 27px; line-height: 1.3; }
+  .fig { overflow: visible; font-family: Figtree, "Segoe UI", sans-serif; }
+  .fig text { font-weight: 800; }
+  .tri { fill: rgba(47,107,255,.1); stroke: var(--carvao); stroke-width: 5; stroke-linejoin: round; }
+  .hip { stroke: #C2384F; stroke-width: 8; stroke-linecap: round; }
+  .traca { stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 1.6s ease; }
+  .mostra .traca, .traca.mostra { stroke-dashoffset: 0; }
+  .placa { display: inline-flex; gap: 14px; align-items: center; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 22px; padding: 10px 24px; font: 800 38px var(--fonte-titulo); color: var(--roxo-titulo); font-variant-numeric: tabular-nums; }
+  .ternas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .ternas > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 22px; padding: 12px 18px; text-align: center; font: 800 38px var(--fonte-titulo); color: var(--roxo-titulo); }
+  .ternas > div.mult { color: var(--d-forte); font-size: 28px; padding: 14px 8px; white-space: nowrap; }
+  .tabela { border-collapse: separate; border-spacing: 0 10px; font-size: 34px; }
+  .tabela th { font-size: 24px; letter-spacing: .08em; text-transform: uppercase; color: var(--cinza); text-align: center; padding: 0 22px; }
+  .tabela td { background: var(--branco); border-top: 2px solid var(--lilas-2); border-bottom: 2px solid var(--lilas-2); padding: 12px 22px; text-align: center; }
+  .tabela td:first-child { border-left: 2px solid var(--lilas-2); border-radius: 20px 0 0 20px; font-weight: 800; color: var(--roxo-titulo); }
+  .tabela td:last-child { border-right: 2px solid var(--lilas-2); border-radius: 0 20px 20px 0; font-weight: 800; color: var(--d-forte); }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">Teorema de Pitágoras · Parte 1 de 2</p>
+    <h1 style="font-size:124px;line-height:1">Teorema de Pitágoras</h1>
+    <p class="sub">O teorema, a prova por áreas e o tipo de qualquer triângulo</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <rect x="90" y="230" width="150" height="150" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>
+    <rect x="240" y="380" width="200" height="200" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>
+    <polygon points="240,230 440,380 590,180 390,30" fill="#FFD10C" fill-opacity=".85" stroke="#fff" stroke-width="3"/>
+    <polygon points="240,230 240,380 440,380" fill="#6551D1" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M240 356 H264 V380" fill="none" stroke="#fff" stroke-width="4"/>
+    <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" text-anchor="middle" fill="#fff">
+      <text x="165" y="322" font-size="48">b²</text><text x="340" y="496" font-size="56">c²</text><text x="415" y="222" font-size="64" fill="#3F2FA0">a²</text>
+    </g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira das duas partes do Teorema de Pitágoras: o teorema e a demonstração por áreas, as ternas pitagóricas e, pelo caminho inverso, como saber só pelos lados se um triângulo é acutângulo, retângulo ou obtusângulo. Na Parte 2 vêm as relações métricas e as fórmulas da diagonal do quadrado e da altura do equilátero.</p>
+    <p>O emblema é a figura do teorema: os quadrados dos catetos (brancos) e o da hipotenusa (amarelo), com a área de a² igual à soma das outras duas.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">O canto está no esquadro?</h2>
+    <svg class="fig" viewBox="0 0 700 470" width="700" height="470" style="position:absolute;left:0;top:120px" aria-label="Canto entre duas paredes, visto de cima: marcas a 3 e 4 palmos do canto e uma trena de 5 palmos entre elas">
+      <rect x="60" y="30" width="40" height="400" fill="var(--lilas-2)"/>
+      <rect x="60" y="390" width="600" height="40" fill="var(--lilas-2)"/>
+      <path d="M100 30 V390 H660" fill="none" stroke="var(--carvao)" stroke-width="5"/>
+      <path d="M100 360 H130 V390" fill="none" stroke="var(--carvao)" stroke-width="3" data-passo="3"/>
+      <g fill="#6551D1"><circle cx="100" cy="174" r="12"/><circle cx="388" cy="390" r="12"/></g>
+      <g font-size="32" fill="var(--carvao)"><text x="118" y="290">3 palmos</text><text x="190" y="372">4 palmos</text></g>
+      <line class="traca" data-passo="1" pathLength="100" x1="100" y1="174" x2="388" y2="390" stroke="#FFD10C" stroke-width="10" stroke-linecap="round"/>
+      <text data-passo="1" x="270" y="250" font-size="34" fill="#9A6F00">5 palmos?</text>
+    </svg>
+    <div style="position:absolute;left:820px;right:0;top:170px;display:flex;flex-direction:column;gap:26px">
+      <p class="texto" style="margin:0">O pedreiro marca <b>3</b> palmos numa parede e <b>4</b> na outra.</p>
+      <p class="texto" data-passo="1" style="margin:0">Mede a distância entre as marcas.</p>
+      <div class="caixa caixa-fundamental" data-passo="2"><div class="texto">Deu <b>5 palmos</b>: o canto é <b>reto</b>.</div></div>
+      <p class="texto" data-passo="3" style="margin:0">O truque vem do teorema mais famoso da geometria.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila. Clique 1: a trena se estica entre as duas marcas. Clique 2: se der 5 palmos, o canto é reto. Clique 3: o esquadro aparece no canto.</p>
+    <p>Pergunte: por que 3, 4 e 5? Volta no fim desta parte, no caminho inverso (recíproca). A figura é um esquema visto de cima, em escala (72 px por palmo).</p>
+  </aside>
+</section>
+
+<!-- 3. Hipotenusa, catetos e o teorema -->
+<section class="slide" data-nome="O Teorema de Pitágoras">
+  <div class="conteudo">
+    <p class="olho">Fundamental</p>
+    <h2 class="titulo">Teorema de Pitágoras</h2>
+    <svg class="fig" viewBox="0 0 620 440" width="620" height="440" style="position:absolute;left:0;top:140px" aria-label="Triângulo retângulo com a hipotenusa a em vermelho, oposta ao ângulo reto, e os catetos b e c">
+      <polygon class="tri" points="60,400 540,400 60,40"/>
+      <path d="M60 364 H96 V400" fill="none" stroke="var(--carvao)" stroke-width="4"/>
+      <line class="hip traca" data-passo="1" pathLength="100" x1="60" y1="40" x2="540" y2="400"/>
+      <g data-passo="2" stroke="var(--d)" stroke-width="10" stroke-linecap="round"><line x1="60" y1="40" x2="60" y2="400"/><line x1="60" y1="400" x2="540" y2="400"/></g>
+      <g font-size="40" font-style="italic"><text data-passo="1" x="320" y="200" fill="#C2384F">a</text><text data-passo="2" x="20" y="230" fill="var(--d-forte)">b</text><text data-passo="2" x="290" y="446" fill="var(--d-forte)">c</text></g>
+    </svg>
+    <div style="position:absolute;left:720px;right:0;top:150px;display:flex;flex-direction:column;gap:22px">
+      <div class="cartao" data-passo="1"><h3 style="color:#C2384F">Hipotenusa \(a\)</h3><p>o lado <b>oposto ao ângulo reto</b></p></div>
+      <div class="cartao" data-passo="2"><h3>Catetos \(b\) e \(c\)</h3><p>os dois lados que formam o ângulo reto</p></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:720px;right:0;top:470px;padding:20px 34px">
+      <span class="rotulo">Num triângulo retângulo</span>
+      <div class="texto" style="font-size:30px">O quadrado da hipotenusa é a soma dos quadrados dos catetos:</div>
+      <div style="font-size:84px;text-align:center;margin-top:4px">\(a^2 = b^2 + c^2\)</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a hipotenusa se desenha, de frente para o ângulo reto. Clique 2: os catetos. Letras da apostila: a para a hipotenusa, b e c para os catetos.</p>
+    <p>Clique 3: o enunciado (caixa "fundamental" da apostila). Diga em voz alta: "o quadrado da hipotenusa é igual à soma dos quadrados dos catetos".</p>
+  </aside>
+</section>
+
+<!-- 4. Demonstração por áreas -->
+<section class="slide" data-nome="A prova numa figura">
+  <div class="conteudo">
+    <p class="olho">Por que vale</p>
+    <h2 class="titulo">Uma prova que cabe numa figura</h2>
+    <p class="texto" style="position:absolute;left:0;width:500px;top:150px;margin:0;font-size:30px">Quatro triângulos iguais dentro de um quadrado de lado \(b + c\).</p>
+    <div data-anima="gpb-pitagoras-prova" role="img" aria-label="Quadrado de lado b + c com quatro triângulos retângulos; no meio sobra o quadrado a². Os triângulos deslizam e sobram os quadrados b² e c²" style="position:absolute;left:560px;top:110px;width:560px;height:550px"></div>
+    <div class="contas" style="position:absolute;left:1180px;top:200px;font-size:40px;row-gap:22px">
+      <div class="eq" data-passo="1"><span>\((b + c)^2\)</span><span>\(=\)</span><span>\(4 \cdot \dfrac{bc}{2} + a^2\)</span></div>
+      <div class="eq" data-passo="2"><span>\(b^2 + 2bc + c^2\)</span><span>\(=\)</span><span>\(2bc + a^2\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(b^2 + c^2\)</span><span>\(=\)</span><span>\(a^2\)</span></div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:500px;top:300px;margin:0;font-size:30px">A área do quadrado grande, de <b>dois jeitos</b>.</p>
+  </div>
+  <aside class="notas">
+    <p>A demonstração da apostila. A animação: os quatro triângulos (catetos b e c) estão arrumados no quadrado de lado b + c e deixam no meio o quadrado de lado a (área a²). Depois eles deslizam, sem girar, e o espaço vazio vira dois quadrados: b² e c². O espaço vazio é o mesmo nas duas arrumações, então a² = b² + c².</p>
+    <p>Cliques 1 a 3: a mesma ideia em conta, como na apostila. À esquerda, o quadrado inteiro; à direita, quatro triângulos de área bc/2 mais o quadrado do meio. Desenvolva (b + c)², corte o 2bc dos dois lados.</p>
+  </aside>
+</section>
+
+<!-- 5. Exemplo: hipotenusa e cateto -->
+<section class="slide" data-nome="Exemplo: hipotenusa e cateto">
+  <div class="conteudo">
+    <p class="olho">Exemplo · hipotenusa e cateto</p>
+    <h2 class="titulo">A tela e a escada</h2>
+    <div style="position:absolute;left:0;width:780px;top:150px">
+      <p class="texto" style="margin:0 0 14px;font-size:30px"><b>Tela</b> de 40 cm por 30 cm: a diagonal \(a\)?</p>
+      <div class="contas" style="font-size:44px;row-gap:12px">
+        <div class="eq" data-passo="1"><span>\(a^2\)</span><span>\(=\)</span><span>\(b^2 + c^2\)</span></div>
+        <div class="eq" data-passo="2"><span>\(a^2\)</span><span>\(=\)</span><span>\(40^2 + 30^2\)</span></div>
+        <div class="eq" data-passo="3"><span>\(a^2\)</span><span>\(=\)</span><span>\(1600 + 900\)</span></div>
+        <div class="eq" data-passo="4"><span>\(a^2\)</span><span>\(=\)</span><span>\(2500\)</span></div>
+        <div class="eq final" data-passo="5"><span>\(a\)</span><span>\(=\)</span><span>\(50\ \text{cm}\)</span></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:900px;right:0;top:150px">
+      <p class="texto" style="margin:0 0 14px;font-size:30px"><b>Escada</b> de 10 m, pé a 6 m do muro: a altura \(h\)?</p>
+      <div class="contas" style="font-size:44px;row-gap:12px">
+        <div class="eq" data-passo="6"><span>\(a^2\)</span><span>\(=\)</span><span>\(b^2 + c^2\)</span></div>
+        <div class="eq" data-passo="7"><span>\(10^2\)</span><span>\(=\)</span><span>\(6^2 + h^2\)</span></div>
+        <div class="eq" data-passo="8"><span>\(100\)</span><span>\(=\)</span><span>\(36 + h^2\)</span></div>
+        <div class="eq" data-passo="9"><span>\(h^2\)</span><span>\(=\)</span><span>\(64\)</span></div>
+        <div class="eq final" data-passo="10"><span>\(h\)</span><span>\(=\)</span><span>\(8\ \text{m}\)</span></div>
+      </div>
+      <p class="texto" data-passo="11" style="margin:20px 0 0;font-size:28px">De \(h^2 = 64\) sairia também \(-8\): medida não é negativa.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Hipotenusa e cateto" da apostila, um clique por linha. Na tela, a diagonal é a hipotenusa. Na escada, a hipotenusa é a própria escada e falta um cateto.</p>
+    <p>Conferido: 1600 + 900 = 2500 = 50²; 100 − 36 = 64 = 8². Clique 11: o −8 é descartado porque é uma medida.</p>
+  </aside>
+</section>
+
+<!-- 6. Ternas pitagóricas -->
+<section class="slide" data-nome="Ternas pitagóricas">
+  <div class="conteudo">
+    <p class="olho">Poupa contas</p>
+    <h2 class="titulo">Ternas pitagóricas</h2>
+    <div data-anima="gpb-quadradinhos" data-anima-passo="1" data-u="46" role="img" aria-label="Triângulo de lados 3, 4 e 5: os 9 quadradinhos do cateto 3 e os 16 do cateto 4 enchem o quadrado da hipotenusa, de 25" style="position:absolute;left:600px;top:60px;width:500px;height:546px"></div>
+    <div style="position:absolute;left:0;width:540px;top:150px;display:flex;flex-direction:column;gap:18px">
+      <p class="texto" style="margin:0;font-size:30px">Trincas de inteiros que cumprem o teorema:</p>
+      <div class="ternas">
+        <div>3, 4, 5</div><div>5, 12, 13</div>
+      </div>
+      <p class="texto" data-passo="2" style="margin:0;font-size:30px">Os <b>múltiplos</b> também servem:</p>
+      <div class="ternas" data-passo="2" style="grid-template-columns:repeat(3,1fr)">
+        <div class="mult">6, 8, 10</div><div class="mult">9, 12, 15</div><div class="mult">30, 40, 50</div>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:1160px;right:0;top:200px;padding:20px 30px">
+      <div class="texto" style="font-size:30px">Reconheça a terna e pule a conta: a tela de 40 por 30 é a <b>3, 4, 5</b> vezes 10.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As ternas da apostila. Clique 1 (animação): os 9 quadradinhos do quadrado do cateto 3 e os 16 do cateto 4 viajam e enchem o quadrado da hipotenusa 5, com 25. Vai e volta. É só a terna 3, 4, 5 em áreas, não outra demonstração.</p>
+    <p>Clique 2: os múltiplos (6, 8, 10 é 3, 4, 5 vezes 2; 9, 12, 15, vezes 3; 30, 40, 50, vezes 10). Clique 3: o exemplo da tela já era uma terna.</p>
+  </aside>
+</section>
+
+<!-- 7. Atenção: a hipotenusa fica sozinha -->
+<section class="slide" data-nome="Atenção: a hipotenusa fica sozinha">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">A hipotenusa fica sozinha</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:130px;padding:18px 32px">
+      <div class="texto" style="font-size:31px">O lado sozinho na igualdade é sempre a <b>hipotenusa</b>, o <b>maior</b> lado.</div>
+    </div>
+    <svg class="fig" viewBox="0 0 520 380" width="520" height="380" style="position:absolute;left:0;top:225px" aria-label="Escada de 10 m apoiada num muro, com o pé a 6 m; o muro de altura h">
+      <rect x="380" y="10" width="40" height="320" fill="var(--lilas-2)"/>
+      <line x1="20" y1="330" x2="500" y2="330" stroke="var(--carvao)" stroke-width="5"/>
+      <line x1="140" y1="330" x2="380" y2="10" stroke="#C2384F" stroke-width="9" stroke-linecap="round"/>
+      <path d="M380 306 H356 V330" fill="none" stroke="var(--carvao)" stroke-width="3"/>
+      <g font-size="32"><text x="200" y="160" fill="#C2384F">10 m</text><text x="230" y="364" fill="var(--carvao)">6 m</text><text x="432" y="180" fill="var(--d-forte)" font-style="italic">h</text></g>
+    </svg>
+    <div style="position:absolute;left:640px;right:0;top:290px;display:flex;flex-direction:column;gap:24px">
+      <div class="contas" data-passo="1" style="font-size:46px"><div class="eq"><span class="riscado">\(h^2\)</span><span class="riscado">\(=\)</span><span class="riscado">\(10^2 + 6^2 = 136\)</span></div></div>
+      <p class="texto" data-passo="1" style="margin:0">Daria \(h \approx 11{,}7\) m: um muro <b>maior que a escada</b>. Impossível.</p>
+      <div class="contas" data-passo="2" style="font-size:46px"><div class="eq final"><span>\(10^2\)</span><span>\(=\)</span><span>\(6^2 + h^2\)</span></div></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Atenção "A hipotenusa fica sozinha" da apostila, com a escada do exemplo. Clique 1: quem soma 10² + 6² trata a escada como cateto; a raiz de 136 dá cerca de 11,7 m, maior que a própria escada (a hipotenusa é sempre o maior lado). Clique 2: o jeito certo, com a escada sozinha.</p>
+    <p>É a frase-armadilha desta parte; a Questão 1 testa isso (o ângulo reto não está embaixo do "z").</p>
+  </aside>
+</section>
+
+<!-- 8. Triângulo qualquer -->
+<section class="slide" data-nome="Triângulo qualquer: abrir o ângulo">
+  <div class="conteudo">
+    <p class="olho">Triângulo qualquer</p>
+    <h2 class="titulo">Abra ou feche o ângulo</h2>
+    <div data-anima="gpb-tipo" data-anima-passo="1" role="img" aria-label="Lados 4 e 3 fixos; o ângulo entre eles abre e fecha e o lado oposto a cresce e diminui" style="position:absolute;left:0;top:120px;width:760px;height:470px"></div>
+    <div style="position:absolute;left:860px;right:0;top:150px;display:flex;flex-direction:column;gap:20px">
+      <p class="texto" style="margin:0;font-size:31px">Mantenha \(b\) e \(c\) e mexa no ângulo entre eles.</p>
+      <div data-passo="1" style="display:flex;flex-direction:column;gap:14px;align-items:flex-start">
+        <span class="placa">\(a^2\) = <span data-a2>25</span> <span data-sinal>=</span> 25 = \(b^2 + c^2\)</span>
+        <span class="placa" style="color:#C2384F" data-tipo>retângulo</span>
+      </div>
+      <p class="texto" data-passo="2" style="margin:0;font-size:31px">Ângulo mais aberto: \(a\) <b>cresce</b>. Mais fechado: \(a\) <b>diminui</b>.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A ideia intuitiva da apostila. Clique 1: os lados 4 e 3 ficam fixos e o ângulo entre eles vai de 90° para 65°, volta a 90° e abre até 120°. O lado vermelho a, oposto ao ângulo, muda; a placa compara a² com b² + c² = 25 o tempo todo.</p>
+    <p>Com o ângulo reto, a² é exatamente 25; mais fechado, a² fica menor; mais aberto, maior. Os valores da placa são calculados na hora (lei dos cossenos, que não precisa ser citada).</p>
+  </aside>
+</section>
+
+<!-- 9. Recíproca e natureza -->
+<section class="slide" data-nome="Recíproca e natureza do triângulo">
+  <div class="conteudo">
+    <p class="olho">Definição</p>
+    <h2 class="titulo">O tipo pelo maior lado</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:130px;padding:18px 32px">
+      <div class="texto" style="font-size:31px">Seja \(a\) o <b>maior</b> lado. Compare \(a^2\) com \(b^2 + c^2\):</div>
+    </div>
+    <div style="position:absolute;left:0;right:0;top:245px;display:grid;grid-template-columns:repeat(3,1fr);gap:26px">
+      <div class="cartao" data-passo="1" style="text-align:center">
+        <svg class="fig" viewBox="0 0 260 170" width="200" height="130" aria-hidden="true"><polygon class="tri" points="30,150 230,150 30,20"/><path d="M30 126 H54 V150" fill="none" stroke="var(--carvao)" stroke-width="3"/><line x1="30" y1="20" x2="230" y2="150" stroke="#C2384F" stroke-width="7"/><text x="140" y="74" font-size="28" fill="#C2384F" font-style="italic">a</text></svg>
+        <p style="font-size:34px;margin-top:2px">\(a^2 = b^2 + c^2\)</p><h3>retângulo</h3><p>a recíproca de Pitágoras</p>
+      </div>
+      <div class="cartao" data-passo="2" style="text-align:center">
+        <svg class="fig" viewBox="0 0 260 170" width="200" height="130" aria-hidden="true"><polygon class="tri" points="30,150 230,150 110,20"/><line x1="30" y1="150" x2="230" y2="150" stroke="#C2384F" stroke-width="7"/><text x="122" y="140" font-size="28" fill="#C2384F" font-style="italic">a</text></svg>
+        <p style="font-size:34px;margin-top:2px">\(a^2 &lt; b^2 + c^2\)</p><h3>acutângulo</h3><p>todos os ângulos agudos</p>
+      </div>
+      <div class="cartao" data-passo="3" style="text-align:center">
+        <svg class="fig" viewBox="0 0 260 170" width="200" height="130" aria-hidden="true"><polygon class="tri" points="20,150 240,150 70,80"/><line x1="20" y1="150" x2="240" y2="150" stroke="#C2384F" stroke-width="7"/><text x="140" y="140" font-size="28" fill="#C2384F" font-style="italic">a</text></svg>
+        <p style="font-size:34px;margin-top:2px">\(a^2 &gt; b^2 + c^2\)</p><h3>obtusângulo</h3><p>um ângulo obtuso</p>
+      </div>
+    </div>
+    <p class="texto" data-passo="4" style="position:absolute;left:560px;right:0;top:770px;margin:0;font-size:30px">É o truque do pedreiro: \(3^2 + 4^2 = 25 = 5^2\), então o canto é <b>reto</b>.</p>
+  </div>
+  <aside class="notas">
+    <p>Definição "Recíproca e natureza do triângulo" da apostila, um caso por clique. O primeiro é o caminho inverso do teorema: parte das medidas e conclui que o ângulo é reto.</p>
+    <p>Clique 4: volta ao pedreiro do começo. Ele usa a recíproca: com 3, 4 e 5, a² = b² + c², e o ângulo oposto ao 5 é reto.</p>
+  </aside>
+</section>
+
+<!-- 10. Exemplo: classificando pelos lados -->
+<section class="slide" data-nome="Exemplo: classificando pelos lados">
+  <div class="conteudo">
+    <p class="olho">Exemplo · classificando pelos lados</p>
+    <h2 class="titulo">9, 12, 15 · 6, 7, 8 · 5, 6, 8</h2>
+    <table class="tabela" style="position:absolute;left:560px;top:160px">
+      <tr><th>Lados</th><th>\(a^2\)</th><th>\(b^2 + c^2\)</th><th>Triângulo</th></tr>
+      <tr data-passo="1"><td>9, 12, 15</td><td>225</td><td>81 + 144 = 225</td><td>retângulo</td></tr>
+      <tr data-passo="2"><td>6, 7, 8</td><td>64</td><td>36 + 49 = 85</td><td>acutângulo</td></tr>
+      <tr data-passo="3"><td>5, 6, 8</td><td>64</td><td>25 + 36 = 61</td><td>obtusângulo</td></tr>
+    </table>
+    <p class="texto" style="position:absolute;left:0;width:480px;top:170px;margin:0;font-size:30px">Em cada um: o quadrado do <b>maior</b> lado contra a soma dos quadrados dos outros dois.</p>
+    <span class="pilula pilula-resposta" data-passo="3" style="position:absolute;left:560px;top:560px">\(=\) retângulo · \(&lt;\) acutângulo · \(&gt;\) obtusângulo</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Classificando pelos lados" da apostila, uma linha por clique. 9, 12, 15 é a terna 3, 4, 5 vezes 3.</p>
+    <p>Conferido: 81 + 144 = 225 = 15²; 36 + 49 = 85 &gt; 64; 25 + 36 = 61 &lt; 64. Os três trios formam triângulo (15 &lt; 21, 8 &lt; 13, 8 &lt; 11).</p>
+  </aside>
+</section>
+
+<!-- 11. Atenção: use o maior lado -->
+<section class="slide" data-nome="Atenção: use o maior lado">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Use o maior lado</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:860px;top:150px;padding:20px 32px">
+      <div class="texto" style="font-size:31px">A comparação só vale com o <b>maior</b> lado no papel de \(a\). E, antes, confira se os três formam um <b>triângulo</b>.</div>
+    </div>
+    <svg class="fig" data-passo="1" viewBox="0 0 640 220" width="640" height="220" style="position:absolute;left:1000px;top:150px" aria-label="Varetas de 2 e 3 sobre uma de 6: as duas pontas não se encontram">
+      <line x1="20" y1="180" x2="620" y2="180" stroke="var(--carvao)" stroke-width="9" stroke-linecap="round"/>
+      <line x1="20" y1="180" x2="180" y2="60" stroke="var(--d)" stroke-width="9" stroke-linecap="round"/>
+      <line x1="620" y1="180" x2="380" y2="60" stroke="#6551D1" stroke-width="9" stroke-linecap="round"/>
+      <g font-size="30"><text x="300" y="214" fill="var(--carvao)">6</text><text x="70" y="100" fill="var(--d-forte)">2</text><text x="520" y="100" fill="#6551D1">3</text><text x="230" y="70" fill="#C2384F">não fecha</text></g>
+    </svg>
+    <div style="position:absolute;left:1000px;right:0;top:420px;display:flex;flex-direction:column;gap:18px">
+      <p class="texto" data-passo="1" style="margin:0;font-size:30px">2, 3 e 6: \(36 &gt; 4 + 9\)...</p>
+      <p class="texto" data-passo="2" style="margin:0;font-size:30px">mas \(2 + 3 &lt; 6\): <b>não há triângulo</b>.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Atenção "Use o maior lado" da apostila. Clique 1: com 2, 3 e 6, o teste daria "obtusângulo" (36 &gt; 13). Clique 2: só que 2 + 3 = 5 é menor que 6, e as varetas nem se encontram (condição de existência, vista em Triângulos).</p>
+    <p>Lembre também que, se o maior lado não for o a, o teste sempre "dá" acutângulo. Figura em escala (100 px por unidade).</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · a relação correta">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">No triângulo \(ABC\) abaixo, o ângulo em \(B\) é reto, e os lados medem \(x\), \(y\) e \(z\).</p>
+      <svg class="fig" viewBox="0 0 520 280" width="520" height="280" aria-label="Triângulo ABC retângulo em B: AB = x, BC = y, AC = z">
+        <polygon points="90,30 90,240 440,240" fill="var(--d-clara)" stroke="var(--carvao)" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M90 214 H116 V240" fill="none" stroke="var(--carvao)" stroke-width="3"/>
+        <g font-size="28" fill="var(--carvao)"><text x="62" y="30">A</text><text x="62" y="268">B</text><text x="452" y="268">C</text></g>
+        <g font-size="30" font-style="italic" fill="var(--carvao)"><text x="58" y="146">x</text><text x="254" y="274">y</text><text x="276" y="124">z</text></g>
+      </svg>
+      <p class="enunciado" style="margin:0">A relação correta entre as medidas dos lados é</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(x^2 = y^2 + z^2\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(y^2 = x^2 + z^2\)</span></li>
+        <li data-em="2:certo"><b>C</b><span>\(z^2 = x^2 + y^2\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(z = x + y\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(z^2 = (x + y)^2\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> ângulo reto em \(B\); lados \(x\), \(y\), \(z\).</p>
+    <ol class="passos">
+      <li>Hipotenusa: oposta ao ângulo reto</li>
+      <li>Oposto a \(B\): o lado \(AC = z\)</li>
+      <li>Catetos: \(x\) e \(y\)</li>
+      <li>\(a^2 = b^2 + c^2\)</li>
+      <li>\(z^2 = x^2 + y^2\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(z^2 = x^2 + y^2\). <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Ache o ângulo reto antes: a hipotenusa fica de frente para ele.</p>
+    <ul class="erros">
+      <li><b>A</b> Põe o cateto \(x\) no lugar da hipotenusa.</li>
+      <li><b>B</b> Põe o cateto \(y\) no lugar da hipotenusa.</li>
+      <li><b>D</b> Soma sem quadrados: impossível num triângulo.</li>
+      <li><b>E</b> \((x + y)^2\) tem o termo \(2xy\) a mais.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C. Testa a frase-armadilha "a hipotenusa fica sozinha": é o lado de frente para o ângulo reto, qualquer que seja a letra.</p>
+    <p>Modelo PISM I, lote pism1-matematica-teorema-de-pitagoras, m001, MAT-1251. Figura refeita. Conferido com o triângulo 3, 4, 5: só C zera.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · tela 4 : 3">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">O tamanho de uma tela retangular costuma ser informado pela medida da sua diagonal. Um monitor antigo tem tela no formato 4 : 3, isto é, a largura e a altura estão na razão \(\dfrac{4}{3}\), e a diagonal da tela mede 50 cm.</p>
+      <p class="enunciado" style="margin:0">A área dessa tela, em centímetros quadrados, é</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>600</span></li>
+        <li data-em="2:apaga"><b>B</b><span>1 875</span></li>
+        <li data-em="2:apaga"><b>C</b><span>2 500</span></li>
+        <li data-em="2:apaga"><b>D</b><span>1 250</span></li>
+        <li data-em="2:certo"><b>E</b><span>1 200</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> diagonal 50 cm; largura \(4k\), altura \(3k\).</p>
+    <ol class="passos">
+      <li>\(50^2 = (4k)^2 + (3k)^2\)</li>
+      <li>\(2500 = 16k^2 + 9k^2\)</li>
+      <li>\(2500 = 25k^2\)</li>
+      <li>\(k^2 = 100\), então \(k = 10\)</li>
+      <li>Lados: 40 cm e 30 cm</li>
+      <li>\(A = 40 \cdot 30 = 1200\ \text{cm}^2\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(1200\ \text{cm}^2\). <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Razão 4 : 3 vira \(4k\) e \(3k\): uma letra só.</p>
+    <ul class="erros">
+      <li><b>A</b> Divide por 2: área do triângulo, não da tela.</li>
+      <li><b>B</b> Toma a diagonal como largura: \(50 \cdot 37{,}5\).</li>
+      <li><b>C</b> \(50^2\): como um quadrado de lado 50.</li>
+      <li><b>D</b> Quadrado de diagonal 50: \(\dfrac{50^2}{2}\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito E. É o exemplo da tela ao contrário: agora a diagonal é dada. Quem lembra da terna 3, 4, 5 vezes 10 acha 30 e 40 de cabeça.</p>
+    <p>Modelo PISM I, lote pism1-matematica-teorema-de-pitagoras, m005, MAT-1255. Conferido: 40² + 30² = 2500 = 50²; 40 · 30 = 1200.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · tipo pelos lados">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado">Um marceneiro tem três tábuas, de 15 cm, 36 cm e 39 cm, e vai uni-las pelas pontas para formar um suporte triangular.</p>
+      <p class="enunciado" style="margin:0">O suporte formado é um triângulo</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>acutângulo</span></li>
+        <li data-em="2:apaga"><b>B</b><span>obtusângulo</span></li>
+        <li data-em="2:apaga"><b>C</b><span>equilátero</span></li>
+        <li data-em="2:certo"><b>D</b><span>retângulo</span></li>
+        <li data-em="2:apaga"><b>E</b><span>inexistente</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> lados 15, 36 e 39 cm; maior lado \(a = 39\).</p>
+    <ol class="passos">
+      <li>Existe: \(15 + 36 = 51 &gt; 39\)</li>
+      <li>\(a^2 = 39^2 = 1521\)</li>
+      <li>\(b^2 + c^2 = 15^2 + 36^2\)</li>
+      <li>\(b^2 + c^2 = 225 + 1296 = 1521\)</li>
+      <li>\(a^2 = b^2 + c^2\): retângulo</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> triângulo retângulo (terna 5, 12, 13 vezes 3). <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Recíproca: \(a^2 = b^2 + c^2\) com o maior lado garante o ângulo reto.</p>
+    <ul class="erros">
+      <li><b>A</b> Seria preciso \(a^2 &lt; b^2 + c^2\); deu igual.</li>
+      <li><b>B</b> Seria preciso \(a^2 &gt; b^2 + c^2\); deu igual.</li>
+      <li><b>C</b> Equilátero tem os três lados iguais.</li>
+      <li><b>E</b> \(15 + 36 &gt; 39\): o triângulo existe.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito D. Quem reconhece a terna 5, 12, 13 vezes 3 responde sem conta.</p>
+    <p>Modelo PISM I, lote pism1-matematica-teorema-de-pitagoras-n2-a, a16, MAT-11283. O lote n2 não traz as erradas: os comentários de cada alternativa são do Quarks. Conferido: 225 + 1296 = 1521 = 39².</p>
+  </aside>
+</section>
+
+<!-- 15. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Pitágoras:</b> \(a^2 = b^2 + c^2\), com \(a\) a hipotenusa, oposta ao ângulo reto.</div>
+      <div><b>Prova por áreas:</b> o quadrado de lado \(b + c\) calculado de dois jeitos.</div>
+      <div><b>Ternas:</b> 3, 4, 5; 5, 12, 13 e os múltiplos (6, 8, 10; 9, 12, 15; 30, 40, 50).</div>
+      <div><b>A hipotenusa fica sozinha:</b> é o maior lado. Medida negativa sai fora.</div>
+      <div><b>Com \(a\) o maior lado:</b> \(=\) retângulo; \(&lt;\) acutângulo; \(&gt;\) obtusângulo.</div>
+      <div><b>Antes de classificar:</b> confira se os lados formam triângulo.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O essencial dos dois blocos desta parte (os dois primeiros itens do resumo do subcapítulo na apostila, com as duas atenções). Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 16. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">A seguir · Teorema de Pitágoras · Parte 2 de 2</p>
+    <h1>Relações métricas</h1>
+    <p class="sub">A altura relativa à hipotenusa, a diagonal do quadrado e a altura do equilátero</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <polygon points="80,470 560,470 230,247.5" fill="#fff" fill-opacity=".15" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+    <line x1="230" y1="247.5" x2="230" y2="470" stroke="#FFD10C" stroke-width="8" stroke-linecap="round"/>
+    <path d="M230 446 H254 V470" fill="none" stroke="#fff" stroke-width="4"/>
+    <path d="M84 510 H226 M234 510 H556" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-opacity=".8"/>
+    <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="44" text-anchor="middle" fill="#fff"><text x="155" y="568">n</text><text x="395" y="568">m</text><text x="262" y="380" fill="#FFD10C">h</text></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: Teorema de Pitágoras, Parte 2 (Relações métricas no triângulo retângulo; Diagonal do quadrado e altura do triângulo equilátero). O emblema é o triângulo retângulo com a altura h relativa à hipotenusa e as projeções m e n.</p></aside>
+</section>
