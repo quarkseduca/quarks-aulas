@@ -32,7 +32,7 @@ Estudo pedido pelo dono em 05/12/2026 ("Agora faça o mesmo para a Química do P
 - **Modelos atômicos:** recomendo **refazer em 2 partes** no padrão atual, porque falta conteúdo da apostila nova (falha a corrigir, não só estética).
 - **Tratamento de água:** fica depois de Separação de misturas, como o dono pôs no AE (as oficiais estão no bloco de Estequiometria e ambiente, que serve de qualquer jeito).
 
-## 5. Decisões pendentes do dono (recomendação entre parênteses)
+## 5. Decisões do dono (05/12/2026: tudo aprovado, com Bohr, eletronegatividade e Nox MANTIDOS: 41 partes e 8 blocos)
 1. Bohr, Eletronegatividade e Nox nos slides do PISM I (tirar: 36 + 1 partes).
 2. Modelos atômicos refeita em 2 partes (sim).
 3. Fórmula de Lewis: uma tela "Atenção" em Ligação covalente, só moléculas simples (sim).
