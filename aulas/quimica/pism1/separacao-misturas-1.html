@@ -1,0 +1,800 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM I", "assunto": "Separação de misturas", "parte": "Parte 1 de 2", "titulo": "Filtração, decantação e outros métodos", "scripts": ["animacoes-qui-b.js"]}
+-->
+<!-- Fonte: apostila PISM I, Química, cap. 1 (1.3 Separação de misturas: blocos Análise imediata, Filtração e decantação, Centrifugação e outros métodos; atenções "Separar não é transformar" e "O filtro não segura o dissolvido"; exemplo "Areia, sal e limalha de ferro"; resumo). Questões: Modelo PISM I, lote pism1-quimica-separacao-de-misturas, m003 (QUI-0742, gabarito D) e m004 (QUI-0743, gabarito E); sobra oficial PISM III 2020, q08 (QUI-0196, gabarito E; o banco marca Módulo PISM I). Animações: qb-decanta, qb-funil, qb-centrifuga e qb-ima (animacoes-qui-b.js) e, em CSS, as gotas da filtração, o ar sugado no vácuo, a água no sifão, o rotor, a pinça da catação, a peneira e o vento. -->
+<style>
+  .fig text { font-family: Figtree, 'Segoe UI', sans-serif; }
+  .fig .rot { font: 700 24px Figtree, 'Segoe UI', sans-serif; fill: #292B2C; }
+  .fig .rot-f { font: 800 26px Figtree, 'Segoe UI', sans-serif; fill: #3F2FA0; }
+  .fig .fio { fill: none; stroke: #8C84B8; stroke-width: 2.5; }
+  .lista-passos { display: flex; flex-direction: column; gap: 16px; }
+  .lista-passos > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 14px 24px; font-size: 29px; line-height: 1.3; box-sizing: border-box; }
+  .lista-passos > div b { color: var(--roxo-titulo); }
+  .lista-passos.menor { gap: 12px; }
+  .lista-passos.menor > div { font-size: 27px; padding: 10px 22px; }
+  .lista-passos .n { display: inline-grid; place-items: center; width: 40px; height: 40px; margin-right: 10px; border-radius: 50%; background: var(--d); color: #fff; font-weight: 800; font-size: 24px; vertical-align: 2px; }
+  .card { box-sizing: border-box; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 28px; padding: 16px 22px 18px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+  .card h3 { margin: 0; font: 800 36px var(--fonte-titulo); letter-spacing: -.02em; color: var(--roxo-titulo); }
+  .card p { margin: 0; font-size: 26px; line-height: 1.3; }
+  .card p b { color: var(--roxo-titulo); }
+  .card svg { display: block; }
+  .pilulas { display: flex; flex-wrap: wrap; gap: 14px; }
+  .pilulas span { padding: 8px 24px; border-radius: 999px; background: var(--d-clara); color: var(--d-forte); font-size: 28px; font-weight: 800; }
+  .linha-ex { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 12px 24px; font-size: 29px; line-height: 1.3; box-sizing: border-box; }
+  .linha-ex b { color: var(--roxo-titulo); }
+  .tab-q { border-collapse: collapse; font-size: 23px; line-height: 1.3; }
+  .tab-q th { text-align: left; padding: 4px 10px; background: var(--d-clara); color: var(--d-forte); }
+  .tab-q td { padding: 3px 10px; border-top: 1px solid var(--lilas-2); }
+  .painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 25px; line-height: 1.35; }
+  .painel-questao .itens b { color: var(--roxo-titulo); }
+  .questao .conteudo.larga .painel-questao { left: 900px; }
+  .questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+  .questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+  .conteudo.compacta .painel-questao .alternativas { gap: 7px; }
+  .conteudo.compacta .painel-questao .alternativas li { font-size: 22px; padding: 5px 14px; line-height: 1.25; }
+
+  /* ---------- Animações em CSS (só na tela aberta e depois que a figura aparece) ---------- */
+  @keyframes qbPinga { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(var(--d, 60px)); opacity: 0; } }
+  .qb-pingo { opacity: 0; }
+  .slide.ativo .mostra .qb-pingo { animation: qbPinga 1.4s ease-in infinite; }
+  .slide.ativo .mostra .qb-pingo.b { animation-delay: -.7s; }
+  .slide.ativo .mostra .qb-pingo.r { animation-duration: .6s; }
+  .slide.ativo .mostra .qb-pingo.r.b { animation-delay: -.3s; }
+  @keyframes qbCorre { to { stroke-dashoffset: -60; } }
+  .qb-corre { stroke-dasharray: 16 14; }
+  .slide.ativo .mostra .qb-corre { animation: qbCorre 1.3s linear infinite; }
+  @keyframes qbRotor { to { transform: rotate(360deg); } }
+  .qb-rotor { transform-box: fill-box; transform-origin: center; }
+  .slide.ativo .mostra .qb-rotor { animation: qbRotor 24s linear infinite; }
+  @keyframes qbCata { 0%,25% { transform: translate(0,0); opacity: 1; } 60%,85% { transform: translate(84px,-70px); opacity: 1; } 100% { transform: translate(84px,-70px); opacity: 0; } }
+  .slide.ativo .mostra .qb-cata { animation: qbCata 5s ease-in-out infinite; }
+  @keyframes qbBalanca { 0%,100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+  .slide.ativo .mostra .qb-balanca { animation: qbBalanca 1.4s ease-in-out infinite; }
+  @keyframes qbCaiFino { 0% { transform: translateY(0); opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translateY(64px); opacity: 0; } }
+  .qb-fino circle { opacity: 0; }
+  .slide.ativo .mostra .qb-fino circle { animation: qbCaiFino 1.8s ease-in infinite; }
+  .slide.ativo .mostra .qb-fino circle:nth-child(2n) { animation-delay: -.6s; }
+  .slide.ativo .mostra .qb-fino circle:nth-child(3n) { animation-delay: -1.2s; }
+  @keyframes qbVento { 0% { transform: translate(0,0); opacity: 0; } 12% { opacity: 1; } 100% { transform: translate(150px,-20px); opacity: 0; } }
+  .qb-palha path { opacity: 0; }
+  .slide.ativo .mostra .qb-palha path { animation: qbVento 2.6s ease-out infinite; }
+  .slide.ativo .mostra .qb-palha path:nth-child(2) { animation-delay: -.9s; }
+  .slide.ativo .mostra .qb-palha path:nth-child(3) { animation-delay: -1.7s; }
+  @keyframes qbGrao { 0% { transform: translateY(0); opacity: 0; } 12% { opacity: 1; } 100% { transform: translateY(70px); opacity: 0; } }
+  .qb-grao circle { opacity: 0; }
+  .slide.ativo .mostra .qb-grao circle { animation: qbGrao 2.6s ease-in infinite; }
+  .slide.ativo .mostra .qb-grao circle:nth-child(2) { animation-delay: -1.3s; }
+  @keyframes qbBoia { 0% { transform: translateY(0); } 100% { transform: translateY(var(--s, -150px)); } }
+  .slide.ativo .mostra .qb-boia { animation: qbBoia 4.5s cubic-bezier(.3,.6,.3,1) both; }
+  .slide.ativo .mostra .qb-boia.lento { animation-duration: 6s; }
+  @keyframes qbSome { 0%,15% { transform: scale(1); opacity: 1; } 100% { transform: scale(0); opacity: 0; } }
+  .qb-dissolve rect { transform-box: fill-box; transform-origin: center; }
+  .slide.ativo .mostra .qb-dissolve rect { animation: qbSome 4.5s ease-in forwards; }
+  .slide.ativo .mostra .qb-dissolve rect:nth-child(2) { animation-delay: .6s; }
+  .slide.ativo .mostra .qb-dissolve rect:nth-child(3) { animation-delay: 1.2s; }
+  .slide.ativo .mostra .qb-dissolve rect:nth-child(4) { animation-delay: 1.8s; }
+  @keyframes qbVaporS { 0% { transform: translateY(0); opacity: 0; } 25% { opacity: .9; } 100% { transform: translateY(-70px); opacity: 0; } }
+  .qb-vapor path { opacity: 0; }
+  .slide.ativo .mostra .qb-vapor path { animation: qbVaporS 3.4s ease-out infinite; }
+  .slide.ativo .mostra .qb-vapor path:nth-child(2) { animation-delay: -1.1s; }
+  .slide.ativo .mostra .qb-vapor path:nth-child(3) { animation-delay: -2.2s; }
+  @keyframes qbChamaV { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(.86); } }
+  .qb-chama { transform-box: fill-box; transform-origin: 50% 100%; }
+  .slide.ativo .mostra .qb-chama { animation: qbChamaV 1.8s ease-in-out infinite; }
+  .gotinha { opacity: 0; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="qbAgua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE6FA"/><stop offset="1" stop-color="#9CCBF2"/></linearGradient>
+    <linearGradient id="qbOleo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE680"/><stop offset="1" stop-color="#F2C400"/></linearGradient>
+    <linearGradient id="qbBarro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9C3A2"/><stop offset="1" stop-color="#B98A57"/></linearGradient>
+    <linearGradient id="qbChama" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FB4FF"/><stop offset="1" stop-color="#2E6FE0"/></linearGradient>
+  </defs>
+</svg>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM I</span>
+    <p class="aula">Separação de misturas · Parte 1 de 2</p>
+    <h1 style="font-size:116px">Filtração, decantação e outros métodos</h1>
+    <p class="sub">Separar sem transformar</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <path d="M150 140 H490 L345 330 V430 H295 V330 Z" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".85" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M190 160 L320 310 L450 160" fill="none" stroke="#FFD10C" stroke-width="9" stroke-linejoin="round"/>
+    <g fill="#FFD10C"><circle cx="300" cy="275" r="11"/><circle cx="330" cy="285" r="9"/><circle cx="318" cy="262" r="8"/></g>
+    <path d="M320 470 C305 492 308 508 320 508 C332 508 335 492 320 470 Z" fill="#fff" fill-opacity=".9"/>
+    <path d="M320 535 C309 551 311 563 320 563 C329 563 331 551 320 535 Z" fill="#fff" fill-opacity=".6"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira das duas partes de Separação de misturas: o que é separar, como conferir a pureza e os métodos das misturas heterogêneas (filtração, decantação, centrifugação e os métodos simples). A segunda parte traz os das homogêneas (destilação, cristalização).</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Quase tudo é mistura">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Técnicas antigas que fazem a mesma coisa</h2>
+    <div style="position:absolute;left:0;right:0;top:170px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
+      <div class="card" data-passo="1">
+        <svg viewBox="0 0 300 150" width="300" height="150" aria-hidden="true">
+          <circle cx="250" cy="34" r="22" fill="#FFD10C"/>
+          <rect x="20" y="92" width="260" height="34" rx="10" fill="url(#qbAgua)" stroke="#7F7A99" stroke-width="3"/>
+          <g fill="#fff" stroke="#B9B0E6" stroke-width="2"><path d="M60 92 l12 -18 l12 18 Z"/><path d="M120 92 l16 -24 l16 24 Z"/><path d="M190 92 l12 -18 l12 18 Z"/></g>
+          <g class="qb-vapor" fill="none" stroke="#B9B0E6" stroke-width="4" stroke-linecap="round"><path d="M90 80 q8 -10 0 -20 q-8 -10 0 -20"/><path d="M170 80 q8 -10 0 -20 q-8 -10 0 -20"/><path d="M230 80 q8 -10 0 -20 q-8 -10 0 -20"/></g>
+        </svg>
+        <p>O <b>sal</b> sai da água do mar deixada ao sol até evaporar.</p>
+      </div>
+      <div class="card" data-passo="2">
+        <svg viewBox="0 0 300 150" width="300" height="150" aria-hidden="true">
+          <path d="M80 30 H220 L205 130 H95 Z" fill="#fff" stroke="#7F7A99" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M84 40 H216 L212 66 H88 Z" fill="#FFF4C2"/>
+          <path d="M88 66 H212 L205 128 H95 Z" fill="#F4F1EA"/>
+          <text x="232" y="56" font-family="Figtree,sans-serif" font-weight="700" font-size="20" fill="#8A6A00">nata</text>
+          <text x="232" y="104" font-family="Figtree,sans-serif" font-weight="700" font-size="20" fill="#5E5A70">leite</text>
+        </svg>
+        <p>A <b>manteiga</b> sai da nata separada do leite.</p>
+      </div>
+      <div class="card" data-passo="3">
+        <svg viewBox="0 0 300 150" width="300" height="150" aria-hidden="true">
+          <rect x="60" y="14" width="180" height="22" rx="8" fill="#7F7A99"/><rect x="140" y="0" width="20" height="20" fill="#7F7A99"/>
+          <g fill="#C9A35A" stroke="#8A6A2E" stroke-width="2"><ellipse cx="100" cy="56" rx="14" ry="9"/><ellipse cx="130" cy="58" rx="14" ry="9"/><ellipse cx="160" cy="56" rx="14" ry="9"/><ellipse cx="190" cy="58" rx="14" ry="9"/></g>
+          <rect x="60" y="68" width="180" height="10" rx="4" fill="#B8B3C9"/>
+          <circle class="qb-pingo" cx="150" cy="86" r="6" fill="#F2C400" style="--d:30px"/>
+          <path d="M110 110 H190 V140 H110 Z" fill="url(#qbOleo)" stroke="#7F7A99" stroke-width="3"/>
+        </svg>
+        <p>O <b>óleo</b> de cozinha sai de sementes prensadas.</p>
+      </div>
+    </div>
+    <p class="texto" data-passo="4" style="position:absolute;left:0;right:0;top:470px;margin:0;font-size:32px">Quase tudo o que a natureza oferece é <b>mistura</b>: a água do rio, o ar, as rochas, o petróleo. Até no laboratório, ao preparar uma substância, costuma sair uma mistura.</p>
+    <div class="caixa caixa-fundamental" data-passo="5" style="position:absolute;left:580px;right:0;top:650px;padding:22px 32px">
+      <div class="texto" style="font-size:31px">Separar os componentes até isolar cada substância é trabalho do dia a dia de laboratórios e indústrias.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Um clique por exemplo: o sal da salina (a água evapora ao sol), a nata que sobe no leite e vira manteiga, o óleo prensado das sementes. Clique 4: quase tudo é mistura. Clique 5: por isso separar é tão importante.</p>
+  </aside>
+</section>
+
+<!-- 3. Análise imediata -->
+<section class="slide" data-nome="Análise imediata">
+  <div class="conteudo">
+    <p class="olho">Análise imediata</p>
+    <h2 class="titulo">Separar até isolar cada substância</h2>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:1000px;top:160px;padding:24px 34px">
+      <span class="rotulo">Definição</span>
+      <div class="texto" style="font-size:32px"><b>Análise imediata</b> (ou <b>fracionamento</b>, ou <b>desdobramento</b>) é o conjunto de processos que separam os componentes de uma mistura, até cada substância ficar isolada.</div>
+    </div>
+    <p class="texto" data-passo="2" style="position:absolute;left:0;width:1000px;top:390px;margin:0;font-size:31px">O segredo de toda separação: achar uma <b>propriedade em que os componentes sejam diferentes</b>.</p>
+    <div class="pilulas" data-passo="2" style="position:absolute;left:0;width:1000px;top:476px">
+      <span>tamanho</span><span>densidade</span><span>ponto de ebulição</span><span>solubilidade</span><span>atração por ímã</span>
+    </div>
+    <svg class="fig" data-passo="1" viewBox="0 0 560 420" width="560" height="420" style="position:absolute;left:1120px;top:150px;overflow:visible" aria-hidden="true">
+      <rect x="20" y="40" width="200" height="200" rx="30" fill="#F1EEFD" stroke="#B9B0E6" stroke-width="3"/>
+      <g fill="#6551D1"><circle cx="70" cy="90" r="12"/><circle cx="150" cy="120" r="12"/><circle cx="100" cy="190" r="12"/></g>
+      <g fill="#FFD10C" stroke="#C99700" stroke-width="2"><rect x="120" y="70" width="20" height="20" rx="4"/><rect x="60" y="140" width="20" height="20" rx="4"/><rect x="160" y="180" width="20" height="20" rx="4"/></g>
+      <g fill="#5DA9E9"><path d="M180 80 l10 -16 l10 16 Z"/><path d="M110 150 l10 -16 l10 16 Z"/><path d="M50 210 l10 -16 l10 16 Z"/></g>
+      <path d="M240 140 H310" stroke="#6551D1" stroke-width="8" stroke-linecap="round"/><path d="M300 124 L326 140 L300 156 Z" fill="#6551D1"/>
+      <rect x="350" y="10" width="170" height="110" rx="24" fill="#fff" stroke="#B9B0E6" stroke-width="3"/><g fill="#6551D1"><circle cx="395" cy="65" r="12"/><circle cx="435" cy="50" r="12"/><circle cx="470" cy="80" r="12"/></g>
+      <rect x="350" y="140" width="170" height="110" rx="24" fill="#fff" stroke="#B9B0E6" stroke-width="3"/><g fill="#FFD10C" stroke="#C99700" stroke-width="2"><rect x="385" y="180" width="20" height="20" rx="4"/><rect x="425" y="165" width="20" height="20" rx="4"/><rect x="460" y="195" width="20" height="20" rx="4"/></g>
+      <rect x="350" y="270" width="170" height="110" rx="24" fill="#fff" stroke="#B9B0E6" stroke-width="3"/><g fill="#5DA9E9"><path d="M385 340 l10 -16 l10 16 Z"/><path d="M425 320 l10 -16 l10 16 Z"/><path d="M460 345 l10 -16 l10 16 Z"/></g>
+      <text class="rot" x="120" y="280" text-anchor="middle">mistura</text>
+      <text class="rot" x="435" y="410" text-anchor="middle">cada substância isolada</text>
+    </svg>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:580px;right:0;top:650px;padding:22px 32px">
+      <div class="texto" style="font-size:31px">Os processos de separação <b>não transformam</b> as substâncias, só as afastam umas das outras: são <b>processos físicos</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a definição e os três nomes (o PISM usa os três). Clique 2: a ideia que resolve qualquer questão de separação: qual propriedade é diferente entre os componentes? Clique 3: separar é físico.</p>
+  </aside>
+</section>
+
+<!-- 4. Pureza -->
+<section class="slide" data-nome="Ficou pura?">
+  <div class="conteudo">
+    <p class="olho">Depois de separar</p>
+    <h2 class="titulo">Como saber se ficou pura?</h2>
+    <p class="texto" style="position:absolute;left:0;width:760px;top:160px;margin:0;font-size:31px">Usam-se as <b>constantes físicas</b> que você viu em Estados físicos: PF, PE, densidade.</p>
+    <div class="lista-passos" style="position:absolute;left:0;width:760px;top:290px">
+      <div data-passo="1"><b>Água pura</b>, ao nível do mar: congela a 0 °C e ferve a 100 °C, a <b>temperatura constante</b>.</div>
+      <div data-passo="2"><b>Ainda tem sal?</b> A ebulição acontece numa <b>faixa de temperatura</b>, acima de 100 °C.</div>
+    </div>
+    <svg class="fig" viewBox="0 0 860 470" width="860" height="470" style="position:absolute;left:880px;top:150px" aria-hidden="true">
+      <line x1="80" y1="400" x2="820" y2="400" stroke="#292B2C" stroke-width="3"/><path d="M808 393 L822 400 L808 407" fill="none" stroke="#292B2C" stroke-width="3"/>
+      <line x1="80" y1="420" x2="80" y2="20" stroke="#292B2C" stroke-width="3"/><path d="M73 32 L80 18 L87 32" fill="none" stroke="#292B2C" stroke-width="3"/>
+      <line x1="80" y1="200" x2="800" y2="200" stroke="#C9C4DC" stroke-width="2" stroke-dasharray="8 8"/>
+      <text class="rot" x="70" y="208" text-anchor="end">100</text>
+      <text class="rot" x="96" y="30">T (°C)</text><text class="rot" x="820" y="440" text-anchor="end">tempo</text>
+      <g data-passo="1"><path d="M90 380 L300 200 H700" fill="none" stroke="#5DA9E9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <text class="rot-f" x="430" y="240">água pura: patamar</text></g>
+      <g data-passo="2"><path d="M90 390 L330 214 C430 180 560 140 760 90" fill="none" stroke="#C99700" stroke-width="7" stroke-linecap="round"/>
+        <text class="rot-f" x="330" y="70" style="fill:#8A6A00">água com sal</text><text class="rot" x="330" y="96">sem patamar, acima de 100</text></g>
+    </svg>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:580px;right:0;top:650px;padding:22px 32px">
+      <div class="texto" style="font-size:31px">As constantes físicas funcionam como a <b>carteira de identidade</b> da substância: se batem com as tabeladas, ela está pura.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a curva da água pura tem o patamar da ebulição em 100 °C. Clique 2: a água com sal começa a ferver acima de 100 °C e a temperatura continua subindo enquanto ela ferve (a solução vai ficando mais concentrada). Clique 3: a ideia.</p>
+    <p>É a ligação com o capítulo de Estados físicos (patamar indica substância pura).</p>
+  </aside>
+</section>
+
+<!-- 5. No dia a dia -->
+<section class="slide" data-nome="Separações do dia a dia">
+  <div class="conteudo">
+    <p class="olho">No dia a dia</p>
+    <h2 class="titulo">O cotidiano está cheio de separações</h2>
+    <div style="position:absolute;left:0;right:0;top:160px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
+      <div class="card" data-passo="1"><h3>Chá</h3>
+        <svg viewBox="0 0 300 190" width="300" height="190" aria-hidden="true">
+          <path d="M70 20 Q150 70 230 20" fill="#fff" stroke="#7F7A99" stroke-width="4"/>
+          <path d="M80 26 Q150 64 220 26 Z" fill="#6E8B3D"/>
+          <circle class="qb-pingo" cx="150" cy="70" r="6" fill="#B8742E" style="--d:50px"/><circle class="qb-pingo b" cx="150" cy="70" r="6" fill="#B8742E" style="--d:50px"/>
+          <path d="M90 110 H210 V170 a14 14 0 0 1 -14 14 H104 a14 14 0 0 1 -14 -14 Z" fill="#E8B477" stroke="#7F7A99" stroke-width="4"/>
+          <path d="M210 124 q30 0 30 22 q0 22 -30 22" fill="none" stroke="#7F7A99" stroke-width="5"/>
+        </svg>
+        <p>A água quente retira das folhas o que dá cor e sabor; o <b>coador</b> separa as folhas.</p></div>
+      <div class="card" data-passo="2"><h3>Ventilação</h3>
+        <svg viewBox="0 0 300 190" width="300" height="190" aria-hidden="true">
+          <path d="M30 40 q20 -10 40 0 M20 70 q24 -10 48 0 M34 100 q18 -8 36 0" fill="none" stroke="#B9B0E6" stroke-width="5" stroke-linecap="round"/>
+          <g class="qb-palha" fill="none" stroke="#C9A35A" stroke-width="5" stroke-linecap="round"><path d="M110 70 l22 -6"/><path d="M118 90 l20 4"/><path d="M104 56 l18 8"/></g>
+          <g class="qb-grao" fill="#F4F1EA" stroke="#B8B3C9" stroke-width="2"><circle cx="118" cy="76" r="7"/><circle cx="132" cy="84" r="7"/></g>
+          <path d="M70 160 H200 L186 184 H84 Z" fill="#E4DEFB" stroke="#7F7A99" stroke-width="4"/>
+          <g fill="#F4F1EA" stroke="#B8B3C9" stroke-width="2"><circle cx="120" cy="156" r="7"/><circle cx="136" cy="152" r="7"/><circle cx="152" cy="156" r="7"/></g>
+        </svg>
+        <p>Jogando o arroz para o alto, o <b>vento</b> leva a palha, mais leve.</p></div>
+      <div class="card" data-passo="3"><h3>Peneiração</h3>
+        <svg viewBox="0 0 300 190" width="300" height="190" aria-hidden="true">
+          <g class="qb-balanca"><path d="M60 50 H240 L226 76 H74 Z" fill="none" stroke="#7F7A99" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M80 72 H220" stroke="#7F7A99" stroke-width="3" stroke-dasharray="4 6"/>
+            <g fill="#8E8A98"><circle cx="110" cy="62" r="9"/><circle cx="150" cy="60" r="10"/><circle cx="190" cy="62" r="8"/></g></g>
+          <g class="qb-fino" fill="#D2AE6E"><circle cx="100" cy="84" r="4"/><circle cx="130" cy="86" r="4"/><circle cx="160" cy="84" r="4"/><circle cx="190" cy="86" r="4"/><circle cx="145" cy="88" r="4"/><circle cx="175" cy="88" r="4"/></g>
+          <path d="M80 160 Q150 120 220 160 Z" fill="#E2C48C" stroke="#B98A57" stroke-width="3"/>
+        </svg>
+        <p>O pedreiro peneira a areia para tirar as pedrinhas: <b>peneiração</b> (ou tamisação).</p></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="4" style="position:absolute;left:580px;right:0;top:640px;padding:20px 32px">
+      <span class="rotulo">Atenção · Separar não é transformar</span>
+      <div class="texto" style="font-size:29px">Nenhuma substância nova aparece: a água continua água, o sal continua sal. Se aparecer substância nova, foi <b>reação química</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: o chá tem duas separações (a água quente retira os componentes das folhas e o coador separa as folhas). Clique 2: na ventilação o grão cai e a palha voa. Clique 3: a areia fina passa e as pedrinhas ficam. Clique 4: a atenção da apostila.</p>
+  </aside>
+</section>
+
+<!-- 6. Filtração -->
+<section class="slide" data-nome="Filtração">
+  <div class="conteudo">
+    <p class="olho">Misturas heterogêneas · sólido não dissolvido</p>
+    <h2 class="titulo">Filtração</h2>
+    <div class="lista-passos menor" style="position:absolute;left:0;width:940px;top:150px">
+      <div data-passo="1">Separa um sólido de um líquido (ou de um gás) quando o <b>sólido não está dissolvido</b>.</div>
+      <div data-passo="2">O filtro tem <b>poros pequenos</b>: o líquido ou o gás passa e o sólido fica retido.</div>
+      <div data-passo="3">No dia a dia: <b>coador de café</b>, <b>vela</b> do filtro de barro, <b>aspirador de pó</b> (segura a poeira, deixa o ar passar).</div>
+      <div data-passo="4">No laboratório: funil de vidro com <b>papel de filtro</b> em cone; a mistura desce por um bastão de vidro; o líquido que passa é o <b>filtrado</b>.</div>
+    </div>
+    <svg class="fig" data-passo="1" viewBox="0 0 640 620" width="560" height="542" style="position:absolute;left:1060px;top:90px;overflow:visible" aria-hidden="true">
+      <rect x="40" y="20" width="10" height="580" fill="#9A95AD"/><rect x="0" y="596" width="200" height="16" rx="6" fill="#B8B3C9"/>
+      <path d="M50 236 H180" stroke="#9A95AD" stroke-width="8"/><ellipse cx="300" cy="238" rx="96" ry="12" fill="none" stroke="#9A95AD" stroke-width="7"/>
+      <path d="M170 110 H430 L310 290 Z" fill="#fff" stroke="#C9C4DC" stroke-width="3"/>
+      <path d="M186 120 H414 L322 260 H278 Z" fill="url(#qbBarro)" opacity=".75"/>
+      <g fill="#9C6B3E"><circle cx="296" cy="270" r="6"/><circle cx="310" cy="276" r="6"/><circle cx="322" cy="268" r="5"/><circle cx="304" cy="258" r="5"/><circle cx="288" cy="250" r="5"/></g>
+      <path d="M150 100 H450 L318 300 V400 H302 V300 Z" fill="none" stroke="#7F7A99" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M470 0 L360 140" stroke="#B9B0E6" stroke-width="10" stroke-linecap="round"/>
+      <circle class="qb-pingo" cx="310" cy="408" r="7" fill="#5DA9E9" style="--d:96px"/><circle class="qb-pingo b" cx="310" cy="408" r="7" fill="#5DA9E9" style="--d:96px"/>
+      <path d="M220 470 V580 a14 14 0 0 0 14 14 H386 a14 14 0 0 0 14 -14 V470" fill="none" stroke="#7F7A99" stroke-width="6" stroke-linecap="round"/>
+      <path d="M224 530 H396 V578 a12 12 0 0 1 -12 12 H236 a12 12 0 0 1 -12 -12 Z" fill="url(#qbAgua)"/>
+      <g data-passo="4"><text class="rot" x="470" y="70">bastão de vidro</text>
+        <text class="rot-f" x="450" y="200">papel de filtro</text><text class="rot" x="450" y="228">(sólido retido)</text>
+        <text class="rot" x="340" y="350">funil</text>
+        <text class="rot-f" x="420" y="560">filtrado</text></g>
+    </svg>
+    <div class="caixa caixa-fundamental" data-passo="5" style="position:absolute;left:580px;right:0;top:680px;padding:18px 30px">
+      <div class="texto" style="font-size:28px">Nas indústrias, filtros nas <b>chaminés</b> retêm a poeira; nas estações de tratamento, a água atravessa camadas de <b>areia</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a definição, com a montagem (água barrenta no papel, o filtrado pingando). Clique 2: o que o filtro faz. Clique 3: as filtrações do dia a dia, inclusive de sólido e gás (aspirador). Clique 4: as peças no laboratório. Clique 5: na indústria.</p>
+  </aside>
+</section>
+
+<!-- 7. Filtração a vácuo -->
+<section class="slide" data-nome="Filtração a vácuo">
+  <div class="conteudo">
+    <p class="olho">Filtração</p>
+    <h2 class="titulo">Quando é muito lenta: a vácuo</h2>
+    <div class="lista-passos" style="position:absolute;left:0;width:820px;top:160px">
+      <div data-passo="1">O <b>funil de Büchner</b>, de porcelana e com o fundo furado, fica encaixado no <b>kitassato</b>, frasco de vidro grosso com saída lateral.</div>
+      <div data-passo="2">A <b>trompa de vácuo</b> suga o ar de dentro do frasco: a pressão fica reduzida.</div>
+      <div data-passo="3">A pressão do ar de fora <b>empurra</b> o líquido através do papel com muito mais rapidez.</div>
+    </div>
+    <svg class="fig" viewBox="0 0 860 600" width="860" height="600" style="position:absolute;left:900px;top:120px" aria-hidden="true">
+      <g data-passo="1">
+        <path d="M150 90 H330 V170 Q330 190 300 196 L254 204 V250 H226 V204 L180 196 Q150 190 150 170 Z" fill="#fff" stroke="#7F7A99" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M160 164 H320" stroke="#7F7A99" stroke-width="3" stroke-dasharray="6 6"/>
+        <rect x="158" y="108" width="164" height="54" fill="url(#qbBarro)" opacity=".7"/>
+        <rect x="206" y="240" width="68" height="34" rx="8" fill="#6B5B4E"/>
+        <path d="M216 274 V330 L110 520 a16 16 0 0 0 14 24 H356 a16 16 0 0 0 14 -24 L264 330 V274" fill="#fff" fill-opacity=".85" stroke="#7F7A99" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M130 500 L350 500 L362 524 a10 10 0 0 1 -9 14 H127 a10 10 0 0 1 -9 -14 Z" fill="url(#qbAgua)"/>
+        <path d="M262 312 H390" stroke="#7F7A99" stroke-width="18" stroke-linecap="round"/><path d="M262 312 H390" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+        <text class="rot-f" x="350" y="120">funil de Büchner</text>
+        <text class="rot-f" x="390" y="450">kitassato</text>
+      </g>
+      <g data-passo="2">
+        <path d="M390 312 C470 312 480 250 560 250 H640" fill="none" stroke="#9A95AD" stroke-width="16" stroke-linecap="round"/>
+        <path class="qb-corre" d="M640 250 H560 C480 250 470 312 390 312" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" style="animation-direction:reverse"/>
+        <rect x="640" y="180" width="40" height="190" rx="12" fill="#B8B3C9" stroke="#7F7A99" stroke-width="4"/>
+        <path d="M660 120 V180" stroke="#7F7A99" stroke-width="14"/><rect x="630" y="100" width="60" height="22" rx="8" fill="#7F7A99"/>
+        <path d="M660 370 V430" stroke="#7F7A99" stroke-width="14"/>
+        <circle class="qb-pingo r" cx="660" cy="440" r="7" fill="#5DA9E9" style="--d:80px"/><circle class="qb-pingo r b" cx="660" cy="440" r="7" fill="#5DA9E9" style="--d:80px"/>
+        <text class="rot-f" x="700" y="270">trompa</text><text class="rot-f" x="700" y="298">de vácuo</text>
+        <text class="rot" x="700" y="100">água da</text><text class="rot" x="700" y="128">torneira</text>
+        <text class="rot" x="440" y="236">o ar é sugado</text>
+      </g>
+      <g data-passo="3">
+        <path d="M90 40 V80 M240 20 V80 M390 40 V80" stroke="#6551D1" stroke-width="6" stroke-linecap="round"/><path d="M80 66 L90 86 L100 66 Z M230 66 L240 86 L250 66 Z M380 66 L390 86 L400 66 Z" fill="#6551D1"/>
+        <text class="rot-f" x="420" y="40">pressão do ar de fora</text>
+        <circle class="qb-pingo r" cx="240" cy="282" r="7" fill="#5DA9E9" style="--d:190px"/><circle class="qb-pingo r b" cx="240" cy="282" r="7" fill="#5DA9E9" style="--d:190px"/>
+      </g>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: as duas peças (Büchner e kitassato). Clique 2: a trompa de vácuo: a água que passa por ela arrasta o ar do frasco pela saída lateral. Clique 3: o ar de fora empurra o líquido, que passa depressa pelo papel.</p>
+    <p>Não é o vácuo que "puxa" o líquido: é a diferença de pressão (fora maior que dentro) que empurra.</p>
+  </aside>
+</section>
+
+<!-- 8. Decantação -->
+<section class="slide" data-nome="Decantação e sifonação">
+  <div class="conteudo">
+    <p class="olho">Misturas heterogêneas · densidade</p>
+    <h2 class="titulo">Sedimentação, decantação e sifonação</h2>
+    <div class="lista-passos" style="position:absolute;left:0;width:760px;top:160px">
+      <div data-passo="1">A <b>decantação</b> separa um sólido de um líquido, ou dois líquidos <b>imiscíveis</b>, pela diferença de <b>densidade</b>.</div>
+      <div data-passo="2">Água barrenta parada: a terra, mais densa, vai para o fundo. É a <b>sedimentação</b>.</div>
+      <div data-passo="3">A água de cima sai inclinando o recipiente (a decantação propriamente dita) ou por uma mangueira, o <b>sifão</b>: a <b>sifonação</b>.</div>
+    </div>
+    <svg class="fig" data-passo="2" viewBox="0 0 440 470" width="440" height="470" style="position:absolute;left:800px;top:150px" aria-hidden="true">
+      <rect x="83" y="90" width="274" height="330" fill="url(#qbAgua)"/>
+      <g data-anima="qb-decanta" data-anima-passo="2" data-x0="85" data-x1="355" data-y0="92" data-y1="418" data-n="70">
+        <rect class="turvo" x="83" y="90" width="274" height="330" fill="#9C6B3E" opacity=".42"/>
+      </g>
+      <path d="M60 30 H380 M80 30 V400 a20 20 0 0 0 20 20 H340 a20 20 0 0 0 20 -20 V30" fill="none" stroke="#7F7A99" stroke-width="6" stroke-linecap="round"/>
+      <text class="rot" x="220" y="460" text-anchor="middle">a terra assenta no fundo</text>
+    </svg>
+    <svg class="fig" data-passo="3" viewBox="0 0 480 470" width="480" height="470" style="position:absolute;left:1280px;top:150px" aria-hidden="true">
+      <path d="M20 60 V230 a14 14 0 0 0 14 14 H206 a14 14 0 0 0 14 -14 V60" fill="none" stroke="#7F7A99" stroke-width="6" stroke-linecap="round"/>
+      <rect x="23" y="100" width="194" height="110" fill="url(#qbAgua)"/>
+      <path d="M23 210 H217 V230 a11 11 0 0 1 -11 11 H34 a11 11 0 0 1 -11 -11 Z" fill="#9C6B3E"/>
+      <path d="M150 170 V40 Q150 10 190 10 H260 Q300 10 300 40 V380" fill="none" stroke="#9A95AD" stroke-width="14" stroke-linecap="round"/>
+      <path class="qb-corre" d="M150 170 V40 Q150 10 190 10 H260 Q300 10 300 40 V380" fill="none" stroke="#5DA9E9" stroke-width="5" stroke-linecap="round"/>
+      <path d="M250 330 V440 a12 12 0 0 0 12 12 H446 a12 12 0 0 0 12 -12 V330" fill="none" stroke="#7F7A99" stroke-width="6" stroke-linecap="round"/>
+      <rect x="253" y="400" width="202" height="49" fill="url(#qbAgua)"/>
+      <text class="rot-f" x="330" y="120">sifão</text>
+      <text class="rot" x="120" y="290" text-anchor="middle">a terra fica</text>
+    </svg>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:580px;right:0;top:660px;padding:20px 32px">
+      <div class="texto" style="font-size:30px">O que a decantação usa: a <b>diferença de densidade</b>. O mais denso vai para o fundo pela ação da gravidade.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a definição (serve para sólido e líquido e para líquidos imiscíveis). Clique 2: a terra desce (as partículas maiores primeiro) e a água vai clareando. Clique 3: retirar a água de cima, inclinando ou pelo sifão, que leva a água para o recipiente mais baixo. Clique 4: a propriedade.</p>
+    <p>É o mesmo princípio de trocar a água do aquário com uma mangueira.</p>
+  </aside>
+</section>
+
+<!-- 9. Funil de decantação -->
+<section class="slide" data-nome="Funil de decantação">
+  <div class="conteudo">
+    <p class="olho">Decantação · líquidos imiscíveis</p>
+    <h2 class="titulo">Funil de decantação: água e óleo</h2>
+    <div class="lista-passos" style="position:absolute;left:0;width:860px;top:160px">
+      <div data-passo="1">Água e óleo <b>não se misturam</b>: formam duas camadas. O óleo, menos denso, fica em cima.</div>
+      <div data-passo="2">Abre-se a torneira: escoa primeiro o <b>mais denso</b>, que está embaixo, a água.</div>
+      <div data-passo="3">Fecha-se a torneira quando a <b>divisa entre as camadas</b> chega até ela.</div>
+    </div>
+    <div style="position:absolute;left:1120px;top:110px;width:420px;height:530px">
+      <svg class="fig" viewBox="0 0 420 530" width="420" height="530" aria-hidden="true" style="overflow:visible">
+        <defs><clipPath id="qbClipFunil"><path d="M195 70 Q100 110 95 180 Q95 230 150 300 L198 360 L222 360 L270 300 Q325 230 325 180 Q320 110 225 70 Z"/><rect x="204" y="350" width="12" height="52"/></clipPath>
+          <clipPath id="qbClipBeq"><path d="M143 455 V506 a8 8 0 0 0 8 8 H269 a8 8 0 0 0 8 -8 V455 Z"/></clipPath></defs>
+        <rect x="40" y="20" width="10" height="480" fill="#9A95AD"/><rect x="0" y="500" width="160" height="16" rx="6" fill="#B8B3C9"/>
+        <path d="M50 270 H150" stroke="#9A95AD" stroke-width="8"/><ellipse cx="210" cy="272" rx="70" ry="10" fill="none" stroke="#9A95AD" stroke-width="7"/>
+        <g data-anima="qb-funil" data-anima-passo="2" data-cima0="150" data-inter0="255" data-inter1="352" data-fim="402" data-beq0="512" data-beq1="472" data-xt="210" data-yt="440" data-ys="512" data-yv="400">
+          <g clip-path="url(#qbClipFunil)"><rect class="cima" x="90" y="150" width="240" height="105" fill="url(#qbOleo)"/><rect class="baixo" x="90" y="255" width="240" height="147" fill="url(#qbAgua)"/></g>
+          <g clip-path="url(#qbClipBeq)"><rect class="coletado" x="140" y="512" width="140" height="2" fill="url(#qbAgua)"/></g>
+          <circle class="gota" cx="210" cy="440" r="5" fill="#5DA9E9" opacity="0"/>
+          <path d="M195 70 Q100 110 95 180 Q95 230 150 300 L198 360 L222 360 L270 300 Q325 230 325 180 Q320 110 225 70 Z" fill="none" stroke="#7F7A99" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M195 70 V40 M225 70 V40" stroke="#7F7A99" stroke-width="5"/><rect x="190" y="24" width="40" height="20" rx="4" fill="#6B5B4E"/>
+          <path d="M203 358 V436 M217 358 V436" stroke="#7F7A99" stroke-width="4"/>
+          <rect x="190" y="392" width="40" height="16" rx="6" fill="#fff" stroke="#7F7A99" stroke-width="3"/>
+          <rect class="valvula" x="176" y="396" width="68" height="8" rx="4" fill="#6551D1"/>
+        </g>
+        <path d="M130 440 H290 M140 440 V506 a10 10 0 0 0 10 10 H270 a10 10 0 0 0 10 -10 V440" fill="none" stroke="#7F7A99" stroke-width="5" stroke-linecap="round"/>
+        <text class="rot" x="336" y="196">óleo</text>
+        <g data-em="2:some" style="transition:opacity .6s"><text class="rot" x="336" y="300">água</text></g>
+        <text class="rot" x="252" y="384" style="font-size:21px">torneira</text>
+        <text class="rot" x="296" y="500" data-passo="2">água</text>
+      </svg>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:580px;right:0;top:660px;padding:20px 32px">
+      <div class="texto" style="font-size:29px">Decantação e filtração costumam trabalhar <b>juntas</b>, como no tratamento da água: primeiro a sujeira pesada se deposita, depois a água passa por filtros de areia.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: as duas camadas. Clique 2: a torneira abre, a água escoa para o béquer e a torneira fecha quando a divisa chega nela. Clique 3: a regra de fechar. Clique 4: a ligação com o tratamento da água, que vem na próxima parte do capítulo.</p>
+    <p>O funil de decantação também se chama funil de separação (ou funil de bromo).</p>
+  </aside>
+</section>
+
+<!-- 10. O filtro não segura o dissolvido -->
+<section class="slide" data-nome="O filtro não segura o dissolvido">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">O filtro não segura o dissolvido</h2>
+    <div style="position:absolute;left:0;right:0;top:150px;display:grid;grid-template-columns:1fr 1fr;gap:40px">
+      <div class="card" data-passo="1"><h3>Água e areia</h3>
+        <svg viewBox="0 0 420 300" width="420" height="300" aria-hidden="true">
+          <path d="M90 20 H330 L222 160 V220 H198 V160 Z" fill="none" stroke="#7F7A99" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M110 30 H310 L210 150 Z" fill="#fff" stroke="#C9C4DC" stroke-width="3"/>
+          <g fill="#D2AE6E" stroke="#A9884C" stroke-width="1.5"><circle cx="200" cy="130" r="7"/><circle cx="214" cy="126" r="7"/><circle cx="208" cy="114" r="6"/><circle cx="194" cy="112" r="6"/><circle cx="222" cy="112" r="6"/></g>
+          <circle class="qb-pingo" cx="210" cy="228" r="6" fill="#5DA9E9" style="--d:40px"/><circle class="qb-pingo b" cx="210" cy="228" r="6" fill="#5DA9E9" style="--d:40px"/>
+          <path d="M140 250 V286 a8 8 0 0 0 8 8 H272 a8 8 0 0 0 8 -8 V250" fill="none" stroke="#7F7A99" stroke-width="5"/>
+          <rect x="143" y="270" width="134" height="20" fill="url(#qbAgua)"/>
+        </svg>
+        <p>A areia <b>fica</b> no papel: mistura heterogênea.</p></div>
+      <div class="card" data-passo="2"><h3>Água e sal dissolvido</h3>
+        <svg viewBox="0 0 420 300" width="420" height="300" aria-hidden="true">
+          <path d="M90 20 H330 L222 160 V220 H198 V160 Z" fill="none" stroke="#7F7A99" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M110 30 H310 L210 150 Z" fill="#fff" stroke="#C9C4DC" stroke-width="3"/>
+          <path d="M130 40 H290 L210 136 Z" fill="url(#qbAgua)" opacity=".8"/>
+          <g fill="#6551D1"><circle cx="170" cy="60" r="3"/><circle cx="200" cy="80" r="3"/><circle cx="240" cy="62" r="3"/><circle cx="214" cy="104" r="3"/><circle cx="188" cy="54" r="3"/><circle cx="256" cy="54" r="3"/></g>
+          <circle class="qb-pingo" cx="210" cy="228" r="6" fill="#5DA9E9" style="--d:40px"/><circle class="qb-pingo b" cx="210" cy="228" r="6" fill="#5DA9E9" style="--d:40px"/>
+          <circle class="qb-pingo" cx="210" cy="228" r="3" fill="#6551D1" style="--d:40px"/><circle class="qb-pingo b" cx="210" cy="228" r="3" fill="#6551D1" style="--d:40px"/>
+          <path d="M140 250 V286 a8 8 0 0 0 8 8 H272 a8 8 0 0 0 8 -8 V250" fill="none" stroke="#7F7A99" stroke-width="5"/>
+          <rect x="143" y="270" width="134" height="20" fill="url(#qbAgua)"/>
+          <g fill="#6551D1"><circle cx="170" cy="280" r="3"/><circle cx="200" cy="276" r="3"/><circle cx="236" cy="284" r="3"/><circle cx="256" cy="276" r="3"/></g>
+        </svg>
+        <p>O sal <b>atravessa</b> o filtro com a água: mistura homogênea.</p></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:580px;right:0;top:650px;padding:20px 32px">
+      <div class="texto" style="font-size:29px">O sal está espalhado em <b>partículas minúsculas</b> entre as moléculas de água. Filtração e decantação são para misturas <b>heterogêneas</b>; água com sal pede outro método.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a areia fica no papel e o filtrado sai limpo. Clique 2: na água com sal, as partículas do sal (pontinhos roxos, só para representar) passam junto com a água: o filtrado continua salgado. Clique 3: a atenção da apostila. O método para a água com sal (evaporação ou destilação) vem na próxima parte.</p>
+  </aside>
+</section>
+
+<!-- 11. Centrifugação -->
+<section class="slide" data-nome="Centrifugação">
+  <div class="conteudo">
+    <p class="olho">Misturas heterogêneas · densidade</p>
+    <h2 class="titulo">Centrifugação</h2>
+    <div class="lista-passos" style="position:absolute;left:0;width:680px;top:160px">
+      <div data-passo="1">Sólido muito fino levaria horas ou dias para sedimentar: gira-se a mistura em <b>alta velocidade</b>.</div>
+      <div data-passo="2">As partículas mais densas vão para o fundo do tubo muito mais depressa: é uma <b>sedimentação acelerada</b>.</div>
+      <div data-passo="3">Separa as <b>células do plasma</b> no sangue; a máquina de lavar centrifuga a roupa para expulsar a água.</div>
+    </div>
+    <div data-passo="1" style="position:absolute;left:760px;top:170px;width:380px;height:380px">
+      <svg class="fig" viewBox="0 0 380 380" width="380" height="380" aria-hidden="true">
+        <circle cx="190" cy="190" r="178" fill="#F1EEFD" stroke="#B9B0E6" stroke-width="4"/>
+        <g class="qb-rotor"><circle cx="190" cy="190" r="128" fill="#fff" stroke="#7F7A99" stroke-width="5"/>
+          <g><rect x="177" y="76" width="26" height="90" rx="13" fill="#F6D365" stroke="#7F7A99" stroke-width="3"/><path d="M177 120 V89 a13 13 0 0 1 26 0 V120 Z" fill="#B5202E"/></g>
+          <g transform="rotate(60 190 190)"><rect x="177" y="76" width="26" height="90" rx="13" fill="#F6D365" stroke="#7F7A99" stroke-width="3"/><path d="M177 120 V89 a13 13 0 0 1 26 0 V120 Z" fill="#B5202E"/></g>
+          <g transform="rotate(120 190 190)"><rect x="177" y="76" width="26" height="90" rx="13" fill="#F6D365" stroke="#7F7A99" stroke-width="3"/><path d="M177 120 V89 a13 13 0 0 1 26 0 V120 Z" fill="#B5202E"/></g>
+          <g transform="rotate(180 190 190)"><rect x="177" y="76" width="26" height="90" rx="13" fill="#F6D365" stroke="#7F7A99" stroke-width="3"/><path d="M177 120 V89 a13 13 0 0 1 26 0 V120 Z" fill="#B5202E"/></g>
+          <g transform="rotate(240 190 190)"><rect x="177" y="76" width="26" height="90" rx="13" fill="#F6D365" stroke="#7F7A99" stroke-width="3"/><path d="M177 120 V89 a13 13 0 0 1 26 0 V120 Z" fill="#B5202E"/></g>
+          <g transform="rotate(300 190 190)"><rect x="177" y="76" width="26" height="90" rx="13" fill="#F6D365" stroke="#7F7A99" stroke-width="3"/><path d="M177 120 V89 a13 13 0 0 1 26 0 V120 Z" fill="#B5202E"/></g>
+          <circle cx="190" cy="190" r="22" fill="#7F7A99"/></g>
+      </svg>
+    </div>
+    <div data-passo="3" style="position:absolute;left:1200px;top:120px;width:540px;height:470px">
+      <svg class="fig" viewBox="0 0 540 470" width="540" height="470" aria-hidden="true">
+        <rect x="62" y="60" width="76" height="162" fill="#F6D365"/><rect x="62" y="222" width="76" height="12" fill="#F4F1EA"/>
+        <path d="M62 234 H138 V370 a38 38 0 0 1 -76 0 Z" fill="#B5202E"/>
+        <g data-anima="qb-centrifuga" data-anima-passo="3" data-x0="62" data-x1="138" data-y0="62" data-y1="385" data-yc="234">
+          <path class="mistura" d="M62 60 H138 V370 a38 38 0 0 1 -76 0 Z" fill="#C2453F"/>
+        </g>
+        <path d="M60 40 V370 a40 40 0 0 0 80 0 V40" fill="none" stroke="#7F7A99" stroke-width="5"/>
+        <rect x="50" y="20" width="100" height="24" rx="8" fill="#6551D1"/>
+        <g data-passo="4"><path class="fio" d="M146 140 H176 M146 320 H176"/>
+          <text class="rot-f" x="186" y="148">plasma (menos denso)</text>
+          <text class="rot-f" x="186" y="316">células do sangue</text><text class="rot" x="186" y="344">(mais densas)</text></g>
+      </svg>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:580px;right:0;top:650px;padding:20px 32px">
+      <div class="texto" style="font-size:30px">Centrifugação usa a mesma propriedade da decantação, a <b>densidade</b>, só que muito mais depressa do que pela gravidade sozinha.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: o rotor gira (na vida real, milhares de voltas por minuto; aqui devagar para dar para ver). Clique 2: a ideia. Clique 3: o tubo de sangue: as células descem e o plasma amarelado aparece em cima. Clique 4: os nomes e a regra.</p>
+  </aside>
+</section>
+
+<!-- 12. Catação e separação magnética -->
+<section class="slide" data-nome="Catação e separação magnética">
+  <div class="conteudo">
+    <p class="olho">Outros métodos · misturas heterogêneas</p>
+    <h2 class="titulo">Catação e separação magnética</h2>
+    <div style="position:absolute;left:0;right:0;top:150px;display:grid;grid-template-columns:640px 1fr;gap:36px">
+      <div class="card" data-passo="1"><svg viewBox="0 0 540 290" width="540" height="290" aria-hidden="true">
+          <ellipse cx="250" cy="230" rx="220" ry="44" fill="#F1EEFD" stroke="#B9B0E6" stroke-width="3"/>
+          <g fill="#7A3B2E"><ellipse cx="150" cy="226" rx="15" ry="10"/><ellipse cx="190" cy="236" rx="15" ry="10"/><ellipse cx="240" cy="224" rx="15" ry="10"/><ellipse cx="300" cy="236" rx="15" ry="10"/><ellipse cx="340" cy="222" rx="15" ry="10"/><ellipse cx="210" cy="212" rx="15" ry="10"/><ellipse cx="270" cy="244" rx="15" ry="10"/><ellipse cx="370" cy="242" rx="15" ry="10"/></g>
+          <g class="qb-cata"><circle cx="320" cy="214" r="10" fill="#8E8A98"/>
+            <path d="M330 206 L440 80 M336 214 L452 92" stroke="#7F7A99" stroke-width="7" stroke-linecap="round"/></g>
+          <text x="400" y="200" font-family="Figtree,sans-serif" font-weight="700" font-size="22" fill="#5E5A70">pedrinha</text>
+        </svg>
+        <p><b>Catação:</b> com a mão ou uma pinça, como ao escolher o feijão.</p></div>
+      <div class="card" data-passo="2"><svg viewBox="0 0 780 290" width="780" height="290" aria-hidden="true" style="overflow:visible">
+          <rect x="150" y="250" width="480" height="16" rx="8" fill="#E4DEFB" stroke="#B9B0E6" stroke-width="2"/>
+          <g data-anima="qb-ima" data-anima-passo="2" data-x0="170" data-x1="610" data-y0="226" data-y1="246" data-ym="172" data-polos="302,338;442,478">
+            <g class="ima-corpo"><path d="M320 170 V110 a70 70 0 0 1 140 0 V170" fill="none" stroke="#E5533D" stroke-width="36"/>
+              <rect x="302" y="146" width="36" height="26" fill="#B8B3C9"/><rect x="442" y="146" width="36" height="26" fill="#B8B3C9"/></g>
+          </g>
+          <text x="500" y="110" font-family="Figtree,sans-serif" font-weight="800" font-size="26" fill="#C63C28">ímã</text>
+          <text x="500" y="200" font-family="Figtree,sans-serif" font-weight="700" font-size="24" fill="#292B2C">limalha de ferro</text>
+          <text x="640" y="256" font-family="Figtree,sans-serif" font-weight="700" font-size="24" fill="#292B2C">areia</text>
+        </svg>
+        <p><b>Separação magnética:</b> o ímã retira o componente atraído por ele, como a limalha de ferro misturada com areia.</p></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:580px;right:0;top:660px;padding:20px 32px">
+      <div class="texto" style="font-size:30px">Com a <b>peneiração</b> (tamanho) e a <b>ventilação</b> (o ar leva o mais leve), são métodos simples para misturas <b>heterogêneas</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a pinça tira a pedrinha do feijão. Clique 2: o ímã desce e só a limalha de ferro sobe até ele; a areia fica. Clique 3: junta com os dois métodos já vistos no começo (peneiração e ventilação).</p>
+  </aside>
+</section>
+
+<!-- 13. Sedimentação e dissolução fracionadas -->
+<section class="slide" data-nome="Métodos fracionados">
+  <div class="conteudo">
+    <p class="olho">Outros métodos · misturas heterogêneas</p>
+    <h2 class="titulo">Sedimentação e dissolução fracionadas</h2>
+    <div style="position:absolute;left:0;right:0;top:150px;display:grid;grid-template-columns:1fr 1fr;gap:36px">
+      <div class="card" data-passo="1"><h3>Sedimentação fracionada</h3>
+        <svg viewBox="0 0 420 270" width="420" height="270" aria-hidden="true" style="overflow:visible">
+          <rect x="113" y="40" width="194" height="200" fill="url(#qbAgua)"/>
+          <g class="qb-boia" style="--s:-150px"><g fill="#E0B97A" stroke="#B98A57" stroke-width="1.5"><rect x="140" y="200" width="16" height="7" rx="2"/><rect x="190" y="208" width="16" height="7" rx="2"/><rect x="240" y="198" width="16" height="7" rx="2"/><rect x="270" y="206" width="16" height="7" rx="2"/><rect x="165" y="212" width="16" height="7" rx="2"/></g></g>
+          <g class="qb-boia lento" style="--s:76px"><g fill="#C69B5B" stroke="#8A6A2E" stroke-width="1.5"><circle cx="150" cy="150" r="6"/><circle cx="180" cy="140" r="6"/><circle cx="210" cy="156" r="6"/><circle cx="240" cy="146" r="6"/><circle cx="270" cy="152" r="6"/><circle cx="196" cy="160" r="6"/><circle cx="256" cy="160" r="6"/></g></g>
+          <path d="M90 20 H330 M110 20 V230 a14 14 0 0 0 14 14 H296 a14 14 0 0 0 14 -14 V20" fill="none" stroke="#7F7A99" stroke-width="6" stroke-linecap="round"/>
+          <text x="330" y="66" font-family="Figtree,sans-serif" font-weight="700" font-size="22" fill="#292B2C">serragem</text>
+          <text x="330" y="232" font-family="Figtree,sans-serif" font-weight="700" font-size="22" fill="#292B2C">areia</text>
+        </svg>
+        <p>Num líquido, um sólido <b>afunda</b> e o outro <b>flutua</b>: na água, a areia vai ao fundo e a serragem fica por cima.</p></div>
+      <div class="card" data-passo="2"><h3>Dissolução fracionada</h3>
+        <svg viewBox="0 0 420 270" width="420" height="270" aria-hidden="true" style="overflow:visible">
+          <rect x="113" y="70" width="194" height="170" fill="url(#qbAgua)"/>
+          <g class="qb-dissolve" fill="#fff" stroke="#9C95C8" stroke-width="2"><rect x="150" y="120" width="16" height="16"/><rect x="200" y="110" width="16" height="16"/><rect x="250" y="126" width="16" height="16"/><rect x="176" y="150" width="16" height="16"/></g>
+          <g fill="#D2AE6E" stroke="#A9884C" stroke-width="1.5"><circle cx="140" cy="228" r="7"/><circle cx="160" cy="232" r="7"/><circle cx="182" cy="228" r="7"/><circle cx="206" cy="232" r="7"/><circle cx="230" cy="228" r="7"/><circle cx="254" cy="232" r="7"/><circle cx="278" cy="228" r="7"/></g>
+          <path d="M90 20 H330 M110 20 V230 a14 14 0 0 0 14 14 H296 a14 14 0 0 0 14 -14 V20" fill="none" stroke="#7F7A99" stroke-width="6" stroke-linecap="round"/>
+          <text x="330" y="120" font-family="Figtree,sans-serif" font-weight="700" font-size="22" fill="#292B2C">o sal</text><text x="330" y="146" font-family="Figtree,sans-serif" font-weight="700" font-size="22" fill="#292B2C">dissolve</text>
+          <text x="330" y="232" font-family="Figtree,sans-serif" font-weight="700" font-size="22" fill="#292B2C">areia</text>
+        </svg>
+        <p>Um líquido dissolve <b>só um</b> dos sólidos. Água em sal e areia: filtra-se a areia e evapora-se a água para recuperar o sal.</p></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:580px;right:0;top:680px;padding:18px 32px">
+      <div class="texto" style="font-size:30px">Mistura com vários componentes exige uma <b>sequência de métodos</b>, e a <b>ordem importa</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: na água, a serragem sobe e a areia desce. Clique 2: o sal some na água e a areia continua no fundo; depois vêm a filtração e a evaporação. Clique 3: a ponte para o exemplo seguinte.</p>
+  </aside>
+</section>
+
+<!-- 14. Exemplo -->
+<section class="slide" data-nome="Exemplo: areia, sal e limalha">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Areia, sal e limalha de ferro</h2>
+    <div class="caixa" style="position:absolute;left:0;width:620px;top:160px;padding:24px 30px">
+      <div class="texto" style="font-size:29px">Uma mistura de <b>areia</b>, <b>sal</b> e <b>limalha de ferro</b> precisa ser separada nos três componentes. Proponha uma sequência de métodos.</div>
+      <div class="texto" style="font-size:26px;margin-top:14px;color:var(--cinza)">Raciocínio: cada etapa usa uma propriedade em que um componente difere dos outros.</div>
+    </div>
+    <div style="position:absolute;left:680px;right:0;top:150px;display:flex;flex-direction:column;gap:14px">
+      <div class="linha-ex" data-passo="1"><b>1. Separação magnética:</b> o ímã retira a limalha de ferro. Sobram areia e sal.</div>
+      <div class="linha-ex" data-passo="2"><b>2. Dissolução fracionada:</b> junta-se água; o sal se dissolve e a areia não.</div>
+      <div class="linha-ex" data-passo="3"><b>3. Filtração:</b> a areia fica no filtro; a água salgada passa.</div>
+      <div class="linha-ex" data-passo="4"><b>4. Evaporação da água:</b> o sal fica no recipiente.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="5" style="position:absolute;left:680px;right:0;top:640px;padding:20px 30px">
+      <div class="texto" style="font-size:29px"><b>Resposta:</b> ímã, água, filtração e evaporação, nessa ordem. O ímã vem <b>primeiro</b> porque, molhada, a limalha começaria a enferrujar.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Peça a primeira etapa à turma antes do clique 1. Um clique por etapa; o clique 5 traz a resposta e o porquê da ordem.</p>
+    <p>A evaporação é método da próxima parte (misturas homogêneas): aqui basta a ideia de deixar a água ir embora.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · Métodos no cotidiano">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:25px">Considere três situações em que uma mistura precisa ser separada:</p>
+      <ul class="itens">
+        <li><b>I.</b> Numa obra, separar as pedrinhas da areia antes de preparar a argamassa.</li>
+        <li><b>II.</b> Numa cooperativa de reciclagem, separar as latas de aço das latas de alumínio, que chegam misturadas.</li>
+        <li><b>III.</b> Num laboratório, separar o sal de cozinha da areia acrescentando água à mistura: o sal se dissolve e a areia não.</li>
+      </ul>
+      <p class="enunciado" style="font-size:25px">Os métodos de separação usados em I, II e III são, respectivamente:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>filtração, catação e decantação.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>peneiração, separação magnética e destilação simples.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>catação, separação magnética e filtração.</span></li>
+        <li data-em="2:certo"><b>D</b><span>peneiração, separação magnética e dissolução fracionada.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>peneiração, decantação e dissolução fracionada.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> I pedrinhas e areia; II latas de aço e de alumínio; III sal e areia, com água.</p>
+    <ol class="passos">
+      <li>Procure a propriedade diferente</li>
+      <li>I: tamanhos diferentes: peneiração</li>
+      <li>II: o aço (ferro) é atraído pelo ímã</li>
+      <li>II: separação magnética</li>
+      <li>III: a água dissolve só o sal</li>
+      <li>III: dissolução fracionada</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> peneiração, separação magnética e dissolução fracionada. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Cada método usa uma propriedade: tamanho, ímã, solubilidade.</p>
+    <ul class="erros">
+      <li><b>A</b> Filtração separa sólido de líquido, não dois sólidos secos; aço e alumínio se separam pelo ímã; o sal dissolvido não decanta.</li>
+      <li><b>B</b> Destilação simples separa sólido dissolvido de líquido; em III a etapa descrita é o acréscimo de água, que dissolve só o sal.</li>
+      <li><b>C</b> Em III, o método descrito é dissolver um dos sólidos (a filtração viria depois); em I, a peneira separa de uma vez, sem escolher pedra por pedra.</li>
+      <li><b>E</b> Aço e alumínio são sólidos: não há o que decantar; o que os diferencia é a atração pelo ímã.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito D.</p>
+    <p>Modelo PISM I, lote pism1-quimica-separacao-de-misturas, m003.</p>
+    <p>No banco: código QUI-0742.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · Funil de decantação">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:24px">Um estudante vai colocar num funil de decantação volumes iguais de água e de um dos líquidos da tabela, agitar, esperar e depois abrir a torneira.</p>
+      <table class="tab-q">
+        <tr><th>Líquido</th><th>Densidade a 20 °C (g/mL)</th><th>Mistura-se com a água?</th></tr>
+        <tr><td>água</td><td>1,00</td><td>—</td></tr>
+        <tr><td>etanol</td><td>0,79</td><td>sim</td></tr>
+        <tr><td>óleo de soja</td><td>0,92</td><td>não</td></tr>
+        <tr><td>glicerina</td><td>1,26</td><td>sim</td></tr>
+        <tr><td>diclorometano</td><td>1,33</td><td>não</td></tr>
+      </table>
+      <p class="enunciado" style="font-size:24px">Ele quer que os dois líquidos se separem no funil e que a <b>água seja a última</b> a sair pela torneira. Para isso, o líquido escolhido deve ser:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>o etanol.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>o óleo de soja.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>a glicerina.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>o óleo de soja ou o diclorometano.</span></li>
+        <li data-em="2:certo"><b>E</b><span>o diclorometano.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> água 1,00 g/mL; imiscíveis com ela: óleo 0,92 e diclorometano 1,33.</p>
+    <ol class="passos">
+      <li>1ª condição: não se misturar</li>
+      <li>Sobram óleo e diclorometano</li>
+      <li>2ª condição: água sai por último</li>
+      <li>Então a água fica em cima</li>
+      <li>O outro tem de ser mais denso</li>
+      <li>1,33 &gt; 1,00: diclorometano</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> o diclorometano. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> No funil, o mais denso fica embaixo e sai primeiro.</p>
+    <ul class="erros">
+      <li><b>A</b> O etanol se mistura com a água: uma fase só, o funil não separa. Olhou só a densidade.</li>
+      <li><b>B</b> O óleo não se mistura, mas é menos denso: fica em cima e a água sai primeiro.</li>
+      <li><b>C</b> A glicerina é densa, mas se mistura com a água: não há duas camadas.</li>
+      <li><b>D</b> O óleo separa, mas deixa a água embaixo, saindo primeiro.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito E.</p>
+    <p>Duas condições ao mesmo tempo: imiscível (duas camadas) e mais denso que a água. Modelo PISM I, lote pism1-quimica-separacao-de-misturas, m004.</p>
+    <p>No banco: código QUI-0743.</p>
+  </aside>
+</section>
+
+<!-- 17. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · Centrifugação do açúcar">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 3 · PISM III 2020</p>
+      <p class="enunciado" style="font-size:25px">O processo para a purificação e isolamento de sacarose a partir da cana de açúcar tem várias etapas. Estas incluem moagem, precipitação, evaporação, recristalização e centrifugação. Sobre os processos empregados na indústria do açúcar, assinale a alternativa que represente a afirmação <b>CORRETA</b>:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>A moagem da cana serve para separar a sacarose das fibras na forma de um sólido junto com outras impurezas chamado de rapadura.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>A precipitação serve para solubilizar impurezas que permanecem em solução.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>A evaporação serve para diluir a solução de sacarose para facilitar sua cristalização como sólido.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>A recristalização serve para filtrar as últimas impurezas resultando numa solução concentrada de açúcar mascavo.</span></li>
+        <li data-em="2:certo"><b>E</b><span>A centrifugação serve para separar a sacarose sólida de alta pureza, na forma de açúcar cristal, do melaço, líquido viscoso e escuro.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> etapas: moagem, precipitação, evaporação, recristalização, centrifugação.</p>
+    <ol class="passos">
+      <li>Moagem: caldo sai, bagaço fica</li>
+      <li>Precipitação: impureza vira sólido</li>
+      <li>Evaporação: concentra o caldo</li>
+      <li>Cristalização: sacarose em cristais</li>
+      <li>Centrifugação: cristais × melaço</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a centrifugação separa o açúcar cristal do melaço. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Centrifugação: sedimentação acelerada, separa sólido de líquido.</p>
+    <ul class="erros">
+      <li><b>A</b> A moagem separa o caldo das fibras; a rapadura vem depois, fervendo o caldo.</li>
+      <li><b>B</b> A precipitação faz o contrário: tira as impurezas da solução como sólido.</li>
+      <li><b>C</b> Evaporar retira água e concentra; diluir dificultaria a cristalização.</li>
+      <li><b>D</b> A recristalização dá cristais mais puros (sólido); o mascavo é o açúcar pouco refinado.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito E.</p>
+    <p>Questão oficial do PISM III 2020 (dia 2, q08), que o banco classifica como conteúdo do Módulo I; é sobra (não está em nenhum bloco). A cristalização e a evaporação aparecem na próxima parte: aqui basta saber que a centrifugação separa sólido de líquido.</p>
+    <p>No banco: código QUI-0196.</p>
+  </aside>
+</section>
+
+<!-- 18. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:140px">
+      <div><b>Análise imediata:</b> separar os componentes por uma diferença de propriedade física; nenhuma substância nova aparece.</div>
+      <div>A <b>pureza</b> se confere pelas constantes físicas (PF e PE constantes).</div>
+      <div><b>Filtração</b> (comum ou a vácuo): o sólido não dissolvido fica no filtro.</div>
+      <div><b>Sedimentação, decantação, sifonação, funil de decantação</b> e <b>centrifugação</b>: densidade.</div>
+      <div><b>Catação, peneiração, ventilação, separação magnética</b>, sedimentação e dissolução fracionadas.</div>
+      <div>Várias etapas: a <b>ordem</b> dos métodos importa.</div>
+    </div>
+    <div class="caixa caixa-atencao" style="position:absolute;left:580px;right:0;top:690px;padding:18px 30px">
+      <div class="texto" style="font-size:29px">Filtração e decantação <b>não separam</b> o que está dissolvido.</div>
+    </div>
+  </div>
+  <aside class="notas"><p>Peça para tirarem um print desta tela.</p></aside>
+</section>
+
+<!-- 19. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:200px">
+    <span class="selo">Química · PISM I</span>
+    <p class="aula" style="font-size:26px">A seguir · Separação de misturas · Parte 2 de 2</p>
+    <h1 style="font-size:110px">Destilação, cristalização e extração</h1>
+    <p class="sub">Separando misturas homogêneas</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="240" cy="400" r="120" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="10"/>
+    <path d="M128 440 Q240 468 352 440 A120 120 0 0 1 128 440 Z" fill="#FFD10C" opacity=".9"/>
+    <path d="M215 285 V160 M265 285 V160" stroke="#fff" stroke-opacity=".75" stroke-width="10"/>
+    <path d="M265 190 L520 320" stroke="#fff" stroke-opacity=".75" stroke-width="22" stroke-linecap="round"/>
+    <circle cx="540" cy="372" r="14" fill="#FFD10C"/><circle cx="540" cy="420" r="10" fill="#FFD10C" opacity=".7"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima: as misturas homogêneas (evaporação, destilação simples e fracionada, cristalização), a sublimação e a extração, e a tabela para escolher o método pela propriedade.</p></aside>
+</section>

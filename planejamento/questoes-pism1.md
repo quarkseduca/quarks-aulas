@@ -137,3 +137,32 @@ Atualizado em 05/12/2026. Fonte: `estudo-pism1-matematica/` e decisões do dono 
 - Conceito de função: MAT-0085, MAT-0109 (nota: uma alternativa tem log₁₀ x). Função afim: MAT-0089 (disc.).
 - Função quadrática: MAT-0107, MAT-0076 (disc.), MAT-0096 (disc.). Função exponencial: MAT-0106, MAT-0093, MAT-0074.
 - Semelhança: MAT-0097 (disc.), MAT-0047 (disc.). Áreas: MAT-0125, MAT-0108, MAT-0090 (disc.). Triângulo retângulo: MAT-0041 (disc.).
+
+---
+
+# Questões oficiais do PISM I · Química (slides)
+
+Atualizado em 05/12/2026. Fonte: `estudo-pism1-quimica/` e decisões do dono de 05/12/2026 (Bohr, eletronegatividade e Nox mantidos; Modelos atômicos em 2 partes; tela de Lewis; questões fora do Módulo I fora; ordem e nomes do AE).
+
+**Regras:**
+- Blocos com dois arquivos estão no campo `questoes` do capítulo em `cronograma.json` (Matéria e transformações 2, Estrutura atômica 2, Funções inorgânicas 2). Ligações químicas e Estequiometria e ambiente têm um bloco só (`ligacoes-pism.html`, `estequiometria-ambiente-pism.html`). Essas questões ficam **reservadas** para os blocos.
+- As partes usam as sobras abaixo e as Modelo PISM I do banco (`apostilas/questoes/modelos/pism1/quimica/` no cérebro: lote base, depois n1, n2 e `ae-portal`). Evitar as do lote base de Ácidos e Bases sobre força dos ácidos e das bases (PISM III). Nunca gêmeas.
+- Modelo de Bohr, Eletronegatividade e Número de oxidação (acréscimos do AE mantidos pelo dono): teoria da unidade do AE e das apostilas do PISM III (Bohr) e do PISM II (eletronegatividade, Nox); questões das poucas Modelo PISM I (AE) e de Modelo PISM III/II, anotado nas notas.
+- Fora: QUI-0010 (anulada) e as 9 fora do Módulo I atual (QUI-0068, 0033, 0071, 0031, 0025, 0070, 0042, 0023, 0170). Discursivas com item fora: só os itens válidos, com nota "item … fora do Módulo I atual".
+- QUI-0007 e QUI-0075 entram com o gabarito oficial e nota na resolução (estudo, seção 4). Notas de uma linha: QUI-0016 (ligação de hidrogênio), QUI-0038 (ácido fraco, fenolftaleína), QUI-0051 (água como base, por eliminação).
+
+## Blocos
+- **Matéria e transformações · Questões do PISM · Parte 1 de 2** (`materia-pism-1.html`): QUI-0012, QUI-0016, QUI-0019, QUI-0032, QUI-0066, QUI-0064, QUI-0104, QUI-0077 (disc.).
+- **Parte 2 de 2** (`materia-pism-2.html`): QUI-0024, QUI-0029, QUI-0040, QUI-0073, QUI-0065, QUI-0072, QUI-0089.
+- **Estrutura atômica · Questões do PISM · Parte 1 de 2** (`estrutura-pism-1.html`): QUI-0002, QUI-0008, QUI-0030, QUI-0067, QUI-0102, QUI-0007.
+- **Parte 2 de 2** (`estrutura-pism-2.html`): QUI-0039, QUI-0075, QUI-0017, QUI-0022, QUI-0086, QUI-0055 (disc.).
+- **Ligações químicas · Questões do PISM** (`ligacoes-pism.html`): QUI-0001, QUI-0015, QUI-0037, QUI-0052, QUI-0087, QUI-0105, QUI-0004 (disc.), QUI-0027 (disc.).
+- **Funções inorgânicas · Questões do PISM · Parte 1 de 2** (`funcoes-pism-1.html`): QUI-0003, QUI-0038, QUI-0051, QUI-0074, QUI-0088, QUI-0221 (PISM II 2017), QUI-0056 (disc., itens A e B), QUI-0020 (disc.).
+- **Parte 2 de 2** (`funcoes-pism-2.html`): QUI-0153 (PISM II 2021), QUI-0224 (PISM II 2017), QUI-0106, QUI-0014 (disc.), QUI-0021 (disc.), QUI-0035 (disc.).
+- **Estequiometria e ambiente · Questões do PISM** (`estequiometria-ambiente-pism.html`): QUI-0005, QUI-0009, QUI-0011, QUI-0026, QUI-0006 (disc.), QUI-0013 (disc.).
+
+## Sobras para as partes
+- Estados físicos 2: QUI-0117 (PISM II 2022). Substâncias e misturas: QUI-0054. Separação de misturas: QUI-0103, QUI-0196 (PISM III 2020); reserva QUI-0053, QUI-0125. Fenômenos: QUI-0018.
+- Número atômico 1 (Íons): QUI-0050. Distribuição 2: QUI-0107 (disc., só item a). Tabela periódica: QUI-0036.
+- Ligação iônica: QUI-0091 (disc.). Ligação covalente 2: QUI-0108 (disc., itens a, c, d), QUI-0041 (disc., Lewis); reserva QUI-0034 (só item A).
+- Ácidos: QUI-0085, QUI-0090 (disc., itens a e d). Bases: QUI-0069 (disc.). Sais: QUI-0229 (PISM II 2016), QUI-0076 (disc., itens a e d). Óxidos: QUI-0180 (PISM II 2019). Reações: QUI-0154 (PISM II 2021). Química ambiental: QUI-0028 (disc., só item A).

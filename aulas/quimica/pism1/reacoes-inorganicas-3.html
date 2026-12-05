@@ -1,0 +1,564 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM I", "assunto": "Reações inorgânicas", "parte": "Parte 3 de 3", "titulo": "Dupla troca e reações das funções inorgânicas", "scripts": ["animacoes-qui-g.js"]}
+-->
+<!-- Fonte: apostila PISM I, Química, cap. 4 (Funções inorgânicas), 4.5 Reações inorgânicas, blocos "Teoria: Dupla troca" (contato e tendência a reagir; AB + CD → AD + CB; NaCl + AgNO3; neutralização como dupla troca; fundamental "Quando a dupla troca ocorre"; precipitado, regras de solubilidade e precipitados clássicos, Fe2(SO4)3 + 6NaOH; gás, FeS + 2HCl, tabela dos produtos instáveis; carbonatos com ácido, com a correção de 12/11/2026 "efervescer"; água; exemplo "Vai reagir?"; atenção "A troca é de íons, com cargas") e "Teoria: Reações das funções inorgânicas" (tabela de caráter oposto; com o oxigênio, 2Mg + O2, 4P + 5O2, 4FeS2 + 11O2; com a água, com a correção de 12/11/2026 "a maioria dos alcalinoterrosos (do cálcio para baixo)"; com o calor; exemplo "Do enxofre à chuva ácida"; dica "Como a prova cobra"; resumo). Questões: Modelo PISM I, lote pism1-quimica-reacoes-inorganicas, m003 (QUI-1182, B) e m010 (QUI-1189, discursiva; "Numa aula prática" virou "Numa atividade prática" porque os slides não usam essa palavra); lote pism1-quimica-reacoes-inorganicas-n1-b, b17 (QUI-6356, D; o porquê das erradas foi escrito aqui). Balanceamentos conferidos em Python. Animações (animacoes-qui-g.js): q1g-duplatroca e q1g-bolhas (marmore). -->
+<style>
+  .caixa, .cartao, .linha-f { box-sizing: border-box; }
+  .fq { white-space: nowrap; }
+  .fq sub, .fq sup { font-size: .68em; line-height: 0; }
+  .fq .est { font-size: .62em; font-weight: 600; color: var(--cinza); margin-left: 1px; }
+  .sr { position: relative; display: inline-block; padding: 0 .35em; }
+  .sr i { position: absolute; left: 50%; transform: translateX(-50%); top: -.62em; font-style: normal; font-size: .45em; font-weight: 700; color: var(--d-forte); white-space: nowrap; }
+  .eqq { font: 700 34px var(--fonte-titulo); color: var(--carvao); letter-spacing: -.01em; }
+  .eqq.g { font-size: 42px; }
+  .cartao { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px; font-size: 28px; line-height: 1.32; }
+  .cartao h3 { margin: 0 0 8px; font: 800 32px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+  .cartao p { margin: 0; }
+  .cartao b, .lista b { color: var(--roxo-titulo); }
+  .grade2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grade3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .grade4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px; }
+  .lista li { font-size: 30px; line-height: 1.32; padding-left: 34px; position: relative; }
+  .lista li::before { content: ""; position: absolute; left: 4px; top: 14px; width: 14px; height: 14px; border-radius: 50%; background: var(--d); }
+  .lista.num { counter-reset: n; }
+  .lista.num li { padding-left: 62px; }
+  .lista.num li::before { counter-increment: n; content: counter(n); width: 44px; height: 44px; top: -2px; left: 0; display: grid; place-items: center; color: #fff; font: 800 24px var(--fonte-titulo); }
+  .linha-f { display: grid; grid-template-columns: 300px 1fr; align-items: center; gap: 20px; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 20px; padding: 10px 24px; font-size: 28px; line-height: 1.25; }
+  .linha-f .f { font: 800 36px var(--fonte-titulo); color: var(--roxo-titulo); }
+  .linhas-f { display: flex; flex-direction: column; gap: 12px; }
+  .tabela.q td, .tabela.q th { padding: 9px 30px; font-size: 30px; }
+  .tabela.q td { text-align: left; }
+  .tag { display: inline-block; padding: 4px 16px; border-radius: 999px; font-weight: 800; font-size: 24px; background: var(--d-clara); color: var(--d-forte); }
+  .tag.ac { background: #FDE3E0; color: #A8321F; } .tag.ba { background: #E0ECFB; color: #1F5FA8; } .tag.ne { background: #EEEDF2; color: #4A4757; }
+  .painel-anim { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; overflow: hidden; }
+  .conteudo.compacta .painel-questao { gap: 10px; }
+  .conteudo.compacta .painel-questao .enunciado { line-height: 1.3; }
+  .conteudo.compacta .painel-questao .alternativas { gap: 7px; }
+  .conteudo.compacta .painel-questao .alternativas li { font-size: 22px; padding: 5px 14px; line-height: 1.25; }
+  .painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 24px; line-height: 1.35; }
+  .painel-questao .itens b { color: var(--roxo-titulo); }
+  .painel-questao .tabela.q td, .painel-questao .tabela.q th { padding: 5px 14px; font-size: 22px; }
+  .painel-questao .figura { display: block; margin: 0 auto; flex-shrink: 0; }
+  .questao .conteudo.larga .painel-questao { left: 900px; }
+  .questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+  .questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM I</span>
+    <p class="aula">Reações inorgânicas · Parte 3 de 3</p>
+    <h1 style="font-size:88px;line-height:1">Dupla troca e reações das funções inorgânicas</h1>
+    <p class="sub">Precipitado, gás ou água: a troca se completa</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="120" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" transform="rotate(-12 320 320)"/></g>
+    <circle cx="110" cy="230" r="40" fill="#C9CCD6" stroke="#fff" stroke-width="3"/><text x="110" y="239" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="26" fill="#3F2FA0">Ag⁺</text><circle cx="200" cy="230" r="40" fill="#4CA34A" stroke="#fff" stroke-width="3"/><text x="200" y="239" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="26" fill="#fff">Cl⁻</text>
+    <path d="M270 230 H340 M320 212 L342 230 L320 248" fill="none" stroke="#FFD10C" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="415" y="270" width="130" height="40" rx="12" fill="#fff" fill-opacity=".9"/>
+    <text x="480" y="298" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="26" fill="#3F2FA0">AgCl ↓</text>
+    <path d="M400 150 v150 q0 20 20 20 h120 q20 0 20 -20 v-150" fill="none" stroke="#fff" stroke-width="6"/>
+    <text x="320" y="470" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="42" fill="#FFD10C">AB + CD → AD + CB</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Última parte de Reações inorgânicas: a dupla troca (quando ela acontece: precipitado, gás ou água) e as reações entre ácidos, bases, sais e óxidos, com o oxigênio, com a água e com o calor. Fecha com três questões (uma discursiva).</p>
+    <p>O emblema: Ag⁺ e Cl⁻ se encontram e o AgCl desce para o fundo.</p>
+  </aside>
+</section>
+
+<!-- 2. Primeiro, se encontrar -->
+<section class="slide" data-nome="Primeiro, se encontrar">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Para reagir, é preciso se encontrar</h2>
+
+    <div class="grade2" style="position:absolute;left:0px;right:0px;top:150px;">
+      <div class="cartao"><h3>Gases e soluções</h3><p>As partículas se encontram: reações <b>fáceis e rápidas</b>.</p></div>
+      <div class="cartao" data-passo="1"><h3>Sólidos</h3><p>As partículas quase não se tocam: reações <b>difíceis</b>. Ajuda <b>triturar</b> ou, melhor, <b>dissolver</b>.</p></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:560px;right:0px;top:420px;padding:18px 30px">
+      <div class="texto" style="font-size:30px">Além do contato, é preciso <b>tendência a reagir</b>, como na simples troca.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A abertura do bloco de dupla troca na apostila: o contato entre as partículas.</p>
+    <p>Clique 2: o contato não basta; a simples troca mostrou que só reage quem tem tendência (o mais reativo). Na dupla troca, a tendência é formar algo que sai da solução.</p>
+  </aside>
+</section>
+
+<!-- 3. Dupla troca -->
+<section class="slide" data-nome="Dupla troca">
+  <div class="conteudo">
+    <p class="olho">Dupla troca</p>
+    <h2 class="titulo">Dois casais trocam de par</h2>
+
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0px;width:900px;top:140px;padding:18px 30px">
+      <span class="rotulo">Dupla troca</span>
+      <div class="texto" style="font-size:28px">Duas substâncias <b>compostas</b> trocam suas partes: <b>AB + CD → AD + CB</b>. Nos iônicos, o cátion de um fica com o ânion do outro.</div>
+    </div>
+    <div class="linha-f" data-passo="1" style="position:absolute;left:0px;width:900px;top:340px;grid-template-columns:1fr"><span class="eqq g"><span class="fq">NaCl + AgNO<sub>3</sub> → AgCl ↓ + NaNO<sub>3</sub></span></span></div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:0px;width:900px;top:460px;padding:16px 28px">
+      <div class="texto" style="font-size:28px">A <b>neutralização</b> também é dupla troca: <span class="fq">HCl + NaOH → NaCl + H<sub>2</sub>O</span>.</div>
+    </div>
+    <div class="painel-anim" data-passo="1" style="position:absolute;left:960px;right:0px;top:140px;height:560px">
+      <div data-anima="q1g-duplatroca" data-anima-passo="1" role="img" aria-label="Íons Na+, NO3−, Ag+ e Cl− soltos na água; Ag+ e Cl− se encontram, formam AgCl, que desce; Na+ e NO3− continuam soltos" style="width:100%;height:100%;padding:16px;box-sizing:border-box"></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A dupla troca pela apostila. Clique 1 (animação): os íons se misturam; o Ag⁺ encontra o Cl⁻, o AgCl se forma e desce como sólido. Na⁺ e NO₃⁻ continuam soltos.</p>
+    <p>Clique 2: a neutralização vista em Sais é uma dupla troca (o H⁺ e o Na⁺ trocam de parceiro).</p>
+  </aside>
+</section>
+
+<!-- 4. Quando a dupla troca ocorre -->
+<section class="slide" data-nome="Quando a dupla troca ocorre">
+  <div class="conteudo">
+    <p class="olho">Dupla troca</p>
+    <h2 class="titulo">Só quando algo sai da solução</h2>
+
+    <p class="texto" style="position:absolute;left:0px;right:0px;top:150px;margin:0;font-size:29px">Se os "produtos" também ficam dissolvidos, os íons continuam <b>soltos</b> na água, como antes: <b>nada aconteceu</b>.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0px;right:0px;top:270px;padding:18px 30px">
+      <span class="rotulo">Quando a dupla troca ocorre</span>
+      <div class="texto" style="font-size:28px">Quando um dos produtos é:</div>
+    </div>
+    <div class="grade3" style="position:absolute;left:0px;right:0px;top:400px;">
+      <div class="cartao" data-passo="2"><h3>Precipitado</h3><p>sólido pouco solúvel que se <b>separa</b> da solução</p></div>
+      <div class="cartao" data-passo="3"><h3>Gás</h3><p>(ou substância volátil) que <b>escapa</b></p></div>
+      <div class="cartao" data-passo="4"><h3>Água</h3><p>(ou outra substância pouco ionizada), como na neutralização</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Misturar duas soluções nem sempre dá reação: a troca só se completa quando algo sai da solução.</p>
+    <p>O quadro fundamental da apostila, com os três sinais (a figura da apostila mostra os três: precipitado, gás e água, que se forma sem mudança visível).</p>
+  </aside>
+</section>
+
+<!-- 5. Precipitado -->
+<section class="slide" data-nome="Precipitado">
+  <div class="conteudo">
+    <p class="olho">Dupla troca · precipitado</p>
+    <h2 class="titulo">Quem não se dissolve</h2>
+
+    <ul class="lista" style="position:absolute;left:0px;width:900px;top:150px;gap:12px">
+      <li>Ácidos: em geral <b>solúveis</b>.</li>
+      <li data-passo="1">Bases: em geral <b>pouco solúveis</b>, menos as dos <b>alcalinos</b> e o hidróxido de amônio.</li>
+      <li data-passo="2">Sais de <b>sódio, potássio e amônio</b> e <b>todos os nitratos</b>: solúveis.</li>
+    </ul>
+    <table class="tabela q" data-passo="3" style="position:absolute;left:980px;top:150px;">
+      <tr><th>Precipitado</th><th>Cor</th></tr>
+      <tr><td><span class="fq">AgCl</span></td><td>branco</td></tr>
+      <tr><td><span class="fq">BaSO<sub>4</sub></span></td><td>branco</td></tr>
+      <tr><td><span class="fq">CaCO<sub>3</sub></span></td><td>branco</td></tr>
+      <tr><td><span class="fq">Fe(OH)<sub>3</sub></span></td><td>castanho-avermelhado</td></tr>
+    </table>
+    <div class="linha-f" data-passo="4" style="position:absolute;left:560px;right:0px;top:520px;grid-template-columns:1fr"><span class="eqq"><span class="fq">Fe<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub> + 6NaOH → 2Fe(OH)<sub>3</sub> ↓ + 3Na<sub>2</sub>SO<sub>4</sub></span></span></div>
+  </div>
+  <aside class="notas">
+    <p>As regras de solubilidade da apostila (a questão costuma informar, mas vale guardar).</p>
+    <p>Clique 3: os precipitados clássicos. Clique 4: o hidróxido de ferro III castanho; o Na₂SO₄ fica dissolvido (sal de sódio).</p>
+  </aside>
+</section>
+
+<!-- 6. Gás -->
+<section class="slide" data-nome="Gás">
+  <div class="conteudo">
+    <p class="olho">Dupla troca · gás</p>
+    <h2 class="titulo">Produtos que escapam</h2>
+
+    <p class="texto" style="position:absolute;left:0px;width:860px;top:150px;margin:0;font-size:29px">Hidrácidos voláteis, como o <span class="fq">H<sub>2</sub>S</span> (cheiro de ovo podre), saem da solução:</p>
+    <div class="linha-f" style="position:absolute;left:0px;width:860px;top:250px;grid-template-columns:1fr"><span class="eqq"><span class="fq">FeS + 2HCl → FeCl<sub>2</sub> + H<sub>2</sub>S ↑</span></span></div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0px;width:860px;top:380px;margin:0;font-size:29px">Três produtos são <b>instáveis</b>: onde a troca "daria" um deles, escreva os produtos da decomposição.</p>
+    <table class="tabela q" data-passo="1" style="position:absolute;left:940px;top:150px;">
+      <tr><th>Instável</th><th>Vira</th></tr>
+      <tr data-passo="2"><td><span class="fq">H<sub>2</sub>CO<sub>3</sub></span></td><td><span class="fq">H<sub>2</sub>O + CO<sub>2</sub> ↑</span></td></tr>
+      <tr data-passo="3"><td><span class="fq">H<sub>2</sub>SO<sub>3</sub></span></td><td><span class="fq">H<sub>2</sub>O + SO<sub>2</sub> ↑</span></td></tr>
+      <tr data-passo="4"><td><span class="fq">NH<sub>4</sub>OH</span></td><td><span class="fq">NH<sub>3</sub> ↑ + H<sub>2</sub>O</span></td></tr>
+    </table>
+  </div>
+  <aside class="notas">
+    <p>O segundo sinal: gás. O H₂S é o exemplo da apostila.</p>
+    <p>Cliques 2 a 4: os três produtos instáveis. O H₂CO₃ é o mais cobrado (carbonatos com ácido, próxima tela).</p>
+  </aside>
+</section>
+
+<!-- 7. Carbonato com ácido -->
+<section class="slide" data-nome="Carbonato com ácido">
+  <div class="conteudo">
+    <p class="olho">Dupla troca · gás</p>
+    <h2 class="titulo">Todo carbonato borbulha com ácido</h2>
+
+    <p class="texto" style="position:absolute;left:0px;width:1040px;top:150px;margin:0;font-size:29px">O ácido muriático faz o mármore (<span class="fq">CaCO<sub>3</sub></span>) <b>efervescer</b>: ele borbulha, soltando gás carbônico, sem ferver de verdade.</p>
+    <div class="linhas-f" style="position:absolute;left:0px;width:1040px;top:280px;">
+      <div class="linha-f" style="grid-template-columns:1fr"><span class="eqq"><span class="fq">CaCO<sub>3</sub> + 2HCl → CaCl<sub>2</sub> + H<sub>2</sub>O + CO<sub>2</sub> ↑</span></span></div>
+      <div class="linha-f" data-passo="1" style="grid-template-columns:1fr"><span class="eqq"><span class="fq">NaHCO<sub>3</sub> + HCl → NaCl + H<sub>2</sub>O + CO<sub>2</sub> ↑</span></span><span class="texto" style="font-size:24px">antiácido de bicarbonato no estômago</span></div>
+    </div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:560px;width:480px;top:520px;padding:16px 26px">
+      <span class="rotulo">Água</span>
+      <div class="texto" style="font-size:27px">Ácido + base: reação <b>mesmo sem sinal</b> visível.</div>
+    </div>
+    <div class="painel-anim" style="position:absolute;left:1100px;right:0px;top:140px;height:560px">
+      <div data-anima="q1g-bolhas" data-modo="marmore" data-anima-passo="0" role="img" aria-label="Pedaço de mármore em ácido soltando bolhas de gás carbônico" style="width:100%;height:100%;padding:20px;box-sizing:border-box"></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A troca daria H₂CO₃, que vira água e CO₂: por isso todo carbonato efervesce em ácido (correção de 12/11/2026: efervescer, e não ferver).</p>
+    <p>Clique 2: o terceiro sinal, a água, que se forma sem mudança visível (a neutralização diluída da Parte 1).</p>
+  </aside>
+</section>
+
+<!-- 8. Exemplo: vai reagir? -->
+<section class="slide" data-nome="Exemplo: vai reagir?">
+  <div class="conteudo">
+    <p class="olho">Exemplo · vai reagir?</p>
+    <h2 class="titulo">Troque os parceiros e procure o sinal</h2>
+
+    <p class="texto" style="position:absolute;left:0px;right:0px;top:150px;margin:0;font-size:29px">(I) <span class="fq">BaCl<sub>2</sub> + Na<sub>2</sub>SO<sub>4</sub></span>; (II) <span class="fq">KCl + NaNO<sub>3</sub></span>. Dado: o sulfato de bário é insolúvel.</p>
+    <div class="cartao" data-passo="1" style="position:absolute;left:0px;width:840px;top:250px;"><h3>I · <span class="fq">Ba<sup>2+</sup></span> com <span class="fq">SO<sub>4</sub><sup>2−</sup></span>; <span class="fq">Na<sup>+</sup></span> com <span class="fq">Cl<sup>−</sup></span></h3>
+      <p>Forma-se <span class="fq">BaSO<sub>4</sub></span>, insolúvel: <b>há reação</b>.</p>
+      <p class="eqq" data-passo="2" style="margin-top:8px"><span class="fq">BaCl<sub>2</sub> + Na<sub>2</sub>SO<sub>4</sub> → BaSO<sub>4</sub> ↓ + 2NaCl</span></p></div>
+    <div class="cartao" data-passo="3" style="position:absolute;left:920px;right:0px;top:250px;"><h3>II · <span class="fq">KNO<sub>3</sub></span> e <span class="fq">NaCl</span></h3>
+      <p>Dois sais solúveis, sem gás e sem água: <b>não há reação</b>.</p></div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Vai reagir?" da apostila. Raciocínio: troque os parceiros, acerte as fórmulas pelas cargas e procure precipitado, gás ou água.</p>
+    <p>Clique 3: em II, os quatro íons continuam soltos (é o mesmo raciocínio da Questão 3).</p>
+  </aside>
+</section>
+
+<!-- 9. Atenção: a troca é de íons, com cargas -->
+<section class="slide" data-nome="Atenção: a troca é de íons, com cargas">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">A troca é de íons, com cargas</h2>
+
+    <div class="grade2" style="position:absolute;left:0px;right:0px;top:160px;">
+      <div class="cartao" style="text-align:center"><p><span class="fq">Ba<sup>2+</sup></span> com <span class="fq">Cl<sup>−</sup></span></p><p class="eqq g" style="font-size:54px"><span class="fq">BaCl<sub>2</sub></span></p></div>
+      <div class="cartao" data-passo="1" style="text-align:center"><p><span class="fq">Ba<sup>2+</sup></span> com <span class="fq">SO<sub>4</sub><sup>2−</sup></span></p><p class="eqq g" style="font-size:54px"><span class="fq">BaSO<sub>4</sub></span></p></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:560px;right:0px;top:440px;padding:20px 30px">
+      <div class="texto" style="font-size:30px">Não copie os índices dos reagentes: monte cada fórmula nova <b>pelas cargas</b> (<b>Ligação iônica</b>). Só depois balanceie.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila. O 2 do BaCl₂ vem das cargas (+2 e −1), não acompanha o bário para o sulfato.</p>
+    <p>Esse erro aparece na Questão 2 (Na₂Cl₂ em vez de 2NaCl).</p>
+  </aside>
+</section>
+
+<!-- 10. Reações das funções inorgânicas -->
+<section class="slide" data-nome="Reações das funções inorgânicas">
+  <div class="conteudo">
+    <p class="olho">Reações das funções</p>
+    <h2 class="titulo">Caráter ácido + caráter básico</h2>
+
+    <table class="tabela q" style="position:absolute;left:0px;top:150px;">
+      <tr><th>Reagentes</th><th>Produtos</th><th>Exemplo</th></tr>
+      <tr><td>ácido + base</td><td>sal + água</td><td><span class="fq">H<sub>2</sub>SO<sub>4</sub> + 2NaOH → Na<sub>2</sub>SO<sub>4</sub> + 2H<sub>2</sub>O</span></td></tr>
+      <tr data-passo="1"><td>ácido + óxido básico</td><td>sal + água</td><td><span class="fq">H<sub>2</sub>SO<sub>4</sub> + Na<sub>2</sub>O → Na<sub>2</sub>SO<sub>4</sub> + H<sub>2</sub>O</span></td></tr>
+      <tr data-passo="2"><td>óxido ácido + base</td><td>sal + água</td><td><span class="fq">CO<sub>2</sub> + Ca(OH)<sub>2</sub> → CaCO<sub>3</sub> + H<sub>2</sub>O</span></td></tr>
+      <tr data-passo="3"><td>óxido ácido + óxido básico</td><td>sal</td><td><span class="fq">SO<sub>3</sub> + Na<sub>2</sub>O → Na<sub>2</sub>SO<sub>4</sub></span></td></tr>
+      <tr data-passo="4"><td>ácido + metal reativo</td><td>sal + <span class="fq">H<sub>2</sub></span></td><td><span class="fq">H<sub>2</sub>SO<sub>4</sub> + Zn → ZnSO<sub>4</sub> + H<sub>2</sub></span></td></tr>
+      <tr data-passo="5"><td>ácido + carbonato</td><td>sal + água + <span class="fq">CO<sub>2</sub></span></td><td><span class="fq">CaCO<sub>3</sub> + 2HCl → CaCl<sub>2</sub> + H<sub>2</sub>O + CO<sub>2</sub></span></td></tr>
+    </table>
+  </div>
+  <aside class="notas">
+    <p>Junta tudo de Ácidos, Bases, Sais e Óxidos: caráter ácido (ácidos e óxidos ácidos) reage com caráter básico (bases e óxidos básicos), e sai um sal.</p>
+    <p>A tabela da apostila, uma linha por clique. Óxido ácido + óxido básico dá só o sal, sem água.</p>
+  </aside>
+</section>
+
+<!-- 11. Com o oxigênio -->
+<section class="slide" data-nome="Com o oxigênio">
+  <div class="conteudo">
+    <p class="olho">Reações das funções</p>
+    <h2 class="titulo">Com o oxigênio: combustão</h2>
+
+    <p class="texto" style="position:absolute;left:0px;width:880px;top:150px;margin:0;font-size:28px">O oxigênio reage com quase todos os elementos: <b>queima</b> ou <b>combustão</b>. Metais dão óxidos <b>básicos</b>; ametais, <b>ácidos</b> (o <span class="fq">CO</span> é neutro).</p>
+    <div class="linhas-f" style="position:absolute;left:0px;width:880px;top:310px;">
+      <div class="linha-f" data-passo="1" style="grid-template-columns:1fr"><span class="eqq"><span class="fq">2Mg + O<sub>2</sub> → 2MgO</span></span></div>
+      <div class="linha-f" data-passo="2" style="grid-template-columns:1fr"><span class="eqq"><span class="fq">4P + 5O<sub>2</sub> → 2P<sub>2</sub>O<sub>5</sub></span></span></div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:940px;right:0px;top:150px;padding:18px 28px">
+      <div class="texto" style="font-size:27px">No ar, o O₂ está misturado com nitrogênio, que quase não reage: a queima é <b>mais branda</b> que no oxigênio puro.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:940px;right:0px;top:360px;padding:18px 28px">
+      <span class="rotulo">Sulfetos aquecidos no ar</span>
+      <div class="eqq" style="font-size:30px"><span class="fq">4FeS<sub>2</sub> + 11O<sub>2</sub> <span class="sr">→<i>Δ</i></span> 2Fe<sub>2</sub>O<sub>3</sub> + 8SO<sub>2</sub></span></div>
+      <div class="texto" style="font-size:25px;margin-top:6px">A pirita do carvão mineral: fonte de <span class="fq">SO<sub>2</sub></span> e de chuva ácida.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Reações com o oxigênio pela apostila. Os exemplos: magnésio (óxido básico) e fósforo (óxido ácido).</p>
+    <p>Clique 4: em temperatura alta, sulfetos de metais formam óxido do metal e SO₂ (é o que acontece com a blenda, ZnS, da Parte 1, e com a pirita do carvão).</p>
+  </aside>
+</section>
+
+<!-- 12. Com a água -->
+<section class="slide" data-nome="Com a água">
+  <div class="conteudo">
+    <p class="olho">Reações das funções</p>
+    <h2 class="titulo">Metais com a água</h2>
+
+    <p class="texto" style="position:absolute;left:0px;width:900px;top:150px;margin:0;font-size:29px">Os <b>alcalinos</b> e a maioria dos <b>alcalinoterrosos</b> (do cálcio para baixo) reagem com a água em temperatura ambiente: formam a <b>base</b> e liberam <b>hidrogênio</b>.</p>
+    <div class="linhas-f" style="position:absolute;left:0px;width:900px;top:320px;">
+      <div class="linha-f" data-passo="1" style="grid-template-columns:1fr 260px"><span class="eqq"><span class="fq">2Na + 2H<sub>2</sub>O → 2NaOH + H<sub>2</sub> ↑</span></span><span>com <b>violência</b></span></div>
+      <div class="linha-f" data-passo="2" style="grid-template-columns:1fr 260px"><span class="eqq"><span class="fq">Ca + 2H<sub>2</sub>O → Ca(OH)<sub>2</sub> + H<sub>2</sub> ↑</span></span><span>mais <b>devagar</b></span></div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:960px;right:0px;top:150px;padding:20px 28px">
+      <div class="texto" style="font-size:28px">A maioria dos outros metais só reage com <b>água quente</b> ou <b>vapor</b>; os <b>nobres</b> não reagem.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Reações com a água, com a correção de 12/11/2026 (a maioria dos alcalinoterrosos, do cálcio para baixo; o magnésio, por exemplo, quase não reage com água fria).</p>
+    <p>É a simples troca em que o metal desloca o H da própria água, anunciada na Parte 2.</p>
+  </aside>
+</section>
+
+<!-- 13. Com o calor -->
+<section class="slide" data-nome="Com o calor">
+  <div class="conteudo">
+    <p class="olho">Reações das funções</p>
+    <h2 class="titulo">Com o calor</h2>
+
+    <ul class="lista" style="position:absolute;left:0px;width:900px;top:150px;gap:12px">
+      <li>Os <b>óxidos</b>, em geral, resistem bem ao aquecimento; os <b>sais</b> costumam ser mais estáveis que os ácidos e as bases de onde vêm.</li>
+      <li data-passo="1">Muitas <b>bases</b> se decompõem em óxido e água; os <b>carbonatos</b>, em óxido e gás carbônico.</li>
+      <li data-passo="2">Exceção: os hidróxidos dos <b>alcalinos</b> derretem sem se decompor.</li>
+    </ul>
+    <div class="linhas-f" style="position:absolute;left:960px;right:0px;top:150px;">
+      <div class="linha-f" data-passo="1" style="grid-template-columns:1fr"><span class="eqq"><span class="fq">Ca(OH)<sub>2</sub> <span class="sr">→<i>Δ</i></span> CaO + H<sub>2</sub>O</span></span></div>
+      <div class="linha-f" data-passo="1" style="grid-template-columns:1fr"><span class="eqq"><span class="fq">2Fe(OH)<sub>3</sub> <span class="sr">→<i>Δ</i></span> Fe<sub>2</sub>O<sub>3</sub> + 3H<sub>2</sub>O</span></span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Reações com o calor pela apostila: são análises (pirólises).</p>
+    <p>O carbonato no calor é a calcinação do calcário (Parte 2).</p>
+  </aside>
+</section>
+
+<!-- 14. Exemplo: do enxofre à chuva ácida -->
+<section class="slide" data-nome="Exemplo: do enxofre à chuva ácida">
+  <div class="conteudo">
+    <p class="olho">Exemplo · do enxofre à chuva ácida</p>
+    <h2 class="titulo">Equacione e classifique</h2>
+
+    <table class="tabela q" style="position:absolute;left:0px;top:150px;">
+      <tr><th>Etapa</th><th>Equação</th><th>Tipo</th></tr>
+      <tr data-passo="1"><td>I. o enxofre queima</td><td><span class="fq">S + O<sub>2</sub> → SO<sub>2</sub></span></td><td>síntese (total)</td></tr>
+      <tr data-passo="2"><td>II. com mais oxigênio</td><td><span class="fq">2SO<sub>2</sub> + O<sub>2</sub> → 2SO<sub>3</sub></span></td><td>síntese</td></tr>
+      <tr data-passo="3"><td>III. com a água da chuva</td><td><span class="fq">SO<sub>3</sub> + H<sub>2</sub>O → H<sub>2</sub>SO<sub>4</sub></span></td><td>síntese (parcial)</td></tr>
+      <tr data-passo="4"><td>IV. o ácido ataca o mármore</td><td><span class="fq">CaCO<sub>3</sub> + H<sub>2</sub>SO<sub>4</sub> → CaSO<sub>4</sub> + H<sub>2</sub>O + CO<sub>2</sub></span></td><td>dupla troca (gás)</td></tr>
+    </table>
+    <p class="texto" data-passo="2" style="position:absolute;left:560px;right:0px;top:560px;margin:0;font-size:27px">II: balanceie pelo O, <b>6</b> de cada lado. IV: a troca daria <span class="fq">H<sub>2</sub>CO<sub>3</sub></span>, que se decompõe.</p>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Do enxofre à chuva ácida" da apostila: junta Óxidos e as quatro classificações.</p>
+    <p>Peça o tipo antes de cada clique.</p>
+  </aside>
+</section>
+
+<!-- 15. Como a prova cobra -->
+<section class="slide" data-nome="Como a prova cobra">
+  <div class="conteudo">
+    <p class="olho">Dica</p>
+    <h2 class="titulo">Como a prova cobra</h2>
+
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0px;right:0px;top:150px;padding:22px 32px">
+      <div class="texto" style="font-size:30px">A questão descreve um fenômeno (chuva ácida, cal na água, antiácido, mármore e ácido, prego no sulfato de cobre) e pede a <b>equação balanceada</b>, o <b>tipo</b> de reação ou o <b>sinal</b> observado.</div>
+    </div>
+    <ol class="lista num" style="position:absolute;left:0px;width:1200px;top:360px;gap:14px">
+      <li data-passo="1">Escreva as <b>fórmulas</b> (pelas cargas).</li>
+      <li data-passo="2"><b>Balanceie</b> pelas tentativas.</li>
+      <li data-passo="3">Só então <b>classifique</b>.</li>
+    </ol>
+  </div>
+  <aside class="notas">
+    <p>A dica da apostila. Todos os fenômenos citados apareceram neste capítulo.</p>
+    <p>A ordem importa: classificar antes de ter as fórmulas certas leva ao erro.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 1 · chuva de ouro -->
+<section class="slide questao" data-nome="Questão 1 · chuva de ouro">
+  <div class="conteudo compacta">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Numa demonstração em laboratório, o professor misturou duas soluções incolores: nitrato de chumbo II e iodeto de potássio. Na hora, apareceram partículas amarelas brilhantes que foram descendo devagar até o fundo do tubo, efeito conhecido como "chuva de ouro". A reação é:</p>
+      <p class="enunciado" style="text-align:center"><span class="fq">Pb(NO<sub>3</sub>)<sub>2</sub><span class="est">(aq)</span> + 2KI<span class="est">(aq)</span> → PbI<sub>2</sub><span class="est">(s)</span> + 2KNO<sub>3</sub><span class="est">(aq)</span></span></p>
+      <p class="enunciado">Essa reação é uma:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>simples troca, que ocorre porque o chumbo, mais reativo, desloca o potássio.</span></li>
+        <li data-em="2:certo"><b>B</b><span>dupla troca, que ocorre porque se forma um sólido que não se dissolve, o <span class="fq">PbI<sub>2</sub></span>.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>dupla troca, que ocorre porque se forma um gás.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>síntese, que ocorre porque os íons se juntam e formam um sólido.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>dupla troca, que ocorre porque se forma água.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> dois compostos; <span class="fq">PbI<sub>2</sub><span class="est">(s)</span></span>, <span class="fq">KNO<sub>3</sub><span class="est">(aq)</span></span>.</p>
+    <ol class="passos">
+      <li>Dois compostos trocam íons</li>
+      <li>AB + CD → AD + CB: dupla troca</li>
+      <li><span class="fq">Pb<sup>2+</sup></span> com <span class="fq">I<sup>−</sup></span>: <span class="fq">PbI<sub>2</sub></span></li>
+      <li>(s): precipitado amarelo</li>
+      <li>Sinal: sólido que não dissolve</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> dupla troca, pelo precipitado <span class="fq">PbI<sub>2</sub></span>. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Dupla troca: precipitado, gás ou água.</p>
+    <ul class="erros">
+      <li><b>A</b> Simples troca precisa de substância simples.</li>
+      <li><b>C</b> Não há (g): o que desce é sólido.</li>
+      <li><b>D</b> Síntese forma uma só; aqui são duas.</li>
+      <li><b>E</b> Não há água entre os produtos.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B.</p>
+    <p>Modelo PISM I, lote pism1-quimica-reacoes-inorganicas, m003, QUI-1182.</p>
+  </aside>
+</section>
+
+<!-- 17. Questão 2 · o frasco sem rótulo -->
+<section class="slide questao" data-nome="Questão 2 · o frasco sem rótulo">
+  <div class="conteudo compacta larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Um frasco sem rótulo contém a solução aquosa de um destes sais: carbonato de sódio, <span class="fq">Na<sub>2</sub>CO<sub>3</sub></span>, cloreto de sódio, <span class="fq">NaCl</span>, ou sulfato de sódio, <span class="fq">Na<sub>2</sub>SO<sub>4</sub></span>. Um técnico fez dois testes com amostras da solução:</p>
+      <ul class="itens">
+        <li><b>Teste 1:</b> ao adicionar ácido clorídrico, não se formaram bolhas.</li>
+        <li><b>Teste 2:</b> ao adicionar solução de cloreto de bário, <span class="fq">BaCl<sub>2</sub></span>, formou-se um sólido branco.</li>
+      </ul>
+      <p class="enunciado">Dados: o carbonato de sódio reage com ácido clorídrico e libera gás carbônico; o sulfato de bário e o carbonato de bário são insolúveis em água; os cloretos de sódio e de bário são solúveis.</p><p class="enunciado">O sal do frasco e a equação da reação do teste 2 são:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span><span class="fq">Na<sub>2</sub>CO<sub>3</sub></span>; <span class="fq">Na<sub>2</sub>CO<sub>3</sub> + BaCl<sub>2</sub> → BaCO<sub>3</sub><span class="est">(s)</span> + 2NaCl</span>.</span></li>
+        <li data-em="2:apaga"><b>B</b><span><span class="fq">Na<sub>2</sub>SO<sub>4</sub></span>; <span class="fq">Na<sub>2</sub>SO<sub>4</sub> + BaCl<sub>2</sub> → BaSO<sub>4</sub><span class="est">(s)</span> + NaCl</span>.</span></li>
+        <li data-em="2:apaga"><b>C</b><span><span class="fq">Na<sub>2</sub>SO<sub>4</sub></span>; <span class="fq">Na<sub>2</sub>SO<sub>4</sub> + BaCl<sub>2</sub> → BaSO<sub>4</sub><span class="est">(s)</span> + Na<sub>2</sub>Cl<sub>2</sub></span>.</span></li>
+        <li data-em="2:certo"><b>D</b><span><span class="fq">Na<sub>2</sub>SO<sub>4</sub></span>; <span class="fq">Na<sub>2</sub>SO<sub>4</sub> + BaCl<sub>2</sub> → BaSO<sub>4</sub><span class="est">(s)</span> + 2NaCl</span>.</span></li>
+        <li data-em="2:apaga"><b>E</b><span><span class="fq">NaCl</span>; <span class="fq">NaCl + BaCl<sub>2</sub> → BaCl<sub>2</sub> + NaCl</span>.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> sem bolhas com HCl; sólido branco com <span class="fq">BaCl<sub>2</sub></span>.</p>
+    <ol class="passos">
+      <li>Teste 1: sem bolhas → sem carbonato</li>
+      <li>Sobram <span class="fq">NaCl</span> e <span class="fq">Na<sub>2</sub>SO<sub>4</sub></span></li>
+      <li>Teste 2: <span class="fq">NaCl</span> não forma insolúvel</li>
+      <li><span class="fq">Na<sub>2</sub>SO<sub>4</sub></span>: forma <span class="fq">BaSO<sub>4</sub></span> (branco)</li>
+      <li>2 Na → 2 <span class="fq">NaCl</span></li>
+      <li><span class="fq">Na<sub>2</sub>SO<sub>4</sub> + BaCl<sub>2</sub> → BaSO<sub>4</sub> + 2NaCl</span></li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> <span class="fq">Na<sub>2</sub>SO<sub>4</sub></span>; a equação D. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Fórmula pelas cargas; depois balanceie.</p>
+    <ul class="erros">
+      <li><b>A</b> Carbonato daria bolhas no teste 1.</li>
+      <li><b>B</b> Sal certo, mas sem balancear o Na.</li>
+      <li><b>C</b> <span class="fq">Na<sub>2</sub>Cl<sub>2</sub></span> muda o índice: não é cloreto de sódio.</li>
+      <li><b>E</b> Nada se forma; não explica o sólido.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito D. A alternativa C é a atenção "a troca é de íons, com cargas".</p>
+    <p>Modelo PISM I, lote pism1-quimica-reacoes-inorganicas-n1-b, b17, QUI-6356 (o lote não traz o porquê de cada errada; escrito aqui).</p>
+  </aside>
+</section>
+
+<!-- 18. Questão 3 · três misturas -->
+<section class="slide questao" data-nome="Questão 3 · três misturas">
+  <div class="conteudo compacta larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado">Numa atividade prática, três duplas misturaram, cada uma, duas soluções aquosas incolores:</p>
+      <ul class="itens">
+        <li><b>Mistura 1:</b> cloreto de bário, <span class="fq">BaCl<sub>2</sub></span>, com sulfato de sódio, <span class="fq">Na<sub>2</sub>SO<sub>4</sub></span>.</li>
+        <li><b>Mistura 2:</b> carbonato de sódio, <span class="fq">Na<sub>2</sub>CO<sub>3</sub></span>, com ácido clorídrico, <span class="fq">HCl</span>.</li>
+        <li><b>Mistura 3:</b> cloreto de sódio, <span class="fq">NaCl</span>, com nitrato de potássio, <span class="fq">KNO<sub>3</sub></span>.</li>
+      </ul>
+      <p class="enunciado">O professor informou que o sulfato de bário, <span class="fq">BaSO<sub>4</sub></span>, não se dissolve em água; que os sais de sódio, os de potássio e os nitratos se dissolvem bem; e que o ácido carbônico, <span class="fq">H<sub>2</sub>CO<sub>3</sub></span>, se decompõe logo em água e gás carbônico.</p><ul class="itens"><li><b>a)</b> Para cada mistura, diga se ocorre reação de dupla troca e o que se observa (ou por que nada acontece).</li><li><b>b)</b> Escreva a equação balanceada da reação da mistura 2, já com a decomposição do ácido carbônico.</li><li><b>c)</b> Na mistura 3, nada mudou no tubo. Mesmo assim, um aluno afirmou: "Houve dupla troca, formando KCl e <span class="fq">NaNO<sub>3</sub></span>; só não deu para ver porque os produtos também são incolores". Avalie a afirmação.</li></ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) 1: reage, precipitado branco de <span class="fq">BaSO<sub>4</sub></span>. 2: reage, efervescência (o <span class="fq">H<sub>2</sub>CO<sub>3</sub></span> vira água e <span class="fq">CO<sub>2</sub></span>). 3: não reage; KCl e <span class="fq">NaNO<sub>3</sub></span> são solúveis. b) <span class="fq">Na<sub>2</sub>CO<sub>3</sub> + 2HCl → 2NaCl + H<sub>2</sub>O + CO<sub>2</sub></span>. c) Errada: os quatro íons continuam soltos; sem precipitado, gás ou água, não há reação.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> <span class="fq">BaSO<sub>4</sub></span> insolúvel; sais de Na, K e nitratos solúveis; <span class="fq">H<sub>2</sub>CO<sub>3</sub></span> → <span class="fq">H<sub>2</sub>O + CO<sub>2</sub></span>.</p>
+    <ol class="passos">
+      <li>a) 1: <span class="fq">Ba<sup>2+</sup></span> + <span class="fq">SO<sub>4</sub><sup>2−</sup></span> → <span class="fq">BaSO<sub>4</sub></span>↓</li>
+      <li>Precipitado branco: reage</li>
+      <li>2: <span class="fq">H<sup>+</sup></span> + <span class="fq">CO<sub>3</sub><sup>2−</sup></span> → <span class="fq">H<sub>2</sub>CO<sub>3</sub></span></li>
+      <li>Vira <span class="fq">H<sub>2</sub>O + CO<sub>2</sub></span>: bolhas</li>
+      <li>3: KCl e <span class="fq">NaNO<sub>3</sub></span> solúveis</li>
+      <li>Nada sai da solução: não reage</li>
+      <li>b) 2 Na → 2 <span class="fq">NaCl</span>; 2 <span class="fq">HCl</span></li>
+      <li><span class="fq">Na<sub>2</sub>CO<sub>3</sub> + 2HCl → 2NaCl + H<sub>2</sub>O + CO<sub>2</sub></span></li>
+      <li>c) íons seguem soltos</li>
+      <li>Sem substância nova: sem reação</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) 1: reage, precipitado de <span class="fq">BaSO<sub>4</sub></span>; 2: reage, efervescência (gás carbônico); 3: não reage (KCl e <span class="fq">NaNO<sub>3</sub></span> são solúveis). b) <span class="fq">Na<sub>2</sub>CO<sub>3</sub> + 2HCl → 2NaCl + H<sub>2</sub>O + CO<sub>2</sub></span>. c) Errada: os quatro íons continuam livres; nada sai da solução, então não houve reação. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Dupla troca só com precipitado, gás ou água.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: dizer que a mistura 3 reage "sem sinal".</li>
+      <li><b>b)</b> Erro comum: deixar <span class="fq">H<sub>2</sub>CO<sub>3</sub></span> como produto ou não balancear o Na.</li>
+      <li><b>c)</b> Erro comum: aceitar "reação invisível" (só a água forma sem sinal).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Discursiva. Clique 1 tira o aviso de pausa; clique 2 mostra a resposta esperada.</p>
+    <p>Critério sugerido (do lote): cada item vale um terço. a) um terço do item por mistura (1 precipitado; 2 gás; 3 não reage, com justificativa). b) metade pelos produtos (NaCl, água e CO₂); metade pelos coeficientes 1, 2, 2, 1, 1. c) metade: a afirmação está errada; metade: os íons continuam livres, nada sai como precipitado, gás ou água.</p>
+    <p>Modelo PISM I, lote pism1-quimica-reacoes-inorganicas, m010, QUI-1189. No enunciado, "Numa aula prática" virou "Numa atividade prática" (os slides não usam essa palavra).</p>
+  </aside>
+</section>
+
+<!-- 19. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Dupla troca:</b> AB + CD → AD + CB; nos iônicos, os íons trocam de par.</div>
+      <div><b>Só ocorre</b> se formar precipitado, gás (ou <span class="fq">H<sub>2</sub>CO<sub>3</sub></span>, <span class="fq">H<sub>2</sub>SO<sub>3</sub></span>, <span class="fq">NH<sub>4</sub>OH</span>, que se decompõem) ou água.</div>
+      <div><b>Fórmulas pelas cargas</b>, depois balanceie.</div>
+      <div><b>Caráter oposto:</b> ácido + base, ácido + óxido básico e óxido ácido + base dão sal e água.</div>
+      <div><b>Oxigênio</b> → óxidos; <b>água</b> + alcalinos → base + <span class="fq">H<sub>2</sub></span>; <b>calor</b>: bases e carbonatos viram óxidos.</div>
+      <div><b>Na prova:</b> fórmulas, balanceamento e, só então, o tipo.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O resumo da apostila para este bloco (síntese, análise e simples troca ficaram no resumo da Parte 2). Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 20. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Química · PISM I</span>
+    <p class="aula">A seguir · Funções inorgânicas · Questões do PISM · Parte 1 de 2</p>
+    <h1 style="font-size:110px;line-height:1">Questões do PISM</h1>
+    <p class="sub">As questões oficiais do capítulo</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="150" y="110" width="340" height="430" rx="34" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-opacity=".6" stroke-width="4"/>
+    <g fill="#fff" fill-opacity=".7"><rect x="200" y="170" width="240" height="18" rx="9"/><rect x="200" y="210" width="200" height="18" rx="9"/><rect x="200" y="250" width="220" height="18" rx="9"/></g>
+    <g fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="4"><circle cx="216" cy="330" r="16"/><circle cx="216" cy="390" r="16"/><circle cx="216" cy="450" r="16"/></g>
+    <circle cx="216" cy="330" r="16" fill="#FFD10C"/>
+    <g fill="#fff" fill-opacity=".55"><rect x="250" y="321" width="150" height="16" rx="8"/><rect x="250" y="381" width="170" height="16" rx="8"/><rect x="250" y="441" width="130" height="16" rx="8"/></g>
+    <circle cx="470" cy="130" r="54" fill="#FFD10C"/>
+    <path d="M446 132 L464 150 L496 112" fill="none" stroke="#292B2C" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Fim do capítulo Funções inorgânicas. Em seguida, o primeiro bloco de questões oficiais do PISM deste capítulo.</p>
+  </aside>
+</section>

@@ -1,0 +1,519 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM I", "assunto": "Matéria e transformações", "parte": "Parte única", "titulo": "Tratamento de água", "scripts": ["animacoes-qui-b.js"]}
+-->
+<!-- Fonte: apostila PISM I, Química, cap. 13 (Química ambiental, bloco Tratamento da água: ETA, operações e processos, as sete etapas, a reação da coagulação, exemplo "Operação ou processo", atenção "Potável não é pura" e o item de tratamento do resumo) e a figura cap13-eta (operações em lilás, processos em amarelo). Questões: Modelo PISM I, lote pism1-quimica-quimica-ambiental (Poluição da água e tratamento), m004 (QUI-0663, gabarito B), m019 (QUI-0678, gabarito D) e m010 (QUI-0669, discursiva). Animações: qb-eta (a água atravessando a estação, animacoes-qui-b.js) e, em CSS, o coagulante que cai, o hidróxido que gruda na sujeira, os flocos que se juntam e descem, a água que atravessa a areia e o cloro. -->
+<style>
+  .fig text { font-family: Figtree, 'Segoe UI', sans-serif; }
+  .fig .rot { font: 700 24px Figtree, 'Segoe UI', sans-serif; fill: #292B2C; }
+  .fig .rot-f { font: 800 26px Figtree, 'Segoe UI', sans-serif; fill: #3F2FA0; }
+  .fig .nome { font: 800 23px Figtree, 'Segoe UI', sans-serif; fill: #292B2C; }
+  .lista-passos { display: flex; flex-direction: column; gap: 16px; }
+  .lista-passos > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 14px 24px; font-size: 29px; line-height: 1.3; box-sizing: border-box; }
+  .lista-passos > div b { color: var(--roxo-titulo); }
+  .lista-passos.menor { gap: 12px; }
+  .lista-passos.menor > div { font-size: 27px; padding: 10px 22px; }
+  .card { box-sizing: border-box; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 28px; padding: 16px 22px 18px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+  .card h3 { margin: 0; font: 800 36px var(--fonte-titulo); letter-spacing: -.02em; color: var(--roxo-titulo); }
+  .card p { margin: 0; font-size: 26px; line-height: 1.3; }
+  .card p b { color: var(--roxo-titulo); }
+  .card svg { display: block; overflow: visible; }
+  .tag { display: inline-block; padding: 4px 16px; border-radius: 999px; font-size: 22px; font-weight: 800; }
+  .tag-op { background: #E4DEFB; color: #3F2FA0; }
+  .tag-pr { background: #FFF1A8; color: #7A5C00; }
+  .eq-q { font: 800 40px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+  .eq-nomes { font-size: 25px; color: var(--cinza); margin-top: 6px; }
+  .linha-ex { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 12px 24px; font-size: 29px; line-height: 1.3; box-sizing: border-box; }
+  .linha-ex b { color: var(--roxo-titulo); }
+  .tab-q { border-collapse: collapse; font-size: 23px; line-height: 1.3; }
+  .tab-q th { text-align: left; padding: 4px 10px; background: var(--d-clara); color: var(--d-forte); }
+  .tab-q td { padding: 4px 10px; border-top: 1px solid var(--lilas-2); vertical-align: top; }
+  .tab-q td:first-child { white-space: nowrap; }
+  .painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 24px; line-height: 1.35; }
+  .painel-questao .itens b { color: var(--roxo-titulo); }
+  .questao .conteudo.larga .painel-questao { left: 900px; }
+  .questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+  .questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+  .eta-fluxo { stroke-dasharray: 8 7; }
+
+  /* ---------- Animações em CSS (só na tela aberta e depois que a figura aparece) ---------- */
+  @keyframes qbPinga { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(var(--d, 60px)); opacity: 0; } }
+  .qb-pingo { opacity: 0; }
+  .slide.ativo .mostra .qb-pingo { animation: qbPinga 1.6s ease-in infinite; }
+  .slide.ativo .mostra .qb-pingo.b { animation-delay: -.8s; }
+  @keyframes qbPa { to { transform: rotate(360deg); } }
+  .qb-pa { transform-box: fill-box; transform-origin: center; }
+  .slide.ativo .mostra .qb-pa { animation: qbPa 12s linear infinite; }
+  @keyframes qbGruda { 0%,15% { transform: scale(0); } 100% { transform: scale(1); } }
+  .qb-gel { transform-box: fill-box; transform-origin: center; transform: scale(0); }
+  .slide.ativo .mostra .qb-gel { animation: qbGruda 4s ease-out forwards; }
+  @keyframes qbJunta { 0%,10% { transform: translate(var(--x), var(--y)); } 100% { transform: translate(calc(var(--x) * .2), calc(var(--y) * .2)); } }
+  .slide.ativo .mostra .qb-junta > * { animation: qbJunta 4.5s ease-in-out both; }
+  @keyframes qbAssenta { 0% { transform: translateY(0); opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(150px); opacity: 0; } }
+  .qb-assenta > * { opacity: 0; }
+  .slide.ativo .mostra .qb-assenta > * { animation: qbAssenta 5.5s ease-in infinite; }
+  .slide.ativo .mostra .qb-assenta > *:nth-child(2) { animation-delay: -1.4s; }
+  .slide.ativo .mostra .qb-assenta > *:nth-child(3) { animation-delay: -2.8s; }
+  .slide.ativo .mostra .qb-assenta > *:nth-child(4) { animation-delay: -4.1s; }
+  @keyframes qbAtravessa { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(var(--d, 100px)); opacity: 0; } }
+  .qb-atravessa > * { opacity: 0; }
+  .slide.ativo .mostra .qb-atravessa > * { animation: qbAtravessa 3s linear infinite; }
+  .slide.ativo .mostra .qb-atravessa > *:nth-child(2) { animation-delay: -1s; }
+  .slide.ativo .mostra .qb-atravessa > *:nth-child(3) { animation-delay: -2s; }
+  @keyframes qbSomeM { 0%,20% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.4); } }
+  .qb-morre > * { transform-box: fill-box; transform-origin: center; }
+  .slide.ativo .mostra .qb-morre > * { animation: qbSomeM 4.5s ease-in forwards; }
+  .slide.ativo .mostra .qb-morre > *:nth-child(2n) { animation-delay: .7s; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="qbAguaT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE6FA"/><stop offset="1" stop-color="#9CCBF2"/></linearGradient>
+        <linearGradient id="qbBarroT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D3C3A6"/><stop offset="1" stop-color="#B9A27C"/></linearGradient>
+      </defs>
+</svg>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM I</span>
+    <p class="aula">Matéria e transformações</p>
+    <h1>Tratamento de água</h1>
+    <p class="sub">Do rio até a torneira</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <path d="M320 90 C250 200 180 280 180 370 a140 140 0 0 0 280 0 C460 280 390 200 320 90 Z" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".8" stroke-width="10"/>
+    <path d="M200 400 q30 -20 60 0 t60 0 t60 0 t60 0" fill="none" stroke="#FFD10C" stroke-width="10" stroke-linecap="round"/>
+    <path d="M220 450 q25 -16 50 0 t50 0 t50 0 t50 0" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="270" cy="300" r="16" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Parte única sobre o tratamento de água, que está no capítulo de Química ambiental da apostila e entra aqui porque usa os métodos de Separação de misturas (decantação, filtração) junto com etapas químicas.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Água que parece limpa">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Parecer limpa não basta</h2>
+    <div class="lista-passos" style="position:absolute;left:0;width:880px;top:160px">
+      <div data-passo="1">A água de um rio pode parecer limpa e ainda ter <b>terra fina em suspensão</b> e <b>microrganismos</b>.</div>
+      <div data-passo="2">Eles causam doenças como <b>diarreia</b>, <b>cólera</b> e <b>hepatite A</b>.</div>
+      <div data-passo="3">Antes da torneira, ela passa por uma <b>estação de tratamento de água</b> (ETA).</div>
+    </div>
+    <svg class="fig" viewBox="0 0 640 480" width="640" height="480" style="position:absolute;left:1000px;top:130px;overflow:visible" aria-hidden="true">
+      <path d="M180 60 H460 L430 420 a20 20 0 0 1 -20 18 H230 a20 20 0 0 1 -20 -18 Z" fill="#fff" stroke="#7F7A99" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M192 130 H448 L432 416 a14 14 0 0 1 -14 12 H222 a14 14 0 0 1 -14 -12 Z" fill="url(#qbAguaT)"/>
+      <g data-passo="1"><g fill="#B98A57" opacity=".8"><circle cx="260" cy="200" r="4"/><circle cx="330" cy="260" r="3"/><circle cx="380" cy="190" r="4"/><circle cx="300" cy="330" r="3"/><circle cx="400" cy="300" r="3"/><circle cx="250" cy="380" r="4"/><circle cx="360" cy="380" r="3"/></g>
+        <g fill="#3E9B4F"><rect x="280" y="226" width="16" height="7" rx="3.5"/><rect x="360" y="330" width="16" height="7" rx="3.5" transform="rotate(30 368 333)"/><rect x="250" y="300" width="16" height="7" rx="3.5" transform="rotate(-20 258 303)"/></g></g>
+      <g data-passo="1"><circle cx="540" cy="250" r="70" fill="none" stroke="#6551D1" stroke-width="5"/><path d="M490 300 L420 360" stroke="#6551D1" stroke-width="10" stroke-linecap="round"/>
+        <g fill="#3E9B4F"><rect x="510" y="226" width="34" height="14" rx="7"/><rect x="540" y="260" width="34" height="14" rx="7" transform="rotate(25 557 267)"/></g><circle cx="525" cy="275" r="7" fill="#B98A57"/>
+        <text class="rot" x="540" y="350" text-anchor="middle">visto de perto</text></g>
+    </svg>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:580px;right:0;top:650px;padding:20px 32px">
+      <div class="texto" style="font-size:30px">Água tratada é <b>potável</b>: segura para beber.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: no copo a água parece limpa, mas de perto há terra fina e microrganismos (verdes, só para representar; de verdade são invisíveis a olho nu). Clique 2: as doenças. Clique 3: a ETA. Clique 4: o que é potável.</p>
+  </aside>
+</section>
+
+<!-- 3. Operações e processos -->
+<section class="slide" data-nome="Operações e processos">
+  <div class="conteudo">
+    <p class="olho">Dois tipos de etapa</p>
+    <h2 class="titulo">Operações e processos</h2>
+    <div style="position:absolute;left:0;right:0;top:170px;display:grid;grid-template-columns:1fr 1fr;gap:36px">
+      <div class="caixa" data-passo="1" style="background:#F1EEFD;border-color:#C9C0F0;padding:26px 34px">
+        <span class="tag tag-op">operação</span>
+        <div class="texto" style="font-size:31px;margin-top:12px">Etapa <b>física</b>: separa o que já está na água, <b>sem transformar substâncias</b>, como os métodos de Separação de misturas.</div>
+      </div>
+      <div class="caixa" data-passo="2" style="background:#FFF8D6;border-color:#F5DD6B;padding:26px 34px">
+        <span class="tag tag-pr">processo</span>
+        <div class="texto" style="font-size:31px;margin-top:12px">Etapa <b>química</b>: <b>acrescenta substâncias</b> que reagem ou agem sobre o que está na água.</div>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:580px;right:0;top:620px;padding:22px 32px">
+      <span class="rotulo">A pergunta que decide</span>
+      <div class="texto" style="font-size:30px">A etapa só separa o que já está na água, ou acrescenta uma substância que reage ou age quimicamente?</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: operação (lilás, como na figura da apostila). Clique 2: processo (amarelo). Clique 3: a pergunta do exemplo da apostila, que resolve qualquer classificação.</p>
+  </aside>
+</section>
+
+<!-- 4. A estação -->
+<section class="slide" data-nome="A estação de tratamento">
+  <div class="conteudo">
+    <p class="olho">Acompanhe a água pela estação</p>
+    <h2 class="titulo">A estação de tratamento (ETA)</h2>
+    <svg class="fig" viewBox="0 0 1760 400" width="1760" height="400" style="position:absolute;left:0;top:120px;overflow:visible" aria-hidden="true">
+      <!-- captação -->
+      <path d="M0 150 H60 V230 H0 Z" fill="url(#qbBarroT)"/>
+      <!-- tanques: água -->
+      <rect x="70" y="110" width="180" height="170" fill="url(#qbBarroT)"/>
+      <rect x="270" y="110" width="180" height="170" fill="url(#qbBarroT)"/>
+      <rect x="470" y="110" width="180" height="170" fill="url(#qbAguaT)" opacity=".85"/>
+      <rect x="670" y="110" width="260" height="170" fill="url(#qbAguaT)"/>
+      <rect x="950" y="110" width="220" height="112" fill="url(#qbAguaT)"/>
+      <rect x="1190" y="110" width="180" height="170" fill="url(#qbAguaT)"/>
+      <rect x="1390" y="110" width="180" height="170" fill="url(#qbAguaT)"/>
+      <!-- canos entre os tanques -->
+      <g fill="#B6D7F2"><rect x="60" y="180" width="10" height="20"/><rect x="250" y="180" width="20" height="20"/><rect x="450" y="180" width="20" height="20"/><rect x="650" y="180" width="20" height="20"/><rect x="930" y="180" width="20" height="20"/><rect x="1170" y="180" width="20" height="20"/><rect x="1370" y="180" width="20" height="20"/><rect x="1570" y="180" width="70" height="20"/></g>
+      <path class="eta-fluxo" d="M250 190 H270 M450 190 H470 M650 190 H670 M930 190 H950 M1170 190 H1190 M1370 190 H1390 M1570 190 H1640" stroke="#fff" stroke-width="4"/>
+      <!-- gradeamento: a grade -->
+      <g stroke="#5E5A70" stroke-width="5"><path d="M176 104 V280 M188 104 V280 M200 104 V280"/></g>
+      <!-- coagulação: o dosador -->
+      <rect x="290" y="40" width="140" height="44" rx="10" fill="#FFF1A8" stroke="#C99700" stroke-width="3"/><path d="M360 84 V104" stroke="#C99700" stroke-width="6"/>
+      <circle class="qb-pingo" cx="360" cy="110" r="6" fill="#fff" stroke="#C99700" stroke-width="2" style="--d:60px"/><circle class="qb-pingo b" cx="360" cy="110" r="6" fill="#fff" stroke="#C99700" stroke-width="2" style="--d:60px"/>
+      <!-- floculação: as pás -->
+      <path d="M560 60 V200" stroke="#5E5A70" stroke-width="6"/>
+      <g class="qb-pa"><path d="M520 200 H600 M560 160 V240" stroke="#5E5A70" stroke-width="8" stroke-linecap="round"/></g>
+      <!-- decantação: o lodo -->
+      <path d="M673 262 H927 V280 H673 Z" fill="#9C6B3E"/>
+      <!-- filtração: areia e cascalho -->
+      <rect x="950" y="222" width="220" height="30" fill="#E2C48C"/><rect x="950" y="252" width="220" height="28" fill="#A9A3B8"/>
+      <g fill="#8E8A98"><circle cx="970" cy="266" r="7"/><circle cx="1000" cy="268" r="8"/><circle cx="1034" cy="264" r="7"/><circle cx="1066" cy="268" r="8"/><circle cx="1100" cy="265" r="7"/><circle cx="1134" cy="268" r="8"/><circle cx="1158" cy="265" r="6"/></g>
+      <!-- desinfecção e fluoretação: dosadores -->
+      <rect x="1240" y="40" width="80" height="44" rx="10" fill="#FFF1A8" stroke="#C99700" stroke-width="3"/><path d="M1280 84 V104" stroke="#C99700" stroke-width="6"/>
+      <rect x="1440" y="40" width="80" height="44" rx="10" fill="#FFF1A8" stroke="#C99700" stroke-width="3"/><path d="M1480 84 V104" stroke="#C99700" stroke-width="6"/>
+      <g font-family="Figtree,sans-serif" font-weight="800" font-size="20" text-anchor="middle" fill="#7A5C00"><text x="360" y="68">Al₂(SO₄)₃ + cal</text><text x="1280" y="68">cloro</text><text x="1480" y="68">flúor</text></g>
+      <!-- a água atravessa a estação -->
+      <g data-anima="qb-eta" data-anima-passo="1" data-tanques="70,250;270,450;470,650;670,930;950,1170;1190,1370;1390,1570" data-yf="180" data-y0="112" data-y1="278" data-areia="222" data-xfim="1640"></g>
+      <!-- paredes -->
+      <g fill="none" stroke="#7F7A99" stroke-width="5" stroke-linejoin="round">
+        <path d="M70 100 V280 H250 V100"/><path d="M270 100 V280 H450 V100"/><path d="M470 100 V280 H650 V100"/><path d="M670 100 V280 H930 V100"/><path d="M950 100 V280 H1170 V100"/><path d="M1190 100 V280 H1370 V100"/><path d="M1390 100 V280 H1570 V100"/>
+      </g>
+      <!-- torneira -->
+      <path d="M1640 170 H1700 Q1730 170 1730 200 V214" fill="none" stroke="#7F7A99" stroke-width="16" stroke-linecap="round"/>
+      <circle class="qb-pingo" cx="1730" cy="226" r="7" fill="#5DA9E9" style="--d:46px"/>
+      <!-- nomes -->
+      <g class="nome" text-anchor="middle"><text x="160" y="316">gradeamento</text><text x="360" y="316">coagulação</text><text x="560" y="316">floculação</text><text x="800" y="316">decantação</text><text x="1060" y="316">filtração</text><text x="1280" y="316">desinfecção</text><text x="1480" y="316">fluoretação</text></g>
+      <text class="nome" x="30" y="130" text-anchor="middle" style="font-size:20px">rio</text>
+      <!-- etiquetas -->
+      <g data-passo="2"><g fill="#E4DEFB"><rect x="100" y="332" width="120" height="34" rx="17"/><rect x="500" y="332" width="120" height="34" rx="17"/><rect x="740" y="332" width="120" height="34" rx="17"/><rect x="1000" y="332" width="120" height="34" rx="17"/></g>
+        <g font-family="Figtree,sans-serif" font-weight="800" font-size="20" fill="#3F2FA0" text-anchor="middle"><text x="160" y="356">operação</text><text x="560" y="356">operação</text><text x="800" y="356">operação</text><text x="1060" y="356">operação</text></g></g>
+      <g data-passo="3"><g fill="#FFF1A8"><rect x="300" y="332" width="120" height="34" rx="17"/><rect x="1220" y="332" width="120" height="34" rx="17"/><rect x="1420" y="332" width="120" height="34" rx="17"/></g>
+        <g font-family="Figtree,sans-serif" font-weight="800" font-size="20" fill="#7A5C00" text-anchor="middle"><text x="360" y="356">processo</text><text x="1280" y="356">processo</text><text x="1480" y="356">processo</text></g></g>
+    </svg>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:580px;right:0;top:560px;padding:20px 32px">
+      <div class="texto" style="font-size:29px"><b>Operações</b> (físicas): gradeamento, floculação, decantação, filtração. <b>Processos</b> (químicos): coagulação, desinfecção, fluoretação.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a água entra: o lixo grande para na grade; na coagulação a sujeira ganha uma capa branca (o hidróxido de alumínio); na floculação os pedacinhos se juntam em flocos; na decantação os flocos descem para o lodo; o que sobra fica na areia; na desinfecção o cloro (pontos amarelos) elimina os microrganismos (verdes); na fluoretação entra o flúor (pontos azuis).</p>
+    <p>Clique 2: as operações (lilás). Clique 3: os processos (amarelo). Clique 4: o resumo da classificação. Cores como na figura da apostila.</p>
+  </aside>
+</section>
+
+<!-- 5. Gradeamento e coagulação -->
+<section class="slide" data-nome="Gradeamento e coagulação">
+  <div class="conteudo">
+    <p class="olho">As etapas, uma a uma</p>
+    <h2 class="titulo">Gradeamento e coagulação</h2>
+    <div class="lista-passos" style="position:absolute;left:0;width:900px;top:160px">
+      <div data-passo="1"><span class="tag tag-op">operação</span> <b>Gradeamento:</b> grades retêm galhos, folhas, peixes e lixo grande.</div>
+      <div data-passo="2"><span class="tag tag-pr">processo</span> <b>Coagulação:</b> acrescentam-se sulfato de alumínio e cal. Eles reagem e formam o <b>hidróxido de alumínio</b>, um sólido gelatinoso que gruda nas partículas de sujeira.</div>
+    </div>
+    <svg class="fig" data-passo="2" viewBox="0 0 560 360" width="560" height="360" style="position:absolute;left:1080px;top:150px;overflow:visible" aria-hidden="true">
+      <rect x="40" y="40" width="480" height="280" rx="20" fill="#E9DFCB" stroke="#7F7A99" stroke-width="5"/>
+      <g fill="#9C6B3E"><circle cx="120" cy="110" r="7"/><circle cx="240" cy="160" r="6"/><circle cx="380" cy="100" r="7"/><circle cx="160" cy="250" r="6"/><circle cx="320" cy="240" r="7"/><circle cx="440" cy="200" r="6"/></g>
+      <g fill="#fff" fill-opacity=".75" stroke="#C9C4DC" stroke-width="2"><circle class="qb-gel" cx="120" cy="110" r="20"/><circle class="qb-gel" cx="240" cy="160" r="18"/><circle class="qb-gel" cx="380" cy="100" r="20"/><circle class="qb-gel" cx="160" cy="250" r="18"/><circle class="qb-gel" cx="320" cy="240" r="20"/><circle class="qb-gel" cx="440" cy="200" r="18"/></g>
+      <g fill="#9C6B3E"><circle cx="120" cy="110" r="7"/><circle cx="240" cy="160" r="6"/><circle cx="380" cy="100" r="7"/><circle cx="160" cy="250" r="6"/><circle cx="320" cy="240" r="7"/><circle cx="440" cy="200" r="6"/></g>
+      <text class="rot" x="280" y="350" text-anchor="middle">o hidróxido de alumínio gruda na sujeira</text>
+    </svg>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:580px;right:0;top:580px;padding:18px 30px">
+      <span class="rotulo">Reação da coagulação</span>
+      <div class="eq-q">Al<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub> + 3 Ca(OH)<sub>2</sub> → 2 Al(OH)<sub>3</sub> + 3 CaSO<sub>4</sub></div>
+      <div class="eq-nomes">sulfato de alumínio + hidróxido de cálcio → hidróxido de alumínio + sulfato de cálcio</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: o gradeamento (só segura o que é grande). Clique 2: a coagulação: em volta de cada partícula de sujeira aparece o sólido gelatinoso. Clique 3: a reação. A cal é o hidróxido de cálcio; a equação balanceada e a leitura dos coeficientes ficam para Reações inorgânicas.</p>
+  </aside>
+</section>
+
+<!-- 6. Floculação e decantação -->
+<section class="slide" data-nome="Floculação e decantação">
+  <div class="conteudo">
+    <p class="olho">As etapas, uma a uma</p>
+    <h2 class="titulo">Floculação e decantação</h2>
+    <div class="lista-passos" style="position:absolute;left:0;width:860px;top:160px">
+      <div data-passo="1"><span class="tag tag-op">operação</span> <b>Floculação:</b> a água é agitada devagar, e as partículas presas ao hidróxido se juntam em <b>flocos</b> cada vez maiores.</div>
+      <div data-passo="2"><span class="tag tag-op">operação</span> <b>Decantação</b>, ou sedimentação: em tanques parados, os flocos, <b>mais densos</b>, descem para o fundo.</div>
+    </div>
+    <svg class="fig" data-passo="1" viewBox="0 0 380 360" width="380" height="360" style="position:absolute;left:940px;top:150px;overflow:visible" aria-hidden="true">
+      <rect x="20" y="40" width="340" height="280" rx="20" fill="#DCEBF7" stroke="#7F7A99" stroke-width="5"/>
+      <g class="qb-junta" fill="#9C6B3E"><circle cx="190" cy="180" r="9" style="--x:-110px;--y:-80px"/><circle cx="200" cy="170" r="8" style="--x:110px;--y:-70px"/><circle cx="182" cy="192" r="9" style="--x:-100px;--y:90px"/><circle cx="204" cy="190" r="8" style="--x:120px;--y:80px"/><circle cx="194" cy="200" r="7" style="--x:10px;--y:110px"/><circle cx="178" cy="172" r="7" style="--x:-130px;--y:0px"/></g>
+      <text class="rot" x="190" y="352" text-anchor="middle">as partículas se juntam</text>
+    </svg>
+    <svg class="fig" data-passo="2" viewBox="0 0 380 360" width="380" height="360" style="position:absolute;left:1380px;top:150px;overflow:visible" aria-hidden="true">
+      <rect x="20" y="40" width="340" height="280" rx="20" fill="#DCEBF7" stroke="#7F7A99" stroke-width="5"/>
+      <path d="M24 290 H356 V300 a16 16 0 0 1 -16 16 H40 a16 16 0 0 1 -16 -16 Z" fill="#9C6B3E"/>
+      <g class="qb-assenta" fill="#8A5A30"><circle cx="90" cy="110" r="14"/><circle cx="190" cy="100" r="16"/><circle cx="280" cy="120" r="14"/><circle cx="140" cy="130" r="13"/></g>
+      <text class="rot" x="190" y="352" text-anchor="middle">os flocos descem</text>
+    </svg>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:580px;right:0;top:600px;padding:20px 32px">
+      <div class="texto" style="font-size:29px">A decantação usa a <b>diferença de densidade</b>, como em Separação de misturas: os flocos grandes descem muito mais depressa que a terra fina solta.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: na agitação lenta, os pedacinhos de sujeira com o hidróxido se juntam num floco. Clique 2: no tanque parado, os flocos descem e formam o lodo no fundo. Clique 3: por que juntar antes de decantar (flocos maiores descem mais depressa; a terra fina sozinha levaria muito tempo).</p>
+  </aside>
+</section>
+
+<!-- 7. Filtração, desinfecção e fluoretação -->
+<section class="slide" data-nome="Filtração, desinfecção e fluoretação">
+  <div class="conteudo">
+    <p class="olho">As etapas, uma a uma</p>
+    <h2 class="titulo">Filtração, desinfecção e fluoretação</h2>
+    <div style="position:absolute;left:0;right:0;top:150px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
+      <div class="card" data-passo="1"><span class="tag tag-op">operação</span><h3>Filtração</h3>
+        <svg class="fig" viewBox="0 0 300 200" width="300" height="200" aria-hidden="true">
+          <rect x="40" y="10" width="220" height="60" fill="#DCEBF7"/><rect x="40" y="70" width="220" height="60" fill="#E2C48C"/><rect x="40" y="130" width="220" height="56" fill="#A9A3B8"/>
+          <g class="qb-atravessa" fill="#5DA9E9" style="--d:150px"><circle cx="100" cy="24" r="6"/><circle cx="150" cy="24" r="6"/><circle cx="200" cy="24" r="6"/></g>
+          <g fill="#9C6B3E"><circle cx="90" cy="78" r="6"/><circle cx="170" cy="76" r="6"/><circle cx="230" cy="80" r="6"/></g>
+          <path d="M40 10 V186 H260 V10" fill="none" stroke="#7F7A99" stroke-width="5"/>
+        </svg>
+        <p>A água atravessa camadas de <b>areia e cascalho</b>, que retêm os flocos que sobraram.</p></div>
+      <div class="card" data-passo="2"><span class="tag tag-pr">processo</span><h3>Desinfecção</h3>
+        <svg class="fig" viewBox="0 0 300 200" width="300" height="200" aria-hidden="true">
+          <rect x="30" y="20" width="240" height="170" rx="16" fill="#DCEBF7" stroke="#7F7A99" stroke-width="5"/>
+          <g class="qb-morre" fill="#3E9B4F"><rect x="70" y="60" width="30" height="12" rx="6"/><rect x="170" y="80" width="30" height="12" rx="6"/><rect x="110" y="130" width="30" height="12" rx="6"/><rect x="200" y="140" width="30" height="12" rx="6"/></g>
+          <g fill="#C9B800"><circle cx="140" cy="60" r="5"/><circle cx="90" cy="110" r="5"/><circle cx="220" cy="110" r="5"/><circle cx="160" cy="166" r="5"/><circle cx="60" cy="160" r="5"/></g>
+        </svg>
+        <p>Adiciona-se <b>cloro</b>, que mata bactérias e outros microrganismos; um pouco fica na água e a <b>protege nos canos</b>.</p></div>
+      <div class="card" data-passo="3"><span class="tag tag-pr">processo</span><h3>Fluoretação</h3>
+        <svg class="fig" viewBox="0 0 300 200" width="300" height="200" aria-hidden="true">
+          <path d="M110 30 Q150 10 190 30 Q210 90 190 150 Q170 190 160 150 L150 120 L140 150 Q130 190 110 150 Q90 90 110 30 Z" fill="#fff" stroke="#7F7A99" stroke-width="5" stroke-linejoin="round"/>
+          <g fill="#2AA7C9"><circle cx="230" cy="60" r="6"/><circle cx="250" cy="100" r="6"/><circle cx="70" cy="80" r="6"/><circle cx="60" cy="130" r="6"/></g>
+        </svg>
+        <p>Um composto de <b>flúor</b>, em quantidade pequena e controlada, ajuda a prevenir <b>cáries</b>.</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: na filtração, a água passa pela areia e pelo cascalho e os flocos pequenos ficam presos na areia. Clique 2: o cloro elimina os microrganismos; o cloro que sobra (cloro residual) protege a água no caminho até as casas. Clique 3: o flúor, em dose controlada.</p>
+  </aside>
+</section>
+
+<!-- 8. Exemplo -->
+<section class="slide" data-nome="Exemplo: operação ou processo">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Operação ou processo?</h2>
+    <div class="caixa" style="position:absolute;left:0;width:640px;top:160px;padding:24px 30px">
+      <div class="texto" style="font-size:29px">Classifique cada etapa como operação ou processo: <b>filtração</b>, <b>desinfecção</b>, <b>floculação</b> e <b>coagulação</b>.</div>
+    </div>
+    <div style="position:absolute;left:700px;right:0;top:150px;display:flex;flex-direction:column;gap:14px">
+      <div class="linha-ex" data-passo="1"><b>Raciocínio:</b> a etapa só separa o que já está na água (operação) ou acrescenta uma substância que reage ou age quimicamente (processo)?</div>
+      <div class="linha-ex" data-passo="2"><span class="tag tag-op">operações</span> <b>Filtração e floculação:</b> só separam ou juntam partículas, sem nova substância.</div>
+      <div class="linha-ex" data-passo="3"><span class="tag tag-pr">processos</span> <b>Coagulação e desinfecção:</b> acrescentam substâncias que reagem (sulfato de alumínio e cal) ou que matam microrganismos (cloro).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Peça a classificação antes dos cliques. A troca mais comum é achar que a floculação é química por causa do nome; ela só agita a água.</p>
+  </aside>
+</section>
+
+<!-- 9. Atenção -->
+<section class="slide" data-nome="Potável não é pura">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Potável não é pura</h2>
+    <div style="position:absolute;left:0;right:0;top:170px;display:grid;grid-template-columns:1fr 1fr;gap:36px">
+      <div class="caixa caixa-atencao" data-passo="1" style="padding:26px 34px">
+        <span class="rotulo">Potável não é pura</span>
+        <div class="texto" style="font-size:31px">A água tratada continua sendo uma <b>mistura</b>: tem sais dissolvidos, um resto de cloro e flúor. Ela é <b>potável</b>, não pura.</div>
+      </div>
+      <div class="caixa caixa-atencao" data-passo="2" style="padding:26px 34px">
+        <span class="rotulo">Coagulação não é floculação</span>
+        <div class="texto" style="font-size:31px">A <b>coagulação</b> é a reação química que forma o hidróxido de alumínio; a <b>floculação</b> é a agitação que junta os flocos.</div>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As duas atenções da apostila. A primeira liga com Substâncias e misturas (água pura é substância; a da torneira é mistura). A segunda é a pegadinha mais comum das questões de tratamento.</p>
+  </aside>
+</section>
+
+<!-- 10. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · Etapas e objetivos">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:24px">A tabela relaciona quatro etapas do tratamento de água com o objetivo de cada uma, fora de ordem.</p>
+      <table class="tab-q">
+        <tr><th>Etapa</th><th>Objetivo</th></tr>
+        <tr><td>I. Gradeamento</td><td>(P) os flocos, mais densos, descem para o fundo de tanques parados</td></tr>
+        <tr><td>II. Floculação</td><td>(Q) camadas de areia e cascalho retêm os flocos que sobraram</td></tr>
+        <tr><td>III. Decantação</td><td>(R) grades retêm galhos, folhas e lixo grande</td></tr>
+        <tr><td>IV. Filtração</td><td>(S) a água é agitada devagar e as partículas se juntam em flocos maiores</td></tr>
+      </table>
+      <p class="enunciado" style="font-size:24px">A associação <b>CORRETA</b> é</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>I-R, II-P, III-S, IV-Q.</span></li>
+        <li data-em="2:certo"><b>B</b><span>I-R, II-S, III-P, IV-Q.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>I-Q, II-S, III-P, IV-R.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>I-S, II-R, III-Q, IV-P.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>I-Q, II-P, III-R, IV-S.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> quatro etapas (I a IV) e quatro objetivos (P a S).</p>
+    <ol class="passos">
+      <li>Siga a água pela estação</li>
+      <li>I gradeamento: grades (R)</li>
+      <li>II floculação: junta flocos (S)</li>
+      <li>III decantação: flocos descem (P)</li>
+      <li>IV filtração: areia e cascalho (Q)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> I-R, II-S, III-P, IV-Q. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Ordem: grade, coagulação, floculação, decantação, filtração.</p>
+    <ul class="erros">
+      <li><b>A</b> Troca floculação e decantação: a floculação forma os flocos; quem os leva ao fundo é a decantação.</li>
+      <li><b>C</b> Troca gradeamento e filtração: as grades retêm o lixo grande; areia e cascalho são da filtração.</li>
+      <li><b>D</b> Troca quase tudo: põe as grades na floculação e a areia na decantação.</li>
+      <li><b>E</b> Troca gradeamento e filtração e ainda inverte floculação e decantação.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B.</p>
+    <p>Modelo PISM I, lote pism1-quimica-quimica-ambiental (Poluição da água e tratamento), m004.</p>
+    <p>No banco: código QUI-0663.</p>
+  </aside>
+</section>
+
+<!-- 11. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · Lama no rio Doce">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:25px">Em novembro de 2015, o rompimento da barragem de Fundão, em Mariana (MG), lançou lama de rejeitos de mineração no rio Doce. Cidades que captavam água do rio tiveram de interromper o abastecimento, porque a água chegava às estações de tratamento cheia de partículas finas em suspensão.</p>
+      <p class="enunciado" style="font-size:25px">Numa estação de tratamento convencional, as etapas responsáveis por retirar as partículas finas de lama da água são</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>a desinfecção e a fluoretação, pois o cloro e o flúor dissolvem a lama.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>apenas a fluoretação, pois o flúor reage com os metais da lama.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>apenas o gradeamento, pois as grades retêm qualquer partícula sólida.</span></li>
+        <li data-em="2:certo"><b>D</b><span>a coagulação, a floculação, a decantação e a filtração.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>a destilação, a única etapa capaz de separar sólidos da água.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> água com partículas finas de lama em suspensão.</p>
+    <ol class="passos">
+      <li>Grades só seguram objetos grandes</li>
+      <li>Coagulação: o hidróxido prende a lama</li>
+      <li>Floculação: forma flocos</li>
+      <li>Decantação: os flocos descem</li>
+      <li>Filtração: o resto fica na areia</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> coagulação, floculação, decantação e filtração. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Cloro e flúor não tiram sólidos: vêm depois, com a água já limpa.</p>
+    <ul class="erros">
+      <li><b>A</b> Cloro e flúor não removem sólidos: o cloro mata microrganismos e o flúor previne cáries.</li>
+      <li><b>B</b> A fluoretação serve para prevenir cáries; não retira partículas.</li>
+      <li><b>C</b> As grades retêm galhos, folhas e lixo grande; partículas finas passam por elas.</li>
+      <li><b>E</b> A destilação não faz parte do tratamento de água de uma cidade: gastaria energia demais.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito D.</p>
+    <p>Com muita lama, a estação precisa de muito mais coagulante e pode não dar conta: por isso o abastecimento foi interrompido. Modelo PISM I, lote pism1-quimica-quimica-ambiental (Poluição da água e tratamento), m019.</p>
+    <p>No banco: código QUI-0678.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 3 (discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · Visita à estação">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 3 · Modelo PISM · Discursiva</p>
+      <p class="enunciado" style="font-size:24px">Em Juiz de Fora, parte da água que abastece a cidade vem de represas e passa por estações de tratamento antes de chegar às casas. Numa visita a uma estação de tratamento de água, uma turma anotou estas etapas, na ordem: coagulação, floculação, decantação, filtração e desinfecção.</p>
+      <ul class="itens">
+        <li><b>(A)</b> No tratamento de água, as etapas são classificadas como <b>operações</b> (físicas) ou <b>processos</b> (químicos). Classifique cada uma das cinco etapas anotadas.</li>
+        <li><b>(B)</b> Qual é o objetivo da decantação?</li>
+        <li><b>(C)</b> Por que a água tratada precisa passar pela desinfecção para ser considerada potável?</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>A) processos: coagulação e desinfecção; operações: floculação, decantação e filtração · B) os flocos descem para o fundo · C) o cloro mata os microrganismos que causam doenças</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> coagulação, floculação, decantação, filtração, desinfecção.</p>
+    <ol class="passos">
+      <li><b>A)</b> Acrescenta substância? Processo</li>
+      <li>Coagulação: forma Al(OH)₃: processo</li>
+      <li>Desinfecção: cloro: processo</li>
+      <li>Floculação, decantação, filtração: operações</li>
+      <li><b>B)</b> Água parada: os flocos descem</li>
+      <li><b>C)</b> Pode ter microrganismos</li>
+      <li>O cloro os mata e protege nos canos</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> A) processos: coagulação e desinfecção; operações: floculação, decantação e filtração. B) Separar os flocos, mais densos, que descem para o fundo do tanque. C) A água pode ter microrganismos que causam doenças; o cloro mata esses microrganismos. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Água limpa na aparência ainda pode ter microrganismos: só filtrar não basta.</p>
+    <ul class="erros">
+      <li><b>A)</b> Erro comum: classificar a floculação como processo por causa do nome.</li>
+      <li><b>B)</b> Erro comum: dizer que a decantação "mata" ou "dissolve" a sujeira.</li>
+      <li><b>C)</b> Erro comum: dizer que o cloro tira a cor ou a sujeira da água.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os três itens na área. Clique 2: as respostas resumidas.</p>
+    <p>Critério sugerido pelo Quarks: cada item vale um terço da questão. A) um quinto do item por etapa classificada; B) item inteiro: os flocos, mais densos, se depositam com a água parada; C) metade: a água pode ter microrganismos que causam doenças; metade: o cloro mata esses microrganismos. Modelo PISM I, lote pism1-quimica-quimica-ambiental (Poluição da água e tratamento), m010.</p>
+    <p>No banco: código QUI-0669.</p>
+  </aside>
+</section>
+
+<!-- 13. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:140px">
+      <div>A água do rio pode ter terra fina e <b>microrganismos</b>; a ETA a deixa <b>potável</b>.</div>
+      <div><b>Operações</b> (físicas): gradeamento, floculação, decantação, filtração.</div>
+      <div><b>Processos</b> (químicos): coagulação, desinfecção, fluoretação.</div>
+      <div><b>Coagulação:</b> sulfato de alumínio + cal formam o hidróxido de alumínio, que gruda na sujeira.</div>
+      <div><b>Cloro</b> mata microrganismos e protege nos canos; <b>flúor</b> previne cáries.</div>
+      <div>Coagulação (reação) não é floculação (agitação).</div>
+    </div>
+    <div class="caixa caixa-atencao" style="position:absolute;left:580px;right:0;top:690px;padding:18px 30px">
+      <div class="texto" style="font-size:29px">Água tratada é <b>potável</b>, não pura.</div>
+    </div>
+  </div>
+  <aside class="notas"><p>Peça para tirarem um print desta tela.</p></aside>
+</section>
+
+<!-- 14. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:210px">
+    <span class="selo">Química · PISM I</span>
+    <p class="aula" style="font-size:26px">A seguir · Matéria e transformações</p>
+    <h1 style="font-size:116px">Fenômenos físicos e químicos</h1>
+    <p class="sub">Mudou só a forma ou surgiu substância nova?</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="110" y="250" width="170" height="170" rx="30" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".8" stroke-width="8"/>
+    <path d="M140 300 l40 30 l-30 40 M200 290 l40 50" stroke="#fff" stroke-opacity=".8" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="M300 335 H360" stroke="#FFD10C" stroke-width="10" stroke-linecap="round"/><path d="M350 318 L378 335 L350 352 Z" fill="#FFD10C"/>
+    <path d="M480 420 C430 380 440 330 470 300 C470 330 490 340 500 320 C510 290 500 260 480 240 C540 260 570 320 550 370 C540 400 520 415 480 420 Z" fill="#FFD10C"/>
+    <g fill="#fff" fill-opacity=".6"><circle cx="440" cy="200" r="12"/><circle cx="480" cy="170" r="9"/><circle cx="520" cy="200" r="7"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima: a diferença entre fenômeno físico e químico, misturar e reagir, as evidências de reação e as propriedades físicas e químicas.</p></aside>
+</section>

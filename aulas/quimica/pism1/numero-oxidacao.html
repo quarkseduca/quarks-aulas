@@ -1,0 +1,560 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM I", "assunto": "Funções inorgânicas", "parte": "Parte única", "titulo": "Número de oxidação", "scripts": ["animacoes-qui-f.js"]}
+-->
+<!-- Fonte: acréscimo do dono no AE (26/10/2026), mantido em 05/12/2026: a apostila do PISM I não tem teoria de Nox. Teoria da unidade do AE apostilas/ae/pism1/quimica/numero-de-oxidacao.md (linha "Teoria:" → PISM II, cap03-ligacoes-quimicas.md, 3.7 Oxirredução e número de oxidação), no nível do PISM I: bloco "Teoria: Número de oxidação" (gancho NaCl × HCl; fundamental "Número de oxidação"; a ruptura imaginária em H2O, CO2, Cl2 e CH4 da figura u-nox-ruptura; C +4, −4 e −2; atenção "Nox não é carga real"), bloco "Teoria: Cálculo do Nox" (tabela; exceções peróxido, OF2, hidretos metálicos; soma zero; passo "Como calcular um Nox"; exemplo "Fósforo e cromo" H3PO4 +5 e K2Cr2O7 +6, com Na2CO3 +4 e H2SO4 +6; Nox máximo e mínimo pela tabela; enxofre de −2 a +6; sufixos ico e oso) e bloco "Teoria: Nox em íons compostos" (Σ Nox = q; exemplo "Manganês e nitrogênio" MnO4− +7 e NH4+ −3; CuSO4; dica "Como cai"). Do AE: o exemplo completo da Base (KClO3, cloro +5) e o FeCl2 (ferro II) do "mapa da escola". A oxirredução (blocos "Perda e ganho de elétrons" e "Oxidação e redução") fica para o PISM II. Questões (não há Modelo PISM I fora do Portal do AE nem oficial de Nox): Modelo PISM I do lote ae-portal-numero-de-oxidacao-q1, p15 (QUI-5121, gabarito D) e p13 (QUI-5119, gabarito A); Modelo PISM II, lote pism2-quimica-oxirreducao-e-numero-de-oxidacao-n1-b, b04 (QUI-7650, discursiva). Contas conferidas em Python. Animações em animacoes-qui-f.js: qf-ruptura (os pares vão para o mais eletronegativo) e qf-soma (a soma dos Nox que zera). -->
+<style>
+  .caixa, .card, .eqq, .linha-ex { box-sizing: border-box; }
+  .slide sub { font-size: .6em; vertical-align: -.24em; line-height: 0; }
+  .slide sup { font-size: .6em; vertical-align: .62em; line-height: 0; }
+  .est { font-size: .6em; font-weight: 700; color: var(--cinza); margin-left: 3px; letter-spacing: 0; }
+  .seta { display: inline-flex; flex-direction: column; align-items: center; line-height: .78; vertical-align: -.05em; margin: 0 .18em; }
+  .seta i { font: 700 .4em var(--fonte-texto); font-style: normal; color: var(--cinza); letter-spacing: 0; }
+  .eqq { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 12px 28px; font: 800 38px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; white-space: nowrap; }
+  .eqq .nome { display: block; font: 600 24px var(--fonte-texto); color: var(--cinza); margin-top: 4px; letter-spacing: 0; white-space: normal; }
+  .linha-ex { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 14px 26px; font-size: 30px; line-height: 1.3; }
+  .linha-ex b { color: var(--roxo-titulo); }
+  .card { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 28px; padding: 22px 28px; font-size: 28px; line-height: 1.32; color: var(--carvao); }
+  .card h3 { margin: 0 0 6px; font: 800 38px var(--fonte-titulo); letter-spacing: -.02em; color: var(--roxo-titulo); }
+  .card .f { font: 800 36px var(--fonte-titulo); color: var(--d-forte); letter-spacing: -.01em; }
+  .card p { margin: 6px 0 0; }
+  .card b { color: var(--roxo-titulo); }
+  .chips { display: flex; flex-wrap: wrap; gap: 12px; }
+  .chip { display: inline-block; padding: 6px 20px; border-radius: 999px; background: var(--d-clara); color: var(--d-forte); font: 800 32px var(--fonte-titulo); }
+  .recip { box-sizing: content-box; background: linear-gradient(#F2F8FE, #DCEDFB); border: 3px solid #9CC3E6; border-radius: 26px; overflow: hidden; }
+  .contador { font: 800 28px var(--fonte-titulo); color: var(--roxo-titulo); margin: 0; }
+  .tabela td, .tabela th { padding: 9px 30px; }
+  .tabela .f { font: 800 1.02em var(--fonte-titulo); color: var(--roxo-titulo); }
+  .tabela.aperta td, .tabela.aperta th { padding: 4px 24px; }
+  .tabela td.esq, .tabela th.esq { text-align: left; }
+  .tabela em { font-style: normal; color: #C63C28; font-weight: 800; }
+  .tabela strong { color: var(--d); }
+  .rotulo-fig { font-size: 25px; font-weight: 700; color: var(--carvao); text-align: center; margin: 8px 0 0; }
+  .qf-soma-linha { display: flex; gap: 14px; flex-wrap: wrap; }
+  .qf-ficha { display: flex; flex-direction: column; align-items: center; min-width: 92px; padding: 8px 14px 10px; border-radius: 22px; background: var(--branco); border: 3px solid var(--lilas-2); transition: transform .45s ease, background .45s, border-color .45s; }
+  .qf-ficha b { font: 800 34px var(--fonte-titulo); color: var(--roxo-titulo); }
+  .qf-ficha span { font: 800 30px var(--fonte-texto); color: var(--cinza); }
+  .qf-ficha.entrou { background: #FFF8D6; border-color: #F5DD6B; transform: translateY(-6px); }
+  .qf-ficha.entrou span { color: var(--carvao); }
+  .qf-total { margin-top: 18px; display: inline-block; padding: 10px 28px; border-radius: 999px; background: var(--d-clara); font: 800 36px var(--fonte-titulo); color: var(--roxo-titulo); transition: background .4s, color .4s; }
+  .qf-total.fecha { background: var(--d); color: #fff; }
+  .painel-questao .figura { display: block; margin: 2px auto 0; flex-shrink: 0; }
+  .painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 24px; line-height: 1.35; }
+  .painel-questao .itens b { color: var(--roxo-titulo); }
+  .painel-questao .tab-q { border-collapse: collapse; font-size: 22px; line-height: 1.3; }
+  .painel-questao .tab-q td, .painel-questao .tab-q th { border: 2px solid var(--lilas-2); padding: 4px 12px; text-align: left; }
+  .painel-questao .tab-q th { background: var(--d-clara); color: var(--d-forte); }
+  .conteudo.compacta .painel-questao { gap: 10px; }
+  .conteudo.compacta .painel-questao .enunciado { font-size: 23px; line-height: 1.3; }
+  .conteudo.compacta .painel-questao .alternativas { gap: 7px; }
+  .conteudo.compacta .painel-questao .alternativas li { font-size: 22px; padding: 5px 14px; line-height: 1.25; }
+  .questao .conteudo.larga .painel-questao { left: 900px; }
+  .questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+  .questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+  .qf-luz { opacity: 0; transition: opacity 1.2s ease-in .5s; }
+  .mostra .qf-luz { opacity: 1; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="gO" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FF8A7A"/><stop offset="1" stop-color="#C8301F"/></radialGradient>
+    <radialGradient id="gH" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C9C4DC"/></radialGradient>
+    <radialGradient id="gCl" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#9BE8AE"/><stop offset="1" stop-color="#22964A"/></radialGradient>
+    <radialGradient id="gF" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#F2F59A"/><stop offset="1" stop-color="#A7AE1E"/></radialGradient>
+    <radialGradient id="gNa" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#CBBFFF"/><stop offset="1" stop-color="#5B45C9"/></radialGradient>
+    <radialGradient id="gMg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#D9F2B8"/><stop offset="1" stop-color="#6A9F2E"/></radialGradient>
+    <radialGradient id="gAg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#9A9AA8"/></radialGradient>
+    <radialGradient id="gS" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFEB85"/><stop offset="1" stop-color="#D1A800"/></radialGradient>
+    <radialGradient id="gN" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#7FA8FF"/><stop offset="1" stop-color="#2A5BD0"/></radialGradient>
+    <radialGradient id="gP" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFC08A"/><stop offset="1" stop-color="#D4661A"/></radialGradient>
+    <radialGradient id="gC" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#8A8A96"/><stop offset="1" stop-color="#2E2E36"/></radialGradient>
+    <linearGradient id="qfAgua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2F8FE"/><stop offset="1" stop-color="#DCEDFB"/></linearGradient>
+    <radialGradient id="gLuz" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFE45C" stop-opacity=".9"/><stop offset="1" stop-color="#FFD10C" stop-opacity="0"/></radialGradient>
+  </defs>
+</svg>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM I</span>
+    <p class="aula">Funções inorgânicas</p>
+    <h1>Número de oxidação</h1>
+    <p class="sub">A conta que diz quem ficou com os elétrons</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" text-anchor="middle">
+      <rect x="60" y="170" width="110" height="110" rx="30" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".6" stroke-width="3"/><text x="115" y="222" font-size="40" fill="#fff">K</text><text x="115" y="262" font-size="30" fill="#FFD10C">+1</text>
+      <rect x="190" y="170" width="110" height="110" rx="30" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".6" stroke-width="3"/><text x="245" y="222" font-size="40" fill="#fff">Cl</text><text x="245" y="262" font-size="30" fill="#FFD10C">+5</text>
+      <rect x="320" y="170" width="110" height="110" rx="30" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".6" stroke-width="3"/><text x="375" y="222" font-size="40" fill="#fff">O₃</text><text x="375" y="262" font-size="30" fill="#FFD10C">−6</text>
+      <text x="505" y="245" font-size="64" fill="#fff">=</text>
+      <circle cx="320" cy="430" r="96" fill="#FFD10C"/><text x="320" y="460" font-size="90" fill="#3A2196">0</text>
+    </g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Abre o capítulo Funções inorgânicas. É um acréscimo do dono no AE: a apostila do PISM I não traz Nox, e a teoria vem do PISM II (3.7, Cálculo do Nox), no nível do PISM I. Fica só o cálculo; oxidação e redução são do PISM II.</p>
+    <p>Usa a eletronegatividade (fim de Estrutura atômica) e a ligação iônica e covalente (Ligações químicas). Serve logo depois em Ácidos, Bases e Sais (ferro II e III, ico e oso). O emblema é o KClO₃: +1 + 5 − 6 = 0.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Quem ficou com os elétrons?</h2>
+    <div style="position:absolute;left:0;right:0;top:170px;display:grid;grid-template-columns:1fr 1fr;gap:40px">
+      <div class="card" data-passo="1"><h3>NaCl · iônico</h3><p>Os íons têm carga de verdade: <b>Na<sup>+</sup></b> perdeu um elétron, <b>Cl<sup>−</sup></b> ganhou.</p></div>
+      <div class="card" data-passo="2"><h3>HCl · molecular</h3><p>O par é <b>compartilhado</b>: ninguém tem carga inteira. E na queima do gás de cozinha, só com moléculas?</p></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:560px;right:0;top:470px;padding:22px 34px">
+      <span class="rotulo">A contagem</span>
+      <div class="texto" style="font-size:32px">Para seguir os elétrons em <b>qualquer</b> substância: o <b>número de oxidação</b>, ou <b>Nox</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da teoria (PISM II, bloco "Número de oxidação"). Clique 1: no composto iônico, as cargas mostram quem perdeu e quem ganhou elétrons (Ligação iônica). Clique 2: numa molécula, não há carga inteira.</p>
+    <p>Clique 3: o Nox é uma contagem que funciona nos dois casos. Pergunte quem puxa mais o par no HCl (lembrança de Eletronegatividade: o cloro).</p>
+  </aside>
+</section>
+
+<!-- 3. Definição -->
+<section class="slide" data-nome="O que é o Nox">
+  <div class="conteudo">
+    <p class="olho">Número de oxidação</p>
+    <h2 class="titulo">A ruptura imaginária</h2>
+    <div style="position:absolute;left:0;width:820px;top:160px;display:flex;flex-direction:column;gap:20px">
+      <div class="linha-ex"><b>Íon:</b> o Nox é a própria carga. NaCl: Na <b>+1</b>, Cl <b>−1</b>. FeO: Fe <b>+2</b>, O <b>−2</b>.</div>
+      <div class="linha-ex" data-passo="1"><b>HCl:</b> o cloro, mais eletronegativo (3,0 contra 2,1), puxa o par. Rompida a ligação, o par fica com ele.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:560px;right:0;top:470px;padding:18px 30px">
+      <span class="rotulo">Número de oxidação</span>
+      <div class="texto" style="font-size:30px">Na ligação covalente: a carga que o átomo <b>teria</b> se cada par ficasse com o <b>mais eletronegativo</b>. Sinal antes: +1, −2.</div>
+    </div>
+    <div data-passo="1" style="position:absolute;left:920px;right:0;top:150px;height:300px">
+      <div data-anima="qf-ruptura" data-mol="HCl" data-anima-passo="1" role="img" aria-label="Molécula de HCl: o par da ligação desliza para o cloro; aparecem os Nox +1 no H e −1 no Cl" style="width:100%;height:100%"></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Num íon, o Nox é a carga (exemplos da teoria: NaCl e FeO). Clique 1 (animação): os dois elétrons da ligação H–Cl (amarelos) deslizam para o cloro, como se a ligação se rompesse; aparecem os Nox: H +1 e Cl −1.</p>
+    <p>Clique 2: a definição. O sinal vem antes do número (+1, e não 1+, que é como se escreve a carga de um íon).</p>
+  </aside>
+</section>
+
+<!-- 4. Quatro moléculas -->
+<section class="slide" data-nome="A ruptura em quatro moléculas">
+  <div class="conteudo">
+    <p class="olho">Número de oxidação</p>
+    <h2 class="titulo">Cada par vai para o mais eletronegativo</h2>
+    <div style="position:absolute;left:0;right:0;top:170px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px">
+      <div data-passo="1"><div data-anima="qf-ruptura" data-mol="H2O" data-anima-passo="1" role="img" aria-label="Água: os dois pares vão para o oxigênio; O −2 e cada H +1" style="height:250px"></div><p class="rotulo-fig">H<sub>2</sub>O: O ganha 2 elétrons</p></div>
+      <div data-passo="2"><div data-anima="qf-ruptura" data-mol="CO2" data-anima-passo="2" role="img" aria-label="Gás carbônico: os pares das duas ligações duplas vão para os oxigênios; C +4 e cada O −2" style="height:250px"></div><p class="rotulo-fig">CO<sub>2</sub>: C perde 4</p></div>
+      <div data-passo="3"><div data-anima="qf-ruptura" data-mol="Cl2" data-anima-passo="3" role="img" aria-label="Cl2: átomos iguais; o par se divide e o Nox de cada cloro é zero" style="height:250px"></div><p class="rotulo-fig">Cl<sub>2</sub>: o par se divide</p></div>
+      <div data-passo="4"><div data-anima="qf-ruptura" data-mol="CH4" data-anima-passo="4" role="img" aria-label="Metano: os quatro pares vão para o carbono; C −4 e cada H +1" style="height:250px"></div><p class="rotulo-fig">CH<sub>4</sub>: C ganha 4</p></div>
+    </div>
+    <div class="caixa" data-passo="5" style="position:absolute;left:560px;right:0;top:470px;padding:18px 30px">
+      <div class="texto" style="font-size:29px">Substância simples (H<sub>2</sub>, O<sub>2</sub>, N<sub>2</sub>, Fe): Nox <b>zero</b>. O mesmo carbono: <b>+4</b> no CO<sub>2</sub>, <b>−4</b> no CH<sub>4</sub>, <b>−2</b> no CH<sub>3</sub>Cl.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A figura da teoria (u-nox-ruptura), uma molécula por clique, cada uma com a animação dos pares. Água: o oxigênio fica com os dois pares, ganha 2 elétrons (−2) e cada H perde 1 (+1). CO₂: cada oxigênio leva os dois pares da dupla (−2) e o carbono perde 4 (+4).</p>
+    <p>Cl₂: átomos iguais, ninguém puxa mais, o par se divide: Nox zero. CH₄: o carbono (2,5) é mais eletronegativo que o hidrogênio (2,1) e fica com os quatro pares: −4. Clique 5: toda substância simples tem Nox zero, e o mesmo elemento muda de Nox de um composto para outro.</p>
+  </aside>
+</section>
+
+<!-- 5. Atenção -->
+<section class="slide" data-nome="Atenção: Nox não é carga real">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Nox não é carga real</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:170px;padding:24px 34px">
+      <div class="texto" style="font-size:32px">No CO<sub>2</sub>, o carbono <b>não</b> está com carga +4: a molécula é covalente, e os pares são compartilhados.</div>
+    </div>
+    <div style="position:absolute;left:0;right:0;top:360px;display:grid;grid-template-columns:1fr 1fr;gap:36px">
+      <div class="card" data-passo="1"><h3>É uma contagem</h3><p>Feita <b>como se</b> o mais eletronegativo levasse tudo.</p></div>
+      <div class="card destaque" data-passo="2" style="background:var(--d-clara)"><h3>Coincide com a carga</h3><p>Só nos íons de <b>um átomo</b>: Na<sup>+</sup> (+1), Cl<sup>−</sup> (−1), Ca<sup>2+</sup> (+2).</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Atenção "Nox não é carga real" da teoria. Clique 1: o Nox é uma convenção para contar elétrons. Clique 2: só nos íons simples o Nox é a carga de verdade.</p>
+    <p>Na prova, isso aparece como alternativa falsa do tipo "no CO₂ há o íon C⁴⁺".</p>
+  </aside>
+</section>
+
+<!-- 6. Tabela -->
+<section class="slide" data-nome="Os Nox que quase não mudam">
+  <div class="conteudo">
+    <p class="olho">Cálculo do Nox</p>
+    <h2 class="titulo">Os Nox que quase não mudam</h2>
+    <table class="tabela" style="position:absolute;left:0;right:0;top:160px;font-size:31px;width:100%">
+      <tr><th class="esq">Átomo ou situação</th><th>Nox</th><th class="esq">Exemplos</th></tr>
+      <tr data-passo="1"><td class="esq">Substância simples</td><td><b>0</b></td><td class="esq"><span class="f">O<sub>2</sub></span>, <span class="f">Fe</span>, <span class="f">Cl<sub>2</sub></span></td></tr>
+      <tr data-passo="2"><td class="esq">Íon de um só átomo</td><td><b>a carga</b></td><td class="esq"><span class="f">Ca<sup>2+</sup></span>: +2; <span class="f">S<sup>2−</sup></span>: −2</td></tr>
+      <tr data-passo="3"><td class="esq">Grupo 1, grupo 2 e alumínio</td><td><b>+1, +2, +3</b></td><td class="esq"><span class="f">NaCl</span>, <span class="f">CaO</span>, <span class="f">AlCl<sub>3</sub></span></td></tr>
+      <tr data-passo="4"><td class="esq">Hidrogênio nos compostos</td><td><b>+1</b></td><td class="esq"><span class="f">HCl</span>, <span class="f">H<sub>2</sub>O</span>, <span class="f">NH<sub>3</sub></span></td></tr>
+      <tr data-passo="5"><td class="esq">Oxigênio nos compostos</td><td><b>−2</b></td><td class="esq"><span class="f">H<sub>2</sub>O</span>, <span class="f">CO<sub>2</sub></span></td></tr>
+      <tr data-passo="6"><td class="esq">Halogênio no fim, sem oxigênio</td><td><b>−1</b></td><td class="esq"><span class="f">NaCl</span>, <span class="f">HBr</span>, <span class="f">AlI<sub>3</sub></span></td></tr>
+    </table>
+  </div>
+  <aside class="notas">
+    <p>A tabela do bloco "Cálculo do Nox", uma linha por clique. Na prática, não é preciso desenhar a molécula: usam-se esses valores e calcula-se o que falta por uma soma.</p>
+    <p>Lembre de onde vêm: grupo 1 perde 1 elétron, grupo 2 perde 2, alumínio perde 3 (Ligação iônica); o oxigênio é o segundo mais eletronegativo e quase sempre fica com os pares.</p>
+  </aside>
+</section>
+
+<!-- 7. Exceções -->
+<section class="slide" data-nome="As exceções">
+  <div class="conteudo">
+    <p class="olho">Cálculo do Nox</p>
+    <h2 class="titulo">As exceções vêm da eletronegatividade</h2>
+    <div style="position:absolute;left:0;right:0;top:170px;display:grid;grid-template-columns:repeat(3,1fr);gap:30px">
+      <div class="card" data-passo="1"><h3>Peróxidos</h3><span class="f">H<sub>2</sub>O<sub>2</sub></span><p>Água oxigenada: oxigênio com Nox <b>−1</b>.</p></div>
+      <div class="card" data-passo="2"><h3>Com o flúor</h3><span class="f">OF<sub>2</sub></span><p>O flúor é o único mais eletronegativo que o O: oxigênio <b>+2</b>.</p></div>
+      <div class="card" data-passo="3"><h3>Hidretos metálicos</h3><span class="f">NaH, CaH<sub>2</sub></span><p>Hidrogênio ligado a metal: Nox <b>−1</b>.</p></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="4" style="position:absolute;left:560px;right:0;top:520px;padding:20px 32px">
+      <span class="rotulo">Na prova</span>
+      <div class="texto" style="font-size:30px">"O oxigênio é sempre −2" é a armadilha: <b>confira</b> peróxido, flúor e substância simples.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As exceções da teoria, um cartão por clique. No H₂O₂, os dois H somam +2; para zerar, os dois O somam −2: cada um −1. No OF₂, cada F é −1, então o O é +2. No NaH, o sódio é +1 e o H fica −1.</p>
+    <p>Clique 4: frase-armadilha da parte, testada na Questão 1 (as quatro substâncias com oxigênio).</p>
+  </aside>
+</section>
+
+<!-- 8. Passo a passo -->
+<section class="slide" data-nome="Como calcular um Nox">
+  <div class="conteudo">
+    <p class="olho">Passo a passo</p>
+    <h2 class="titulo">Como calcular um Nox</h2>
+    <div style="position:absolute;left:0;right:0;top:170px;display:flex;flex-direction:column;gap:20px">
+      <div class="linha-ex" data-passo="1"><b>1.</b> Escreva o Nox conhecido de cada elemento (pela tabela) e chame de <b>x</b> o que falta.</div>
+      <div class="linha-ex" data-passo="2"><b>2.</b> Multiplique cada Nox pelo <b>número de átomos</b> daquele elemento (o índice da fórmula).</div>
+      <div class="linha-ex" data-passo="3"><b>3.</b> Iguale a soma à carga total <b>q</b> e resolva.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:560px;right:0;top:500px;padding:22px 34px">
+      <span class="rotulo">A regra que fecha a conta</span>
+      <div class="texto" style="font-size:32px">Substância neutra: <b>Σ Nox = 0</b>. Confira o sinal: o Nox sempre leva + ou −.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O passo "Como calcular um Nox" da teoria, um item por clique. Clique 4: a molécula é neutra, então a soma dos Nox de todos os átomos é zero (em íon, a soma será a carga: daqui a pouco).</p>
+    <p>Erros mais comuns: esquecer o índice (o 3 do O₃) e trocar o sinal.</p>
+  </aside>
+</section>
+
+<!-- 9. Exemplo KClO3 -->
+<section class="slide" data-nome="Exemplo: clorato de potássio">
+  <div class="conteudo">
+    <p class="olho">Exemplo · o clorato dos fósforos</p>
+    <h2 class="titulo">Nox do cloro no KClO<sub>3</sub></h2>
+    <div class="contas" style="position:absolute;left:0;top:180px;font-size:38px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>K</span><span>\(=\)</span><span>\(+1\)</span></div>
+      <div class="eq" data-passo="2"><span>3 O</span><span>\(=\)</span><span>\(3(-2) = -6\)</span></div>
+      <div class="eq" data-passo="3"><span>\((+1) + x + (-6)\)</span><span>\(=\)</span><span>\(0\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(x\)</span><span>\(=\)</span><span>\(+5\)</span></div>
+    </div>
+    <div data-passo="5" style="position:absolute;left:900px;right:0;top:190px">
+      <p class="contador" style="margin-bottom:14px">Confira: a soma tem de dar zero</p>
+      <div data-anima="qf-soma" data-anima-passo="5" data-itens='[["K","+1"],["Cl","+5"],["O","−2"],["O","−2"],["O","−2"]]' data-q="0" role="img" aria-label="Fichas K +1, Cl +5 e três O −2 entram na soma, que termina em zero"></div>
+    </div>
+    <div class="caixa" data-passo="6" style="position:absolute;left:560px;right:0;top:560px;padding:18px 30px">
+      <div class="texto" style="font-size:29px">No íon <b>ClO<sub>3</sub><sup>−</sup></b> sozinho, a soma é −1: \(x - 6 = -1\), e o cloro é <b>+5</b> do mesmo jeito.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo completo da Base da unidade do AE: o clorato de potássio, usado nos fósforos de segurança. Clique 1: potássio, grupo 1. Clique 2: três oxigênios, não é peróxido. Cliques 3 e 4: a soma é zero porque a substância é neutra; 1 + x − 6 = 0, x = +5.</p>
+    <p>Clique 5 (animação): as fichas entram uma a uma na soma, que fecha em zero. Clique 6: as perguntas do AE: por que zero e não −1 (a substância é neutra) e o Nox no íon clorato (o mesmo, +5).</p>
+  </aside>
+</section>
+
+<!-- 10. Exemplo fósforo e cromo -->
+<section class="slide" data-nome="Exemplo: fósforo e cromo">
+  <div class="conteudo">
+    <p class="olho">Exemplo · fósforo e cromo</p>
+    <h2 class="titulo">H<sub>3</sub>PO<sub>4</sub> e K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub></h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:29px"><b>Dados:</b> H = +1; K = +1; O = −2; q = 0. No dicromato, <b>dois</b> cromos, cada um com Nox x.</p>
+    <div class="contas" style="position:absolute;left:0;top:230px;font-size:36px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(3(+1) + x + 4(-2)\)</span><span>\(=\)</span><span>\(0\)</span></div>
+      <div class="eq" data-passo="2"><span>\(3 + x - 8\)</span><span>\(=\)</span><span>\(0\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(x\)</span><span>\(=\)</span><span>\(+5\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:880px;top:230px;font-size:36px;row-gap:12px">
+      <div class="eq" data-passo="4"><span>\(2(+1) + 2x + 7(-2)\)</span><span>\(=\)</span><span>\(0\)</span></div>
+      <div class="eq" data-passo="5"><span>\(2 + 2x - 14\)</span><span>\(=\)</span><span>\(0\)</span></div>
+      <div class="eq" data-passo="6"><span>\(2x\)</span><span>\(=\)</span><span>\(12\)</span></div>
+      <div class="eq final" data-passo="7"><span>\(x\)</span><span>\(=\)</span><span>\(+6\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="8" style="position:absolute;right:0;top:640px">Pela mesma conta: C +4 no Na₂CO₃; S +6 no H₂SO₄</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Fósforo e cromo" da teoria, um clique por linha. Ácido fosfórico: 3 + x − 8 = 0, fósforo +5. Dicromato de potássio: dois cromos, então 2x; 2 + 2x − 14 = 0, 2x = 12, cada cromo +6.</p>
+    <p>Clique 8: o fecho da teoria. Carbonato de sódio: 2 + x − 6 = 0, x = +4; ácido sulfúrico: 2 + x − 8 = 0, x = +6. Peça que façam de cabeça.</p>
+  </aside>
+</section>
+
+<!-- 11. Íons compostos -->
+<section class="slide" data-nome="Nox em íons compostos">
+  <div class="conteudo">
+    <p class="olho">Nox em íons compostos</p>
+    <h2 class="titulo">No íon, a soma é a carga</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:140px;padding:16px 32px">
+      <div class="texto" style="font-size:30px">Sulfato (SO<sub>4</sub><sup>2−</sup>), nitrato (NO<sub>3</sub><sup>−</sup>), amônio (NH<sub>4</sub><sup>+</sup>): o íon inteiro carrega a carga. <b>Σ Nox = q</b>, com sinal.</div>
+    </div>
+    <p class="olho" style="position:absolute;left:0;top:300px">MnO<sub>4</sub><sup>−</sup> · q = −1</p>
+    <div class="contas" style="position:absolute;left:0;top:350px;font-size:36px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(x + 4(-2)\)</span><span>\(=\)</span><span>\(-1\)</span></div>
+      <div class="eq" data-passo="2"><span>\(x - 8\)</span><span>\(=\)</span><span>\(-1\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(x\)</span><span>\(=\)</span><span>\(+7\)</span></div>
+    </div>
+    <p class="olho" style="position:absolute;left:880px;top:300px">NH<sub>4</sub><sup>+</sup> · q = +1</p>
+    <div class="contas" style="position:absolute;left:880px;top:350px;font-size:36px;row-gap:12px">
+      <div class="eq" data-passo="4"><span>\(x + 4(+1)\)</span><span>\(=\)</span><span>\(+1\)</span></div>
+      <div class="eq" data-passo="5"><span>\(x + 4\)</span><span>\(=\)</span><span>\(1\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(x\)</span><span>\(=\)</span><span>\(-3\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="7" style="position:absolute;right:0;top:680px">Manganês +7; nitrogênio −3</span>
+  </div>
+  <aside class="notas">
+    <p>Bloco "Nox em íons compostos" e o exemplo "Manganês e nitrogênio". Dentro do íon, as ligações são covalentes; o que muda na conta é o lado direito: a carga do íon, com sinal.</p>
+    <p>Cliques 1 a 3: permanganato, x − 8 = −1, x = +7. Cliques 4 a 6: amônio, x + 4 = 1, x = −3. Erro comum: igualar a zero e achar +8 e −4.</p>
+  </aside>
+</section>
+
+<!-- 12. Nox dentro de um sal -->
+<section class="slide" data-nome="Nox dentro de um sal">
+  <div class="conteudo">
+    <p class="olho">Atalho</p>
+    <h2 class="titulo">Lendo o Nox dentro de um sal</h2>
+    <div style="position:absolute;left:0;width:800px;top:170px;display:flex;flex-direction:column;gap:18px">
+      <div class="linha-ex" data-passo="1"><b>CuSO<sub>4</sub>:</b> o sulfato tem carga <b>−2</b>, e o enxofre, <b>+6</b> (como no ácido sulfúrico).</div>
+      <div class="linha-ex" data-passo="2">Para zerar a carga do sulfato, o cobre é o íon <b>Cu<sup>2+</sup></b>: Nox <b>+2</b>.</div>
+    </div>
+    <div data-passo="3" style="position:absolute;left:900px;right:0;top:170px">
+      <div data-anima="qf-soma" data-anima-passo="3" data-itens='[["Cu","+2"],["S","+6"],["O","−2"],["O","−2"],["O","−2"],["O","−2"]]' data-q="0" role="img" aria-label="Fichas Cu +2, S +6 e quatro O −2 entram na soma, que termina em zero"></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="4" style="position:absolute;left:560px;right:0;top:520px;padding:20px 32px">
+      <span class="rotulo">Como cai</span>
+      <div class="texto" style="font-size:29px">Uma lista de fórmulas e íons, e o Nox de um elemento em cada uma. Confira o <b>índice</b>, a <b>carga total</b> e as <b>exceções</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Fecho do bloco dos íons compostos: conhecendo a carga do íon, lê-se o Nox sem refazer a conta inteira. Cliques 1 e 2: o sulfato de cobre. Clique 3 (animação): a soma inteira confere, 2 + 6 − 8 = 0.</p>
+    <p>Clique 4: a dica "Como cai" da teoria (peróxido e hidreto metálico são as exceções que mais aparecem).</p>
+  </aside>
+</section>
+
+<!-- 13. Nox máximo e mínimo -->
+<section class="slide" data-nome="Nox máximo e mínimo pela tabela">
+  <div class="conteudo">
+    <p class="olho">Pela tabela periódica</p>
+    <h2 class="titulo">Nox máximo e mínimo</h2>
+    <table class="tabela" style="position:absolute;left:0;width:860px;top:160px;font-size:30px">
+      <tr><th>Grupo</th><th>Valência</th><th>Máximo</th><th>Mínimo</th></tr>
+      <tr><td>1 e 2</td><td>1 e 2</td><td>+1 e +2</td><td>—</td></tr>
+      <tr><td>13</td><td>3</td><td>+3</td><td>—</td></tr>
+      <tr data-passo="1"><td>14</td><td>4</td><td>+4</td><td>−4</td></tr>
+      <tr data-passo="1"><td>15</td><td>5</td><td>+5</td><td>−3</td></tr>
+      <tr data-passo="1"><td>16</td><td>6</td><td>+6</td><td>−2</td></tr>
+      <tr data-passo="1"><td>17</td><td>7</td><td>+7</td><td>−1</td></tr>
+    </table>
+    <div style="position:absolute;left:940px;right:0;top:160px;display:flex;flex-direction:column;gap:18px">
+      <div class="linha-ex"><b>Máximo:</b> perde todos os elétrons de valência.</div>
+      <div class="linha-ex" data-passo="1"><b>Mínimo</b> (ametais): falta para o octeto, com sinal −. Metal não tem Nox negativo.</div>
+      <div class="linha-ex" data-passo="2"><b>Enxofre:</b> −2 no H<sub>2</sub>S, 0 no S, +4 no SO<sub>2</sub>, +6 no H<sub>2</sub>SO<sub>4</sub>.</div>
+      <div class="linha-ex" data-passo="3">Fogem da regra: o <b>flúor</b> (só −1) e o <b>oxigênio</b> (positivo só com o flúor).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A tabela da teoria. Para os elementos representativos, o Nox máximo costuma ser o número de elétrons de valência; o mínimo dos ametais é o que falta para 8, com sinal negativo (grupo 15: 8 − 5 = 3, mínimo −3). Clique 1: os ametais.</p>
+    <p>Clique 2: entre os extremos, um ametal pode ter vários Nox; o enxofre é o exemplo da teoria. Clique 3: as duas exceções. Questão 3 cobra isso com o cloro (+7 e −1).</p>
+  </aside>
+</section>
+
+<!-- 14. Sufixos e ferro II e III -->
+<section class="slide" data-nome="O Nox nos nomes">
+  <div class="conteudo">
+    <p class="olho">O Nox nos nomes</p>
+    <h2 class="titulo">Ico e oso, ferro II e ferro III</h2>
+    <div style="position:absolute;left:0;right:0;top:170px;display:grid;grid-template-columns:1fr 1fr;gap:36px">
+      <div class="card" data-passo="1"><h3>Ácidos</h3><p>Sulfúrico, H<sub>2</sub>SO<sub>4</sub>: S <b>+6</b>. Sulfuroso, H<sub>2</sub>SO<sub>3</sub>: S <b>+4</b>.</p><p>Nítrico, HNO<sub>3</sub>: N <b>+5</b>. Nitroso, HNO<sub>2</sub>: N <b>+3</b>.</p></div>
+      <div class="card" data-passo="3"><h3>Metais</h3><p>FeCl<sub>2</sub>: \(x + 2(-1) = 0\), ferro <b>+2</b>: cloreto de ferro <b>II</b>.</p><p>No FeCl<sub>3</sub>, ferro <b>+3</b>: ferro <b>III</b>.</p></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:0;width:820px;top:490px;padding:18px 30px">
+      <div class="texto" style="font-size:29px"><b>-ico:</b> o Nox maior. <b>-oso:</b> o menor.</div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:900px;right:0;top:490px;padding:18px 30px">
+      <div class="texto" style="font-size:29px">O algarismo romano no nome é o <b>Nox do metal</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A ponte com as próximas partes. Clique 1: os pares de ácidos da teoria; clique 2: o sufixo -ico indica o Nox maior, e -oso, o menor. Em Ácidos, a regra será pela contagem de oxigênios, que dá o mesmo resultado.</p>
+    <p>Cliques 3 e 4: o ferro II e o ferro III do mapa da escola (exercício 5 da Base do AE). Em Bases e Sais, os nomes "ferro II" e "ferro III" vêm daí.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · o oxigênio em quatro substâncias">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Considere quatro substâncias que contêm oxigênio: a água (H<sub>2</sub>O), a água oxigenada (H<sub>2</sub>O<sub>2</sub>), o gás oxigênio (O<sub>2</sub>) e o difluoreto de oxigênio (OF<sub>2</sub>). O flúor é o elemento mais eletronegativo.</p>
+      <p class="enunciado">Os Nox do oxigênio nessas substâncias, nessa ordem, são</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>−2, −2, −2 e −2.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>−2, −2, 0 e −2.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>−2, −1, 0 e −2.</span></li>
+        <li data-em="2:certo"><b>D</b><span>−2, −1, 0 e +2.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>−2, −1, −2 e +2.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> H = +1; F = −1; Σ Nox = 0.</p>
+    <ol class="passos">
+      <li>H<sub>2</sub>O: 2(+1) + x = 0 → x = −2</li>
+      <li>H<sub>2</sub>O<sub>2</sub>: 2(+1) + 2x = 0 → x = −1</li>
+      <li>O<sub>2</sub>: substância simples → 0</li>
+      <li>OF<sub>2</sub>: x + 2(−1) = 0 → x = +2</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> −2, −1, 0 e +2. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> O oxigênio não é sempre −2: peróxido −1, simples 0, com flúor +2.</p>
+    <ul class="erros">
+      <li><b>A</b> Aplica o −2 em todas e esquece as três exceções.</li>
+      <li><b>B</b> Esquece o peróxido e o flúor.</li>
+      <li><b>C</b> Esquece que, ligado ao flúor, o oxigênio fica positivo.</li>
+      <li><b>E</b> Dá −2 ao O<sub>2</sub>, mas em substância simples o Nox é zero.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito D. Testa a frase-armadilha da parte: "o oxigênio é sempre −2".</p>
+    <p>Modelo PISM I do Portal do AE (não há outro lote Modelo PISM I de Nox), lote ae-portal-numero-de-oxidacao-q1, p15. No banco: código QUI-5121.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · o nitrogênio em ordem de Nox">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">O nitrogênio aparece no ar como N<sub>2</sub>, na amônia (NH<sub>3</sub>), no gás poluente NO<sub>2</sub> e no ácido nítrico (HNO<sub>3</sub>). Qual é a ordem <b>crescente</b> do Nox do nitrogênio nessas substâncias?</p>
+      <ol class="alternativas">
+        <li data-em="2:certo"><b>A</b><span>NH<sub>3</sub> &lt; N<sub>2</sub> &lt; NO<sub>2</sub> &lt; HNO<sub>3</sub></span></li>
+        <li data-em="2:apaga"><b>B</b><span>N<sub>2</sub> &lt; NH<sub>3</sub> &lt; NO<sub>2</sub> &lt; HNO<sub>3</sub></span></li>
+        <li data-em="2:apaga"><b>C</b><span>HNO<sub>3</sub> &lt; NO<sub>2</sub> &lt; N<sub>2</sub> &lt; NH<sub>3</sub></span></li>
+        <li data-em="2:apaga"><b>D</b><span>NH<sub>3</sub> &lt; N<sub>2</sub> &lt; HNO<sub>3</sub> &lt; NO<sub>2</sub></span></li>
+        <li data-em="2:apaga"><b>E</b><span>N<sub>2</sub> &lt; NO<sub>2</sub> &lt; NH<sub>3</sub> &lt; HNO<sub>3</sub></span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> H = +1; O = −2; N<sub>2</sub> simples: 0.</p>
+    <ol class="passos">
+      <li>NH<sub>3</sub>: x + 3 = 0 → x = −3</li>
+      <li>N<sub>2</sub>: 0</li>
+      <li>NO<sub>2</sub>: x − 4 = 0 → x = +4</li>
+      <li>HNO<sub>3</sub>: 1 + x − 6 = 0 → x = +5</li>
+      <li>Crescente: −3, 0, +4, +5</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> NH<sub>3</sub> &lt; N<sub>2</sub> &lt; NO<sub>2</sub> &lt; HNO<sub>3</sub>. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Zero não é o menor Nox: a amônia tem −3, o mínimo do grupo 15.</p>
+    <ul class="erros">
+      <li><b>B</b> Põe o N<sub>2</sub> antes da amônia, como se zero fosse o menor.</li>
+      <li><b>C</b> Escreve a ordem decrescente.</li>
+      <li><b>D</b> Troca NO<sub>2</sub> (+4) e HNO<sub>3</sub> (+5).</li>
+      <li><b>E</b> Dá +3 ao N da amônia: troca o sinal.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A. Os dois extremos batem com a tabela do grupo 15: mínimo −3, máximo +5.</p>
+    <p>Modelo PISM I do Portal do AE, lote ae-portal-numero-de-oxidacao-q1, p13. No banco: código QUI-5119.</p>
+  </aside>
+</section>
+
+<!-- 17. Questão 3 (discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · o cloro em quatro compostos">
+  <div class="conteudo larga compacta">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM · discursiva</p>
+      <p class="enunciado">O cloro aparece em compostos muito diferentes. O ácido clorídrico, HCl, é usado na limpeza de pisos e está no suco gástrico. A água sanitária contém hipoclorito de sódio, NaClO. O clorato de potássio, KClO<sub>3</sub>, está na cabeça dos palitos de fósforo, e o ácido perclórico, HClO<sub>4</sub>, é um reagente de laboratório.</p>
+      <p class="enunciado"><b>Dados:</b> H = +1; O = −2; Na e K são do grupo 1; o cloro é do grupo 17 (7 elétrons de valência).</p>
+      <ul class="itens">
+        <li><b>a)</b> Calcule o número de oxidação do cloro em cada um dos quatro compostos.</li>
+        <li><b>b)</b> Pela posição do cloro na tabela periódica, quais são o maior e o menor número de oxidação previstos para ele? Em quais dos compostos acima o cloro aparece com esses valores?</li>
+        <li><b>c)</b> A tabela de regras do Nox diz que um halogênio tem Nox −1. Explique por que, no NaClO, o cloro tem Nox positivo.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) −1; +1; +5; +7 · b) +7 (HClO<sub>4</sub>) e −1 (HCl) · c) ligado ao O, mais eletronegativo</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> H = +1; O = −2; Na = K = +1; Σ Nox = 0.</p>
+    <ol class="passos">
+      <li><b>a)</b> HCl: 1 + x = 0 → −1</li>
+      <li>NaClO: 1 + x − 2 = 0 → +1</li>
+      <li>KClO<sub>3</sub>: 1 + x − 6 = 0 → +5</li>
+      <li>HClO<sub>4</sub>: 1 + x − 8 = 0 → +7</li>
+      <li><b>b)</b> Máximo = valência = +7</li>
+      <li>Mínimo = −(8 − 7) = −1</li>
+      <li>+7 no HClO<sub>4</sub>; −1 no HCl</li>
+      <li><b>c)</b> O − 1 vale com átomo menos eletroneg.</li>
+      <li>No NaClO, o O leva o par: Cl +1</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) −1, +1, +5 e +7; b) +7 e −1, no HClO<sub>4</sub> e no HCl; c) o oxigênio, mais eletronegativo, fica com o par. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> A regra do −1 do halogênio só vale sem oxigênio na fórmula.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: usar −1 para o cloro em todos.</li>
+      <li><b>b)</b> Erro comum: dar −7 como mínimo (é o que falta para 8: −1).</li>
+      <li><b>c)</b> Erro comum: "porque o sódio é positivo" (a razão é a eletronegatividade do O).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os três itens na área. Clique 2: as respostas. Junta a parte inteira: o cálculo, a tabela do máximo e do mínimo e a definição pela eletronegatividade.</p>
+    <p>Modelo PISM II (falta Modelo PISM I discursiva de Nox), lote pism2-quimica-oxirreducao-e-numero-de-oxidacao-n1-b, b04. No banco: código QUI-7650. Critério sugerido pelo Quarks: a) 40% (10% por composto); b) 30%; c) 30%.</p>
+  </aside>
+</section>
+
+<!-- 18. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Nox:</b> no íon, a carga; na covalente, a carga se o par fosse para o mais eletronegativo.</div>
+      <div><b>Fixos:</b> simples 0; grupo 1 +1, grupo 2 +2, Al +3; H +1; O −2; halogênio no fim −1.</div>
+      <div><b>Exceções:</b> peróxido O −1; OF<sub>2</sub> O +2; hidreto metálico H −1.</div>
+      <div><b>Conta:</b> Σ Nox = 0 na substância e = carga no íon. Não esqueça o índice.</div>
+      <div><b>Tabela:</b> máximo = valência; mínimo do ametal = −(8 − valência).</div>
+      <div><b>Nomes:</b> -ico Nox maior, -oso menor; ferro II e ferro III.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O essencial da parte, a partir dos três blocos da teoria. Peça o print. O Nox não é carga real (só coincide nos íons de um átomo).</p>
+  </aside>
+</section>
+
+<!-- 19. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:200px">
+    <span class="selo">Química · PISM I</span>
+    <p class="aula">A seguir · Ácidos · Parte 1 de 2</p>
+    <h1 style="font-size:104px">Ionização e classificação dos ácidos</h1>
+    <p class="sub">Quem libera H<sup>+</sup> na água</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="250" cy="300" r="120" fill="#fff" fill-opacity=".9"/><text x="250" y="335" text-anchor="middle" font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="96" fill="#22964A">Cl</text>
+    <circle cx="470" cy="190" r="62" fill="#FFD10C"/><text x="470" y="215" text-anchor="middle" font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="62" fill="#3A2196">H⁺</text>
+    <path d="M360 260 Q400 220 410 215" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="10 10" stroke-linecap="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: Ácidos, Parte 1 (ionização, conceito de Arrhenius e classificação dos ácidos). O emblema é o HCl soltando o H⁺ na água.</p></aside>
+</section>

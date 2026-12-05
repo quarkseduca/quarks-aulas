@@ -1,0 +1,514 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM I", "assunto": "Sais", "parte": "Parte 1 de 2", "titulo": "Neutralização e nomenclatura dos sais", "scripts": ["animacoes-qui-f.js"]}
+-->
+<!-- Fonte: apostila do PISM I, cap04-funcoes-inorganicas.md, 4.3 Sais: blocos "Teoria: Reação de neutralização" (a família dos sais; HCl + NaOH; o nível das partículas, figura t-saisoxidos-neutralizacao; H+ + OH− → H2O; fundamental "Ácido + base → sal + água"; definição "Sal"; neutralização total e coeficientes; exemplos "Ácido sulfúrico e soda" e "Leite de magnésia no estômago"; atenção "O sal precisa ter carga zero") e "Teoria: Nomenclatura dos sais" (regra das cargas B_xA_y e simplificação; ânion + de + cátion; definição "Do ácido ao ânion"; tabela dos ânions; KNO2, FeCl2 e FeCl3; exemplos "O sal dos ossos" e "Fórmula do sulfato de alumínio"; atenção "Ato e ito não são iguais"). Questões: Modelo PISM I do lote pism1-quimica-sais, m004 (QUI-1043, gabarito A, figura refeita em SVG), m003 (QUI-1042, gabarito E) e m009 (QUI-1048, discursiva). Contas e balanços conferidos em Python. Animação em animacoes-qui-f.js: qf-ions no modo neutralizacao (o NaOH caindo no ácido, H3O+ e OH− virando água, Na+ e Cl− soltos). -->
+<style>
+  .caixa, .card, .eqq, .linha-ex { box-sizing: border-box; }
+  .slide sub { font-size: .6em; vertical-align: -.24em; line-height: 0; }
+  .slide sup { font-size: .6em; vertical-align: .62em; line-height: 0; }
+  .est { font-size: .6em; font-weight: 700; color: var(--cinza); margin-left: 3px; letter-spacing: 0; }
+  .seta { display: inline-flex; flex-direction: column; align-items: center; line-height: .78; vertical-align: -.05em; margin: 0 .18em; }
+  .seta i { font: 700 .4em var(--fonte-texto); font-style: normal; color: var(--cinza); letter-spacing: 0; }
+  .eqq { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 12px 28px; font: 800 38px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; white-space: nowrap; }
+  .eqq .nome { display: block; font: 600 24px var(--fonte-texto); color: var(--cinza); margin-top: 4px; letter-spacing: 0; white-space: normal; }
+  .linha-ex { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 14px 26px; font-size: 30px; line-height: 1.3; }
+  .linha-ex b { color: var(--roxo-titulo); }
+  .card { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 28px; padding: 22px 28px; font-size: 28px; line-height: 1.32; color: var(--carvao); }
+  .card h3 { margin: 0 0 6px; font: 800 38px var(--fonte-titulo); letter-spacing: -.02em; color: var(--roxo-titulo); }
+  .card .f { font: 800 36px var(--fonte-titulo); color: var(--d-forte); letter-spacing: -.01em; }
+  .card p { margin: 6px 0 0; }
+  .card b { color: var(--roxo-titulo); }
+  .chips { display: flex; flex-wrap: wrap; gap: 12px; }
+  .chip { display: inline-block; padding: 6px 20px; border-radius: 999px; background: var(--d-clara); color: var(--d-forte); font: 800 32px var(--fonte-titulo); }
+  .recip { box-sizing: content-box; background: linear-gradient(#F2F8FE, #DCEDFB); border: 3px solid #9CC3E6; border-radius: 26px; overflow: hidden; }
+  .contador { font: 800 28px var(--fonte-titulo); color: var(--roxo-titulo); margin: 0; }
+  .tabela td, .tabela th { padding: 9px 30px; }
+  .tabela .f { font: 800 1.02em var(--fonte-titulo); color: var(--roxo-titulo); }
+  .tabela.aperta td, .tabela.aperta th { padding: 4px 24px; }
+  .tabela td.esq, .tabela th.esq { text-align: left; }
+  .tabela em { font-style: normal; color: #C63C28; font-weight: 800; }
+  .tabela strong { color: var(--d); }
+  .rotulo-fig { font-size: 25px; font-weight: 700; color: var(--carvao); text-align: center; margin: 8px 0 0; }
+  .qf-soma-linha { display: flex; gap: 14px; flex-wrap: wrap; }
+  .qf-ficha { display: flex; flex-direction: column; align-items: center; min-width: 92px; padding: 8px 14px 10px; border-radius: 22px; background: var(--branco); border: 3px solid var(--lilas-2); transition: transform .45s ease, background .45s, border-color .45s; }
+  .qf-ficha b { font: 800 34px var(--fonte-titulo); color: var(--roxo-titulo); }
+  .qf-ficha span { font: 800 30px var(--fonte-texto); color: var(--cinza); }
+  .qf-ficha.entrou { background: #FFF8D6; border-color: #F5DD6B; transform: translateY(-6px); }
+  .qf-ficha.entrou span { color: var(--carvao); }
+  .qf-total { margin-top: 18px; display: inline-block; padding: 10px 28px; border-radius: 999px; background: var(--d-clara); font: 800 36px var(--fonte-titulo); color: var(--roxo-titulo); transition: background .4s, color .4s; }
+  .qf-total.fecha { background: var(--d); color: #fff; }
+  .painel-questao .figura { display: block; margin: 2px auto 0; flex-shrink: 0; }
+  .painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 24px; line-height: 1.35; }
+  .painel-questao .itens b { color: var(--roxo-titulo); }
+  .painel-questao .tab-q { border-collapse: collapse; font-size: 22px; line-height: 1.3; }
+  .painel-questao .tab-q td, .painel-questao .tab-q th { border: 2px solid var(--lilas-2); padding: 4px 12px; text-align: left; }
+  .painel-questao .tab-q th { background: var(--d-clara); color: var(--d-forte); }
+  .conteudo.compacta .painel-questao { gap: 10px; }
+  .conteudo.compacta .painel-questao .enunciado { font-size: 23px; line-height: 1.3; }
+  .conteudo.compacta .painel-questao .alternativas { gap: 7px; }
+  .conteudo.compacta .painel-questao .alternativas li { font-size: 22px; padding: 5px 14px; line-height: 1.25; }
+  .questao .conteudo.larga .painel-questao { left: 900px; }
+  .questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+  .questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+  .qf-luz { opacity: 0; transition: opacity 1.2s ease-in .5s; }
+  .mostra .qf-luz { opacity: 1; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="gO" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FF8A7A"/><stop offset="1" stop-color="#C8301F"/></radialGradient>
+    <radialGradient id="gH" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C9C4DC"/></radialGradient>
+    <radialGradient id="gCl" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#9BE8AE"/><stop offset="1" stop-color="#22964A"/></radialGradient>
+    <radialGradient id="gF" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#F2F59A"/><stop offset="1" stop-color="#A7AE1E"/></radialGradient>
+    <radialGradient id="gNa" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#CBBFFF"/><stop offset="1" stop-color="#5B45C9"/></radialGradient>
+    <radialGradient id="gMg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#D9F2B8"/><stop offset="1" stop-color="#6A9F2E"/></radialGradient>
+    <radialGradient id="gAg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#9A9AA8"/></radialGradient>
+    <radialGradient id="gS" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFEB85"/><stop offset="1" stop-color="#D1A800"/></radialGradient>
+    <radialGradient id="gN" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#7FA8FF"/><stop offset="1" stop-color="#2A5BD0"/></radialGradient>
+    <radialGradient id="gP" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFC08A"/><stop offset="1" stop-color="#D4661A"/></radialGradient>
+    <radialGradient id="gC" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#8A8A96"/><stop offset="1" stop-color="#2E2E36"/></radialGradient>
+    <linearGradient id="qfAgua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2F8FE"/><stop offset="1" stop-color="#DCEDFB"/></linearGradient>
+    <radialGradient id="gLuz" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFE45C" stop-opacity=".9"/><stop offset="1" stop-color="#FFD10C" stop-opacity="0"/></radialGradient>
+  </defs>
+</svg>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM I</span>
+    <p class="aula">Sais · Parte 1 de 2</p>
+    <h1>Neutralização e nomenclatura dos sais</h1>
+    <p class="sub">Do ácido e da base ao nome do sal</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <g stroke="#fff" stroke-opacity=".5" stroke-width="3">
+      <circle cx="220" cy="230" r="58" fill="#fff" fill-opacity=".85"/><circle cx="340" cy="230" r="44" fill="#FFD10C"/><circle cx="460" cy="230" r="58" fill="#fff" fill-opacity=".85"/>
+      <circle cx="220" cy="350" r="44" fill="#FFD10C"/><circle cx="340" cy="350" r="58" fill="#fff" fill-opacity=".85"/><circle cx="460" cy="350" r="44" fill="#FFD10C"/>
+      <circle cx="220" cy="470" r="58" fill="#fff" fill-opacity=".85"/><circle cx="340" cy="470" r="44" fill="#FFD10C"/><circle cx="460" cy="470" r="58" fill="#fff" fill-opacity=".85"/>
+    </g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira parte de Sais (apostila 4.3): reação de neutralização e nomenclatura dos sais. Junta Ácidos e Bases: o cátion vem da base, o ânion vem do ácido.</p>
+    <p>Usa a regra das cargas de Ligação iônica e os nomes dos ácidos (ídrico, ico e oso). O emblema é um retículo de sal.</p>
+  </aside>
+</section>
+
+<!-- 2. A família dos sais -->
+<section class="slide" data-nome="A família dos sais">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Sal não é só o de cozinha</h2>
+    <div class="chips" style="position:absolute;left:0;right:0;top:170px">
+      <span class="chip">NaCl · sal de cozinha</span><span class="chip">bicarbonato do fermento</span><span class="chip">mármore da pia</span><span class="chip">gesso</span><span class="chip">"cloro" da piscina</span>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;right:0;top:330px;padding:22px 34px">
+      <div class="texto" style="font-size:32px">Quase todos podem nascer do mesmo tipo de reação: a de um <b>ácido</b> com uma <b>base</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Abertura do bloco "Reação de neutralização". O cloreto de sódio é só o membro mais conhecido de uma família enorme. Clique 1: a reação que forma os sais.</p>
+  </aside>
+</section>
+
+<!-- 3. A neutralização -->
+<section class="slide" data-nome="A reação de neutralização">
+  <div class="conteudo">
+    <p class="olho">Neutralização</p>
+    <h2 class="titulo">Um anula as propriedades do outro</h2>
+    <div style="position:absolute;left:0;right:0;top:160px;display:flex;flex-direction:column;gap:20px">
+      <div class="linha-ex">Ácido clorídrico com soda, na proporção certa: o ácido perde a ação <b>corrosiva</b>, a base perde o caráter <b>cáustico</b>.</div>
+      <div class="eqq" data-passo="1" style="align-self:flex-start">HCl + NaOH → NaCl + H<sub>2</sub>O</div>
+      <div class="linha-ex" data-passo="2"><b>Neutralização</b>, ou <b>salificação</b>: no fim, sobra água com cloreto de sódio dissolvido.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O texto da apostila. Clique 1: a equação. Clique 2: os dois nomes da reação (salificação porque forma sal).</p>
+  </aside>
+</section>
+
+<!-- 4. Nível das partículas -->
+<section class="slide" data-nome="A neutralização nas partículas">
+  <div class="conteudo">
+    <p class="olho">Neutralização</p>
+    <h2 class="titulo">O que acontece com os íons</h2>
+    <div style="position:absolute;left:0;width:800px;top:160px;display:flex;flex-direction:column;gap:18px">
+      <div class="linha-ex">Quatro íons na mistura: H<sup>+</sup>, Cl<sup>−</sup>, Na<sup>+</sup> e OH<sup>−</sup>.</div>
+      <div class="linha-ex" data-passo="1">H<sup>+</sup> e OH<sup>−</sup> se unem: <b>água</b>.</div>
+      <div class="linha-ex" data-passo="2">Na<sup>+</sup> e Cl<sup>−</sup> continuam soltos; com a evaporação, formam o <b>retículo</b> do sal.</div>
+      <div class="eqq" data-passo="3" style="align-self:flex-start">H<sup>+</sup> + OH<sup>−</sup> → H<sub>2</sub>O</div>
+    </div>
+    <div data-passo="1" style="position:absolute;left:880px;right:0;top:160px">
+      <div class="recip" data-anima="qf-ions" data-modo="neutralizacao" data-anima-passo="1" data-w="820" data-h="400" data-r="16" data-n-agua="10" data-n-acido="5" data-semente="53" role="img" aria-label="No ácido com H3O+ e Cl−, chegam Na+ e OH−; cada OH− encontra um H3O+ e os dois viram água; Na+ e Cl− ficam soltos" style="width:820px;height:400px"></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A figura t-saisoxidos-neutralizacao, animada. O ácido está ionizado e a base dissociada (Ácidos e Bases). Clique 1: cada OH⁻ que chega procura um H₃O⁺ e os dois viram água (anel amarelo). Clique 2: Na⁺ e Cl⁻ não mudam.</p>
+    <p>Clique 3: entre ácido forte e base forte, toda neutralização se resume a essa reação entre íons.</p>
+  </aside>
+</section>
+
+<!-- 5. Fundamental e definição -->
+<section class="slide" data-nome="Ácido + base → sal + água">
+  <div class="conteudo">
+    <p class="olho">Neutralização</p>
+    <h2 class="titulo">Ácido + base → sal + água</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:160px;padding:22px 34px">
+      <div class="texto" style="font-size:32px">O H<sup>+</sup> do ácido une-se ao OH<sup>−</sup> da base e forma água. O <b>sal</b> é formado pelo <b>cátion da base</b> e pelo <b>ânion do ácido</b>.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;right:0;top:370px;padding:22px 34px">
+      <span class="rotulo">Sal, pela fórmula</span>
+      <div class="texto" style="font-size:31px">Composto iônico com pelo menos um cátion <b>diferente de H<sup>+</sup></b> e pelo menos um ânion <b>diferente de OH<sup>−</sup></b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O fundamental da apostila. Clique 1: há sais que se formam por outros caminhos (Óxidos, Reações inorgânicas); por isso a definição pela fórmula.</p>
+  </aside>
+</section>
+
+<!-- 6. Neutralização total -->
+<section class="slide" data-nome="Neutralização total">
+  <div class="conteudo">
+    <p class="olho">Neutralização total</p>
+    <h2 class="titulo">Cada H<sup>+</sup> encontra um OH<sup>−</sup></h2>
+    <div style="position:absolute;left:0;right:0;top:160px;display:flex;flex-direction:column;gap:18px">
+      <div class="linha-ex"><b>Total:</b> todos os H<sup>+</sup> do ácido reagem com todos os OH<sup>−</sup> da base.</div>
+      <div class="linha-ex" data-passo="1">Com mais de um H<sup>+</sup> ou mais de um OH<sup>−</sup>, acerte as quantidades com os <b>coeficientes</b>, os números antes das fórmulas.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:560px;right:0;top:470px;padding:22px 34px">
+      <div class="texto" style="font-size:31px">Número de águas formadas = número de H<sup>+</sup> que reagiram.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A regra da apostila para a neutralização total. Clique 2: cada H⁺ que encontra um OH⁻ forma uma água. Os dois exemplos a seguir usam isso.</p>
+  </aside>
+</section>
+
+<!-- 7. Exemplo sulfúrico e soda -->
+<section class="slide" data-nome="Exemplo: ácido sulfúrico e soda">
+  <div class="conteudo">
+    <p class="olho">Exemplo · ácido sulfúrico e soda</p>
+    <h2 class="titulo">H<sub>2</sub>SO<sub>4</sub> + NaOH</h2>
+    <div style="position:absolute;left:0;right:0;top:160px;display:flex;flex-direction:column;gap:18px">
+      <div class="linha-ex" data-passo="1"><b>Raciocínio:</b> o ácido libera 2 H<sup>+</sup>; cada NaOH, 1 OH<sup>−</sup>. São precisos <b>2 NaOH</b>, e formam-se <b>2 águas</b>.</div>
+      <div class="linha-ex" data-passo="2"><b>O sal:</b> Na<sup>+</sup> com SO<sub>4</sub><sup>2−</sup>. Para zerar, dois sódios: <b>Na<sub>2</sub>SO<sub>4</sub></b>.</div>
+      <div class="eqq" data-passo="3" style="align-self:flex-start">H<sub>2</sub>SO<sub>4</sub> + 2NaOH → Na<sub>2</sub>SO<sub>4</sub> + 2H<sub>2</sub>O</div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:560px;right:0;top:540px;padding:18px 30px">
+      <span class="rotulo">Confira</span>
+      <div class="texto" style="font-size:29px">Sulfato de sódio e água: 4 H, 2 Na, 1 S e 6 O de cada lado.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Ácido sulfúrico e soda" da apostila, uma linha por clique. Clique 4: a conferência átomo por átomo.</p>
+  </aside>
+</section>
+
+<!-- 8. Exemplo leite de magnésia -->
+<section class="slide" data-nome="Exemplo: leite de magnésia">
+  <div class="conteudo">
+    <p class="olho">Exemplo · leite de magnésia no estômago</p>
+    <h2 class="titulo">HCl + Mg(OH)<sub>2</sub></h2>
+    <div style="position:absolute;left:0;right:0;top:160px;display:flex;flex-direction:column;gap:18px">
+      <div class="linha-ex" data-passo="1"><b>Raciocínio:</b> agora é a base que tem 2 OH<sup>−</sup>; cada HCl libera 1 H<sup>+</sup>. São precisos <b>2 HCl</b>, e formam-se <b>2 águas</b>.</div>
+      <div class="linha-ex" data-passo="2"><b>O sal:</b> Mg<sup>2+</sup> com Cl<sup>−</sup>. Para zerar, dois cloretos: <b>MgCl<sub>2</sub></b>, cloreto de magnésio.</div>
+      <div class="eqq" data-passo="3" style="align-self:flex-start">2HCl + Mg(OH)<sub>2</sub> → MgCl<sub>2</sub> + 2H<sub>2</sub>O</div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:560px;right:0;top:540px;padding:18px 30px">
+      <span class="rotulo">Confira</span>
+      <div class="texto" style="font-size:29px">4 H, 2 Cl, 1 Mg e 2 O de cada lado.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Leite de magnésia no estômago" da apostila: a equação do antiácido de Bases. Uma linha por clique.</p>
+  </aside>
+</section>
+
+<!-- 9. Atenção carga zero -->
+<section class="slide" data-nome="Atenção: o sal tem carga zero">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">O sal precisa ter carga zero</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:170px;padding:24px 34px">
+      <div class="texto" style="font-size:32px">Juntar um Na<sup>+</sup> com um SO<sub>4</sub><sup>2−</sup> e escrever "NaSO<sub>4</sub>": a soma daria <b>−1</b>, e esse composto <b>não existe</b>.</div>
+    </div>
+    <div class="contas" data-passo="1" style="position:absolute;left:560px;top:420px;font-size:36px;row-gap:12px">
+      <div class="eq"><span>\(2(+1) + (-2)\)</span><span>\(=\)</span><span>\(0\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="1" style="position:absolute;right:0;top:430px">Na₂SO₄</span>
+  </div>
+  <aside class="notas">
+    <p>Atenção da apostila: some sempre as cargas do cátion e do ânion. Clique 1: dois sódios zeram a carga do sulfato.</p>
+  </aside>
+</section>
+
+<!-- 10. Fórmula pela regra das cargas -->
+<section class="slide" data-nome="A fórmula do sal">
+  <div class="conteudo">
+    <p class="olho">Nomenclatura</p>
+    <h2 class="titulo">A fórmula pela regra das cargas</h2>
+    <div class="eqq" style="position:absolute;left:0;top:160px;font-size:44px">B<sup>y+</sup>  A<sup>x−</sup>  →  B<sub>x</sub>A<sub>y</sub></div>
+    <div style="position:absolute;left:0;right:0;top:290px;display:flex;flex-direction:column;gap:16px">
+      <div class="linha-ex" data-passo="1">As cargas, trocadas, viram os índices: Na<sup>+</sup> e PO<sub>4</sub><sup>3−</sup> dão <b>Na<sub>3</sub>PO<sub>4</sub></b>; Ca<sup>2+</sup> e NO<sub>3</sub><sup>−</sup> dão <b>Ca(NO<sub>3</sub>)<sub>2</sub></b>.</div>
+      <div class="linha-ex" data-passo="2">O índice 1 não se escreve, e se <b>simplifica</b>: Ca<sub>2</sub>(SO<sub>4</sub>)<sub>2</sub> vira <b>CaSO<sub>4</sub></b>; Fe<sup>3+</sup> e PO<sub>4</sub><sup>3−</sup> dão <b>FePO<sub>4</sub></b>.</div>
+      <div class="linha-ex" data-passo="3">Ânion de vários átomos que aparece mais de uma vez: <b>parênteses</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Bloco "Nomenclatura dos sais": a regra das cargas de Ligação iônica, uma linha por clique.</p>
+  </aside>
+</section>
+
+<!-- 11. Nome do sal -->
+<section class="slide" data-nome="O nome do sal">
+  <div class="conteudo">
+    <p class="olho">Nomenclatura</p>
+    <h2 class="titulo">Nome do ânion + de + nome do cátion</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:150px;margin:0;font-size:30px">O cátion tem o nome que tinha na base (sódio, cálcio, ferro III). O ânion sai do nome do ácido:</p>
+    <div style="position:absolute;left:0;right:0;top:260px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
+      <div class="card" data-passo="1"><h3>ídrico → eto</h3><p>clorídrico, <b>cloreto</b></p></div>
+      <div class="card" data-passo="2"><h3>ico → ato</h3><p>sulfúrico, <b>sulfato</b></p></div>
+      <div class="card" data-passo="3"><h3>oso → ito</h3><p>sulfuroso, <b>sulfito</b></p></div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:560px;right:0;top:520px;padding:18px 30px">
+      <div class="texto" style="font-size:29px">Per e hipo se mantêm. Metal de carga variável: romano, como nas bases. FeCl<sub>2</sub>, cloreto de ferro II.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A definição "Do ácido ao ânion" da apostila, uma troca por clique. Clique 4: os prefixos e o algarismo romano (FeCl₃ é o cloreto de ferro III, como em Número de oxidação).</p>
+  </aside>
+</section>
+
+<!-- 12. Tabela de ânions -->
+<section class="slide" data-nome="Os ânions mais cobrados">
+  <div class="conteudo">
+    <p class="olho">Nomenclatura</p>
+    <h2 class="titulo">Do ácido ao ânion</h2>
+    <table class="tabela" style="position:absolute;left:0;right:0;top:140px;font-size:27px;width:100%">
+      <tr><th class="esq">Ácido</th><th>Ânion</th><th class="esq">Nome do ânion</th><th class="esq">Ácido</th><th>Ânion</th><th class="esq">Nome do ânion</th></tr>
+      <tr><td class="esq">clorídrico</td><td><span class="f">Cl<sup>−</sup></span></td><td class="esq">clor<strong>eto</strong></td><td class="esq">nitroso</td><td><span class="f">NO<sub>2</sub><sup>−</sup></span></td><td class="esq">nitr<strong>ito</strong></td></tr>
+      <tr><td class="esq">sulfídrico</td><td><span class="f">S<sup>2−</sup></span></td><td class="esq">sulf<strong>eto</strong></td><td class="esq">carbônico</td><td><span class="f">CO<sub>3</sub><sup>2−</sup></span></td><td class="esq">carbon<strong>ato</strong></td></tr>
+      <tr data-passo="1"><td class="esq">sulfúrico</td><td><span class="f">SO<sub>4</sub><sup>2−</sup></span></td><td class="esq">sulf<strong>ato</strong></td><td class="esq">fosfórico</td><td><span class="f">PO<sub>4</sub><sup>3−</sup></span></td><td class="esq">fosf<strong>ato</strong></td></tr>
+      <tr data-passo="1"><td class="esq">sulfuroso</td><td><span class="f">SO<sub>3</sub><sup>2−</sup></span></td><td class="esq">sulf<strong>ito</strong></td><td class="esq">acético</td><td><span class="f">CH<sub>3</sub>COO<sup>−</sup></span></td><td class="esq">acet<strong>ato</strong></td></tr>
+      <tr data-passo="2"><td class="esq">nítrico</td><td><span class="f">NO<sub>3</sub><sup>−</sup></span></td><td class="esq">nitr<strong>ato</strong></td><td class="esq">hipocloroso</td><td><span class="f">ClO<sup>−</sup></span></td><td class="esq">hipoclor<strong>ito</strong></td></tr>
+    </table>
+    <p class="texto" data-passo="3" style="position:absolute;left:560px;right:0;top:600px;margin:0;font-size:28px">Carga do ânion = H ionizáveis que o ácido perdeu. KNO<sub>2</sub>: nitrito de potássio.</p>
+  </div>
+  <aside class="notas">
+    <p>A tabela da apostila. Peça o nome de alguns antes de mostrar. Clique 3: a carga do ânion é o número de hidrogênios ionizáveis perdidos; o KNO₂ vem do ácido nitroso e do hidróxido de potássio.</p>
+  </aside>
+</section>
+
+<!-- 13. Exemplo sal dos ossos -->
+<section class="slide" data-nome="Exemplo: o sal dos ossos">
+  <div class="conteudo">
+    <p class="olho">Exemplo · o sal dos ossos</p>
+    <h2 class="titulo">Fosfato de cálcio</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:29px"><b>Dados:</b> cálcio, Ca<sup>2+</sup>, \(q_c = +2\); fosfato, PO<sub>4</sub><sup>3−</sup>, \(q_a = -3\).</p>
+    <div class="contas" style="position:absolute;left:0;top:230px;font-size:38px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(x\,q_c\)</span><span>\(=\)</span><span>\(-y\,q_a\)</span></div>
+      <div class="eq" data-passo="2"><span>\(x(+2)\)</span><span>\(=\)</span><span>\(-y(-3)\)</span></div>
+      <div class="eq" data-passo="3"><span>\(2x\)</span><span>\(=\)</span><span>\(3y\)</span></div>
+    </div>
+    <div style="position:absolute;left:820px;right:0;top:230px;display:flex;flex-direction:column;gap:18px">
+      <div class="linha-ex" data-passo="4">Menores inteiros: x = 3, y = 2: <b>Ca<sub>3</sub>(PO<sub>4</sub>)<sub>2</sub></b>.</div>
+      <div class="linha-ex" data-passo="5">2 H<sub>3</sub>PO<sub>4</sub> (6 H<sup>+</sup>) e 3 Ca(OH)<sub>2</sub> (6 OH<sup>−</sup>): <b>6 águas</b>.</div>
+    </div>
+    <div class="eqq" data-passo="6" style="position:absolute;left:560px;top:560px;font-size:34px">2H<sub>3</sub>PO<sub>4</sub> + 3Ca(OH)<sub>2</sub> → Ca<sub>3</sub>(PO<sub>4</sub>)<sub>2</sub> + 6H<sub>2</sub>O</div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "O sal dos ossos" da apostila, um clique por linha. O fosfato de cálcio é o principal sal dos ossos.</p>
+    <p>Confira: 12 H, 2 P, 3 Ca e 14 O de cada lado.</p>
+  </aside>
+</section>
+
+<!-- 14. Sulfato de alumínio e ato/ito -->
+<section class="slide" data-nome="Exemplo: sulfato de alumínio">
+  <div class="conteudo">
+    <p class="olho">Exemplo · tratamento de água</p>
+    <h2 class="titulo">Fórmula do sulfato de alumínio</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:29px"><b>Dados:</b> alumínio, Al<sup>3+</sup>, \(q_c = +3\); sulfato, SO<sub>4</sub><sup>2−</sup>, \(q_a = -2\).</p>
+    <div class="contas" style="position:absolute;left:0;top:230px;font-size:38px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(x(+3)\)</span><span>\(=\)</span><span>\(-y(-2)\)</span></div>
+      <div class="eq" data-passo="2"><span>\(3x\)</span><span>\(=\)</span><span>\(2y\)</span></div>
+    </div>
+    <div style="position:absolute;left:820px;right:0;top:230px;display:flex;flex-direction:column;gap:18px">
+      <div class="linha-ex" data-passo="3">x = 2, y = 3; mais de um sulfato: parênteses.</div>
+      <span class="pilula pilula-resposta" data-passo="3" style="align-self:flex-start">Al₂(SO₄)₃</span>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="4" style="position:absolute;left:560px;right:0;top:480px;padding:20px 32px">
+      <span class="rotulo">Ato e ito não são iguais</span>
+      <div class="texto" style="font-size:29px">Sulfato (SO<sub>4</sub><sup>2−</sup>) e sulfito (SO<sub>3</sub><sup>2−</sup>), nitrato e nitrito: um oxigênio de diferença. Volte ao ácido: ico dá ato, oso dá ito.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Fórmula do sulfato de alumínio" da apostila (usado no tratamento de água; aparece de novo na Questão 3). Clique 4: a atenção da apostila; as alternativas erradas costumam trocar as terminações (Questão 2).</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · o frasco depois da mistura">
+  <div class="conteudo compacta">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Estudantes misturaram uma solução de H<sub>2</sub>SO<sub>4</sub> com uma de NaOH. A figura mostra as partículas no frasco ao final; a água do solvente foi omitida, e aparecem só as moléculas de água formadas na reação.</p>
+      <svg class="figura" viewBox="0 0 560 230" width="540" height="222" role="img" aria-label="Recipiente com seis íons Na mais, dois íons sulfato 2 menos, dois íons OH menos e quatro moléculas de água; legenda ao lado."><rect x="2" y="2" width="330" height="224" rx="22" fill="#F2F8FE" stroke="#9CC3E6" stroke-width="3"/><circle cx="40.0" cy="40.0" r="9.0" fill="url(#gNa)" stroke="#3A2196" stroke-width="1.5"/><g transform="translate(49.0 30.0)"><circle r="6.5" fill="#fff" stroke="#C63C28" stroke-width="2"/><text text-anchor="middle" y="3.2" font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="8.8" fill="#C63C28">+</text></g><circle cx="150.0" cy="30.0" r="9.0" fill="url(#gNa)" stroke="#3A2196" stroke-width="1.5"/><g transform="translate(159.0 20.0)"><circle r="6.5" fill="#fff" stroke="#C63C28" stroke-width="2"/><text text-anchor="middle" y="3.2" font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="8.8" fill="#C63C28">+</text></g><circle cx="270.0" cy="50.0" r="9.0" fill="url(#gNa)" stroke="#3A2196" stroke-width="1.5"/><g transform="translate(279.0 40.0)"><circle r="6.5" fill="#fff" stroke="#C63C28" stroke-width="2"/><text text-anchor="middle" y="3.2" font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="8.8" fill="#C63C28">+</text></g><circle cx="110.0" cy="120.0" r="9.0" fill="url(#gNa)" stroke="#3A2196" stroke-width="1.5"/><g transform="translate(119.0 110.0)"><circle r="6.5" fill="#fff" stroke="#C63C28" stroke-width="2"/><text text-anchor="middle" y="3.2" font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="8.8" fill="#C63C28">+</text></g><circle cx="230.0" cy="150.0" r="9.0" fill="url(#gNa)" stroke="#3A2196" stroke-width="1.5"/><g transform="translate(239.0 140.0)"><circle r="6.5" fill="#fff" stroke="#C63C28" stroke-width="2"/><text text-anchor="middle" y="3.2" font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="8.8" fill="#C63C28">+</text></g><circle cx="50.0" cy="190.0" r="9.0" fill="url(#gNa)" stroke="#3A2196" stroke-width="1.5"/><g transform="translate(59.0 180.0)"><circle r="6.5" fill="#fff" stroke="#C63C28" stroke-width="2"/><text text-anchor="middle" y="3.2" font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="8.8" fill="#C63C28">+</text></g><circle cx="77.0" cy="70.0" r="7.0" fill="url(#gO)" stroke="#8E2115" stroke-width="1.5"/><circle cx="103.0" cy="70.0" r="7.0" fill="url(#gO)" stroke="#8E2115" stroke-width="1.5"/><circle cx="90.0" cy="57.0" r="7.0" fill="url(#gO)" stroke="#8E2115" stroke-width="1.5"/><circle cx="90.0" cy="83.0" r="7.0" fill="url(#gO)" stroke="#8E2115" stroke-width="1.5"/><circle cx="90.0" cy="70.0" r="9.0" fill="url(#gS)" stroke="#9C7C00" stroke-width="1.5"/><g transform="translate(106.0 54.0)"><circle r="8.1" fill="#fff" stroke="#1F6FB3" stroke-width="2"/><text text-anchor="middle" y="2.2" font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="6.2" fill="#1F6FB3">2−</text></g><circle cx="187.0" cy="100.0" r="7.0" fill="url(#gO)" stroke="#8E2115" stroke-width="1.5"/><circle cx="213.0" cy="100.0" r="7.0" fill="url(#gO)" stroke="#8E2115" stroke-width="1.5"/><circle cx="200.0" cy="87.0" r="7.0" fill="url(#gO)" stroke="#8E2115" stroke-width="1.5"/><circle cx="200.0" cy="113.0" r="7.0" fill="url(#gO)" stroke="#8E2115" stroke-width="1.5"/><circle cx="200.0" cy="100.0" r="9.0" fill="url(#gS)" stroke="#9C7C00" stroke-width="1.5"/><g transform="translate(216.0 84.0)"><circle r="8.1" fill="#fff" stroke="#1F6FB3" stroke-width="2"/><text text-anchor="middle" y="2.2" font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="6.2" fill="#1F6FB3">2−</text></g><circle cx="302.0" cy="110.0" r="6.0" fill="url(#gH)" stroke="#8C84B8" stroke-width="1.5"/><circle cx="290.0" cy="110.0" r="10.0" fill="url(#gO)" stroke="#8E2115" stroke-width="1.5"/><g transform="translate(299.0 98.0)"><circle r="6.5" fill="#fff" stroke="#1F6FB3" stroke-width="2"/><text text-anchor="middle" y="3.2" font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="8.8" fill="#1F6FB3">−</text></g><circle cx="162.0" cy="190.0" r="6.0" fill="url(#gH)" stroke="#8C84B8" stroke-width="1.5"/><circle cx="150.0" cy="190.0" r="10.0" fill="url(#gO)" stroke="#8E2115" stroke-width="1.5"/><g transform="translate(159.0 178.0)"><circle r="6.5" fill="#fff" stroke="#1F6FB3" stroke-width="2"/><text text-anchor="middle" y="3.2" font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="8.8" fill="#1F6FB3">−</text></g><circle cx="199.0" cy="52.0" r="6.0" fill="url(#gH)" stroke="#8C84B8" stroke-width="1.5"/><circle cx="221.0" cy="52.0" r="6.0" fill="url(#gH)" stroke="#8C84B8" stroke-width="1.5"/><circle cx="210.0" cy="45.0" r="10.0" fill="url(#gO)" stroke="#8E2115" stroke-width="1.5"/><circle cx="24.0" cy="137.0" r="6.0" fill="url(#gH)" stroke="#8C84B8" stroke-width="1.5"/><circle cx="46.0" cy="137.0" r="6.0" fill="url(#gH)" stroke="#8C84B8" stroke-width="1.5"/><circle cx="35.0" cy="130.0" r="10.0" fill="url(#gO)" stroke="#8E2115" stroke-width="1.5"/><circle cx="279.0" cy="199.0" r="6.0" fill="url(#gH)" stroke="#8C84B8" stroke-width="1.5"/><circle cx="301.0" cy="199.0" r="6.0" fill="url(#gH)" stroke="#8C84B8" stroke-width="1.5"/><circle cx="290.0" cy="192.0" r="10.0" fill="url(#gO)" stroke="#8E2115" stroke-width="1.5"/><circle cx="99.0" cy="182.0" r="6.0" fill="url(#gH)" stroke="#8C84B8" stroke-width="1.5"/><circle cx="121.0" cy="182.0" r="6.0" fill="url(#gH)" stroke="#8C84B8" stroke-width="1.5"/><circle cx="110.0" cy="175.0" r="10.0" fill="url(#gO)" stroke="#8E2115" stroke-width="1.5"/><g transform="translate(360 30)"><circle cx="14.0" cy="0.0" r="9.0" fill="url(#gNa)" stroke="#3A2196" stroke-width="1.5"/><g transform="translate(23.0 -10.0)"><circle r="6.5" fill="#fff" stroke="#C63C28" stroke-width="2"/><text text-anchor="middle" y="3.2" font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="8.8" fill="#C63C28">+</text></g><text x="40" y="8" text-anchor="start" font-family="Figtree,'Segoe UI',sans-serif" font-weight="700" font-size="22" fill="#292B2C">Na⁺</text><g transform="translate(0 50)"><circle cx="3.0" cy="0.0" r="7.0" fill="url(#gO)" stroke="#8E2115" stroke-width="1.5"/><circle cx="29.0" cy="0.0" r="7.0" fill="url(#gO)" stroke="#8E2115" stroke-width="1.5"/><circle cx="16.0" cy="-13.0" r="7.0" fill="url(#gO)" stroke="#8E2115" stroke-width="1.5"/><circle cx="16.0" cy="13.0" r="7.0" fill="url(#gO)" stroke="#8E2115" stroke-width="1.5"/><circle cx="16.0" cy="0.0" r="9.0" fill="url(#gS)" stroke="#9C7C00" stroke-width="1.5"/><g transform="translate(32.0 -16.0)"><circle r="8.1" fill="#fff" stroke="#1F6FB3" stroke-width="2"/><text text-anchor="middle" y="2.2" font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="6.2" fill="#1F6FB3">2−</text></g><text x="44" y="8" text-anchor="start" font-family="Figtree,'Segoe UI',sans-serif" font-weight="700" font-size="22" fill="#292B2C">SO₄²⁻</text></g><g transform="translate(0 100)"><circle cx="22.0" cy="0.0" r="6.0" fill="url(#gH)" stroke="#8C84B8" stroke-width="1.5"/><circle cx="10.0" cy="0.0" r="10.0" fill="url(#gO)" stroke="#8E2115" stroke-width="1.5"/><g transform="translate(19.0 -12.0)"><circle r="6.5" fill="#fff" stroke="#1F6FB3" stroke-width="2"/><text text-anchor="middle" y="3.2" font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="8.8" fill="#1F6FB3">−</text></g><text x="40" y="8" text-anchor="start" font-family="Figtree,'Segoe UI',sans-serif" font-weight="700" font-size="22" fill="#292B2C">OH⁻</text></g><g transform="translate(0 150)"><circle cx="5.0" cy="7.0" r="6.0" fill="url(#gH)" stroke="#8C84B8" stroke-width="1.5"/><circle cx="27.0" cy="7.0" r="6.0" fill="url(#gH)" stroke="#8C84B8" stroke-width="1.5"/><circle cx="16.0" cy="0.0" r="10.0" fill="url(#gO)" stroke="#8E2115" stroke-width="1.5"/><text x="40" y="8" text-anchor="start" font-family="Figtree,'Segoe UI',sans-serif" font-weight="700" font-size="22" fill="#292B2C">H₂O</text></g></g></svg>
+      <p class="enunciado">Se todo o ácido e toda a base se separaram em íons, quantas unidades de cada reagente foram misturadas, e como ficou o frasco?</p>
+      <ol class="alternativas">
+        <li data-em="2:certo"><b>A</b><span>2 de H<sub>2</sub>SO<sub>4</sub> e 6 de NaOH; base em excesso.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>2 de H<sub>2</sub>SO<sub>4</sub> e 4 de NaOH; neutralização total.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>4 de H<sub>2</sub>SO<sub>4</sub> e 6 de NaOH; ácido em excesso.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>2 de H<sub>2</sub>SO<sub>4</sub> e 8 de NaOH; base em excesso.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>2 de H<sub>2</sub>SO<sub>4</sub> e 6 de NaOH; ácido em excesso.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 6 Na<sup>+</sup>, 2 SO<sub>4</sub><sup>2−</sup>, 2 OH<sup>−</sup>, 4 H<sub>2</sub>O.</p>
+    <ol class="passos">
+      <li>SO<sub>4</sub><sup>2−</sup> = H<sub>2</sub>SO<sub>4</sub>: 2</li>
+      <li>Na<sup>+</sup> = NaOH: 6</li>
+      <li>H<sup>+</sup>: 2 · 2 = 4; OH<sup>−</sup>: 6</li>
+      <li>4 H<sup>+</sup> + 4 OH<sup>−</sup> → 4 águas</li>
+      <li>Sobra: 6 − 4 = 2 OH<sup>−</sup></li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 2 de ácido e 6 de base, base em excesso. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Os íons que não reagem (Na<sup>+</sup> e SO<sub>4</sub><sup>2−</sup>) contam os reagentes.</p>
+    <ul class="erros">
+      <li><b>B</b> Ignora os 2 OH<sup>−</sup> que sobraram.</li>
+      <li><b>C</b> Conta cada água como um ácido.</li>
+      <li><b>D</b> Soma Na<sup>+</sup> e OH<sup>−</sup> como NaOH diferentes.</li>
+      <li><b>E</b> Inverte o excesso: o que sobra é OH<sup>−</sup>.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A. A figura do banco foi redesenhada nas cores da parte.</p>
+    <p>Modelo PISM I, lote pism1-quimica-sais, m004. No banco: código QUI-1043.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · o sal amargo">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">O "sal amargo", vendido em farmácias como laxante e também usado em banhos de imersão, é o composto MgSO<sub>4</sub>.</p>
+      <p class="enunciado">O nome desse sal e o nome do ácido de onde vem o seu ânion são:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>sulfito de magnésio e ácido sulfuroso.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>sulfeto de magnésio e ácido sulfídrico.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>sulfato de magnésio e ácido sulfuroso.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>sulfato de manganês e ácido sulfúrico.</span></li>
+        <li data-em="2:certo"><b>E</b><span>sulfato de magnésio e ácido sulfúrico.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> MgSO<sub>4</sub>: Mg<sup>2+</sup> e SO<sub>4</sub><sup>2−</sup>.</p>
+    <ol class="passos">
+      <li>Mg: magnésio (manganês é Mn)</li>
+      <li>SO<sub>4</sub><sup>2−</sup> vem do H<sub>2</sub>SO<sub>4</sub>, sulfúrico</li>
+      <li>ico → ato: sulfato</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> sulfato de magnésio; ácido sulfúrico. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> SO<sub>4</sub>: sulfato, do sulfúrico. SO<sub>3</sub>: sulfito, do sulfuroso. S: sulfeto.</p>
+    <ul class="erros">
+      <li><b>A</b> Sulfito é SO<sub>3</sub><sup>2−</sup>.</li>
+      <li><b>B</b> Sulfeto é S<sup>2−</sup>, sem oxigênio.</li>
+      <li><b>C</b> Sulfato vem do sulfúrico, não do sulfuroso.</li>
+      <li><b>D</b> Mg é magnésio, não manganês.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito E. Testa a atenção "Ato e ito não são iguais".</p>
+    <p>Modelo PISM I, lote pism1-quimica-sais, m003. No banco: código QUI-1042.</p>
+  </aside>
+</section>
+
+<!-- 17. Questão 3 (discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · o sulfato de alumínio">
+  <div class="conteudo larga compacta">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM · discursiva</p>
+      <p class="enunciado">O sulfato de alumínio, Al<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub>, é um dos coagulantes mais usados no tratamento de água. Na indústria, ele pode ser obtido pela reação do ácido sulfúrico, H<sub>2</sub>SO<sub>4</sub>, com o hidróxido de alumínio, Al(OH)<sub>3</sub>, extraído da bauxita. Essa reação é uma neutralização total.</p>
+      <ul class="itens">
+        <li><b>a)</b> Indique o cátion e o ânion do sulfato de alumínio, com as cargas, e diga de qual reagente vem cada um.</li>
+        <li><b>b)</b> Escreva a equação balanceada dessa neutralização, com os menores coeficientes inteiros.</li>
+        <li><b>c)</b> Quantas unidades de Al(OH)<sub>3</sub> neutralizam totalmente 12 unidades de H<sub>2</sub>SO<sub>4</sub>? Quantas moléculas de água se formam?</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) Al<sup>3+</sup> da base; SO<sub>4</sub><sup>2−</sup> do ácido · b) 3H<sub>2</sub>SO<sub>4</sub> + 2Al(OH)<sub>3</sub> → Al<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub> + 6H<sub>2</sub>O · c) 8 e 24</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> Al(OH)<sub>3</sub>: 3 OH<sup>−</sup>; H<sub>2</sub>SO<sub>4</sub>: 2 H<sup>+</sup>; 12 H<sub>2</sub>SO<sub>4</sub>.</p>
+    <ol class="passos">
+      <li><b>a)</b> Al<sup>3+</sup>: vem da base</li>
+      <li>SO<sub>4</sub><sup>2−</sup>: vem do ácido</li>
+      <li><b>b)</b> Sal: 2 Al e 3 SO<sub>4</sub></li>
+      <li>2 Al(OH)<sub>3</sub> e 3 H<sub>2</sub>SO<sub>4</sub></li>
+      <li>H<sup>+</sup>: 3 · 2 = 6; OH<sup>−</sup>: 2 · 3 = 6</li>
+      <li>6 águas: coeficientes 3, 2, 1, 6</li>
+      <li><b>c)</b> k = 12 ÷ 3 = 4</li>
+      <li>Al(OH)<sub>3</sub>: 2 · 4 = 8</li>
+      <li>H<sub>2</sub>O: 6 · 4 = 24</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) Al<sup>3+</sup>, da base, e SO<sub>4</sub><sup>2−</sup>, do ácido; b) 3H<sub>2</sub>SO<sub>4</sub> + 2Al(OH)<sub>3</sub> → Al<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub> + 6H<sub>2</sub>O; c) 8 unidades e 24 águas. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Comece pelo sal: os índices dele dão os coeficientes do ácido e da base.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: inverter a origem dos íons.</li>
+      <li><b>b)</b> Erro comum: esquecer as 6 águas (12 H, 18 O de cada lado).</li>
+      <li><b>c)</b> Erro comum: responder 12 · 2 = 24 unidades de base.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os três itens na área. Clique 2: as respostas. Junta a neutralização total com a fórmula do sulfato de alumínio do exemplo.</p>
+    <p>Modelo PISM I, lote pism1-quimica-sais, m009. No banco: código QUI-1048. Critério sugerido pelo Quarks: um terço por item.</p>
+  </aside>
+</section>
+
+<!-- 18. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Neutralização:</b> ácido + base → sal + água; no fundo, H<sup>+</sup> + OH<sup>−</sup> → H<sub>2</sub>O.</div>
+      <div><b>Sal:</b> cátion da base + ânion do ácido; cátion ≠ H<sup>+</sup>, ânion ≠ OH<sup>−</sup>.</div>
+      <div><b>Total:</b> cada H<sup>+</sup> encontra um OH<sup>−</sup>; águas = H<sup>+</sup> que reagiram.</div>
+      <div><b>Fórmula:</b> B<sup>y+</sup> A<sup>x−</sup> → B<sub>x</sub>A<sub>y</sub>; carga total zero; simplifique.</div>
+      <div><b>Nome:</b> ânion + de + cátion; ídrico → eto, ico → ato, oso → ito.</div>
+      <div><b>Cuidado:</b> sulfato × sulfito, nitrato × nitrito: um O de diferença.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O resumo da apostila para esta parte. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 19. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:200px">
+    <span class="selo">Química · PISM I</span>
+    <p class="aula">A seguir · Sais · Parte 2 de 2</p>
+    <h1 style="font-size:104px">Sais solúveis, insolúveis e do cotidiano</h1>
+    <p class="sub">Do precipitado ao sal da cozinha</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M180 120 L210 520 Q212 545 238 545 H402 Q428 545 430 520 L460 120" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".7" stroke-width="5"/>
+    <g fill="#fff"><circle cx="260" cy="505" r="20"/><circle cx="305" cy="512" r="20"/><circle cx="350" cy="505" r="20"/><circle cx="395" cy="512" r="18"/><circle cx="282" cy="475" r="18"/><circle cx="330" cy="478" r="18"/><circle cx="374" cy="476" r="18"/></g>
+    <circle cx="320" cy="260" r="26" fill="#FFD10C"/><circle cx="270" cy="340" r="20" fill="#FFD10C"/><circle cx="380" cy="360" r="22" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: Sais, Parte 2 (sais solúveis e insolúveis e sais do cotidiano). O emblema é um precipitado no fundo do copo.</p></aside>
+</section>
