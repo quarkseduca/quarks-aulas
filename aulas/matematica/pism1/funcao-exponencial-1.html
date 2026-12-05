@@ -1,0 +1,584 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM I", "assunto": "Função exponencial", "parte": "Parte 1 de 2", "titulo": "Gráfico e equações exponenciais", "scripts": ["animacoes-exponencial.js"]}
+-->
+<!-- Fonte: apostila PISM I, Matemática, cap. 3 (Funções), 3.5 Função exponencial, blocos "Teoria: Função exponencial" (gancho das bactérias 2^x, 3 gerações por hora, 72 por dia, 2^72 ≈ 4,7 · 10^21; juros 1000 · 1,01^t; definição f: R → R+*, f(x) = a^x, a > 0 e a ≠ 1; o motivo de cada exigência; exemplos e não exemplos; valores de f(x) = 4^x em −1 e 3/2), "Teoria: Gráfico da função exponencial" (tabela de 2^x e (1/2)^x; propriedades: domínio, imagem, (0, 1), assíntota, crescente/decrescente; simetria (1/2)^x = 2^−x; f(x) = k · a^x com f(0) = k; exemplo "Lei a partir de dois valores" f(0) = 3, f(1) = 6, f(3) = 24; atenção "x ao quadrado não é 2 elevado a x"), "Teoria: Crescimento, decrescimento e comparação" (comparar potências de mesma base; injetora; exemplo "Qual é maior") e "Teoria: Equações exponenciais" (gancho 10 000 · 1,1^t = 14 641; definição; fórmula "Mesma base, mesmo expoente"; exemplo "Igualando as bases" 27^x = 9 e 3^(x+1) = 1/9; 4^x = 8; 7^x = 5^x; atenção "Exponencial nunca zera"). Figuras refeitas a partir de figuras/exp_figuras.py (exp-graficos, exp-monotonia). Questões: Modelo PISM I, lote pism1-matematica-funcao-exponencial, m001 (MAT-0791, gabarito E) e m005 (MAT-0795, B); oficiais que sobraram dos blocos: PISM I 2017 q12 (MAT-0106, B) e PISM I 2018 q13 (MAT-0093, C). Gabaritos conferidos em Python. Animações em animacoes-exponencial.js: ex-dobra, ex-tabela, ex-assintota, ex-corrida, ex-monotonia, ex-niveis e o plotador ex-figura. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .fx-cartoes { display: grid; gap: 24px; }
+  .fx-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px 20px; font-size: 28px; line-height: 1.32; }
+  .fx-cartoes h3 { margin: 0 0 8px; font: 800 32px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+  .fx-cartoes p { margin: 0; }
+  .fx-cartoes b { color: var(--roxo-titulo); }
+  .fx-linhas { display: flex; flex-direction: column; gap: 18px; }
+  .fx-linhas > div { font-size: 30px; line-height: 1.35; }
+  .fx-linhas b { color: var(--roxo-titulo); }
+  .fx-chips { display: flex; flex-wrap: wrap; gap: 14px; }
+  .fx-chips span { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 18px; padding: 8px 18px; font-size: 32px; }
+  .fx-chips.nao span { background: #FFF1F3; border-color: #F0A8B6; }
+  .fx-tabela { border-collapse: separate; border-spacing: 0; font-size: 30px; text-align: center; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 22px; overflow: hidden; }
+  .fx-tabela th, .fx-tabela td { padding: 7px 22px; border-bottom: 2px solid var(--lilas); }
+  .fx-tabela tr:last-child td { border-bottom: 0; }
+  .fx-tabela th { background: var(--d-clara); color: var(--roxo-titulo); font-weight: 800; }
+  .fx-tabela td.um { background: #FFF8D6; font-weight: 800; }
+  .fx-errado { color: #C2384F; font-weight: 800; }
+  .slide.ativo .mostra .fx-pula { animation: fxPula .6s cubic-bezier(.2,.7,.3,1) both; }
+  @keyframes fxPula { from { transform: translateY(18px); opacity: 0; } to { transform: none; opacity: 1; } }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">Função exponencial · Parte 1 de 2</p>
+    <h1 style="font-size:116px;line-height:.98">Gráfico e equações exponenciais</h1>
+    <p class="sub">A variável no expoente</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M70 520 H590 M260 590 V70" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M80 512 C170 508 220 500 260 480 C330 446 380 360 430 90" fill="none" stroke="#FFD10C" stroke-width="9" stroke-linecap="round"/>
+    <path d="M90 90 C140 360 190 446 260 480 C300 500 350 508 440 512" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="7" stroke-linecap="round" stroke-dasharray="16 12"/>
+    <circle cx="260" cy="480" r="16" fill="#6551D1" stroke="#fff" stroke-width="6"/>
+    <text x="282" y="462" font-family="Figtree,'Segoe UI',sans-serif" font-size="40" font-weight="800" fill="#fff">(0, 1)</text>
+    <text x="440" y="130" font-family="Figtree,'Segoe UI',sans-serif" font-size="58" font-weight="800" fill="#FFD10C">2ˣ</text>
+    <text x="40" y="130" font-family="Figtree,'Segoe UI',sans-serif" font-size="50" font-weight="800" fill="#fff" fill-opacity=".85">(½)ˣ</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira das duas partes da Função exponencial: a definição, o gráfico (com a comparação de potências) e as equações exponenciais por mesma base. A Parte 2 traz a mudança de variável, as inequações e o crescimento e decaimento (juros, população, meia-vida).</p>
+    <p>O emblema são as duas curvas da apostila: 2ˣ (amarela, cresce) e (½)ˣ (tracejada, decresce), simétricas pelo eixo y e passando pelo ponto (0, 1).</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">A bactéria que vira duas</h2>
+    <div data-anima="ex-dobra" role="img" aria-label="Uma bactéria se divide em duas a cada geração: 1, 2, 4, 8, 16, 32 e 64 bactérias" style="position:absolute;left:820px;right:0;top:120px;height:560px"></div>
+    <div class="fx-linhas" style="position:absolute;left:0;width:760px;top:160px">
+      <div>Na geração \(x\), uma bactéria vira \(2^x\).</div>
+      <div data-passo="1">20 min por divisão: <b>3 gerações por hora</b>, <b>72 num dia</b>.</div>
+      <div data-passo="2">\(2^{72} \approx 4{,}7 \cdot 10^{21}\) bactérias.</div>
+      <div data-passo="3">R$ 1 000 a 1% ao mês: \(1000 \cdot 1{,}01^t\).</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:560px;right:0;top:720px;padding:20px 32px">
+      <span class="rotulo">O que explode</span>
+      <div class="texto" style="font-size:31px">A variável está no <b>expoente</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila, que volta às bactérias de Operações e expressões numéricas. A animação mostra as gerações: 1, 2, 4, 8, 16, 32, 64. Cada divisão leva 20 minutos, então são 3 gerações por hora e 72 num dia (clique 1); só a 72ª geração teria cerca de 4,7 · 10²¹ bactérias (clique 2).</p>
+    <p>Clique 3: o mesmo acontece com juros compostos (Porcentagem): aumento de 1% multiplica por 1,01, e aumentos repetidos multiplicam os fatores. Clique 4: nos dois casos, a variável está no expoente.</p>
+  </aside>
+</section>
+
+<!-- 3. Definição -->
+<section class="slide" data-nome="Função exponencial: definição">
+  <div class="conteudo">
+    <p class="olho">Função exponencial</p>
+    <h2 class="titulo">Base fixa, expoente variável</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:760px;top:140px;padding:22px 32px">
+      <span class="rotulo">Definição</span>
+      <div class="texto" style="font-size:44px;margin:6px 0 10px">\(f: \mathbb{R} \to \mathbb{R}_+^*,\quad f(x) = a^x\)</div>
+      <div class="texto" style="font-size:30px">com \(a > 0\) e \(a \neq 1\).</div>
+    </div>
+    <div class="fx-cartoes" style="position:absolute;left:860px;right:0;top:140px">
+      <div data-passo="1"><h3>Por que \(a > 0\)?</h3><p>\((-3)^{\frac{1}{2}}\) não existe; \(0^0\) e \(0^{-1}\), também não.</p></div>
+      <div data-passo="2"><h3>Por que \(a \neq 1\)?</h3><p>\(1^x = 1\) para todo \(x\): seria <b>constante</b>.</p></div>
+    </div>
+    <p class="texto" data-passo="3" style="position:absolute;left:0;top:420px;margin:0;font-size:28px;color:var(--d-forte);font-weight:800">São exponenciais</p>
+    <div class="fx-chips" data-passo="3" style="position:absolute;left:0;width:760px;top:470px">
+      <span>\(2^x\)</span><span>\(5^x\)</span><span>\(\left(\tfrac{1}{4}\right)^x\)</span><span>\((\sqrt{2})^x\)</span>
+    </div>
+    <p class="texto" data-passo="4" style="position:absolute;left:860px;top:420px;margin:0;font-size:28px;color:#C2384F;font-weight:800">Não são</p>
+    <div class="fx-chips nao" data-passo="4" style="position:absolute;left:860px;right:0;top:470px">
+      <span>\(x^2\) <small>(variável na base)</small></span><span>\(1^x\)</span><span>\((-3)^x\)</span>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A definição da apostila. O contradomínio ℝ₊* é o conjunto dos reais positivos. Cliques 1 e 2: o motivo de cada exigência. Com a > 0, a potência existe para todo x real (Operações e expressões numéricas); base negativa falha em expoentes como 1/2, e base zero não aceita expoente zero nem negativo. Com a = 1, a função seria constante.</p>
+    <p>Cliques 3 e 4: os exemplos e os não exemplos da apostila. Em x², a variável está na base: é quadrática.</p>
+  </aside>
+</section>
+
+<!-- 4. Valores -->
+<section class="slide" data-nome="Exemplo: valores de 4 elevado a x">
+  <div class="conteudo">
+    <p class="olho">Exemplo · valores de \(f(x) = 4^x\)</p>
+    <h2 class="titulo">Calcular é usar as potências</h2>
+    <div class="contas" style="position:absolute;left:0;top:200px;font-size:42px;row-gap:16px">
+      <div class="eq" data-passo="1"><span>\(f(-1)\)</span><span>\(=\)</span><span>\(4^{-1}\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(f(-1)\)</span><span>\(=\)</span><span>\(\dfrac{1}{4}\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:800px;top:200px;font-size:42px;row-gap:16px">
+      <div class="eq" data-passo="3"><span>\(f\!\left(\tfrac{3}{2}\right)\)</span><span>\(=\)</span><span>\(4^{\frac{3}{2}}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(f\!\left(\tfrac{3}{2}\right)\)</span><span>\(=\)</span><span>\(\left(\sqrt{4}\right)^3\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(f\!\left(\tfrac{3}{2}\right)\)</span><span>\(=\)</span><span>\(8\)</span></div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;top:480px;margin:0;font-size:28px;color:var(--cinza)">Expoente negativo: <b>inverte</b>.</p>
+    <p class="texto" data-passo="3" style="position:absolute;left:800px;top:600px;margin:0;font-size:28px;color:var(--cinza)">Expoente fracionário: <b>vira raiz</b>.</p>
+    <div class="caixa caixa-atencao" data-passo="6" style="position:absolute;left:560px;right:0;top:730px;padding:18px 32px">
+      <div class="texto" style="font-size:30px">Os dois são positivos: uma exponencial <b>nunca dá zero nem negativo</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O exemplo da apostila, com f(x) = 4ˣ, um clique por linha. Cliques 1 e 2: expoente negativo inverte, 4⁻¹ = 1/4. Cliques 3 a 5: expoente fracionário vira raiz, 4^(3/2) = (√4)³ = 2³ = 8.</p>
+    <p>Clique 6: a conclusão da apostila, que vai decidir a imagem e as equações sem solução.</p>
+  </aside>
+</section>
+
+<!-- 5. Tabela e gráfico -->
+<section class="slide" data-nome="O gráfico pela tabela">
+  <div class="conteudo">
+    <p class="olho">Gráfico da função exponencial</p>
+    <h2 class="titulo">Da tabela à curva</h2>
+    <table class="fx-tabela" style="position:absolute;left:0;top:140px">
+      <tr><th>\(x\)</th><th>\(2^x\)</th><th>\(\left(\tfrac{1}{2}\right)^x\)</th></tr>
+      <tr><td>−3</td><td>1/8</td><td>8</td></tr>
+      <tr><td>−2</td><td>1/4</td><td>4</td></tr>
+      <tr><td>−1</td><td>1/2</td><td>2</td></tr>
+      <tr><td class="um">0</td><td class="um">1</td><td class="um">1</td></tr>
+      <tr><td>1</td><td>2</td><td>1/2</td></tr>
+      <tr><td>2</td><td>4</td><td>1/4</td></tr>
+      <tr><td>3</td><td>8</td><td>1/8</td></tr>
+    </table>
+    <div data-anima="ex-tabela" data-anima-passo="1" data-passo="1" role="img" aria-label="Os pontos da tabela de 2 elevado a x entram um a um e a curva crescente se desenha; depois os de um meio elevado a x e a curva decrescente; as duas passam por (0, 1)" style="position:absolute;left:560px;width:720px;top:110px;height:700px"></div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:1320px;right:0;top:160px;padding:20px 26px">
+      <div class="texto" style="font-size:28px">\(x\) pode ser qualquer real: os pontos se ligam numa <b>curva contínua</b>.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:1320px;right:0;top:420px;padding:20px 26px">
+      <span class="rotulo">Simetria</span>
+      <div class="texto" style="font-size:28px">\(\left(\tfrac{1}{2}\right)^x = 2^{-x}\): espelho pelo eixo \(y\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A tabela da apostila, com f(x) = 2ˣ e g(x) = (1/2)ˣ. Clique 1 (animação): os pontos de 2ˣ entram da esquerda para a direita e a curva se desenha; depois os de (1/2)ˣ. Peça à turma para ler a tabela de cima para baixo: uma coluna dobra, a outra cai à metade.</p>
+    <p>Clique 2: x pode ser fracionário ou irracional, por isso a curva é contínua. Clique 3: os gráficos são simétricos em relação ao eixo y, porque (1/2)ˣ = 2⁻ˣ: o valor de g em x é o de f em −x.</p>
+  </aside>
+</section>
+
+<!-- 6. Propriedades -->
+<section class="slide" data-nome="O que vale para toda exponencial">
+  <div class="conteudo">
+    <p class="olho">Gráfico da função exponencial</p>
+    <h2 class="titulo">O que vale para toda \(a^x\)</h2>
+    <div class="fx-linhas" style="position:absolute;left:0;width:820px;top:160px">
+      <div data-passo="1"><b>Domínio</b> \(\mathbb{R}\); <b>imagem</b> \(\mathopen{]}0, +\infty[\).</div>
+      <div data-passo="2">Passa por \((0, 1)\), porque \(a^0 = 1\).</div>
+      <div data-passo="3">Sempre acima do eixo \(x\), sem tocá-lo: o eixo \(x\) é uma <b>assíntota</b>.</div>
+      <div data-passo="4">\(a > 1\): <b>crescente</b>. \(0 &lt; a &lt; 1\): <b>decrescente</b>.</div>
+    </div>
+    <div data-anima="ex-assintota" data-anima-passo="3" role="img" aria-label="Um ponto anda para a esquerda sobre a curva y = 2 elevado a x; a altura dele fica cada vez menor, mas nunca chega a zero" style="position:absolute;left:900px;right:0;top:120px;height:560px"></div>
+    <div class="caixa caixa-fundamental" data-passo="5" style="position:absolute;left:560px;right:0;top:720px;padding:18px 32px">
+      <span class="rotulo">Com valor inicial</span>
+      <div class="texto" style="font-size:30px">\(f(x) = k \cdot a^x\): \(f(0) = k\), e o gráfico corta o eixo \(y\) em \((0, k)\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As propriedades da apostila, uma por clique. Clique 3 (animação): o ponto amarelo anda para a esquerda sobre y = 2ˣ e a leitura mostra a altura: 0,5; 0,25; 0,125… cada vez mais perto de zero, sem nunca chegar. A faixa amarela no eixo x é a assíntota.</p>
+    <p>Clique 5: nas aplicações a lei vem multiplicada por um valor inicial, f(x) = k · aˣ, com k ≠ 0. Em x = 0 a potência vale 1, e f(0) = k: o gráfico corta o eixo y em (0, k), e não mais em (0, 1).</p>
+  </aside>
+</section>
+
+<!-- 7. Exemplo: lei a partir de dois valores -->
+<section class="slide" data-nome="Exemplo: lei a partir de dois valores">
+  <div class="conteudo">
+    <p class="olho">Exemplo · lei a partir de dois valores</p>
+    <h2 class="titulo" style="font-size:54px;line-height:1.15">\(f(x) = k \cdot a^x\), \(f(0) = 3\) e \(f(1) = 6\). Lei e \(f(3)\)?</h2>
+    <div class="contas" style="position:absolute;left:0;top:220px;font-size:40px;row-gap:14px">
+      <div class="eq" data-passo="1"><span>\(f(0)\)</span><span>\(=\)</span><span>\(k \cdot a^0\)</span></div>
+      <div class="eq" data-passo="2"><span>\(3\)</span><span>\(=\)</span><span>\(k \cdot 1\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(k\)</span><span>\(=\)</span><span>\(3\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:560px;top:220px;font-size:40px;row-gap:14px">
+      <div class="eq" data-passo="4"><span>\(f(1)\)</span><span>\(=\)</span><span>\(k \cdot a^1\)</span></div>
+      <div class="eq" data-passo="5"><span>\(6\)</span><span>\(=\)</span><span>\(3 \cdot a\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(a\)</span><span>\(=\)</span><span>\(2\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:1160px;top:220px;font-size:40px;row-gap:14px">
+      <div class="eq" data-passo="7"><span>\(f(x)\)</span><span>\(=\)</span><span>\(3 \cdot 2^x\)</span></div>
+      <div class="eq" data-passo="8"><span>\(f(3)\)</span><span>\(=\)</span><span>\(3 \cdot 2^3\)</span></div>
+      <div class="eq" data-passo="9"><span>\(f(3)\)</span><span>\(=\)</span><span>\(3 \cdot 8\)</span></div>
+      <div class="eq final" data-passo="10"><span>\(f(3)\)</span><span>\(=\)</span><span>\(24\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="10" style="position:absolute;right:0;top:760px">\(f(x) = 3 \cdot 2^x\) e \(f(3) = 24\)</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Lei a partir de dois valores" da apostila, um clique por linha. Raciocínio: em x = 0 a potência vale 1, então f(0) dá o k (cliques 1 a 3); depois f(1) dá o a (cliques 4 a 6). Cliques 7 a 10: o valor em 3 com a lei encontrada.</p>
+    <p>Confira: f(1) = 3 · 2 = 6, como o enunciado diz. A Questão 2 é este exemplo com o ponto (2, 18) no lugar de (1, 6).</p>
+  </aside>
+</section>
+
+<!-- 8. Atenção: x² não é 2^x -->
+<section class="slide" data-nome="Atenção: x ao quadrado não é 2 elevado a x">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">\(x^2\) não é \(2^x\)</h2>
+    <div class="fx-cartoes" style="position:absolute;left:0;width:760px;top:150px;grid-template-columns:1fr 1fr">
+      <div data-passo="1"><h3>\(x^2\)</h3><p>Base varia, expoente fixo: <b>quadrática</b>.</p></div>
+      <div data-passo="1"><h3>\(2^x\)</h3><p>Base fixa, expoente varia: <b>exponencial</b>.</p></div>
+    </div>
+    <div class="contas" data-passo="2" style="position:absolute;left:0;top:430px;font-size:40px;row-gap:12px">
+      <div class="eq"><span>\(x = 10:\ \ x^2\)</span><span>\(=\)</span><span>\(100\)</span></div>
+      <div class="eq"><span>\(2^x\)</span><span>\(=\)</span><span>\(1024\)</span></div>
+    </div>
+    <div data-anima="ex-corrida" data-anima-passo="3" data-passo="3" role="img" aria-label="As curvas y = x ao quadrado e y = 2 elevado a x se desenham juntas; uma linha vertical lê os dois valores: depois de x = 4, a exponencial passa a quadrática" style="position:absolute;left:840px;right:0;top:120px;height:620px"></div>
+    <div class="caixa caixa-atencao" data-passo="4" style="position:absolute;left:560px;right:0;top:770px;padding:16px 30px">
+      <div class="texto" style="font-size:29px">A longo prazo, a exponencial de base maior que 1 <b>passa qualquer quadrática</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Primeira frase-armadilha da parte: confundir x² com 2ˣ (atenção da apostila). Clique 1: a diferença está em quem varia. Clique 2: para x = 10, 100 contra 1024.</p>
+    <p>Clique 3 (animação): as duas curvas se desenham e a linha amarela lê os valores. Elas se cruzam em x = 2 (4 e 4) e em x = 4 (16 e 16); entre 2 e 4 a quadrática está na frente (em x = 3, 9 contra 8), mas depois de 4 a exponencial dispara. Os cruzamentos são só ilustração, não estão na apostila.</p>
+  </aside>
+</section>
+
+<!-- 9. Comparação -->
+<section class="slide" data-nome="Comparar potências de mesma base">
+  <div class="conteudo">
+    <p class="olho">Crescimento, decrescimento e comparação</p>
+    <h2 class="titulo">O gráfico compara sem conta</h2>
+    <div data-anima="ex-monotonia" data-base="2" role="img" aria-label="Um ponto anda para a direita sobre y = 2 elevado a x e sobe" style="position:absolute;left:0;width:520px;top:150px;height:440px"></div>
+    <div data-anima="ex-monotonia" data-base="0.5" role="img" aria-label="Um ponto anda para a direita sobre y = um meio elevado a x e desce" style="position:absolute;left:560px;width:520px;top:150px;height:440px"></div>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:1140px;right:0;top:110px;padding:20px 28px">
+      <span class="rotulo">Mesma base</span>
+      <div class="texto" style="font-size:28px;line-height:1.5"><b>\(a > 1\)</b>: \(a^{x_2} > a^{x_1} \iff x_2 > x_1\)</div>
+      <div class="texto" data-passo="1" style="font-size:28px;line-height:1.5"><b>\(0 &lt; a &lt; 1\)</b>: \(a^{x_2} > a^{x_1} \iff x_2 &lt; x_1\)</div>
+      <div class="texto" data-passo="2" style="font-size:28px;line-height:1.5;margin-top:8px">Qualquer base: \(a^{x_1} = a^{x_2} \iff x_1 = x_2\)</div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:560px;right:0;top:640px;padding:18px 30px">
+      <div class="texto" style="font-size:29px">A curva nunca volta: é <b>injetora</b>. Chave das <b>equações</b>; as duas primeiras, das <b>inequações</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Quem é maior, (0,3)^1,5 ou (0,3)²? O gráfico responde sem conta. As animações: com a > 1, andar para a direita é subir (a ordem se mantém); com 0 &lt; a &lt; 1, andar para a direita é descer (a ordem se inverte). As faixas amarelas mostram o x e o y do ponto.</p>
+    <p>Cliques 1 e 2: a caixa "Comparar potências de mesma base" da apostila. Clique 3: cada valor de y é atingido uma única vez, porque a curva nunca volta. Isso é ser injetora, e é o que permite igualar expoentes.</p>
+  </aside>
+</section>
+
+<!-- 10. Exemplo: qual é maior -->
+<section class="slide" data-nome="Exemplo: qual é maior">
+  <div class="conteudo">
+    <p class="olho">Exemplo · qual é maior</p>
+    <h2 class="titulo">Olhe a base primeiro</h2>
+    <div class="fx-cartoes" style="position:absolute;left:0;right:0;top:150px;grid-template-columns:1fr 1fr;gap:40px">
+      <div>
+        <h3>a) \((0{,}3)^{1{,}5}\) ou \((0{,}3)^2\)?</h3>
+        <div class="fx-linhas" style="margin-top:14px">
+          <div data-passo="1">Base \(0{,}3\): entre 0 e 1, <b>inverte</b>.</div>
+          <div data-passo="2">\(1{,}5 &lt; 2\)</div>
+          <div data-passo="3"><span class="pilula pilula-resposta">\((0{,}3)^{1{,}5} > (0{,}3)^2\)</span></div>
+        </div>
+      </div>
+      <div>
+        <h3>b) \(2^{\sqrt{3}}\) ou \(2^{1{,}7}\)?</h3>
+        <div class="fx-linhas" style="margin-top:14px">
+          <div data-passo="4">Base 2: maior que 1, <b>mantém</b>.</div>
+          <div data-passo="5">\(1{,}7^2 = 2{,}89 &lt; 3\), então \(1{,}7 &lt; \sqrt{3}\)</div>
+          <div data-passo="6"><span class="pilula pilula-resposta">\(2^{\sqrt{3}} > 2^{1{,}7}\)</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Qual é maior" da apostila. a) Cliques 1 a 3: a base 0,3 está entre 0 e 1, a ordem se inverte; como 1,5 &lt; 2, a potência de expoente 1,5 é a maior. Confira na calculadora: 0,3^1,5 ≈ 0,164 e 0,3² = 0,09.</p>
+    <p>b) Cliques 4 a 6: base 2, a ordem se mantém; falta comparar os expoentes sem calculadora: 1,7² = 2,89, menor que 3, então 1,7 &lt; √3.</p>
+  </aside>
+</section>
+
+<!-- 11. Equações exponenciais -->
+<section class="slide" data-nome="Equação exponencial">
+  <div class="conteudo">
+    <p class="olho">Equações exponenciais</p>
+    <h2 class="titulo">A incógnita no expoente</h2>
+    <div class="contas" style="position:absolute;left:0;top:170px;font-size:38px;row-gap:12px">
+      <div class="eq"><span>\(10\,000 \cdot 1{,}1^t\)</span><span>\(=\)</span><span>\(14\,641\)</span></div>
+      <div class="eq" data-passo="1"><span>\(1{,}1^t\)</span><span>\(=\)</span><span>\(1{,}4641\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(t\)</span><span>\(=\)</span><span>\(4\ \text{anos}\)</span></div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:820px;right:0;top:150px;padding:20px 30px">
+      <span class="rotulo">Definição</span>
+      <div class="texto" style="font-size:29px">Incógnita no expoente, base positiva e \(\neq 1\): \(5^x = 25\), \(9^x - 3^x = 6\), \(2^{x + 1} = 0{,}5\).</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:560px;right:0;top:470px;padding:22px 34px">
+      <span class="rotulo">Mesma base, mesmo expoente</span>
+      <div class="texto" style="font-size:46px;margin:4px 0">\(a^m = a^n \iff m = n\)</div>
+      <div class="texto" style="font-size:26px;color:var(--cinza)">Decomponha em primos; fração vira expoente negativo, raiz vira expoente fracionário.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila: 10 000 reais a 10% ao ano, a juros compostos; em quanto tempo chegam a 14 641? A pergunta vira 1,1ᵗ = 1,4641, e como 1,1⁴ = 1,4641, são 4 anos (cliques 1 e 2). Clique 3: a definição e os exemplos da apostila.</p>
+    <p>Clique 4: a fórmula. É a injetividade da tela anterior: bases iguais obrigam expoentes iguais. Para achar a base comum, decomponha os números em fatores primos.</p>
+  </aside>
+</section>
+
+<!-- 12. Exemplo: igualando as bases -->
+<section class="slide" data-nome="Exemplo: igualando as bases">
+  <div class="conteudo">
+    <p class="olho">Exemplo · igualando as bases</p>
+    <h2 class="titulo">Tudo é potência de 3</h2>
+    <p class="texto" style="position:absolute;left:0;top:130px;margin:0;font-size:30px">\(27 = 3^3\), \(9 = 3^2\) e \(\dfrac{1}{9} = 3^{-2}\)</p>
+    <div class="contas" style="position:absolute;left:0;top:240px;font-size:40px;row-gap:14px">
+      <div class="eq" data-passo="1"><span>\(27^x\)</span><span>\(=\)</span><span>\(9\)</span></div>
+      <div class="eq" data-passo="2"><span>\((3^3)^x\)</span><span>\(=\)</span><span>\(3^2\)</span></div>
+      <div class="eq" data-passo="3"><span>\(3^{3x}\)</span><span>\(=\)</span><span>\(3^2\)</span></div>
+      <div class="eq" data-passo="4"><span>\(3x\)</span><span>\(=\)</span><span>\(2\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(x\)</span><span>\(=\)</span><span>\(\dfrac{2}{3}\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:820px;top:240px;font-size:40px;row-gap:14px">
+      <div class="eq" data-passo="6"><span>\(3^{x + 1}\)</span><span>\(=\)</span><span>\(\dfrac{1}{9}\)</span></div>
+      <div class="eq" data-passo="7"><span>\(3^{x + 1}\)</span><span>\(=\)</span><span>\(3^{-2}\)</span></div>
+      <div class="eq" data-passo="8"><span>\(x + 1\)</span><span>\(=\)</span><span>\(-2\)</span></div>
+      <div class="eq final" data-passo="9"><span>\(x\)</span><span>\(=\)</span><span>\(-3\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="10" style="position:absolute;right:0;top:790px">\(S = \left\{\tfrac{2}{3}\right\}\) e \(S = \{-3\}\)</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Igualando as bases" da apostila, um clique por linha. Cliques 1 a 5: potência de potência multiplica os expoentes, (3³)ˣ = 3³ˣ. Cliques 6 a 9: fração vira expoente negativo.</p>
+    <p>Confira: 27^(2/3) = (∛27)² = 9; 3^(−3 + 1) = 3⁻² = 1/9.</p>
+  </aside>
+</section>
+
+<!-- 13. Mais dois casos e nunca zera -->
+<section class="slide" data-nome="Bases escondidas e exponencial que nunca zera">
+  <div class="conteudo">
+    <p class="olho">Equações exponenciais</p>
+    <h2 class="titulo">Bases que se escondem</h2>
+    <div class="contas" style="position:absolute;left:0;top:170px;font-size:38px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(4^x\)</span><span>\(=\)</span><span>\(8\)</span></div>
+      <div class="eq" data-passo="2"><span>\((2^2)^x\)</span><span>\(=\)</span><span>\(2^3\)</span></div>
+      <div class="eq" data-passo="3"><span>\(2^{2x}\)</span><span>\(=\)</span><span>\(2^3\)</span></div>
+      <div class="eq" data-passo="4"><span>\(2x\)</span><span>\(=\)</span><span>\(3\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(x\)</span><span>\(=\)</span><span>\(\dfrac{3}{2}\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:480px;top:170px;font-size:38px;row-gap:12px">
+      <div class="eq" data-passo="6"><span>\(7^x\)</span><span>\(=\)</span><span>\(5^x\)</span></div>
+      <div class="eq" data-passo="7"><span>\(\dfrac{7^x}{5^x}\)</span><span>\(=\)</span><span>\(1\)</span></div>
+      <div class="eq" data-passo="8"><span>\(\left(\tfrac{7}{5}\right)^x\)</span><span>\(=\)</span><span>\(\left(\tfrac{7}{5}\right)^0\)</span></div>
+      <div class="eq final" data-passo="9"><span>\(x\)</span><span>\(=\)</span><span>\(0\)</span></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="10" style="position:absolute;left:1060px;right:0;top:150px;padding:18px 28px">
+      <span class="rotulo">Exponencial nunca zera</span>
+      <div class="texto" style="font-size:28px">\(2^x = 0\) e \(2^x = -4\): <b>sem solução</b>. Não force um expoente.</div>
+    </div>
+    <div data-anima="ex-niveis" data-anima-passo="10" data-passo="10" role="img" aria-label="Curva y = 2 elevado a x e a reta y = −4, que não encontra a curva" data-q='{"base":2,"ymax":6,"ly":2,"xmin":-3,"xmax":2.8,"niveis":[-4]}' style="position:absolute;left:1060px;right:0;top:380px;height:470px"></div>
+  </div>
+  <aside class="notas">
+    <p>Os dois casos da apostila. Cliques 1 a 5: em 4ˣ = 8, os dois lados são potências de 2. Cliques 6 a 9: em 7ˣ = 5ˣ as bases não têm nada em comum, mas os expoentes são iguais: divida por 5ˣ, que nunca é zero, e use (7/5)⁰ = 1.</p>
+    <p>Clique 10: a atenção "Exponencial nunca zera". Na figura, a reta y = −4 fica abaixo do eixo e nunca encontra a curva. Se a conta chegar a algo assim, a equação não tem solução.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · ler o gráfico de a elevado a x">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:24px">O gráfico representa \(f: \mathbb{R} \to \mathbb{R}\), \(f(x) = a^x\), com \(a\) real positivo e diferente de 1.</p>
+      <div data-anima="ex-figura" style="width:470px;height:300px;margin:0 auto"
+        data-fig='{"xmin":-2.4,"xmax":3.4,"ymin":0,"ymax":8.5,"dy":1,"ly":2,"pl":34,"pr":34,"pt":26,"pb":34,"fs":17,"curvas":[{"f":"Math.pow(1/3, x)","de":-1.95,"ate":3.4,"w":5}],"pontos":[{"x":-1,"y":3,"r":8},{"x":0,"y":1,"r":8}]}'></div>
+      <p class="enunciado" style="font-size:24px">Com base no gráfico, é correto afirmar que</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>\(a > 1\), pois o gráfico passa pelo ponto \((0, 1)\).</span></li>
+        <li data-em="2:apaga"><b>B</b><span>existe um valor de \(x\) para o qual \(f(x) = 0\).</span></li>
+        <li data-em="2:apaga"><b>C</b><span>a imagem de \(f\) é o conjunto dos números reais.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(a = 3\), pois o gráfico passa pelo ponto \((-1, 3)\).</span></li>
+        <li data-em="2:certo"><b>E</b><span>\(f\) é decrescente e \(0 &lt; a &lt; 1\).</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(f(x) = a^x\); pontos \((-1, 3)\) e \((0, 1)\).</p>
+    <ol class="passos">
+      <li>Da esquerda para a direita, \(y\) cai</li>
+      <li>\(f\) é decrescente: \(0 &lt; a &lt; 1\)</li>
+      <li>\(f(-1) = a^{-1} = 3\)</li>
+      <li>\(\dfrac{1}{a} = 3\), então \(a = \dfrac{1}{3}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(f\) é decrescente e \(0 &lt; a &lt; 1\). <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Toda exponencial passa por \((0, 1)\): esse ponto não diz a base.</p>
+    <ul class="erros">
+      <li><b>A</b> \(a^0 = 1\) para toda base; e o gráfico desce.</li>
+      <li><b>B</b> A exponencial nunca zera: o eixo \(x\) é assíntota.</li>
+      <li><b>C</b> \(a^x > 0\): a imagem é \(\mathopen{]}0, +\infty[\).</li>
+      <li><b>D</b> \(f(-1) = \dfrac{1}{a} = 3\) dá \(a = \dfrac{1}{3}\), não 3.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito E. Testa as propriedades do gráfico e a frase "exponencial nunca zera" (alternativa B).</p>
+    <p>Modelo PISM I, lote pism1-matematica-funcao-exponencial, m001, MAT-0791. Gráfico refeito.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · lei por dois pontos do gráfico">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:24px">O gráfico representa \(f(x) = k \cdot a^x\), com \(k\) e \(a\) reais positivos e \(a \neq 1\). Os pontos destacados são \((0, 2)\) e \((2, 18)\).</p>
+      <div data-anima="ex-figura" style="width:470px;height:300px;margin:0 auto"
+        data-fig='{"xmin":-1.6,"xmax":2.6,"ymin":0,"ymax":22,"dy":2,"ly":4,"dx":1,"pl":40,"pr":34,"pt":26,"pb":34,"fs":17,"curvas":[{"f":"2*Math.pow(3, x)","de":-1.6,"ate":2.2,"w":5}],"pontos":[{"x":0,"y":2,"r":8},{"x":2,"y":18,"r":8}]}'></div>
+      <p class="enunciado" style="font-size:24px">O valor de \(x\) para o qual \(f(x) = 162\) é</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>2</span></li>
+        <li data-em="2:certo"><b>B</b><span>4</span></li>
+        <li data-em="2:apaga"><b>C</b><span>9</span></li>
+        <li data-em="2:apaga"><b>D</b><span>20</span></li>
+        <li data-em="2:apaga"><b>E</b><span>27</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(f(0) = 2\); \(f(2) = 18\); \(f(x) = 162\).</p>
+    <ol class="passos">
+      <li>\(f(0) = k \cdot a^0 = k\), então \(k = 2\)</li>
+      <li>\(18 = 2 \cdot a^2\), então \(a^2 = 9\)</li>
+      <li>\(a > 0\): \(a = 3\)</li>
+      <li>\(2 \cdot 3^x = 162\)</li>
+      <li>\(3^x = 81 = 3^4\)</li>
+      <li>\(x = 4\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(f(x) = 2 \cdot 3^x\) e \(x = 4\). <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> De \(x = 0\) a \(x = 2\), a base multiplica <b>duas</b> vezes.</p>
+    <ul class="erros">
+      <li><b>A</b> Toma \(a = 9 = \dfrac{18}{2}\): de 0 a 2 são dois fatores.</li>
+      <li><b>C</b> Resolve \(3^x = 81\) como se fosse \(x^2 = 81\).</li>
+      <li><b>D</b> Usa a reta por \((0, 2)\) e \((2, 18)\): \(8x + 2 = 162\).</li>
+      <li><b>E</b> Divide 81 pela base: \(81 \div 3 = 27\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B. É o exemplo "Lei a partir de dois valores" com o segundo ponto em x = 2. A alternativa C é a armadilha "x² não é 2ˣ".</p>
+    <p>Modelo PISM I, lote pism1-matematica-funcao-exponencial, m005, MAT-0795. Gráfico refeito.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · equação com base 5">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · PISM I 2017</p>
+      <p class="enunciado">A diferença entre o maior e o menor valor de \(x\), na equação exponencial</p>
+      <p class="enunciado" style="font-size:30px;text-align:center">\(25^{\left(\frac{x^2}{2} + 4x - 15\right)} = \dfrac{1}{125^{(-3x+6)}}\)</p>
+      <p class="enunciado">é igual a:</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(1\)</span></li>
+        <li data-em="2:certo"><b>B</b><span>\(7\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(\dfrac{1}{2}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(\dfrac{7}{2}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(\dfrac{-3}{2}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(25 = 5^2\); \(125 = 5^3\); \(\dfrac{1}{5^k} = 5^{-k}\).</p>
+    <ol class="passos">
+      <li>\(5^{2\left(\frac{x^2}{2} + 4x - 15\right)} = 5^{-3(-3x + 6)}\)</li>
+      <li>\(5^{x^2 + 8x - 30} = 5^{9x - 18}\)</li>
+      <li>\(x^2 + 8x - 30 = 9x - 18\)</li>
+      <li>\(x^2 - x - 12 = 0\)</li>
+      <li>\(\Delta = 49\): raízes 4 e \(-3\)</li>
+      <li>\(4 - (-3) = 7\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a diferença é 7. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Mesma base (5) primeiro; só depois iguale os expoentes.</p>
+    <ul class="erros">
+      <li><b>A</b> É a soma das raízes, \(4 + (-3)\).</li>
+      <li><b>C</b> Não sai de conta coerente: as raízes dão 7.</li>
+      <li><b>D</b> Divide a diferença por 2, por causa do \(\frac{x^2}{2}\).</li>
+      <li><b>E</b> Toma a menor raiz, \(-3\), e divide por 2.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B. O 1/125^(…) vira 5 com expoente negativo: −3(−3x + 6) = 9x − 18. A equação do 2º grau sai de Equações do 2º grau.</p>
+    <p>Questão oficial do PISM I 2017, q12, MAT-0106 (sobra dos blocos de Funções).</p>
+  </aside>
+</section>
+
+<!-- 17. Questão 4 -->
+<section class="slide questao" data-nome="Questão 4 · população b elevado a x mais c">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 4 · PISM I 2018</p>
+      <p class="enunciado" style="font-size:25px">Durante o início de um experimento um pesquisador analisou uma população com 101 indivíduos. Após \(t\) anos a população passou a ser de 181 indivíduos, e depois de \(t^2\) anos da análise inicial a população passou para 6661 indivíduos. A função \(y = b^x + c\) com \(b > 1\), determina o crescimento da população após \(x\) anos. Marque a alternativa contendo o valor da soma \(b + c\).</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>103</span></li>
+        <li data-em="2:apaga"><b>B</b><span>104</span></li>
+        <li data-em="2:certo"><b>C</b><span>109</span></li>
+        <li data-em="2:apaga"><b>D</b><span>110</span></li>
+        <li data-em="2:apaga"><b>E</b><span>111</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(y(0) = 101\); \(y(t) = 181\); \(y(t^2) = 6661\).</p>
+    <ol class="passos">
+      <li>\(101 = b^0 + c\), então \(c = 100\)</li>
+      <li>\(b^t = 181 - 100 = 81\)</li>
+      <li>\(b^{t^2} = 6661 - 100 = 6561\)</li>
+      <li>\(b^{t^2} = (b^t)^t = 81^t\)</li>
+      <li>\(81^t = 6561 = 81^2\): \(t = 2\)</li>
+      <li>\(b^2 = 81\), \(b > 1\): \(b = 9\)</li>
+      <li>\(b + c = 9 + 100 = 109\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(b + c = 109\). <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> No início \(x = 0\) e \(b^0 = 1\): \(c = 101 - 1\).</p>
+    <ul class="erros">
+      <li><b>A</b> \(b = 3\): daria \(t = 4\) e \(3^{16} \neq 6561\).</li>
+      <li><b>B</b> \(b = 4\): nenhuma potência de 4 vale 81.</li>
+      <li><b>D</b> Usa \(c = 101\), esquecendo \(b^0 = 1\).</li>
+      <li><b>E</b> \(b = 11\): nenhuma potência de 11 vale 81.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C. Mesma ideia do exemplo "Lei a partir de dois valores": x = 0 dá a constante. O passo-chave é b^(t²) = (bᵗ)ᵗ, potência de potência.</p>
+    <p>Questão oficial do PISM I 2018, q13, MAT-0093 (sobra dos blocos de Funções).</p>
+  </aside>
+</section>
+
+<!-- 18. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>\(f(x) = a^x\)</b>, \(a > 0\) e \(a \neq 1\): domínio \(\mathbb{R}\), imagem \(\mathopen{]}0, +\infty[\).</div>
+      <div><b>Gráfico:</b> passa por \((0, 1)\) e nunca toca o eixo \(x\).</div>
+      <div><b>\(a > 1\)</b> crescente, mantém a ordem; <b>\(0 &lt; a &lt; 1\)</b> decrescente, inverte.</div>
+      <div><b>\(k \cdot a^x\):</b> \(f(0) = k\).</div>
+      <div><b>Equação:</b> mesma base, iguale os expoentes.</div>
+      <div><b>\(2^x = 0\) ou negativo:</b> sem solução. E \(x^2\) não é \(2^x\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O essencial desta parte, com as frases do resumo da apostila que já foram vistas (o resto do resumo fica para a Parte 2). Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 19. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:170px">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">A seguir · Função exponencial · Parte 2 de 2</p>
+    <h1 style="font-size:92px;line-height:.98">Inequações e crescimento exponencial</h1>
+    <p class="sub">Mudança de variável, juros e meia-vida</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M70 540 H590 M110 590 V80" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M110 120 C190 300 260 380 330 430 C400 476 480 500 580 512" fill="none" stroke="#FFD10C" stroke-width="9" stroke-linecap="round"/>
+    <g fill="#fff"><circle cx="110" cy="120" r="13"/><circle cx="214" cy="330" r="11"/><circle cx="318" cy="425" r="11"/><circle cx="422" cy="484" r="11"/></g>
+    <g font-family="Figtree,'Segoe UI',sans-serif" font-size="34" font-weight="800" fill="#fff" fill-opacity=".85"><text x="230" y="300">÷2</text><text x="334" y="400">÷2</text><text x="438" y="462">÷2</text></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: Função exponencial · Parte 2 de 2 (equações com mudança de variável, inequações exponenciais e crescimento e decaimento). O emblema é a meia-vida: a quantidade cai à metade a cada intervalo.</p></aside>
+</section>

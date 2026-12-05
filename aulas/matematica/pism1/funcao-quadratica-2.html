@@ -1,0 +1,456 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM I", "assunto": "Função quadrática", "parte": "Parte 2 de 5", "titulo": "Zeros e vértice", "scripts": ["animacoes-quadratica.js"]}
+-->
+<!-- Fonte: apostila PISM I, Matemática, cap. 3 (Funções), 3.3 Função quadrática, blocos "Teoria: Zeros da função quadrática" (definição de zero e as ferramentas de Equações do 2º grau; definição "Zeros e discriminante", figura quad-delta; corte no eixo y, f(0) = c; exemplo "Os cortes nos eixos" y = x² − 6x + 5; atenção "Zero não é o corte no eixo y") e "Teoria: Vértice, máximo e mínimo" (a reta y = k que toca a parábola num ponto só, Δ = 0 e k = −Δ/4a; fórmula "Coordenadas do vértice"; x_V no meio dos zeros e o vértice (3, −4), figura quad-esboco; f(x) = −x² + 6x e g(x) = x² − 6x; definição "Máximo e mínimo"; a imagem; passo "Esboço da parábola"; exemplo "Esboço completo" f(x) = −x² + 2x + 3, figura quad-maximo; atenção "Onde e quanto"). Questões: Modelo PISM I, lote pism1-matematica-funcao-quadratica, m002 (MAT-0697, gabarito B); oficial PISM I 2017 q13 (MAT-0107, E); oficial PISM I 2020 discursiva 2 (MAT-0076, 4,8 km², com a errata "cm²" da resposta da UFJF anotada). Sobras oficiais de planejamento/questoes-pism1.md. Gabaritos conferidos em Python (sympy). Figuras da m002 e da MAT-0076 refeitas com o plotador. Animações em animacoes-quadratica.js: fq-delta, fq-vertice e fq-figura. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .lado { display: grid; grid-template-columns: 1fr 1fr; column-gap: 60px; }
+  .fq-cartoes { display: grid; gap: 26px; }
+  .fq-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px 20px; font-size: 28px; line-height: 1.32; }
+  .fq-cartoes h3 { margin: 0 0 8px; font: 800 32px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+  .fq-cartoes p { margin: 0; }
+  .fq-cartoes b { color: var(--roxo-titulo); }
+  .fq-lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px; }
+  .fq-lista li { display: flex; align-items: baseline; gap: 18px; font-size: 31px; line-height: 1.3; }
+  .fq-lista li b.n { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--d); color: #fff; font: 800 26px var(--fonte-titulo); transform: translateY(6px); }
+  .fq-lista li b { color: var(--roxo-titulo); }
+  .painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 22px; line-height: 1.35; }
+  .painel-questao .itens b { color: var(--roxo-titulo); }
+  .questao[data-larga] .painel-questao { left: 1000px; }
+  .questao[data-larga]:not(.amplia) .area-resolucao { width: 960px; }
+  .questao[data-larga]:not(.amplia) .pilula-pausa { left: 480px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">Função quadrática · Parte 2 de 5</p>
+    <h1>Zeros e vértice</h1>
+    <p class="sub">Onde a parábola corta o eixo e onde ela vira</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M60 400 H600 M140 80 V600" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <g class="gira-lento"><ellipse cx="350" cy="380" rx="270" ry="110" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" transform="rotate(-8 350 380)"/></g>
+    <path d="M190 120 Q370 840 550 120" fill="none" stroke="#FFD10C" stroke-width="9" stroke-linecap="round"/>
+    <line x1="370" y1="90" x2="370" y2="560" stroke="#fff" stroke-width="4" stroke-dasharray="14 12" stroke-opacity=".7"/>
+    <circle cx="263" cy="400" r="15" fill="#fff"/><circle cx="477" cy="400" r="15" fill="#fff"/>
+    <circle cx="370" cy="480" r="17" fill="#6551D1" stroke="#fff" stroke-width="6"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda parte da Função quadrática: zeros (com o discriminante), o corte no eixo y, o vértice, máximo e mínimo, a imagem e o esboço da parábola. É o que a prova mais pede. Parte 3: formas fatorada e canônica e estudo do sinal.</p>
+    <p>O emblema mostra os dois zeros no eixo e o vértice no meio deles, sobre o eixo de simetria.</p>
+  </aside>
+</section>
+
+<!-- 2. Zeros -->
+<section class="slide" data-nome="Zeros da função quadrática">
+  <div class="conteudo">
+    <p class="olho">Zeros</p>
+    <h2 class="titulo">Onde a parábola encontra o eixo \(x\)</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:900px;top:160px;padding:22px 32px">
+      <span class="rotulo">Zeros (raízes)</span>
+      <div class="texto" style="font-size:32px">Os \(x\) com \(f(x) = 0\): resolva \(ax^2 + bx + c = 0\).</div>
+    </div>
+    <div class="fq-cartoes" style="position:absolute;left:0;width:900px;top:360px;grid-template-columns:1fr 1fr 1fr;gap:20px">
+      <div data-passo="1"><h3>Incompleta</h3><p>Fatore ou isole o \(x^2\).</p></div>
+      <div data-passo="2"><h3>Bhaskara</h3><p>\(x = \dfrac{-b \pm \sqrt{\Delta}}{2a}\)</p></div>
+      <div data-passo="3"><h3>Soma e produto</h3><p>Raízes "de cabeça".</p></div>
+    </div>
+    <div data-anima="fq-figura" data-anima-passo="4" data-passo="4" role="img" aria-label="Parábola y = x² − 6x + 5 cortando o eixo x em 1 e em 5" style="position:absolute;left:1000px;right:0;top:140px;height:640px"
+      data-fig='{"anima":true,"xmin":-1,"xmax":7,"ymin":-5,"ymax":7,"pl":44,"pr":40,"pt":30,"pb":14,"curvas":[{"f":"x*x-6*x+5","de":-0.6,"ate":6.6}],"pontos":[{"x":1,"y":0,"t":"(1, 0)","cor":"#FFD10C","dx":-14,"dy":-18,"anc":"end"},{"x":5,"y":0,"t":"(5, 0)","cor":"#FFD10C","dx":16,"dy":-18}]}'></div>
+  </div>
+  <aside class="notas">
+    <p>Para esboçar sem uma tabela enorme, comece pelos cortes nos eixos. Os zeros são os x em que f(x) = 0; no gráfico, onde a parábola encontra o eixo x. As ferramentas são as de Equações do 2º grau (cliques 1 a 3).</p>
+    <p>Clique 4: o gráfico de y = x² − 6x + 5, que vai ser o exemplo desta parte; os zeros são 1 e 5.</p>
+  </aside>
+</section>
+
+<!-- 3. Zeros e discriminante -->
+<section class="slide" data-nome="Zeros e discriminante">
+  <div class="conteudo">
+    <p class="olho">Discriminante</p>
+    <h2 class="titulo">O \(\Delta\) conta os pontos no eixo \(x\)</h2>
+    <p class="texto" style="position:absolute;left:0;width:760px;top:150px;margin:0;font-size:34px">\(\Delta = b^2 - 4ac\)</p>
+    <div style="position:absolute;left:0;width:760px;top:240px;display:flex;flex-direction:column;gap:20px">
+      <div class="caixa" data-passo="1" style="padding:18px 28px"><div class="texto" style="font-size:30px">\(\Delta > 0\): corta o eixo em <b>dois pontos</b>.</div></div>
+      <div class="caixa" data-passo="2" style="padding:18px 28px"><div class="texto" style="font-size:30px">\(\Delta = 0\): <b>toca</b> num ponto só (\(x_1 = x_2\)).</div></div>
+      <div class="caixa" data-passo="3" style="padding:18px 28px"><div class="texto" style="font-size:30px">\(\Delta < 0\): <b>nenhum ponto</b> comum com o eixo.</div></div>
+    </div>
+    <div data-anima="fq-delta" role="img" aria-label="y = x² − 6x + c com c = 5, 9 e 12: a parábola sobe e passa de dois pontos de corte para um e para nenhum" style="position:absolute;left:840px;right:0;top:110px;height:740px"></div>
+  </div>
+  <aside class="notas">
+    <p>Definição "Zeros e discriminante" da apostila (figura quad-delta, com a > 0). A animação sobe a parábola y = x² − 6x + c, com c = 5 (Δ = 16, dois pontos), 9 (Δ = 0, toca em 3) e 12 (Δ = −12, nenhum). Os valores de c são só para a animação.</p>
+    <p>Cliques 1 a 3: os três casos.</p>
+  </aside>
+</section>
+
+<!-- 4. Corte no eixo y -->
+<section class="slide" data-nome="Corte no eixo y">
+  <div class="conteudo">
+    <p class="olho">Eixo \(y\)</p>
+    <h2 class="titulo">O corte no eixo \(y\) é o \(c\)</h2>
+    <p class="texto" style="position:absolute;left:0;width:700px;top:170px;margin:0;font-size:32px">Todo ponto do eixo \(y\) tem \(x = 0\).</p>
+    <div class="contas" style="position:absolute;left:860px;top:170px;font-size:46px">
+      <div class="eq" data-passo="1"><span>\(f(0)\)</span><span>\(=\)</span><span>\(a \cdot 0^2 + b \cdot 0 + c\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(f(0)\)</span><span>\(=\)</span><span>\(c\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:560px;right:0;top:500px;padding:22px 32px">
+      <div class="texto" style="font-size:32px">A parábola corta o eixo \(y\) em \((0, c)\). <b>Sempre corta</b>: o domínio é \(\mathbb{R}\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Trocando x por zero na lei, sobra só o c (cliques 1 e 2). Clique 3: o corte existe sempre, porque x = 0 está no domínio. Ao contrário dos zeros, que podem não existir.</p>
+  </aside>
+</section>
+
+<!-- 5. Exemplo: os cortes nos eixos -->
+<section class="slide" data-nome="Exemplo: os cortes nos eixos">
+  <div class="conteudo">
+    <p class="olho">Exemplo · os cortes nos eixos</p>
+    <h2 class="titulo">\(y = x^2 - 6x + 5\)</h2>
+    <p class="texto" style="position:absolute;left:0;top:150px;margin:0;font-size:30px"><b>Eixo \(x\):</b> \(y = 0\), com \(a = 1\), \(b = -6\), \(c = 5\).</p>
+    <div class="lado" style="position:absolute;left:0;width:1100px;top:230px">
+      <div class="contas" style="font-size:38px">
+        <div class="eq" data-passo="1"><span>\(\Delta\)</span><span>\(=\)</span><span>\((-6)^2 - 4 \cdot 1 \cdot 5\)</span></div>
+        <div class="eq" data-passo="2"><span>\(\Delta\)</span><span>\(=\)</span><span>\(36 - 20\)</span></div>
+        <div class="eq final" data-passo="3"><span>\(\Delta\)</span><span>\(=\)</span><span>\(16\)</span></div>
+      </div>
+      <div class="contas" style="font-size:38px">
+        <div class="eq" data-passo="4"><span>\(x\)</span><span>\(=\)</span><span>\(\dfrac{6 \pm \sqrt{16}}{2}\)</span></div>
+        <div class="eq" data-passo="5"><span>\(x\)</span><span>\(=\)</span><span>\(\dfrac{6 \pm 4}{2}\)</span></div>
+        <div class="eq final" data-passo="6"><span>\(x\)</span><span>\(=\)</span><span>\(5\) ou \(1\)</span></div>
+      </div>
+    </div>
+    <p class="texto" data-passo="7" style="position:absolute;left:0;top:530px;margin:0;font-size:30px"><b>Eixo \(y\):</b> \(x = 0\), sobra \(y = c = 5\).</p>
+    <div data-anima="fq-figura" data-anima-passo="8" data-passo="8" role="img" aria-label="y = x² − 6x + 5 com os zeros 1 e 5 e o corte (0, 5)" style="position:absolute;left:1200px;right:0;top:150px;height:560px"
+      data-fig='{"anima":true,"xmin":-1,"xmax":7,"ymin":-5,"ymax":7,"fs":20,"pl":40,"pr":40,"pt":30,"pb":14,"curvas":[{"f":"x*x-6*x+5","de":-0.6,"ate":6.6}],"pontos":[{"x":1,"y":0,"t":"(1, 0)","dx":-14,"dy":-18,"anc":"end"},{"x":5,"y":0,"t":"(5, 0)","dx":16,"dy":-18},{"x":0,"y":5,"t":"(0, 5)","cor":"#FFD10C","dx":18,"dy":8}]}'></div>
+    <span class="pilula pilula-resposta" data-passo="8" style="position:absolute;left:560px;top:720px">\((1, 0)\), \((5, 0)\) e \((0, 5)\); \(a > 0\): para cima</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Os cortes nos eixos" da apostila, um clique por linha. Cliques 1 a 6: Δ e Bhaskara (dá também por soma 6 e produto 5). Clique 7: o corte no eixo y.</p>
+    <p>Clique 8: a resposta e o gráfico, que se desenha com os três pontos. Como a = 1 > 0, a concavidade é para cima.</p>
+  </aside>
+</section>
+
+<!-- 6. Atenção: zero não é o corte no eixo y -->
+<section class="slide" data-nome="Atenção: zero não é f(0)">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Zero não é o corte no eixo \(y\)</h2>
+    <div class="fq-cartoes" style="position:absolute;left:0;right:0;top:160px;grid-template-columns:1fr 1fr">
+      <div data-passo="1"><h3>Zero</h3><p>O \(x\) que faz \(f(x)\) valer <b>zero</b>.</p><p style="margin-top:12px">Em \(y = x^2 - 6x + 5\): <b>1 e 5</b>.</p></div>
+      <div data-passo="2"><h3>\(f(0)\)</h3><p>O valor de \(f\) quando \(x\) <b>é zero</b>: o corte no eixo \(y\).</p><p style="margin-top:12px">Na mesma função: \(f(0) = 5\).</p></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:560px;right:0;top:520px;padding:20px 32px">
+      <div class="texto" style="font-size:31px">O 5 aparece nos dois papéis: é um zero e é o \(f(0)\). Leia o que a questão pede.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Frase-armadilha desta parte: confundir zero com f(0). Atenção da apostila "Zero não é o corte no eixo y". A Questão 1 tem uma alternativa com esse erro.</p>
+    <p>Clique 3: aqui o 5 é zero e também é f(0), coincidência que confunde.</p>
+  </aside>
+</section>
+
+<!-- 7. A ideia do vértice -->
+<section class="slide" data-nome="A reta que toca o vértice">
+  <div class="conteudo">
+    <p class="olho">Vértice</p>
+    <h2 class="titulo">A reta que toca num ponto só</h2>
+    <p class="texto" style="position:absolute;left:0;width:760px;top:150px;margin:0;font-size:30px">A reta \(y = k\) pelo vértice toca a parábola <b>uma vez</b>: \(ax^2 + bx + (c - k) = 0\) tem \(\Delta = 0\).</p>
+    <div class="contas" style="position:absolute;left:0;top:270px;font-size:35px;row-gap:10px">
+      <div class="eq" data-passo="1"><span>\(b^2 - 4a(c - k)\)</span><span>\(=\)</span><span>\(0\)</span></div>
+      <div class="eq" data-passo="2"><span>\(b^2 - 4ac + 4ak\)</span><span>\(=\)</span><span>\(0\)</span></div>
+      <div class="eq" data-passo="3"><span>\(4ak\)</span><span>\(=\)</span><span>\(-(b^2 - 4ac)\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(k\)</span><span>\(=\)</span><span>\(-\dfrac{\Delta}{4a}\)</span></div>
+    </div>
+    <div data-anima="fq-vertice" role="img" aria-label="A reta horizontal desce sobre a parábola y = x² − 6x + 5; os dois pontos de encontro se aproximam e viram um só no vértice (3, −4)" style="position:absolute;left:840px;right:0;top:110px;height:740px"></div>
+  </div>
+  <aside class="notas">
+    <p>A ideia da apostila: com a concavidade para cima, o vértice é o ponto mais baixo; uma reta horizontal que passa por ele toca a parábola num único ponto. A animação desce a reta y = k sobre y = x² − 6x + 5: os dois encontros se aproximam e viram um só em (3, −4).</p>
+    <p>Cliques 1 a 4: uma solução só quer dizer Δ = 0; isolando k, a altura do vértice é −Δ/4a. A abscissa é a raiz dupla, −b/2a (Equações do 2º grau).</p>
+  </aside>
+</section>
+
+<!-- 8. Coordenadas do vértice -->
+<section class="slide" data-nome="Coordenadas do vértice">
+  <div class="conteudo">
+    <p class="olho">Fórmula</p>
+    <h2 class="titulo">Coordenadas do vértice</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:760px;top:150px;text-align:center;font-size:58px;padding:18px">\(V\left(-\dfrac{b}{2a},\ -\dfrac{\Delta}{4a}\right)\)</div>
+    <div style="position:absolute;left:0;width:760px;top:380px;display:flex;flex-direction:column;gap:14px">
+      <p class="texto" data-passo="1" style="margin:0;font-size:29px">\(x_V\): <b>onde</b> ocorre o máximo ou o mínimo.</p>
+      <p class="texto" data-passo="1" style="margin:0;font-size:29px">\(y_V\): <b>quanto</b> vale (ou troque \(x\) por \(x_V\)).</p>
+      <p class="texto" data-passo="2" style="margin:0;font-size:29px">Eixo de simetria \(x = x_V\): no meio dos zeros, \(x_V = \dfrac{x_1 + x_2}{2}\).</p>
+    </div>
+    <div class="lado" style="position:absolute;left:860px;right:0;top:160px;column-gap:30px">
+      <div class="contas" style="font-size:38px">
+        <div class="eq" data-passo="3"><span>\(x_V\)</span><span>\(=\)</span><span>\(-\dfrac{-6}{2 \cdot 1}\)</span></div>
+        <div class="eq final" data-passo="4"><span>\(x_V\)</span><span>\(=\)</span><span>\(3\)</span></div>
+      </div>
+      <div class="contas" style="font-size:38px">
+        <div class="eq" data-passo="5"><span>\(y_V\)</span><span>\(=\)</span><span>\(-\dfrac{16}{4 \cdot 1}\)</span></div>
+        <div class="eq final" data-passo="6"><span>\(y_V\)</span><span>\(=\)</span><span>\(-4\)</span></div>
+      </div>
+    </div>
+    <div data-anima="fq-figura" data-anima-passo="6" data-passo="6" role="img" aria-label="Esboço de y = x² − 6x + 5: zeros 1 e 5, corte em (0, 5), vértice (3, −4) e eixo de simetria x = 3" style="position:absolute;left:1080px;right:0;top:380px;height:470px"
+      data-fig='{"anima":true,"xmin":-1,"xmax":7,"ymin":-5,"ymax":6,"fs":18,"pl":36,"pr":36,"pt":26,"pb":10,"curvas":[{"f":"x*x-6*x+5","de":-0.4,"ate":6.4,"fixo":true}],"segs":[{"x1":3,"y1":5.8,"x2":3,"y2":-4.8,"cor":"#8C7BEA","tr":true,"w":4}],"pontos":[{"x":1,"y":0,"r":9},{"x":5,"y":0,"r":9},{"x":0,"y":5,"r":9},{"x":3,"y":-4,"t":"V(3, −4)","cor":"#FFD10C","dx":18,"dy":8}]}'></div>
+  </div>
+  <aside class="notas">
+    <p>A fórmula da apostila. Clique 1: onde (x_V) e quanto (y_V). Clique 2: a simetria põe x_V no meio dos zeros: em y = x² − 6x + 5, (1 + 5)/2 = 3.</p>
+    <p>Cliques 3 a 6: com Δ = 16 do exemplo anterior, V(3, −4). A figura é o esboço completo da apostila (quad-esboco), com o eixo de simetria x = 3.</p>
+  </aside>
+</section>
+
+<!-- 9. Máximo e mínimo -->
+<section class="slide" data-nome="Máximo e mínimo">
+  <div class="conteudo">
+    <p class="olho">Máximo e mínimo</p>
+    <h2 class="titulo">O vértice é o ponto de virada</h2>
+    <div class="fq-cartoes" style="position:absolute;left:0;right:0;top:150px;grid-template-columns:1fr 1fr">
+      <div data-passo="1"><h3>\(a < 0\): máximo</h3>
+        <div data-anima="fq-figura" role="img" aria-label="f(x) = −x² + 6x com vértice (3, 9) no alto" style="width:100%;height:230px" data-fig='{"xmin":-1,"xmax":7,"ymin":-2,"ymax":11,"numeros":false,"grade":false,"pl":10,"pr":30,"pt":24,"pb":8,"curvas":[{"f":"-x*x+6*x","de":-0.3,"ate":6.3,"w":5}],"pontos":[{"x":3,"y":9,"t":"f(3) = 9","cor":"#FFD10C","dx":18,"dy":6}]}'></div>
+        <p>\(f(x) = -x^2 + 6x\): \(y_V = 9\) é o <b>valor máximo</b>.</p></div>
+      <div data-passo="2"><h3>\(a > 0\): mínimo</h3>
+        <div data-anima="fq-figura" role="img" aria-label="g(x) = x² − 6x com vértice (3, −9) embaixo" style="width:100%;height:230px" data-fig='{"xmin":-1,"xmax":7,"ymin":-11,"ymax":2,"numeros":false,"grade":false,"pl":10,"pr":30,"pt":24,"pb":8,"curvas":[{"f":"x*x-6*x","de":-0.3,"ate":6.3,"w":5}],"pontos":[{"x":3,"y":-9,"t":"g(3) = −9","cor":"#FFD10C","dx":18,"dy":6}]}'></div>
+        <p>\(g(x) = x^2 - 6x\): \(y_V = -9\) é o <b>valor mínimo</b>.</p></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:560px;right:0;top:650px;padding:16px 30px">
+      <span class="rotulo">Imagem</span>
+      <div class="texto" style="font-size:29px">\(a > 0\): \(\text{Im} = [y_V, +\infty[\).  \(a < 0\): \(\text{Im} = \mathopen{]}-\infty, y_V]\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As funções f e g da apostila, as duas com vértice em x = 3. Clique 1: f abre para baixo, e f(3) = 9 é maior que qualquer outro valor. Clique 2: g abre para cima, e g(3) = −9 é o menor. Definição "Máximo e mínimo": a abscissa x_V é onde ele acontece.</p>
+    <p>Clique 3: o vértice dá a imagem. Para f: Im = ]−∞, 9]; para g: Im = [−9, +∞[.</p>
+  </aside>
+</section>
+
+<!-- 10. Esboço da parábola -->
+<section class="slide" data-nome="Esboço da parábola">
+  <div class="conteudo">
+    <p class="olho">Passo a passo</p>
+    <h2 class="titulo">Esboço da parábola</h2>
+    <ol class="fq-lista" style="position:absolute;left:0;right:0;top:160px">
+      <li data-passo="1"><b class="n">1</b><span><b>Concavidade:</b> o sinal de \(a\).</span></li>
+      <li data-passo="2"><b class="n">2</b><span><b>Zeros:</b> resolva \(f(x) = 0\) (com \(\Delta < 0\), não há).</span></li>
+      <li data-passo="3"><b class="n">3</b><span><b>Corte no eixo \(y\):</b> o ponto \((0, c)\).</span></li>
+      <li data-passo="4"><b class="n">4</b><span><b>Vértice:</b> \(x_V = -\dfrac{b}{2a}\) e \(y_V = f(x_V)\).</span></li>
+      <li data-passo="5"><b class="n">5</b><span>Ligue os pontos com uma curva <b>simétrica</b> em relação a \(x = x_V\) e leia a <b>imagem</b>.</span></li>
+    </ol>
+  </div>
+  <aside class="notas">
+    <p>O passo "Esboço da parábola" da apostila, um item por clique. Com esses cinco dados, o esboço fica certo sem tabela.</p>
+  </aside>
+</section>
+
+<!-- 11. Exemplo: esboço completo -->
+<section class="slide" data-nome="Exemplo: esboço completo">
+  <div class="conteudo">
+    <p class="olho">Exemplo · esboço completo</p>
+    <h2 class="titulo">\(f(x) = -x^2 + 2x + 3\)</h2>
+    <div style="position:absolute;left:0;width:860px;top:170px;display:flex;flex-direction:column;gap:12px">
+      <p class="texto" data-passo="1" style="margin:0;font-size:29px">\(a = -1 < 0\): abre <b>para baixo</b>.</p>
+      <p class="texto" data-passo="2" style="margin:0;font-size:29px">\(x^2 - 2x - 3 = 0\): soma 2, produto \(-3\): zeros <b>\(-1\) e 3</b>.</p>
+      <p class="texto" data-passo="3" style="margin:0;font-size:29px">Corte no eixo \(y\): <b>\((0, 3)\)</b>.</p>
+    </div>
+    <div class="lado" style="position:absolute;left:0;width:1000px;top:370px;column-gap:40px">
+      <div class="contas" style="font-size:36px">
+        <div class="eq" data-passo="4"><span>\(x_V\)</span><span>\(=\)</span><span>\(\dfrac{-1 + 3}{2}\)</span></div>
+        <div class="eq final" data-passo="5"><span>\(x_V\)</span><span>\(=\)</span><span>\(1\)</span></div>
+      </div>
+      <div class="contas" style="font-size:36px">
+        <div class="eq" data-passo="6"><span>\(f(1)\)</span><span>\(=\)</span><span>\(-(1)^2 + 2 \cdot 1 + 3\)</span></div>
+        <div class="eq final" data-passo="7"><span>\(f(1)\)</span><span>\(=\)</span><span>\(4\)</span></div>
+      </div>
+    </div>
+    <div data-anima="fq-figura" data-anima-passo="8" data-passo="8" role="img" aria-label="f(x) = −x² + 2x + 3 com zeros −1 e 3, corte (0, 3) e vértice V(1, 4) no alto" style="position:absolute;left:1100px;right:0;top:120px;height:600px"
+      data-fig='{"anima":true,"xmin":-2,"xmax":4,"ymin":-2,"ymax":5,"fs":20,"pl":40,"pr":40,"pt":30,"pb":14,"curvas":[{"f":"-x*x+2*x+3","de":-1.6,"ate":3.6}],"pontos":[{"x":-1,"y":0,"t":"−1","dx":-12,"dy":-14,"anc":"end"},{"x":3,"y":0,"t":"3","dx":14,"dy":-14},{"x":0,"y":3,"t":"(0, 3)","dx":-14,"dy":-12,"anc":"end"},{"x":1,"y":4,"t":"V(1, 4)","cor":"#FFD10C","dx":18,"dy":-10}]}'></div>
+    <span class="pilula pilula-resposta" data-passo="9" style="position:absolute;left:560px;top:720px">Máximo 4, em \(x = 1\); \(\text{Im}(f) = \mathopen{]}-\infty, 4]\)</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Esboço completo" da apostila, seguindo o passo a passo. Clique 2: a equação multiplicada por −1 para usar soma e produto. Cliques 4 a 7: x_V no meio dos zeros; y_V trocando x por 1.</p>
+    <p>Clique 8: o esboço (figura quad-maximo): V(1, 4) é o ponto mais alto. Clique 9: o valor máximo é 4 e a imagem é ]−∞, 4].</p>
+  </aside>
+</section>
+
+<!-- 12. Atenção: onde e quanto -->
+<section class="slide" data-nome="Atenção: onde e quanto">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Onde e quanto</h2>
+    <div class="fq-cartoes" style="position:absolute;left:0;right:0;top:160px;grid-template-columns:1fr 1fr">
+      <div data-passo="1"><h3>"Qual é o valor máximo?"</h3><p>Pede \(y_V\) (<b>quanto</b>). No exemplo: <b>4</b>.</p></div>
+      <div data-passo="2"><h3>"Para que \(x\) o máximo ocorre?"</h3><p>Pede \(x_V\) (<b>onde</b>). No exemplo: <b>1</b>.</p></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:560px;right:0;top:480px;padding:20px 32px">
+      <div class="texto" style="font-size:31px">As duas respostas costumam estar <b>entre as alternativas</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Atenção da apostila "Onde e quanto", segunda armadilha desta parte. É o erro mais repetido nas oficiais de Função quadrática (raio-x do lote do banco). A Questão 2 pede o valor máximo.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · zeros no gráfico">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">O gráfico a seguir representa uma função quadrática \(f\), de \(\mathbb{R}\) em \(\mathbb{R}\).</p>
+      <div data-anima="fq-figura" role="img" aria-label="Parábola com concavidade para cima que corta o eixo x em 1 e em 3, corta o eixo y em 3 e tem vértice (2, −1)" style="width:470px;height:330px;margin:0 auto"
+        data-fig='{"xmin":-1,"xmax":5,"ymin":-2,"ymax":5,"fs":18,"pl":30,"pr":30,"pt":30,"pb":10,"curvas":[{"f":"x*x-4*x+3","w":5,"de":-0.4,"ate":4.4}]}'></div>
+      <p class="enunciado">Os zeros da função \(f\) são</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>apenas 3.</span></li>
+        <li data-em="2:certo"><b>B</b><span>1 e 3.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>apenas 2.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>apenas \(-1\).</span></li>
+        <li data-em="2:apaga"><b>E</b><span>0 e 3.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> zeros: os \(x\) com \(f(x) = 0\), no eixo \(x\).</p>
+    <ol class="passos">
+      <li>Cortes no eixo \(x\): \((1, 0)\) e \((3, 0)\)</li>
+      <li>\(f(1) = 0\) e \(f(3) = 0\)</li>
+      <li>\((0, 3)\) é o corte no eixo \(y\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> os zeros são 1 e 3. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Zero fica no eixo \(x\); \(f(0)\) fica no eixo \(y\).</p>
+    <ul class="erros">
+      <li><b>A</b> Fica com o \(f(0) = 3\) e perde o zero 1.</li>
+      <li><b>C</b> 2 é o \(x_V\), no meio dos zeros.</li>
+      <li><b>D</b> \(-1\) é o valor mínimo (\(y_V\)).</li>
+      <li><b>E</b> Usa as coordenadas do corte \((0, 3)\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B. Testa a frase-armadilha "zero não é f(0)": a alternativa A é esse erro.</p>
+    <p>Modelo PISM I, lote pism1-matematica-funcao-quadratica, m002, MAT-0697. Figura refeita com f(x) = x² − 4x + 3 (zeros 1 e 3, f(0) = 3, vértice (2, −1)), como descrito no lote.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · valor máximo">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · PISM I 2017</p>
+      <p class="enunciado">É correto afirmar sobre a função quadrática \(y = -x^2 + 3x - 1\) que:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>\((x)\) é decrescente para \(\{x \in \mathbb{R} \mid x \leq 0\}\).</span></li>
+        <li data-em="2:apaga"><b>B</b><span>A concavidade é para cima.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(f(x)\) possui três zeros diferentes.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(f(x)\) tem como vértice o ponto \(\left(\dfrac{1}{5}, \dfrac{4}{5}\right)\).</span></li>
+        <li data-em="2:certo"><b>E</b><span>O valor máximo de \(f(x)\) é \(\dfrac{5}{4}\).</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(a = -1\), \(b = 3\), \(c = -1\).</p>
+    <ol class="passos">
+      <li>\(a < 0\): para baixo, tem máximo</li>
+      <li>\(x_V = -\dfrac{3}{2 \cdot (-1)} = \dfrac{3}{2}\)</li>
+      <li>\(f\left(\tfrac{3}{2}\right) = -\tfrac{9}{4} + \tfrac{9}{2} - 1\)</li>
+      <li>\(f\left(\tfrac{3}{2}\right) = \tfrac{-9 + 18 - 4}{4} = \tfrac{5}{4}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> o valor máximo é \(\dfrac{5}{4}\). <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> "Valor máximo" é o \(y_V\), não o \(x_V\).</p>
+    <ul class="erros">
+      <li><b>A</b> À esquerda de \(x_V = \tfrac{3}{2}\), ela cresce.</li>
+      <li><b>B</b> \(a = -1 < 0\): concavidade para baixo.</li>
+      <li><b>C</b> Quadrática tem no máximo dois zeros.</li>
+      <li><b>D</b> O vértice é \(\left(\tfrac{3}{2}, \tfrac{5}{4}\right)\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito E. Na alternativa A a prova traz "(x)", sem o f, como está aqui. Na C, Δ = 9 − 4 = 5 > 0: são dois zeros.</p>
+    <p>Questão oficial do PISM I 2017, q13, MAT-0107 (sobra do capítulo Funções, planejamento/questoes-pism1.md).</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 3 (discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · retângulo sob f e g" data-larga>
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · PISM I 2020 · discursiva</p>
+      <p class="enunciado" style="font-size:22px">No plano cartesiano a seguir, no qual os eixos estão graduados em quilômetros, estão representados os gráficos da função \(f : \left[0, \frac{5}{2}\right] \to \mathbb{R}\), definida por \(f(x) = -\frac{1}{2}x^2 + \frac{5}{2}x\), e da função afim \(g : \left[\frac{5}{2}, 5\right] \to \mathbb{R}\), cujo coeficiente angular é \(-\frac{5}{4}\).</p>
+      <div data-anima="fq-figura" role="img" aria-label="A parábola f de 0 a 5/2 e a reta g de 5/2 até 5; o retângulo ABCD cinza tem altura 2, com D sobre f e C sobre g" style="width:620px;height:300px;margin:0 auto"
+        data-fig='{"xmin":0,"xmax":5.4,"ymin":0,"ymax":3.6,"numeros":false,"grade":false,"zero":false,"fs":20,"pl":30,"pr":30,"pt":26,"pb":30,"areas":[{"x1":1,"x2":3.4,"y1":0,"y2":2,"cor":"#7F7A99","op":0.3}],"curvas":[{"f":"-0.5*x*x+2.5*x","de":0,"ate":2.5,"w":5,"cor":"#292B2C"},{"f":"-1.25*x+6.25","de":2.5,"ate":5,"w":5,"cor":"#292B2C"}],"segs":[{"x1":0,"y1":2,"x2":1,"y2":2,"cor":"#7F7A99","tr":true,"w":3}],"textos":[{"x":-0.15,"y":1.9,"t":"2","anc":"end"},{"x":5,"y":-0.35,"t":"5"},{"x":-0.15,"y":-0.35,"t":"0","anc":"end"},{"x":1,"y":-0.35,"t":"A"},{"x":3.4,"y":-0.35,"t":"B"},{"x":0.82,"y":2.2,"t":"D"},{"x":3.6,"y":2.2,"t":"C"},{"x":1.1,"y":2.9,"t":"f","cor":"#3F2FA0"},{"x":3.6,"y":3.1,"t":"g","cor":"#3F2FA0"}]}'></div>
+      <p class="enunciado" style="font-size:22px">O retângulo ABCD tem os vértices A e B sobre o eixo das abscissas e os vértices C e D sobre os gráficos das funções \(g\) e \(f\) respectivamente, e ambos possuem ordenadas iguais a 2. Qual é a medida da área desse retângulo, em quilômetros quadrados?</p>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>\(x_D = 1\), \(x_C = \dfrac{17}{5}\); área \(\dfrac{24}{5} = 4{,}8\ \text{km}^2\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> altura 2; \(g\) com \(m = -\tfrac{5}{4}\) e \(g(5) = 0\).</p>
+    <ol class="passos">
+      <li>\(g(x) = -\tfrac{5}{4}x + b\); \(g(5) = 0\): \(b = \tfrac{25}{4}\)</li>
+      <li>\(-\tfrac{5}{4}x_C + \tfrac{25}{4} = 2\)</li>
+      <li>\(-5x_C + 25 = 8\): \(x_C = \tfrac{17}{5}\)</li>
+      <li>\(-\tfrac{1}{2}x^2 + \tfrac{5}{2}x = 2\)</li>
+      <li>\(x^2 - 5x + 4 = 0\): \(x = 1\) ou \(4\)</li>
+      <li>Domínio \(\left[0, \tfrac{5}{2}\right]\): \(x_D = 1\)</li>
+      <li>\(S = \left(\tfrac{17}{5} - 1\right) \cdot 2 = \tfrac{24}{5}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(\dfrac{24}{5} = 4{,}8\ \text{km}^2\). <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> O 4 é raiz da equação, mas está fora do domínio de \(f\).</p>
+    <ul class="erros">
+      <li>Erro comum: usar \(x_D = 4\) e achar base negativa.</li>
+      <li>Erro comum: esquecer de achar o \(b\) de \(g\) pelo ponto \((5, 0)\).</li>
+      <li>Erro comum: dar a base \(\tfrac{12}{5}\) como área (falta a altura 2).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: a resposta final. Discursiva: escreva o desenvolvimento. É o caminho inverso (f(x) = 2 vira equação do 2º grau) e a leitura do domínio. A UFJF não publicou a pontuação; o critério sugerido pelo Quarks dá um quarto a cada etapa: lei de g, x_C, x_D com o domínio, a área.</p>
+    <p>Errata: na resposta esperada da UFJF aparece "24/5 cm²" no penúltimo passo, erro de digitação da banca; os eixos estão em quilômetros, 4,8 km². Questão oficial do PISM I 2020, discursiva 2 (mat-a2), MAT-0076 (sobra do capítulo Funções). Figura refeita com o plotador (a original não tem números além de 2 e 5).</p>
+  </aside>
+</section>
+
+<!-- 16. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Zeros:</b> resolva \(f(x) = 0\); \(\Delta > 0\), 2 pontos; \(= 0\), 1; \(< 0\), nenhum.</div>
+      <div><b>Eixo \(y\):</b> sempre em \((0, c)\). Zero não é \(f(0)\).</div>
+      <div><b>Vértice:</b> \(x_V = -\dfrac{b}{2a}\) (onde), \(y_V = -\dfrac{\Delta}{4a}\) (quanto).</div>
+      <div><b>Simetria:</b> \(x_V = \dfrac{x_1 + x_2}{2}\).</div>
+      <div><b>\(a < 0\):</b> máximo, \(\text{Im} = \mathopen{]}-\infty, y_V]\).</div>
+      <div><b>\(a > 0\):</b> mínimo, \(\text{Im} = [y_V, +\infty[\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O essencial dos blocos Zeros e Vértice, máximo e mínimo da apostila. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 17. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">A seguir · Função quadrática · Parte 3 de 5</p>
+    <h1>Formas da lei e estudo do sinal</h1>
+    <p class="sub">Fatorada, canônica e onde a função é positiva</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M60 380 H600" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M120 120 Q320 760 520 120" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+    <path d="M227 380 Q320 640 413 380" fill="none" stroke="#FFD10C" stroke-width="11" stroke-linecap="round"/>
+    <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="64" text-anchor="middle" fill="#fff"><text x="130" y="330">+</text><text x="510" y="330">+</text><text x="320" y="460" fill="#FFD10C">−</text></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: forma fatorada e canônica e estudo do sinal. O emblema é a parábola com o trecho abaixo do eixo em amarelo: positiva fora dos zeros, negativa entre eles.</p></aside>
+</section>

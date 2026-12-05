@@ -1,0 +1,512 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM I", "assunto": "Circunferência e círculo", "parte": "Parte 1 de 2", "titulo": "Elementos e posições relativas", "scripts": ["animacoes-geometria-pism-c.js"]}
+-->
+<!-- Fonte: apostila PISM I, Matemática, cap. 5 (Geometria plana), 5.6 Circunferência e círculo, blocos "Teoria: Elementos da circunferência" (gancho do compasso em 5 cm; definição "Circunferência e círculo"; ponto interior, que pertence e exterior pela distância OP; arco, corda, diâmetro 2r, semicircunferência; notação do arco AB e AMB; triângulo de dois raios é isósceles; fórmula "Propriedade das cordas" (se, e somente se) e o porquê pelo isósceles e por Pitágoras; exemplo "Distância da corda ao centro" (raio 10, corda 16, OM = 6); atenção "Circunferência é a linha") e "Teoria: Posições relativas" (gancho da roda, do fio e das engrenagens; secante, tangente e exterior por d e r; fórmula "Retas tangentes" (perpendicular ao raio; PA = PB) e os porquês; exemplo "Segmento tangente" (PO = 10, r = 6, PA = 8); circunferência inscrita e segmentos tangentes iguais; tabela das duas circunferências, o exemplo R = 5 e r = 3 (8, 2 e 6 cm) e as concêntricas; atenção "A distância é perpendicular"). Figuras refeitas a partir de cap05-circunferencia, geob-cordas, geob-reta-posicoes, geob-tangentes e geob-duas-circunferencias. Potência de ponto fica fora (não está na teoria do PISM I). Questões: Modelo PISM I, lote pism1-matematica-circunferencia-e-circulo, m001 (MAT-3453, gabarito C); lote pism1-matematica-circunferencia-e-circulo-n1-b, b01 (MAT-11027, C) e b15 (MAT-11041, B); lote pism1-matematica-circunferencia-e-circulo-n1-a, a32 (MAT-11019, C). Gabaritos conferidos em Python. Os porquês das alternativas erradas de b01, b15 e a32 foram escritos aqui (os lotes n1 não trazem). A oficial do subcapítulo (MAT-0057, 2021 q12) está reservada para o bloco Geometria plana · Questões do PISM · Parte 1 de 3. Animações: gpc-ponto, gpc-corda, gpc-reta, gpc-tangentes e gpc-duas em animacoes-geometria-pism-c.js; em CSS, o compasso que traça a circunferência. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .rot { font-family: Figtree, "Segoe UI", sans-serif; font-weight: 800; fill: #3F2FA0; }
+  .pequeno { font-size: 30px; line-height: 1.35; }
+  .linha-pos { display: grid; grid-template-columns: 300px 1fr; align-items: center; gap: 14px; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 20px; padding: 8px 22px; font-size: 27px; }
+  .linha-pos b { color: var(--roxo-titulo); }
+  .painel-questao .figura { display: block; margin: 0 auto; flex-shrink: 0; }
+  /* compasso: a ponta de grafite dá a volta e a circunferência se desenha */
+  .traco { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .slide.ativo .traco { animation: gcTraca 7s linear infinite; }
+  .slide.ativo .haste { animation: gcHaste 7s linear infinite; transform-origin: 230px 230px; }
+  @keyframes gcTraca { 0% { stroke-dashoffset: 1; opacity: 1; } 70% { stroke-dashoffset: 0; } 92% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+  @keyframes gcHaste { 0% { transform: rotate(0); } 70%, 100% { transform: rotate(-360deg); } }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">Circunferência e círculo · Parte 1 de 2</p>
+    <h1 style="font-size:116px;line-height:1">Elementos e posições relativas</h1>
+    <p class="sub">A distância até o centro decide tudo</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <circle cx="300" cy="330" r="200" fill="#fff" fill-opacity=".1" stroke="#fff" stroke-opacity=".8" stroke-width="5"/>
+    <line x1="60" y1="130" x2="600" y2="130" stroke="#FFD10C" stroke-width="8" stroke-linecap="round"/>
+    <line x1="300" y1="330" x2="300" y2="130" stroke="#fff" stroke-width="5" stroke-dasharray="14 10"/>
+    <path d="M300 156 h26 v-26" fill="none" stroke="#fff" stroke-width="4"/>
+    <circle cx="300" cy="130" r="16" fill="#FFD10C" stroke="#fff" stroke-width="5"/>
+    <line x1="160" y1="472" x2="440" y2="472" stroke="#fff" stroke-opacity=".75" stroke-width="5"/>
+    <circle cx="300" cy="330" r="12" fill="#fff"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira das duas partes de Circunferência e círculo: os elementos (raio, corda, diâmetro, arco), a propriedade das cordas e as posições relativas de ponto, reta e duas circunferências. Na Parte 2: ângulos na circunferência, comprimento e arcos.</p>
+    <p>O emblema é uma reta tangente (amarela) encostando na circunferência: o raio até o ponto de tangência faz ângulo reto com ela. Embaixo, uma corda.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar: o compasso">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Todos os pontos a 5 cm de O</h2>
+    <svg viewBox="0 0 460 460" style="position:absolute;left:0;top:140px;width:440px;height:440px" aria-label="Um compasso aberto em 5 cm dá uma volta em torno de O e desenha a circunferência">
+      <path class="traco" pathLength="1" d="M410 230 A180 180 0 1 0 50 230 A180 180 0 1 0 410 230" fill="none" stroke="var(--d)" stroke-width="7" stroke-linecap="round"/>
+      <g class="haste"><line x1="230" y1="230" x2="410" y2="230" stroke="#6551D1" stroke-width="5"/>
+        <text x="320" y="216" text-anchor="middle" class="rot" font-size="28">5 cm</text>
+        <g transform="translate(410 230) rotate(90)"><path d="M-9 -60 h18 v46 l-9 14 l-9 -14 z" fill="#FFD10C" stroke="#292B2C" stroke-width="3"/></g></g>
+      <circle cx="230" cy="230" r="10" fill="#292B2C"/>
+      <text x="216" y="270" text-anchor="end" class="rot" font-size="30">O</text>
+    </svg>
+    <div style="position:absolute;left:560px;right:0;top:160px;display:flex;flex-direction:column;gap:22px">
+      <div class="caixa caixa-fundamental" data-passo="1" style="padding:18px 30px"><span class="rotulo">Circunferência</span><div class="texto pequeno">Os pontos do plano à distância \(r\) de \(O\): o <b>centro</b> \(O\) e o <b>raio</b> \(r\).</div></div>
+      <div class="caixa" data-passo="2" style="padding:18px 30px;display:grid;grid-template-columns:130px 1fr;gap:24px;align-items:center">
+        <svg viewBox="0 0 130 130" width="130" height="130" aria-hidden="true"><circle cx="65" cy="65" r="56" fill="#CFE0FF" stroke="var(--d)" stroke-width="6"/></svg>
+        <div class="texto pequeno"><b>Círculo:</b> a circunferência com todo o seu interior.</div>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila: abra o compasso em 5 cm, fixe a ponta-seca em O e dê uma volta. A linha reúne todos os pontos a 5 cm de O.</p>
+    <p>Clique 1: a definição da apostila. Clique 2: círculo é a reunião da circunferência com o interior (a linha e a região).</p>
+  </aside>
+</section>
+
+<!-- 3. Posição de um ponto -->
+<section class="slide" data-nome="Ponto interior, na circunferência ou exterior">
+  <div class="conteudo">
+    <p class="olho">Um ponto P do plano</p>
+    <h2 class="titulo">Compare \(OP\) com o raio</h2>
+    <div data-anima="gpc-ponto" role="img" aria-label="Um ponto P se afasta do centro O e passa por dentro, por cima e por fora da circunferência" style="position:absolute;left:0;top:130px;width:560px;height:460px"></div>
+    <div style="position:absolute;left:640px;right:0;top:180px;display:flex;flex-direction:column;gap:18px">
+      <div class="linha-pos" data-passo="1"><span>\(OP &lt; r\)</span><b>interior</b></div>
+      <div class="linha-pos" data-passo="2"><span>\(OP = r\)</span><b>pertence à circunferência</b></div>
+      <div class="linha-pos" data-passo="3"><span>\(OP &gt; r\)</span><b>exterior</b></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Quem decide a posição de um ponto é a distância OP. O ponto amarelo para em cada uma das três posições. Um clique para cada caso da apostila.</p>
+  </aside>
+</section>
+
+<!-- 4. Elementos -->
+<section class="slide" data-nome="Raio, corda, diâmetro e arco">
+  <div class="conteudo">
+    <p class="olho">Elementos</p>
+    <h2 class="titulo">Raio, corda, diâmetro e arco</h2>
+    <svg viewBox="0 0 460 460" style="position:absolute;left:0;top:140px;width:440px;height:440px" aria-label="Circunferência de centro O com um raio, uma corda AB, um diâmetro e o arco AB destacado">
+      <circle cx="230" cy="240" r="190" fill="#fff" stroke="#BFB6E6" stroke-width="5"/>
+      <g data-passo="1"><line x1="230" y1="240" x2="420" y2="240" stroke="#6551D1" stroke-width="6"/><text x="325" y="228" text-anchor="middle" class="rot" font-size="28">r</text></g>
+      <g data-passo="2"><line x1="104.7" y1="97.6" x2="374.4" y2="116.9" stroke="var(--d)" stroke-width="6"/><text x="90" y="86" text-anchor="middle" class="rot" font-size="28">A</text><text x="392" y="106" text-anchor="middle" class="rot" font-size="28">B</text></g>
+      <g data-passo="3"><line x1="51.5" y1="175" x2="408.5" y2="305" stroke="#E8A33A" stroke-width="6"/><text x="70" y="208" class="rot" font-size="26" fill="#B5731A">2r</text></g>
+      <g data-passo="4"><path d="M104.7 97.6 A190 190 0 0 1 374.4 116.9" fill="none" stroke="#FFD10C" stroke-width="12" stroke-linecap="round"/></g>
+      <circle cx="230" cy="240" r="8" fill="#292B2C"/><text x="236" y="284" class="rot" font-size="28">O</text>
+    </svg>
+    <div style="position:absolute;left:540px;right:0;top:150px;display:flex;flex-direction:column;gap:16px">
+      <div class="caixa" data-passo="1" style="padding:14px 28px"><span class="rotulo">Raio</span><div class="texto pequeno">do centro até a curva; todos têm a <b>mesma medida</b></div></div>
+      <div class="caixa" data-passo="2" style="padding:14px 28px"><span class="rotulo">Corda</span><div class="texto pequeno">segmento \(AB\) entre dois pontos da circunferência</div></div>
+      <div class="caixa" data-passo="3" style="padding:14px 28px"><span class="rotulo">Diâmetro</span><div class="texto pequeno">corda pelo centro: a <b>maior</b>, mede \(2r\); divide em duas semicircunferências</div></div>
+      <div class="caixa" data-passo="4" style="padding:14px 28px"><span class="rotulo">Arco</span><div class="texto pequeno">\(A\) e \(B\) dividem a curva em <b>dois arcos</b>: \(\overset{\frown}{AB}\), ou \(\overset{\frown}{AMB}\) para dizer qual</div></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Um elemento por clique, como na figura da apostila (centro, raio, diâmetro, corda e arco). A corda é reta; o arco é um pedaço da própria curva.</p>
+    <p>Clique 4: há sempre dois arcos com os mesmos extremos. Para não haver dúvida, acrescenta-se um ponto M do arco desejado: AMB. Se A e B coincidem, um arco é nulo e o outro é a volta inteira.</p>
+  </aside>
+</section>
+
+<!-- 5. Propriedade das cordas -->
+<section class="slide" data-nome="Propriedade das cordas">
+  <div class="conteudo">
+    <p class="olho">Dois raios formam um isósceles</p>
+    <h2 class="titulo">Do centro à corda: perpendicular e meio</h2>
+    <div data-anima="gpc-corda" role="img" aria-label="Uma corda sobe e desce na circunferência; o segmento do centro perpendicular a ela cai sempre no ponto médio M; passando pelo centro, ela vira o diâmetro" style="position:absolute;left:0;top:140px;width:560px;height:560px;transform:scale(.8);transform-origin:0 0"></div>
+    <div style="position:absolute;left:560px;right:0;top:160px;display:flex;flex-direction:column;gap:22px">
+      <div class="caixa" style="padding:16px 30px"><div class="texto pequeno">\(OA = OB = r\): o triângulo \(OAB\) é sempre <b>isósceles</b>.</div></div>
+      <div class="caixa caixa-fundamental" data-passo="1" style="padding:18px 30px"><span class="rotulo">Propriedade das cordas</span><div class="texto pequeno">\(OM \perp AB\) <b>se, e somente se</b>, \(M\) é o ponto médio de \(AB\).</div></div>
+      <div class="caixa" data-passo="2" style="padding:16px 30px"><div class="texto pequeno"><b>Por quê?</b> No isósceles, a mediana da base é perpendicular a ela. E, com \(OM \perp AB\), Pitágoras dá \(AM^2 = r^2 - OM^2 = BM^2\).</div></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Todo raio mede r, então o triângulo formado pelo centro e por dois pontos da circunferência é isósceles. A animação: a corda sobe e desce, e a perpendicular do centro sempre cai no meio (ponto amarelo M). No centro, a corda vira o diâmetro.</p>
+    <p>Clique 1: a fórmula "Propriedade das cordas" da apostila, nos dois sentidos. Clique 2: o porquê, pelo que se viu em Triângulos (isósceles) e em Teorema de Pitágoras.</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo: distância da corda ao centro -->
+<section class="slide" data-nome="Exemplo: distância da corda ao centro">
+  <div class="conteudo">
+    <p class="olho">Exemplo · distância da corda ao centro</p>
+    <h2 class="titulo">Raio 10 cm, corda 16 cm</h2>
+    <svg viewBox="0 0 440 420" style="position:absolute;left:0;top:150px;width:460px;height:439px" aria-label="Corda AB de 16 cm; OM perpendicular à corda no ponto médio M; o triângulo OMA tem hipotenusa 10 e cateto 8">
+      <circle cx="220" cy="230" r="180" fill="#fff" stroke="#BFB6E6" stroke-width="5"/>
+      <path d="M220 230 L220 122 L76 122 Z" fill="#FFF4C2"/>
+      <line x1="76" y1="122" x2="364" y2="122" stroke="var(--d)" stroke-width="7" stroke-linecap="round"/>
+      <line x1="220" y1="230" x2="220" y2="122" stroke="#5E5A70" stroke-width="4" stroke-dasharray="10 8"/>
+      <path d="M220 140 h-18 v-18" fill="none" stroke="#5E5A70" stroke-width="3"/>
+      <line x1="220" y1="230" x2="76" y2="122" stroke="#6551D1" stroke-width="6"/>
+      <text x="148" y="108" text-anchor="middle" class="rot" font-size="26" fill="#1E4FD8">8</text><text x="292" y="108" text-anchor="middle" class="rot" font-size="26" fill="#1E4FD8">8</text>
+      <text x="56" y="116" text-anchor="middle" class="rot" font-size="26">A</text><text x="384" y="116" text-anchor="middle" class="rot" font-size="26">B</text><text x="226" y="108" class="rot" font-size="26">M</text>
+      <text x="128" y="196" class="rot" font-size="28" fill="#6551D1">10</text>
+      <text data-passo="5" x="232" y="186" class="rot" font-size="28" fill="#5E5A70">6</text>
+      <circle cx="220" cy="230" r="7" fill="#292B2C"/><text x="230" y="266" class="rot" font-size="26">O</text>
+    </svg>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:560px;right:0;top:150px;margin:0">\(OM \perp AB\), então \(M\) é o meio: \(AM = 8\) cm.</p>
+    <div class="contas" style="position:absolute;left:560px;top:250px;font-size:42px">
+      <div class="eq" data-passo="2"><span>\(OM^2 + 8^2\)</span><span>\(=\)</span><span>\(10^2\)</span></div>
+      <div class="eq" data-passo="3"><span>\(OM^2 + 64\)</span><span>\(=\)</span><span>\(100\)</span></div>
+      <div class="eq" data-passo="4"><span>\(OM^2\)</span><span>\(=\)</span><span>\(36\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(OM\)</span><span>\(=\)</span><span>\(6\ \text{cm}\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Distância da corda ao centro" da apostila. Raciocínio: a distância do centro à corda é o segmento OM, perpendicular a ela; pela propriedade, M é o ponto médio, AM = 8 cm. O triângulo OMA é retângulo em M, com hipotenusa OA = 10 cm (raio).</p>
+    <p>Um clique por linha. Confira: 6² + 8² = 36 + 64 = 100 = 10².</p>
+  </aside>
+</section>
+
+<!-- 7. Atenção: circunferência é a linha -->
+<section class="slide" data-nome="Atenção: circunferência é a linha">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Circunferência é a linha</h2>
+    <div style="position:absolute;left:0;right:0;top:170px;display:grid;grid-template-columns:1fr 1fr;gap:40px">
+      <div class="caixa" style="padding:24px 34px;display:grid;grid-template-columns:170px 1fr;gap:28px;align-items:center">
+        <svg viewBox="0 0 170 170" width="170" height="170" aria-hidden="true"><circle cx="85" cy="85" r="74" fill="none" stroke="var(--d)" stroke-width="9"/></svg>
+        <div class="texto pequeno"><b>Circunferência:</b> só o contorno. Tem <b>comprimento</b>.</div>
+      </div>
+      <div class="caixa" data-passo="1" style="padding:24px 34px;display:grid;grid-template-columns:170px 1fr;gap:28px;align-items:center">
+        <svg viewBox="0 0 170 170" width="170" height="170" aria-hidden="true"><circle cx="85" cy="85" r="74" fill="#CFE0FF" stroke="var(--d)" stroke-width="5"/></svg>
+        <div class="texto pequeno"><b>Círculo:</b> a região inteira. Tem <b>área</b>.</div>
+      </div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:560px;right:0;top:520px;padding:20px 32px">
+      <div class="texto" style="font-size:32px">"Comprimento da circunferência" e "área do círculo", <b>nunca o contrário</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Atenção "Circunferência é a linha" da apostila. É a frase-armadilha desta parte: a Questão 1 tem alternativas com o comprimento da borda no lugar de um corte reto.</p>
+  </aside>
+</section>
+
+<!-- 8. Reta e circunferência -->
+<section class="slide" data-nome="Reta e circunferência">
+  <div class="conteudo">
+    <p class="olho">Posições relativas · d = distância do centro à reta</p>
+    <h2 class="titulo">Reta e circunferência</h2>
+    <div data-anima="gpc-reta" role="img" aria-label="Uma reta se afasta do centro: corta a circunferência em dois pontos, depois encosta num ponto só e por fim não a toca" style="position:absolute;left:0;top:130px;width:640px;height:520px;transform:scale(.88);transform-origin:0 0"></div>
+    <div style="position:absolute;left:640px;right:0;top:170px;display:flex;flex-direction:column;gap:18px">
+      <div class="caixa" data-passo="1" style="padding:14px 28px"><span class="rotulo">Secante</span><div class="texto pequeno">\(d &lt; r\): corta em <b>dois pontos</b></div></div>
+      <div class="caixa" data-passo="2" style="padding:14px 28px"><span class="rotulo">Tangente</span><div class="texto pequeno">\(d = r\): toca num <b>único ponto</b> \(T\), o ponto de tangência</div></div>
+      <div class="caixa" data-passo="3" style="padding:14px 28px"><span class="rotulo">Exterior</span><div class="texto pequeno">\(d &gt; r\): <b>nenhum</b> ponto em comum</div></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila: a roda encostada no chão, o fio que corta uma moeda, as engrenagens que se tocam. A pergunta é sempre quantos pontos em comum, e a resposta vem de comparar uma distância com o raio.</p>
+    <p>A reta para nas três posições; a linha tracejada é d, medida na perpendicular. Um clique para cada caso.</p>
+  </aside>
+</section>
+
+<!-- 9. Retas tangentes -->
+<section class="slide" data-nome="Retas tangentes">
+  <div class="conteudo">
+    <p class="olho">Reta tangente</p>
+    <h2 class="titulo">Ângulo reto e segmentos iguais</h2>
+    <div data-anima="gpc-tangentes" data-anima-passo="2" role="img" aria-label="De um ponto P fora da circunferência saem duas tangentes PA e PB; P anda e as duas medidas continuam iguais, com ângulo reto em A e em B" style="position:absolute;left:0;top:150px;width:720px;height:460px;transform:scale(.78);transform-origin:0 0"></div>
+    <div style="position:absolute;left:640px;right:0;top:160px;display:flex;flex-direction:column;gap:20px">
+      <div class="caixa caixa-fundamental" data-passo="1" style="padding:16px 30px"><span class="rotulo">1</span><div class="texto pequeno">A tangente é <b>perpendicular ao raio</b> no ponto de tangência.</div></div>
+      <div class="caixa caixa-fundamental" data-passo="2" style="padding:16px 30px"><span class="rotulo">2</span><div class="texto pequeno">De um ponto exterior \(P\), as duas tangentes dão \(PA = PB\).</div></div>
+      <div class="caixa" data-passo="3" style="padding:16px 30px"><div class="texto pequeno"><b>Por quê?</b> \(T\) é o ponto da tangente mais perto de \(O\): a menor distância é a perpendicular. E \(PA^2 = PO^2 - r^2 = PB^2\).</div></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A fórmula "Retas tangentes" da apostila, uma propriedade por clique. Clique 2: a animação mostra P andando; os números em PA e PB são sempre iguais e os cantinhos em A e B continuam retos.</p>
+    <p>Clique 3: os porquês. Todo ponto da tangente, fora T, é exterior, então está a mais de r de O; o mais próximo é T, e a menor distância de um ponto a uma reta é a perpendicular. Os triângulos PAO e PBO são retângulos, com a hipotenusa PO em comum e catetos OA = OB = r.</p>
+  </aside>
+</section>
+
+<!-- 10. Exemplo: segmento tangente -->
+<section class="slide" data-nome="Exemplo: segmento tangente">
+  <div class="conteudo">
+    <p class="olho">Exemplo · segmento tangente</p>
+    <h2 class="titulo">\(PO = 10\) cm e raio 6 cm</h2>
+    <svg viewBox="0 0 520 380" style="position:absolute;left:0;top:160px;width:520px;height:380px" aria-label="Circunferência de raio 6; P a 10 do centro; o raio OA é perpendicular ao segmento tangente PA">
+      <circle cx="140" cy="210" r="120" fill="#fff" stroke="#BFB6E6" stroke-width="5"/>
+      <path d="M140 210 L212 114 L340 210 Z" fill="#FFF4C2"/>
+      <line x1="140" y1="210" x2="340" y2="210" stroke="#5E5A70" stroke-width="4" stroke-dasharray="10 8"/>
+      <line x1="140" y1="210" x2="212" y2="114" stroke="#6551D1" stroke-width="6"/>
+      <line x1="212" y1="114" x2="340" y2="210" stroke="var(--d)" stroke-width="7" stroke-linecap="round"/>
+      <path d="M200 130 L216 142 L228 126" fill="none" stroke="#292B2C" stroke-width="3"/>
+      <circle cx="140" cy="210" r="7" fill="#292B2C"/><circle cx="340" cy="210" r="10" fill="#FFD10C" stroke="#292B2C" stroke-width="3"/>
+      <text x="120" y="244" class="rot" font-size="26">O</text><text x="352" y="218" class="rot" font-size="26">P</text><text x="204" y="100" class="rot" font-size="26">A</text>
+      <text x="158" y="160" class="rot" font-size="26" fill="#6551D1">6</text><text x="240" y="244" class="rot" font-size="26" fill="#5E5A70">10</text>
+      <text data-passo="5" x="286" y="150" class="rot" font-size="28" fill="#1E4FD8">8</text>
+    </svg>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:600px;right:0;top:150px;margin:0">\(OA \perp PA\): triângulo \(PAO\) retângulo em \(A\), hipotenusa \(PO\).</p>
+    <div class="contas" style="position:absolute;left:600px;top:260px;font-size:42px">
+      <div class="eq" data-passo="2"><span>\(PA^2 + 6^2\)</span><span>\(=\)</span><span>\(10^2\)</span></div>
+      <div class="eq" data-passo="3"><span>\(PA^2 + 36\)</span><span>\(=\)</span><span>\(100\)</span></div>
+      <div class="eq" data-passo="4"><span>\(PA^2\)</span><span>\(=\)</span><span>\(64\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(PA\)</span><span>\(=\)</span><span>\(8\ \text{cm}\)</span></div>
+    </div>
+    <div class="caixa" data-passo="6" style="position:absolute;left:600px;right:0;top:640px;padding:16px 30px"><div class="texto pequeno"><b>Inscrita num triângulo:</b> de cada vértice saem dois segmentos tangentes iguais. Chame um de \(x\) e escreva os outros com \(x\) e os lados.</div></div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Segmento tangente" da apostila: o raio OA é perpendicular à tangente, então o triângulo PAO é retângulo em A, com hipotenusa PO. Um clique por linha; 8² + 6² = 64 + 36 = 100.</p>
+    <p>Clique 6: a apostila usa a igualdade dos segmentos tangentes nos problemas de circunferência inscrita num triângulo (que toca os três lados).</p>
+  </aside>
+</section>
+
+<!-- 11. Duas circunferências -->
+<section class="slide" data-nome="Duas circunferências">
+  <div class="conteudo">
+    <p class="olho">Posições relativas · raios R ≥ r, centros a uma distância d</p>
+    <h2 class="titulo">Duas circunferências</h2>
+    <div data-anima="gpc-duas" role="img" aria-label="Uma circunferência menor se aproxima da maior: exteriores, tangentes exteriores, secantes, tangentes interiores, interiores e concêntricas" style="position:absolute;left:0;top:130px;width:860px;height:400px;transform:scale(.7);transform-origin:0 0"></div>
+    <div style="position:absolute;left:640px;right:0;top:160px;display:flex;flex-direction:column;gap:10px">
+      <div class="linha-pos" data-passo="1"><span>\(d &gt; R + r\)</span><b>exteriores</b></div>
+      <div class="linha-pos" data-passo="1"><span>\(d = R + r\)</span><b>tangentes exteriores</b></div>
+      <div class="linha-pos" data-passo="1"><span>\(R - r &lt; d &lt; R + r\)</span><b>secantes</b></div>
+      <div class="linha-pos" data-passo="1"><span>\(d = R - r\)</span><b>tangentes interiores</b></div>
+      <div class="linha-pos" data-passo="1"><span>\(d &lt; R - r\)</span><b>interiores</b></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:640px;right:0;top:560px;padding:16px 30px">
+      <span class="rotulo">\(R = 5\) cm e \(r = 3\) cm</span>
+      <div class="texto pequeno">Tangentes exteriores com \(d = 8\); tangentes interiores com \(d = 2\); secantes com \(d = 6\). Com \(d = 0\): <b>concêntricas</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A tabela da apostila: compara-se a distância d entre os centros com a soma e com a diferença dos raios. A animação passa pelas seis posições, na ordem da tabela, terminando nas concêntricas.</p>
+    <p>Clique 2: o exemplo numérico da apostila. 5 + 3 = 8 (tangentes exteriores), 5 − 3 = 2 (tangentes interiores) e 6 fica entre 2 e 8 (secantes).</p>
+  </aside>
+</section>
+
+<!-- 12. Atenção: a distância é perpendicular -->
+<section class="slide" data-nome="Atenção: a distância é perpendicular">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">A distância é perpendicular</h2>
+    <svg viewBox="0 0 520 440" style="position:absolute;left:0;top:150px;width:500px;height:423px" aria-label="Reta secante; o segmento perpendicular do centro até ela é menor que o raio, mas o segmento até um ponto qualquer da reta é maior que o raio">
+      <circle cx="220" cy="240" r="160" fill="#E8F0FF" stroke="var(--d)" stroke-width="6"/>
+      <line x1="10" y1="140" x2="510" y2="140" stroke="#3F2FA0" stroke-width="6" stroke-linecap="round"/>
+      <line x1="220" y1="240" x2="220" y2="140" stroke="#1F9D62" stroke-width="6"/>
+      <path d="M220 162 h22 v-22" fill="none" stroke="#1F9D62" stroke-width="3"/>
+      <g data-passo="1"><line x1="220" y1="240" x2="470" y2="140" stroke="#C2384F" stroke-width="5" stroke-dasharray="12 8"/><circle cx="470" cy="140" r="9" fill="#C2384F"/><text x="300" y="120" class="rot" font-size="26" fill="#C2384F">maior que r</text></g>
+      <circle cx="220" cy="240" r="7" fill="#292B2C"/>
+      <text x="232" y="200" class="rot" font-size="30" fill="#1F9D62">d</text>
+    </svg>
+    <div class="caixa caixa-atencao" style="position:absolute;left:600px;right:0;top:170px;padding:20px 32px">
+      <div class="texto" style="font-size:32px">Para decidir a posição da reta, meça do centro até ela <b>na perpendicular</b>.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:600px;right:0;top:390px;padding:20px 32px">
+      <div class="texto pequeno">A distância do centro a um ponto qualquer da reta não serve: pode passar de \(r\) mesmo numa reta <b>secante</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Atenção "A distância é perpendicular" da apostila. Na figura, a reta é secante (d, em verde, é menor que r). Clique 1: o segmento vermelho vai do centro a um ponto qualquer da reta e é maior que o raio, mas isso não faz a reta ser exterior.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · maior corte na pizza">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Uma pizza tem a forma de um círculo de raio 18 cm. O pizzaiolo vai fazer um único corte reto, ligando dois pontos da borda. O maior comprimento possível desse corte é</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>9 cm.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>18 cm.</span></li>
+        <li data-em="2:certo"><b>C</b><span>36 cm.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(18\pi\) cm.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(36\pi\) cm.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(r = 18\ \text{cm}\); corte reto entre dois pontos da borda.</p>
+    <ol class="passos">
+      <li>Corte reto na borda: uma corda</li>
+      <li>Maior corda: o diâmetro</li>
+      <li>\(d = 2r = 2 \cdot 18\)</li>
+      <li>\(d = 36\ \text{cm}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 36 cm. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Corda é reta; \(18\pi\) e \(36\pi\) medem a borda (curva).</p>
+    <ul class="erros">
+      <li><b>A</b> Divide o raio por 2 em vez de dobrar.</li>
+      <li><b>B</b> É o raio: do centro só até a borda.</li>
+      <li><b>D</b> Meia circunferência, \(\pi r\): mede a curva.</li>
+      <li><b>E</b> A borda inteira, \(2\pi r\): confunde corda com circunferência.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C. Testa a atenção "Circunferência é a linha": D e E são comprimentos de curva.</p>
+    <p>Modelo PISM I, lote pism1-matematica-circunferencia-e-circulo, m001, MAT-3453.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · corda do vitral">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">O vitral circular de uma igreja é reforçado por uma barra reta de ferro de 48 cm, presa em dois pontos da borda do vitral. A distância do centro do vitral até a barra (medida na perpendicular à barra) é de 7 cm.</p>
+      <p class="enunciado">O diâmetro desse vitral mede</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>25 cm.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>31 cm.</span></li>
+        <li data-em="2:certo"><b>C</b><span>50 cm.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>55 cm.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>62 cm.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> corda \(AB = 48\ \text{cm}\); \(OM = 7\ \text{cm}\), \(OM \perp AB\).</p>
+    <ol class="passos">
+      <li>\(OM \perp AB\): \(M\) é o meio</li>
+      <li>\(AM = 24\ \text{cm}\)</li>
+      <li>\(r^2 = 24^2 + 7^2\)</li>
+      <li>\(r^2 = 576 + 49 = 625\)</li>
+      <li>\(r = 25\ \text{cm}\)</li>
+      <li>Diâmetro: \(2r = 50\ \text{cm}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 50 cm. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Use a metade da corda; o raio é a hipotenusa.</p>
+    <ul class="erros">
+      <li><b>A</b> Para no raio e esquece de dobrar.</li>
+      <li><b>B</b> Soma \(24 + 7\) sem Pitágoras.</li>
+      <li><b>D</b> Soma a corda inteira com 7.</li>
+      <li><b>E</b> Dobra a soma sem Pitágoras, \(2 \cdot 31\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C. É o exemplo "Distância da corda ao centro" ao contrário: agora se quer o raio. A pergunta é o diâmetro, e a alternativa A (o raio) pega quem para no meio.</p>
+    <p>Modelo PISM I, lote pism1-matematica-circunferencia-e-circulo-n1-b, b01, MAT-11027. O lote não traz os porquês das erradas: foram escritos aqui.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · fio tangente à roda">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:25px">Numa oficina, uma roda de raio 8 cm está presa a uma parede pelo seu centro \(O\). Um fio esticado sai de um prego \(P\), fixado a 17 cm de \(O\), e toca a borda da roda em um único ponto \(T\), ou seja, o fio está sobre uma reta tangente à roda. Lembre que a reta tangente a uma circunferência é perpendicular ao raio no ponto de tangência.</p>
+      <p class="enunciado" style="font-size:25px">O comprimento do fio, do prego \(P\) até o ponto \(T\), é</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>9 cm.</span></li>
+        <li data-em="2:certo"><b>B</b><span>15 cm.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>17 cm.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>25 cm.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>30 cm.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(OT = 8\ \text{cm}\) (raio); \(OP = 17\ \text{cm}\); \(PT\) tangente.</p>
+    <ol class="passos">
+      <li>\(OT \perp PT\): retângulo em \(T\)</li>
+      <li>Hipotenusa: \(OP = 17\)</li>
+      <li>\(PT^2 + 8^2 = 17^2\)</li>
+      <li>\(PT^2 = 289 - 64 = 225\)</li>
+      <li>\(PT = 15\ \text{cm}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 15 cm. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Tangente e raio fazem 90°: desenhe o triângulo OTP.</p>
+    <ul class="erros">
+      <li><b>A</b> Subtrai as medidas: \(17 - 8\).</li>
+      <li><b>C</b> É a distância \(OP\), a hipotenusa.</li>
+      <li><b>D</b> Soma as medidas: \(17 + 8\).</li>
+      <li><b>E</b> Dobra a resposta, como se fossem as duas tangentes.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B. É o exemplo "Segmento tangente" com outros números (8, 15, 17).</p>
+    <p>Modelo PISM I, lote pism1-matematica-circunferencia-e-circulo-n1-b, b15, MAT-11041. Porquês das erradas escritos aqui.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 4 -->
+<section class="slide questao" data-nome="Questão 4 · tangentes exteriores">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 4 · Modelo PISM</p>
+      <p class="enunciado">Duas circunferências são tangentes exteriormente (têm um único ponto em comum, sobre a reta dos centros, e uma está fora da outra). A distância entre os centros é 22 cm, e o raio da maior é o dobro do raio da menor mais 1 cm. O raio da maior, em cm, é</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>7 cm</span></li>
+        <li data-em="2:apaga"><b>B</b><span>11 cm</span></li>
+        <li data-em="2:certo"><b>C</b><span>15 cm</span></li>
+        <li data-em="2:apaga"><b>D</b><span>14 cm</span></li>
+        <li data-em="2:apaga"><b>E</b><span>21 cm</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(d = 22\ \text{cm}\); \(R = 2r + 1\); tangentes exteriores.</p>
+    <ol class="passos">
+      <li>Tangentes exteriores: \(d = R + r\)</li>
+      <li>\(r + (2r + 1) = 22\)</li>
+      <li>\(3r = 21\), \(r = 7\ \text{cm}\)</li>
+      <li>\(R = 2 \cdot 7 + 1 = 15\ \text{cm}\)</li>
+      <li>Confere: \(7 + 15 = 22\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 15 cm. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> A pergunta é o raio da <b>maior</b>: não pare no \(r = 7\).</p>
+    <ul class="erros">
+      <li><b>A</b> É o raio da menor.</li>
+      <li><b>B</b> Divide 22 ao meio: raios iguais.</li>
+      <li><b>D</b> Faz \(2r\) e esquece o "mais 1".</li>
+      <li><b>E</b> Faz \(22 - 1\) sem montar a equação.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C. Usa a linha "tangentes exteriores, d = R + r" da tabela.</p>
+    <p>Modelo PISM I, lote pism1-matematica-circunferencia-e-circulo-n1-a, a32, MAT-11019. Porquês das erradas escritos aqui.</p>
+  </aside>
+</section>
+
+<!-- 17. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Circunferência:</b> pontos a \(r\) do centro (a linha). <b>Círculo:</b> com o interior.</div>
+      <div><b>Diâmetro:</b> a maior corda, \(2r\). Dois raios formam um <b>isósceles</b>.</div>
+      <div><b>Cordas:</b> \(OM \perp AB\) exatamente quando \(M\) é o ponto médio.</div>
+      <div><b>Reta:</b> secante \(d &lt; r\), tangente \(d = r\), exterior \(d &gt; r\).</div>
+      <div><b>Tangente:</b> perpendicular ao raio; de \(P\) exterior, \(PA = PB\).</div>
+      <div><b>Duas circunferências:</b> compare \(d\) com \(R + r\) e \(R - r\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O essencial da apostila para os dois blocos desta parte (elementos e posições relativas). Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 18. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">A seguir · Circunferência e círculo · Parte 2 de 2</p>
+    <h1>Ângulos, comprimento e arcos</h1>
+    <p class="sub">O inscrito vale metade; a volta vale 2πr</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="230" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="5"/>
+    <path d="M144.3 467.8 A230 230 0 0 0 495.7 467.8" fill="none" stroke="#FFD10C" stroke-width="12" stroke-linecap="round"/>
+    <path d="M144.3 467.8 L320 320 L495.7 467.8" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="14 10"/>
+    <path d="M144.3 467.8 L320 90 L495.7 467.8" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+    <circle cx="320" cy="90" r="14" fill="#FFD10C" stroke="#fff" stroke-width="4"/>
+    <circle cx="320" cy="320" r="10" fill="#fff"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: Circunferência e círculo · Parte 2 de 2 (ângulos na circunferência; comprimento da circunferência e arcos). O emblema é um ângulo inscrito e o central que enxerga o mesmo arco amarelo.</p></aside>
+</section>

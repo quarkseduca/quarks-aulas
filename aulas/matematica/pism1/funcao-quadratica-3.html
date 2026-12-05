@@ -1,0 +1,459 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM I", "assunto": "Função quadrática", "parte": "Parte 3 de 5", "titulo": "Formas da lei e estudo do sinal", "scripts": ["animacoes-quadratica.js"]}
+-->
+<!-- Fonte: apostila PISM I, Matemática, cap. 3 (Funções), 3.3 Função quadrática, blocos "Teoria: Forma fatorada e canônica" (completar o quadrado em y = x² − 6x + 5 = (x − 3)² − 4; a forma fatorada pela soma e pelo produto, a(x − x₁)(x − x₂); definição "As três formas"; montar a lei a partir do gráfico; exemplos "Da parábola para a lei" (zeros 1 e 5, corte em 10) e "Com o vértice à vista" (V(2, −1) e (0, 3))) e "Teoria: Estudo do sinal" (gancho da temperatura T(t) = t² − 6t + 8, figura quad-camara; quadro "Regra do sinal" e figura quad-sinal-casos; f(x) = x² − 2x − 3, figura quad-sinal; exemplo "Delta nulo e delta negativo" g(x) = x² − 8x + 16 e h(x) = −x² + 2x − 5; atenção "Sinal de a não é sinal da função"). Questões: Modelo PISM I, lote pism1-matematica-funcao-quadratica, m008 (MAT-0703, gabarito A), m013 (MAT-0708, A) e m006 (MAT-0701, E). Gabaritos conferidos em Python (sympy). Figuras das questões refeitas com o plotador, com as leis das conferências do lote. Animações em animacoes-quadratica.js: fq-canonica, fq-sinal e fq-figura. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .lado { display: grid; grid-template-columns: 1fr 1fr; column-gap: 60px; }
+  .fq-cartoes { display: grid; gap: 26px; }
+  .fq-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px 20px; font-size: 28px; line-height: 1.32; }
+  .fq-cartoes h3 { margin: 0 0 8px; font: 800 32px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+  .fq-cartoes p { margin: 0; }
+  .fq-cartoes b { color: var(--roxo-titulo); }
+  .fq-casos { display: grid; grid-template-columns: 150px 1fr 1fr 1fr; gap: 10px 16px; align-items: center; }
+  .fq-casos > span { font: 800 26px var(--fonte-titulo); color: var(--roxo-titulo); text-align: center; }
+  .fq-casos > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 20px; height: 190px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">Função quadrática · Parte 3 de 5</p>
+    <h1>Formas da lei e estudo do sinal</h1>
+    <p class="sub">Fatorada, canônica e onde a função é positiva</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M60 380 H600" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round"/>
+    <g class="gira-lento"><ellipse cx="320" cy="330" rx="280" ry="115" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" transform="rotate(-10 320 330)"/></g>
+    <path d="M120 120 Q320 760 520 120" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+    <path d="M227 380 Q320 640 413 380" fill="none" stroke="#FFD10C" stroke-width="11" stroke-linecap="round"/>
+    <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="64" text-anchor="middle" fill="#fff"><text x="130" y="330">+</text><text x="510" y="330">+</text><text x="320" y="460" fill="#FFD10C">−</text></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Terceira parte da Função quadrática: as formas geral, fatorada e canônica (e como montar a lei pelo gráfico) e o estudo do sinal. Parte 4: inequações do 2º grau e problemas de otimização, que usam o sinal e o vértice.</p>
+    <p>O emblema é a parábola com o trecho abaixo do eixo em amarelo: positiva fora dos zeros, negativa entre eles.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar: três jeitos de escrever">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">A mesma função, três jeitos</h2>
+    <div class="fq-cartoes" style="position:absolute;left:0;right:0;top:170px;grid-template-columns:1fr 1fr 1fr">
+      <div><h3>Geral</h3><p style="font-size:38px">\(x^2 - 6x + 5\)</p><p style="margin-top:10px">Mostra o corte no eixo \(y\): <b>5</b>.</p></div>
+      <div data-passo="1"><h3>Canônica</h3><p style="font-size:38px">\((x - 3)^2 - 4\)</p><p style="margin-top:10px">Mostra o vértice: <b>\((3, -4)\)</b>.</p></div>
+      <div data-passo="2"><h3>Fatorada</h3><p style="font-size:38px">\((x - 1)(x - 5)\)</p><p style="margin-top:10px">Mostra os zeros: <b>1 e 5</b>.</p></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:560px;right:0;top:520px;padding:20px 32px">
+      <div class="texto" style="font-size:31px">Cada forma mostra uma informação do gráfico <b>sem conta nenhuma</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A ideia de abertura do bloco "Forma fatorada e canônica": a lei ax² + bx + c é a forma geral. A mesma função da Parte 2, y = x² − 6x + 5, escrita de outros dois jeitos. As próximas duas telas mostram de onde vem cada um.</p>
+  </aside>
+</section>
+
+<!-- 3. Completar o quadrado -->
+<section class="slide" data-nome="Completar o quadrado: forma canônica">
+  <div class="conteudo">
+    <p class="olho">Forma canônica</p>
+    <h2 class="titulo">Complete o quadrado</h2>
+    <p class="texto" style="position:absolute;left:0;width:760px;top:150px;margin:0;font-size:29px">Some e subtraia 9, que fecha o quadrado de \(x^2 - 6x\).</p>
+    <div class="contas" style="position:absolute;left:0;top:240px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(y\)</span><span>\(=\)</span><span>\(x^2 - 6x + 5\)</span></div>
+      <div class="eq" data-passo="2"><span>\(y\)</span><span>\(=\)</span><span>\((x^2 - 6x + 9) - 9 + 5\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(y\)</span><span>\(=\)</span><span>\((x - 3)^2 - 4\)</span></div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:0;width:760px;top:470px;padding:16px 26px">
+      <div class="texto" style="font-size:28px">\((x - 3)^2 \geq 0\): o menor \(y\) é \(-4\), em \(x = 3\). Vértice <b>\((3, -4)\)</b>.</div>
+    </div>
+    <div data-anima="fq-canonica" role="img" aria-label="A parábola y = x² anda 3 unidades para a direita e desce 4, virando y = (x − 3)² − 4, com o vértice indo de (0, 0) para (3, −4)" style="position:absolute;left:860px;right:0;top:110px;height:750px"></div>
+  </div>
+  <aside class="notas">
+    <p>Como em Equações do 2º grau: completar o quadrado. Cliques 1 a 3: some e subtraia 9. Clique 4: como (x − 3)² nunca é negativo, o menor valor de y é −4, quando x − 3 = 0. O vértice aparece direto na lei.</p>
+    <p>A animação mostra o mesmo de outro jeito: y = x² (tracejada) anda 3 para a direita (o x − 3) e desce 4 (o − 4). O vértice vai junto. Essa leitura por translação é só ilustração; a apostila usa o completar quadrados.</p>
+  </aside>
+</section>
+
+<!-- 4. Forma fatorada -->
+<section class="slide" data-nome="Forma fatorada">
+  <div class="conteudo">
+    <p class="olho">Forma fatorada</p>
+    <h2 class="titulo">Os zeros na lei</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:150px;margin:0;font-size:29px">Soma e produto: \(\dfrac{b}{a} = -(x_1 + x_2)\) e \(\dfrac{c}{a} = x_1 x_2\). Ponha \(a\) em evidência:</p>
+    <div class="contas" style="position:absolute;left:0;top:270px;font-size:38px">
+      <div class="eq" data-passo="1"><span>\(ax^2 + bx + c\)</span><span>\(=\)</span><span>\(a\left(x^2 + \dfrac{b}{a}x + \dfrac{c}{a}\right)\)</span></div>
+      <div class="eq" data-passo="2"><span>\(ax^2 + bx + c\)</span><span>\(=\)</span><span>\(a\left(x^2 - (x_1 + x_2)x + x_1 x_2\right)\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(ax^2 + bx + c\)</span><span>\(=\)</span><span>\(a(x - x_1)(x - x_2)\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="4" style="position:absolute;left:560px;top:620px">\(x^2 - 6x + 5 = (x - 1)(x - 5)\)</span>
+  </div>
+  <aside class="notas">
+    <p>A dedução da apostila, um clique por linha. Clique 3: a forma fatorada. Clique 4: no exemplo, os zeros 1 e 5 aparecem na lei. Confira multiplicando: x² − 5x − x + 5 = x² − 6x + 5.</p>
+  </aside>
+</section>
+
+<!-- 5. As três formas -->
+<section class="slide" data-nome="As três formas">
+  <div class="conteudo">
+    <p class="olho">Definição</p>
+    <h2 class="titulo">As três formas</h2>
+    <div class="fq-cartoes" style="position:absolute;left:0;right:0;top:150px">
+      <div><h3>Geral: \(f(x) = ax^2 + bx + c\)</h3><p>Mostra o corte no eixo \(y\), em \(c\).</p></div>
+      <div data-passo="1"><h3>Fatorada: \(f(x) = a(x - x_1)(x - x_2)\)</h3><p>Mostra os zeros. Com \(\Delta = 0\): \(a(x - x_1)^2\). Com \(\Delta < 0\): <b>não existe</b> nos reais.</p></div>
+      <div data-passo="2"><h3>Canônica: \(f(x) = a(x - x_V)^2 + y_V\)</h3><p>Mostra o vértice.</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A definição "As três formas" da apostila. Clique 1: a fatorada precisa dos zeros; sem zeros reais (Δ &lt; 0), ela não existe. Clique 2: a canônica, com o vértice. Atenção ao sinal: x_V = 3 aparece como (x − 3).</p>
+  </aside>
+</section>
+
+<!-- 6. Montar a lei pelo gráfico -->
+<section class="slide" data-nome="Da parábola para a lei">
+  <div class="conteudo">
+    <p class="olho">Montar a lei</p>
+    <h2 class="titulo">Qual forma usar?</h2>
+    <div class="fq-cartoes" style="position:absolute;left:0;right:0;top:160px;grid-template-columns:1fr 1fr 1fr">
+      <div data-passo="1"><h3>Zeros à vista</h3><p>Use a <b>fatorada</b>; outro ponto dá o \(a\).</p></div>
+      <div data-passo="2"><h3>Vértice à vista</h3><p>Use a <b>canônica</b>; outro ponto dá o \(a\).</p></div>
+      <div data-passo="3"><h3>Três pontos quaisquer</h3><p>Troque cada um em \(y = ax^2 + bx + c\) e resolva o <b>sistema</b>.</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As formas servem para montar a lei a partir do gráfico, como diz a apostila. Os dois exemplos a seguir usam os dois primeiros casos; o sistema de três equações fica só citado, como na apostila.</p>
+  </aside>
+</section>
+
+<!-- 7. Exemplo: zeros à vista -->
+<section class="slide" data-nome="Exemplo: zeros 1 e 5, corte em 10">
+  <div class="conteudo">
+    <p class="olho">Exemplo · da parábola para a lei</p>
+    <h2 class="titulo">Zeros 1 e 5, corte no eixo \(y\) em 10</h2>
+    <div class="contas" style="position:absolute;left:0;top:170px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(f(x)\)</span><span>\(=\)</span><span>\(a(x - 1)(x - 5)\)</span></div>
+      <div class="eq" data-passo="2"><span>\(f(0)\)</span><span>\(=\)</span><span>\(a(0 - 1)(0 - 5)\)</span></div>
+      <div class="eq" data-passo="3"><span>\(10\)</span><span>\(=\)</span><span>\(5a\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(a\)</span><span>\(=\)</span><span>\(2\)</span></div>
+    </div>
+    <div data-anima="fq-figura" data-anima-passo="5" data-passo="5" role="img" aria-label="Parábola f(x) = 2(x − 1)(x − 5) com zeros 1 e 5 e corte (0, 10)" style="position:absolute;left:1000px;right:0;top:120px;height:580px"
+      data-fig='{"anima":true,"xmin":-1,"xmax":7,"ymin":-10,"ymax":12,"dy":2,"ly":4,"fs":20,"pl":44,"pr":40,"pt":30,"pb":14,"curvas":[{"f":"2*(x-1)*(x-5)","de":-0.5,"ate":6.5}],"pontos":[{"x":1,"y":0,"t":"1","dx":-12,"dy":-14,"anc":"end"},{"x":5,"y":0,"t":"5","dx":14,"dy":-14},{"x":0,"y":10,"t":"(0, 10)","cor":"#FFD10C","dx":18,"dy":8}]}'></div>
+    <span class="pilula pilula-resposta" data-passo="5" style="position:absolute;left:560px;top:730px">\(f(x) = 2(x - 1)(x - 5) = 2x^2 - 12x + 10\)</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Da parábola para a lei" da apostila. Com os zeros, a forma fatorada; o ponto (0, 10) dá o a. Clique 5: a resposta nas duas formas e o gráfico.</p>
+    <p>Confira: na forma geral, c = 10, o corte no eixo y; a = 2 > 0, concavidade para cima.</p>
+  </aside>
+</section>
+
+<!-- 8. Exemplo: vértice à vista -->
+<section class="slide" data-nome="Exemplo: vértice (2, −1)">
+  <div class="conteudo">
+    <p class="olho">Exemplo · com o vértice à vista</p>
+    <h2 class="titulo">Vértice \((2, -1)\), passa por \((0, 3)\)</h2>
+    <div class="contas" style="position:absolute;left:0;top:170px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(f(x)\)</span><span>\(=\)</span><span>\(a(x - 2)^2 - 1\)</span></div>
+      <div class="eq" data-passo="2"><span>\(f(0)\)</span><span>\(=\)</span><span>\(a(0 - 2)^2 - 1\)</span></div>
+      <div class="eq" data-passo="3"><span>\(3\)</span><span>\(=\)</span><span>\(4a - 1\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(a\)</span><span>\(=\)</span><span>\(1\)</span></div>
+    </div>
+    <div data-anima="fq-figura" data-anima-passo="5" data-passo="5" role="img" aria-label="Parábola f(x) = (x − 2)² − 1 com vértice (2, −1), corte (0, 3) e zeros 1 e 3" style="position:absolute;left:1000px;right:0;top:120px;height:580px"
+      data-fig='{"anima":true,"xmin":-1,"xmax":5,"ymin":-2,"ymax":5,"fs":20,"pl":44,"pr":40,"pt":30,"pb":14,"curvas":[{"f":"(x-2)*(x-2)-1","de":-0.4,"ate":4.4}],"pontos":[{"x":2,"y":-1,"t":"V(2, −1)","cor":"#FFD10C","dx":18,"dy":10},{"x":0,"y":3,"t":"(0, 3)","dx":18,"dy":8},{"x":1,"y":0,"r":9},{"x":3,"y":0,"r":9}]}'></div>
+    <span class="pilula pilula-resposta" data-passo="5" style="position:absolute;left:560px;top:730px">\(f(x) = (x - 2)^2 - 1 = x^2 - 4x + 3\)</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Com o vértice à vista" da apostila: com o vértice, a forma canônica; o ponto (0, 3) dá o a.</p>
+    <p>Clique 5: f(x) = x² − 4x + 3. A apostila manda conferir: os zeros, 1 e 3, têm mesmo o 2 no meio.</p>
+  </aside>
+</section>
+
+<!-- 9. Estudo do sinal: a temperatura -->
+<section class="slide" data-nome="Estudo do sinal: a temperatura">
+  <div class="conteudo">
+    <p class="olho">Estudo do sinal</p>
+    <h2 class="titulo">Quando ficou abaixo de zero?</h2>
+    <p class="texto" style="position:absolute;left:0;width:760px;top:150px;margin:0;font-size:30px">\(T(t) = t^2 - 6t + 8\) (°C), para \(0 \leq t \leq 6\) (horas).</p>
+    <div style="position:absolute;left:0;width:760px;top:240px;display:flex;flex-direction:column;gap:14px">
+      <p class="texto" data-passo="1" style="margin:0;font-size:29px">Zeros: soma 6, produto 8: <b>2 e 4</b>. Para cima.</p>
+      <p class="texto" data-passo="2" style="margin:0;font-size:29px"><b>Positiva:</b> \(0 \leq t < 2\) e \(4 < t \leq 6\).</p>
+      <p class="texto" data-passo="2" style="margin:0;font-size:29px"><b>Zero:</b> \(t = 2\) e \(t = 4\).</p>
+      <p class="texto" data-passo="2" style="margin:0;font-size:29px"><b>Negativa:</b> \(2 < t < 4\).</p>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:0;width:760px;top:480px;padding:14px 26px">
+      <div class="texto" style="font-size:28px">Sinal = onde a parábola fica <b>acima, sobre ou abaixo</b> do eixo \(x\).</div>
+    </div>
+    <div data-anima="fq-sinal" role="img" aria-label="T(t) = t² − 6t + 8 de 0 a 6 horas: azul acima do eixo, vermelho abaixo entre 2 e 4; um ponto percorre a curva e mostra o sinal" style="position:absolute;left:860px;right:0;top:110px;height:750px"></div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila (figura quad-camara): a amostra de laboratório. A animação percorre a curva de 0 a 6 h, com o trecho acima do eixo em azul e o abaixo em vermelho; a leitura no alto diz o sinal.</p>
+    <p>Cliques 1 e 2: a amostra ficou abaixo de zero entre 2 h e 4 h. Clique 3: estudar o sinal é sempre isso; basta saber a concavidade e os zeros.</p>
+  </aside>
+</section>
+
+<!-- 10. Regra do sinal -->
+<section class="slide" data-nome="Regra do sinal">
+  <div class="conteudo">
+    <p class="olho">Regra do sinal</p>
+    <h2 class="titulo">Fora dos zeros, o sinal de \(a\)</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:130px;padding:14px 30px">
+      <div class="texto" style="font-size:29px">\(\Delta > 0\): <b>fora</b> dos zeros, sinal de \(a\); <b>entre</b> eles, o contrário. \(\Delta = 0\): sinal de \(a\), menos no zero. \(\Delta < 0\): sinal de \(a\) sempre.</div>
+    </div>
+    <div class="fq-casos" style="position:absolute;left:560px;right:0;top:270px">
+      <span></span><span>\(\Delta > 0\)</span><span>\(\Delta = 0\)</span><span>\(\Delta < 0\)</span>
+      <span data-passo="1">\(a > 0\)</span>
+      <div data-passo="1" data-anima="fq-figura" data-fig='{"xmin":-3,"xmax":3,"ymin":-3,"ymax":4,"numeros":false,"grade":false,"pl":10,"pr":26,"pt":20,"pb":8,"curvas":[{"f":"x*x-2","de":-2.6,"ate":2.6,"w":5}],"textos":[{"x":-2.3,"y":1,"t":"+","fs":30,"cor":"#1E4FD8"},{"x":2.3,"y":1,"t":"+","fs":30,"cor":"#1E4FD8"},{"x":0,"y":-1.2,"t":"−","fs":30,"cor":"#C2384F"}]}'></div>
+      <div data-passo="1" data-anima="fq-figura" data-fig='{"xmin":-3,"xmax":3,"ymin":-3,"ymax":4,"numeros":false,"grade":false,"pl":10,"pr":26,"pt":20,"pb":8,"curvas":[{"f":"x*x","de":-2.2,"ate":2.2,"w":5}],"textos":[{"x":-2,"y":1,"t":"+","fs":30,"cor":"#1E4FD8"},{"x":2,"y":1,"t":"+","fs":30,"cor":"#1E4FD8"}]}'></div>
+      <div data-passo="1" data-anima="fq-figura" data-fig='{"xmin":-3,"xmax":3,"ymin":-3,"ymax":4,"numeros":false,"grade":false,"pl":10,"pr":26,"pt":20,"pb":8,"curvas":[{"f":"x*x+1","de":-2,"ate":2,"w":5}],"textos":[{"x":-2.3,"y":1,"t":"+","fs":30,"cor":"#1E4FD8"},{"x":0,"y":0.3,"t":"+","fs":30,"cor":"#1E4FD8"},{"x":2.3,"y":1,"t":"+","fs":30,"cor":"#1E4FD8"}]}'></div>
+      <span data-passo="2">\(a < 0\)</span>
+      <div data-passo="2" data-anima="fq-figura" data-fig='{"xmin":-3,"xmax":3,"ymin":-4,"ymax":3,"numeros":false,"grade":false,"pl":10,"pr":26,"pt":20,"pb":8,"curvas":[{"f":"-x*x+2","de":-2.6,"ate":2.6,"w":5}],"textos":[{"x":-2.3,"y":-1.6,"t":"−","fs":30,"cor":"#C2384F"},{"x":2.3,"y":-1.6,"t":"−","fs":30,"cor":"#C2384F"},{"x":0,"y":0.6,"t":"+","fs":30,"cor":"#1E4FD8"}]}'></div>
+      <div data-passo="2" data-anima="fq-figura" data-fig='{"xmin":-3,"xmax":3,"ymin":-4,"ymax":3,"numeros":false,"grade":false,"pl":10,"pr":26,"pt":20,"pb":8,"curvas":[{"f":"-x*x","de":-2.2,"ate":2.2,"w":5}],"textos":[{"x":-2,"y":-1.6,"t":"−","fs":30,"cor":"#C2384F"},{"x":2,"y":-1.6,"t":"−","fs":30,"cor":"#C2384F"}]}'></div>
+      <div data-passo="2" data-anima="fq-figura" data-fig='{"xmin":-3,"xmax":3,"ymin":-4,"ymax":3,"numeros":false,"grade":false,"pl":10,"pr":26,"pt":20,"pb":8,"curvas":[{"f":"-x*x-1","de":-2,"ate":2,"w":5}],"textos":[{"x":-2.3,"y":-1.6,"t":"−","fs":30,"cor":"#C2384F"},{"x":0,"y":-0.4,"t":"−","fs":30,"cor":"#C2384F"},{"x":2.3,"y":-1.6,"t":"−","fs":30,"cor":"#C2384F"}]}'></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O quadro "Regra do sinal" da apostila e a figura dos seis casos (quad-sinal-casos): linhas pela concavidade, colunas pelo discriminante. Clique 1: a > 0; clique 2: a &lt; 0. As leis dos desenhos são só ilustração.</p>
+    <p>Para lembrar: "fora, sinal de a; entre, o contrário".</p>
+  </aside>
+</section>
+
+<!-- 11. Exemplo: x² − 2x − 3 -->
+<section class="slide" data-nome="Exemplo: sinal de x² − 2x − 3">
+  <div class="conteudo">
+    <p class="olho">Exemplo · estudo do sinal</p>
+    <h2 class="titulo">\(f(x) = x^2 - 2x - 3\)</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:170px;margin:0;font-size:30px">\(a > 0\) e zeros \(-1\) e 3.</p>
+    <div style="position:absolute;left:0;width:860px;top:260px;display:flex;flex-direction:column;gap:18px">
+      <p class="texto" data-passo="1" style="margin:0;font-size:32px">\(f(x) = 0\) para \(x = -1\) ou \(x = 3\);</p>
+      <p class="texto" data-passo="2" style="margin:0;font-size:32px">\(f(x) > 0\) para \(x < -1\) ou \(x > 3\);</p>
+      <p class="texto" data-passo="3" style="margin:0;font-size:32px">\(f(x) < 0\) para \(-1 < x < 3\).</p>
+    </div>
+    <div data-anima="fq-figura" data-anima-passo="1" data-passo="1" role="img" aria-label="f(x) = x² − 2x − 3: positiva fora dos zeros −1 e 3, negativa entre eles" style="position:absolute;left:1000px;right:0;top:120px;height:600px"
+      data-fig='{"anima":true,"xmin":-3,"xmax":5,"ymin":-5,"ymax":6,"fs":20,"pl":44,"pr":40,"pt":30,"pb":14,"segs":[{"x1":-1,"y1":0,"x2":3,"y2":0,"cor":"#C2384F","w":12,"passo":3}],"curvas":[{"f":"x*x-2*x-3","de":-2.4,"ate":4.4}],"pontos":[{"x":-1,"y":0,"t":"−1","cor":"#FFD10C","dx":-12,"dy":-14,"anc":"end"},{"x":3,"y":0,"t":"3","cor":"#FFD10C","dx":14,"dy":-14}],"textos":[{"x":-2,"y":2,"t":"+","fs":44,"cor":"#1E4FD8","passo":2},{"x":4,"y":2,"t":"+","fs":44,"cor":"#1E4FD8","passo":2},{"x":1,"y":-2,"t":"−","fs":44,"cor":"#C2384F","passo":3}]}'></div>
+  </div>
+  <aside class="notas">
+    <p>O exemplo da apostila (figura quad-sinal), um caso por clique. Os sinais aparecem no gráfico junto com cada linha.</p>
+  </aside>
+</section>
+
+<!-- 12. Exemplo: Δ nulo e Δ negativo -->
+<section class="slide" data-nome="Exemplo: delta nulo e delta negativo">
+  <div class="conteudo">
+    <p class="olho">Exemplo · delta nulo e delta negativo</p>
+    <h2 class="titulo" style="font-size:60px">\(g(x) = x^2 - 8x + 16\) e \(h(x) = -x^2 + 2x - 5\)</h2>
+    <div class="lado" style="position:absolute;left:0;right:0;top:170px">
+      <div class="contas" style="font-size:38px">
+        <div class="eq" data-passo="1"><span>\(\Delta_g\)</span><span>\(=\)</span><span>\((-8)^2 - 4 \cdot 1 \cdot 16\)</span></div>
+        <div class="eq" data-passo="2"><span>\(\Delta_g\)</span><span>\(=\)</span><span>\(64 - 64\)</span></div>
+        <div class="eq final" data-passo="3"><span>\(\Delta_g\)</span><span>\(=\)</span><span>\(0\)</span></div>
+      </div>
+      <div class="contas" style="font-size:38px">
+        <div class="eq" data-passo="5"><span>\(\Delta_h\)</span><span>\(=\)</span><span>\(2^2 - 4 \cdot (-1) \cdot (-5)\)</span></div>
+        <div class="eq" data-passo="6"><span>\(\Delta_h\)</span><span>\(=\)</span><span>\(4 - 20\)</span></div>
+        <div class="eq final" data-passo="7"><span>\(\Delta_h\)</span><span>\(=\)</span><span>\(-16\)</span></div>
+      </div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:0;width:820px;top:420px;padding:16px 26px">
+      <div class="texto" style="font-size:28px"><b>Em \(g\):</b> raiz dupla 4, \(a > 0\): \(g(x) = 0\) em 4 e \(g(x) > 0\) para \(x \neq 4\).</div>
+    </div>
+    <div class="caixa" data-passo="8" style="position:absolute;left:900px;right:0;top:420px;padding:16px 26px">
+      <div class="texto" style="font-size:28px"><b>Em \(h\):</b> sem zeros e \(a < 0\): \(h(x) < 0\) para <b>todo</b> \(x\) real.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Delta nulo e delta negativo" da apostila. Cliques 1 a 4: em g, Δ = 0 e a raiz dupla é −b/2a = 4; a parábola só toca o eixo em 4. Cliques 5 a 8: em h, cuidado com os sinais em 4ac: 4 · (−1) · (−5) = 20. A parábola fica inteira abaixo do eixo.</p>
+  </aside>
+</section>
+
+<!-- 13. Atenção -->
+<section class="slide" data-nome="Atenção: sinal de a não é sinal da função">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Sinal de \(a\) não é sinal da função</h2>
+    <p style="position:absolute;left:0;width:760px;top:180px;margin:0;font-size:52px;color:var(--carvao)">\(f(x) = x^2 - 2x - 3\)</p>
+    <div class="contas" style="position:absolute;left:0;top:300px;font-size:42px">
+      <div class="eq" data-passo="1"><span>\(f(1)\)</span><span>\(=\)</span><span>\(1 - 2 - 3\)</span></div>
+      <div class="eq final" data-passo="1"><span>\(f(1)\)</span><span>\(=\)</span><span>\(-4\)</span></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:880px;right:0;top:200px;padding:22px 32px">
+      <div class="texto" style="font-size:31px">\(a > 0\) <b>não</b> quer dizer "função positiva". O sinal de \(a\) vale para a função inteira só quando \(\Delta < 0\).</div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:880px;right:0;top:460px;padding:18px 32px">
+      <div class="texto" style="font-size:29px">Com \(\Delta = 0\): vale em todo \(x\), menos no zero.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Frase-armadilha desta parte. Atenção da apostila "Sinal de a não é sinal da função": a é positivo, mas f(1) = −4. A Questão 3 tem alternativas com o sinal invertido e com os zeros incluídos.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · lei pela forma fatorada">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:25px">A parábola abaixo é o gráfico de uma função quadrática \(f\). Ela corta o eixo \(x\) nos pontos de abscissas 1 e 4 e corta o eixo \(y\) no ponto de ordenada 8.</p>
+      <div data-anima="fq-figura" role="img" aria-label="Parábola com concavidade para cima, zeros 1 e 4 e corte no eixo y em 8" style="width:470px;height:280px;margin:0 auto"
+        data-fig='{"xmin":-1,"xmax":5,"ymin":-6,"ymax":10,"dy":2,"ly":2,"fs":18,"pl":30,"pr":30,"pt":30,"pb":10,"curvas":[{"f":"2*(x-1)*(x-4)","w":5,"de":-0.4,"ate":5}]}'></div>
+      <p class="enunciado" style="font-size:25px">A lei da função \(f\) é</p>
+      <ol class="alternativas">
+        <li data-em="2:certo"><b>A</b><span>\(f(x) = 2x^2 - 10x + 8\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(f(x) = x^2 - 5x + 4\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(f(x) = 2x^2 + 10x + 8\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(f(x) = 8x^2 - 40x + 32\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(f(x) = -2x^2 + 10x - 8\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(x_1 = 1\), \(x_2 = 4\), \(f(0) = 8\).</p>
+    <ol class="passos">
+      <li>\(f(x) = a(x - 1)(x - 4)\)</li>
+      <li>\(f(0) = a(-1)(-4) = 4a\)</li>
+      <li>\(8 = 4a\), então \(a = 2\)</li>
+      <li>\(f(x) = 2(x^2 - 5x + 4)\)</li>
+      <li>\(f(x) = 2x^2 - 10x + 8\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(f(x) = 2x^2 - 10x + 8\). <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Zeros à vista: forma fatorada, e o corte em \(y\) dá o \(a\).</p>
+    <ul class="erros">
+      <li><b>B</b> Esquece de calcular o \(a\): corta em 4, não em 8.</li>
+      <li><b>C</b> Troca o sinal dos zeros: \(2(x + 1)(x + 4)\).</li>
+      <li><b>D</b> Toma \(a = 8\): daria \(f(0) = 32\).</li>
+      <li><b>E</b> \(a < 0\): concavidade para baixo e corte em \(-8\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A. É o exemplo "Da parábola para a lei" com outros números.</p>
+    <p>Modelo PISM I, lote pism1-matematica-funcao-quadratica, m008, MAT-0703. Figura refeita com f(x) = 2(x − 1)(x − 4).</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · forma canônica e f(−1)">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:25px">O gráfico a seguir representa uma função quadrática \(f\). O vértice da parábola é o ponto \(V(2, -3)\), e ela corta o eixo \(y\) no ponto \((0, 5)\).</p>
+      <div data-anima="fq-figura" role="img" aria-label="Parábola com concavidade para cima, vértice (2, −3) e corte no eixo y em 5" style="width:470px;height:280px;margin:0 auto"
+        data-fig='{"xmin":-1,"xmax":5,"ymin":-4,"ymax":7,"ly":2,"fs":18,"pl":30,"pr":30,"pt":30,"pb":10,"curvas":[{"f":"2*(x-2)*(x-2)-3","w":5,"de":-0.2,"ate":4.2}],"pontos":[{"x":2,"y":-3,"t":"V","r":8,"dx":14,"dy":10,"fs":20},{"x":0,"y":5,"r":8}]}'></div>
+      <p class="enunciado" style="font-size:25px">O valor de \(f(-1)\) é</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:certo"><b>A</b><span>15</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(-1\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>6</span></li>
+        <li data-em="2:apaga"><b>D</b><span>1,5</span></li>
+        <li data-em="2:apaga"><b>E</b><span>7,5</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(x_V = 2\), \(y_V = -3\), \(f(0) = 5\).</p>
+    <ol class="passos">
+      <li>\(f(x) = a(x - 2)^2 - 3\)</li>
+      <li>\(5 = a(0 - 2)^2 - 3\)</li>
+      <li>\(4a = 8\), então \(a = 2\)</li>
+      <li>\(f(-1) = 2(-1 - 2)^2 - 3\)</li>
+      <li>\(f(-1) = 2 \cdot 9 - 3 = 15\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(f(-1) = 15\). <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> \(x_V = 2\) entra como \((x - 2)\), com o sinal trocado.</p>
+    <ul class="erros">
+      <li><b>B</b> Escreve \((x + 2)^2\): \(2 \cdot 1 - 3 = -1\).</li>
+      <li><b>C</b> Usa \(a = 1\): \(9 - 3 = 6\).</li>
+      <li><b>D</b> Faz \(4a = 5 - 3\): \(a = 0{,}5\).</li>
+      <li><b>E</b> Usa \(+3\) no lugar de \(y_V = -3\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A. Confira pela simetria: −1 e 5 estão a 3 unidades do eixo x = 2, e f(5) = 2 · 9 − 3 = 15 também.</p>
+    <p>Modelo PISM I, lote pism1-matematica-funcao-quadratica, m013, MAT-0708. Figura refeita com f(x) = 2(x − 2)² − 3.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · saldo negativo">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado">Uma pequena fábrica de doces começou a funcionar em janeiro. Seu saldo, em milhares de reais, é modelado por \(S(t) = t^2 - 7t + 10\), em que \(t\) é o tempo, em meses, contado a partir da abertura, com \(0 \leq t \leq 12\).</p>
+      <p class="enunciado">O saldo da fábrica foi <b>negativo</b> para</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>\(0 \leq t < 2\) ou \(5 < t \leq 12\).</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(2 \leq t \leq 5\).</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(0 \leq t < 5\).</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(0 \leq t < 3{,}5\).</span></li>
+        <li data-em="2:certo"><b>E</b><span>\(2 < t < 5\).</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(S(t) = t^2 - 7t + 10\); \(0 \leq t \leq 12\).</p>
+    <ol class="passos">
+      <li>Soma 7, produto 10: zeros 2 e 5</li>
+      <li>\(\Delta = 49 - 40 = 9\) confirma</li>
+      <li>\(a = 1 > 0\): para cima</li>
+      <li>Entre os zeros: sinal contrário</li>
+      <li>Nos zeros, \(S = 0\): ficam de fora</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(2 < t < 5\). <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Zero não é negativo: os zeros não entram.</p>
+    <ul class="erros">
+      <li><b>A</b> Sinal invertido: ali o saldo é positivo.</li>
+      <li><b>B</b> Inclui os zeros, onde o saldo é zero.</li>
+      <li><b>C</b> Resolve como 1º grau e perde o zero 2.</li>
+      <li><b>D</b> \(t < 3{,}5\) é onde \(S\) decresce, não onde é negativa.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito E. É o estudo do sinal da temperatura com outros números. Testa a frase-armadilha: a > 0 não quer dizer saldo positivo.</p>
+    <p>Modelo PISM I, lote pism1-matematica-funcao-quadratica, m006, MAT-0701.</p>
+  </aside>
+</section>
+
+<!-- 17. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Geral:</b> \(ax^2 + bx + c\); mostra o corte \((0, c)\).</div>
+      <div><b>Fatorada:</b> \(a(x - x_1)(x - x_2)\); mostra os zeros.</div>
+      <div><b>Canônica:</b> \(a(x - x_V)^2 + y_V\); mostra o vértice.</div>
+      <div><b>Montar a lei:</b> zeros, fatorada; vértice, canônica; o outro ponto dá o \(a\).</div>
+      <div><b>Sinal (\(\Delta > 0\)):</b> fora dos zeros, o de \(a\); entre, o contrário.</div>
+      <div><b>\(\Delta \leq 0\):</b> o sinal de \(a\) (com \(\Delta = 0\), zero na raiz).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O essencial dos blocos Forma fatorada e canônica e Estudo do sinal da apostila. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 18. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">A seguir · Função quadrática · Parte 4 de 5</p>
+    <h1>Inequações do 2º grau e otimização</h1>
+    <p class="sub">O sinal resolve; o vértice otimiza</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M60 540 H600 M100 580 V80" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M110 540 Q330 -60 550 540" fill="none" stroke="#FFD10C" stroke-width="9" stroke-linecap="round"/>
+    <path d="M330 240 V540 M100 240 H330" stroke="#fff" stroke-width="4" stroke-dasharray="12 10" stroke-opacity=".7"/>
+    <circle cx="330" cy="240" r="17" fill="#6551D1" stroke="#fff" stroke-width="6"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: inequações do 2º grau e problemas de otimização. O emblema é a parábola de área máxima, com o vértice no alto.</p></aside>
+</section>

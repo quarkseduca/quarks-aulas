@@ -1,0 +1,464 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM I", "assunto": "Razão e proporção", "parte": "Parte 5 de 5", "titulo": "Regra de três composta", "scripts": ["animacoes-razao.js"]}
+-->
+<!-- Fonte: apostila PISM I, Matemática, cap. 1 (Conjuntos e números), 1.5 Razão e proporção, blocos "Teoria: Regra de três composta" (2 máquinas, 480 lápis em 3 min; 640 lápis em 2 min; redução à unidade, 160 e 320 lápis por minuto, 4 máquinas; passo "Regra de três composta", o método das setas; exemplo "Asfalto de uma rua", 6 m e 10 cm com 30 t, 8 m e 12 cm, 48 t; exemplo "Páginas de um livro", 240 páginas, 30 linhas de 60 letras, 40 linhas de 54 letras, 200 páginas) e "Teoria: Grandeza proporcional ao produto de outras" (proporcionalidade multiplicativa; E = P · t, área, distância, massa; fórmula "Proporcionalidade multiplicativa" g = k · g1 · g2 e a/d = (b/e) · (c/f); a demonstração pela redução à unidade; n grandezas; a inversa entra invertida, t = d/v, densidade demográfica; exemplo "Dois chuveiros", 4 kW por 15 min com 30 kWh, 6 kW por 20 min, 60 kWh, conferido por E = 6 · 10; dica "Como a prova cobra"; resumo "O essencial" do subcapítulo). Questões (não há lote Modelo PISM I de Razão e proporção; o dono liberou completar com outros modelos, 05/12/2026): Modelo PISM I do lote do Portal do AE, ae-portal-razao-e-proporcao, p05 (MAT-9466, gabarito C) e p06 (MAT-9467, gabarito A); exercício em sala do livro de base, lote pism1-matematica-sala-arit, m020 (MAT-15240, discursiva, 300 tijolos). Contas conferidas em Python. Animações: rz-produto em animacoes-razao.js (o retângulo largura × espessura do asfalto cresce e a massa acompanha o produto: ilustração do Quarks para a fórmula, não está na apostila); em CSS, as setas que se desenham. -->
+<style>
+  .caixa, .rz-card { box-sizing: border-box; }
+  .rz-card { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px; font-size: 29px; line-height: 1.32; }
+  .rz-card.d { background: var(--d-clara); border-color: color-mix(in srgb, var(--d) 35%, transparent); }
+  .rz-card h3 { margin: 0 0 8px; font: 800 34px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+  .rz-card p { margin: 0; }
+  .rz-card b, .rz-linhas b { color: var(--roxo-titulo); }
+  .rz-linhas { display: flex; flex-direction: column; gap: 16px; }
+  .rz-linhas > div { font-size: 30px; line-height: 1.35; }
+  .tabela.rz-t { font-size: 32px; }
+  .tabela.rz-t th { padding: 10px 26px; }
+  .tabela.rz-t td { padding: 7px 26px; text-align: center; }
+  .rz-passos { margin: 0; padding-left: 1.3em; font-size: 33px; line-height: 1.35; }
+  .rz-passos li { margin-bottom: 20px; }
+  .rz-passos li::marker { color: var(--d); font-weight: 800; }
+  .resumo > div { font-size: 26px; padding: 14px 24px; }
+  /* as setas do esquema se desenham devagar */
+  .rz-seta { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .slide.ativo .mostra .rz-seta, .slide.ativo .rz-seta.mostra { animation: rzSeta 1.1s ease-out both; }
+  .rz-ponta { opacity: 0; }
+  .slide.ativo .mostra .rz-ponta { animation: rzPonta .3s 1s ease-out both; }
+  @keyframes rzSeta { to { stroke-dashoffset: 0; } }
+  @keyframes rzPonta { to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .rz-seta { stroke-dashoffset: 0; } .rz-ponta { opacity: 1; } }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">Razão e proporção · Parte 5 de 5</p>
+    <h1>Regra de três composta</h1>
+    <p class="sub">Três ou mais grandezas</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="46" fill="#fff" text-anchor="middle">
+      <text x="140" y="200">6</text><text x="320" y="200">10</text><text x="500" y="200">30</text>
+      <text x="140" y="440">8</text><text x="320" y="440">12</text><text x="500" y="440" fill="#FFD10C">x</text>
+    </g>
+    <g stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none">
+      <path d="M140 250 V370 M124 354 L140 372 L156 354"/><path d="M320 250 V370 M304 354 L320 372 L336 354"/>
+    </g>
+    <path d="M500 250 V370 M484 354 L500 372 L516 354" stroke="#FFD10C" stroke-width="7" stroke-linecap="round" fill="none"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Última parte de Razão e proporção: regra de três composta, pela redução à unidade e pelo método das setas, e a propriedade que explica o método, a proporcionalidade multiplicativa. Fecha com o resumo do subcapítulo inteiro.</p>
+    <p>O emblema é o esquema do asfalto: largura 6 e 8, espessura 10 e 12, asfalto 30 e x, com as três setas no mesmo sentido.</p>
+  </aside>
+</section>
+
+<!-- 2. Os lápis -->
+<section class="slide" data-nome="Os lápis: três grandezas">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Três grandezas variando</h2>
+    <p class="texto" style="position:absolute;left:0;width:800px;top:160px;margin:0;font-size:30px">Duas máquinas iguais fabricam <b>480 lápis em 3 min</b>. Quantas máquinas fabricariam <b>640 lápis em 2 min</b>?</p>
+    <table class="tabela rz-t" style="position:absolute;left:0;top:320px">
+      <tr><th>Máquinas</th><th>Lápis</th><th>Tempo (min)</th></tr>
+      <tr><td>2</td><td>480</td><td>3</td></tr>
+      <tr><td>\(x\)</td><td>640</td><td>2</td></tr>
+    </table>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:900px;right:0;top:150px;padding:22px 32px">
+      <div class="texto" style="font-size:30px">Máquinas, produção e tempo: mais de duas grandezas, uma <b>regra de três composta</b>.</div>
+    </div>
+    <div class="rz-linhas" style="position:absolute;left:900px;right:0;top:390px">
+      <div data-passo="2"><b>1º caminho:</b> redução à unidade.</div>
+      <div data-passo="2"><b>2º caminho:</b> o método das setas.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O problema que abre o bloco na apostila, já no esquema. Clique 1: o nome. Clique 2: os dois caminhos que vamos ver, com o mesmo problema.</p>
+  </aside>
+</section>
+
+<!-- 3. Caminho 1: redução à unidade -->
+<section class="slide" data-nome="1º caminho: redução à unidade">
+  <div class="conteudo">
+    <p class="olho">1º caminho</p>
+    <h2 class="titulo">Reduza o tempo a 1 minuto</h2>
+    <p class="texto" style="position:absolute;left:0;width:800px;top:160px;margin:0;font-size:29px">Lápis por minuto que as 2 máquinas fazem e que as \(x\) máquinas precisam fazer:</p>
+    <div class="contas" style="position:absolute;left:0;top:270px;font-size:36px">
+      <div class="eq" data-passo="1"><span>\(p_1\)</span><span>\(=\)</span><span>\(\dfrac{480}{3} = 160\)</span></div>
+      <div class="eq" data-passo="2"><span>\(p_2\)</span><span>\(=\)</span><span>\(\dfrac{640}{2} = 320\)</span></div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:900px;right:0;top:150px;padding:16px 28px">
+      <div class="texto" style="font-size:28px">Tempo fixo em 1 min: máquinas e produção são <b>diretamente</b> proporcionais.</div>
+    </div>
+    <div class="contas" style="position:absolute;left:900px;top:310px;font-size:36px">
+      <div class="eq" data-passo="4"><span>\(\dfrac{2}{x}\)</span><span>\(=\)</span><span>\(\dfrac{160}{320}\)</span></div>
+      <div class="eq" data-passo="5"><span>\(160x\)</span><span>\(=\)</span><span>\(2 \cdot 320 = 640\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(x\)</span><span>\(=\)</span><span>\(4\) máquinas</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 e 2: a produção por minuto em cada linha. Clique 3: com o tempo fixo, sobram duas grandezas, diretas. Cliques 4 a 6: regra de três simples. Faz sentido: o dobro de lápis por minuto pede o dobro de máquinas.</p>
+  </aside>
+</section>
+
+<!-- 4. Caminho 2: o método das setas -->
+<section class="slide" data-nome="2º caminho: método das setas">
+  <div class="conteudo">
+    <p class="olho">2º caminho · mais rápido</p>
+    <h2 class="titulo">O método das setas</h2>
+    <ol class="rz-passos" style="position:absolute;left:0;width:1700px;top:160px">
+      <li data-passo="1">Monte o esquema e ponha uma <b>seta na coluna do \(x\)</b>, apontando para o \(x\).</li>
+      <li data-passo="2">Compare a grandeza do \(x\) com <b>cada</b> outra, separadamente, com as demais <b>fixas</b>.</li>
+      <li data-passo="3"><b>Direta:</b> seta no mesmo sentido. <b>Inversa:</b> seta no sentido oposto.</li>
+      <li data-passo="4">Inverta as razões das setas opostas. A razão da coluna do \(x\) é igual ao <b>produto</b> das outras razões.</li>
+    </ol>
+  </div>
+  <aside class="notas">
+    <p>Os quatro passos da apostila, um por clique. Peça o print. O passo 2 é o "fixas todas as outras" da Parte 3.</p>
+    <p>Se quiser, confira os lápis pelo método: máquinas × lápis direta (seta igual), máquinas × tempo inversa (seta oposta): 2/x = (480/640) · (2/3) = 1/2, x = 4.</p>
+  </aside>
+</section>
+
+<!-- 5. Exemplo: asfalto -->
+<section class="slide" data-nome="Exemplo: asfalto de uma rua">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Asfalto de uma rua</h2>
+    <p class="texto" style="position:absolute;left:0;width:1700px;top:150px;margin:0;font-size:28px">Rua de 6 m de largura, camada de 10 cm: <b>30 t</b> de asfalto. Quantas toneladas, no mesmo comprimento, com 8 m de largura e camada de 12 cm?</p>
+    <svg viewBox="0 0 640 330" width="640" height="330" style="position:absolute;left:0;top:250px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-label="Esquema: largura 6 e 8 metros, espessura 10 e 12 centímetros, asfalto 30 toneladas e x; as três setas apontam para baixo">
+      <g font-size="26" font-weight="800" fill="#4B39B3" text-anchor="middle"><text x="100" y="30">Largura (m)</text><text x="320" y="30">Espessura (cm)</text><text x="540" y="30">Asfalto (t)</text></g>
+      <g font-size="40" font-weight="700" fill="#292B2C" text-anchor="middle"><text x="100" y="110">6</text><text x="320" y="110">10</text><text x="540" y="110">30</text><text x="100" y="250">8</text><text x="320" y="250">12</text><text x="540" y="250" fill="#8A6A00" font-style="italic">x</text></g>
+      <g data-passo="1"><path class="rz-seta" pathLength="1" d="M600 80 V250" stroke="#E0B300" stroke-width="6" fill="none" stroke-linecap="round"/><path class="rz-ponta" d="M586 236 L600 254 L614 236" stroke="#E0B300" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+      <g data-passo="2"><path class="rz-seta" pathLength="1" d="M160 80 V250" stroke="#2F6BFF" stroke-width="6" fill="none" stroke-linecap="round"/><path class="rz-ponta" d="M146 236 L160 254 L174 236" stroke="#2F6BFF" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+      <g data-passo="3"><path class="rz-seta" pathLength="1" d="M390 80 V250" stroke="#2F6BFF" stroke-width="6" fill="none" stroke-linecap="round"/><path class="rz-ponta" d="M376 236 L390 254 L404 236" stroke="#2F6BFF" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+      <g data-passo="2" font-size="22" font-weight="700" fill="#5A5C66" text-anchor="middle"><text x="100" y="310">mais largura, mais asfalto</text></g>
+      <g data-passo="3" font-size="22" font-weight="700" fill="#5A5C66" text-anchor="middle"><text x="380" y="310">mais espessura, mais asfalto</text></g>
+    </svg>
+    <div class="contas" style="position:absolute;left:860px;top:250px;font-size:36px">
+      <div class="eq" data-passo="4"><span>\(\dfrac{30}{x}\)</span><span>\(=\)</span><span>\(\dfrac{6}{8} \cdot \dfrac{10}{12}\)</span></div>
+      <div class="eq" data-passo="5"><span>\(\dfrac{30}{x}\)</span><span>\(=\)</span><span>\(\dfrac{60}{96}\)</span></div>
+      <div class="eq" data-passo="6"><span>\(60x\)</span><span>\(=\)</span><span>\(30 \cdot 96 = 2\,880\)</span></div>
+      <div class="eq final" data-passo="7"><span>\(x\)</span><span>\(=\)</span><span>\(48\ \text{t}\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a seta do x. Cliques 2 e 3: as comparações, uma de cada vez. Mais largura, mais asfalto (direta); mais espessura, mais asfalto (direta). Nenhuma razão é invertida.</p>
+    <p>Cliques 4 a 7: a razão do x é o produto das outras. Faz sentido: a rua ficou mais larga e a camada mais grossa, então mais asfalto.</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo: páginas -->
+<section class="slide" data-nome="Exemplo: páginas de um livro">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Páginas de um livro</h2>
+    <p class="texto" style="position:absolute;left:0;width:1700px;top:150px;margin:0;font-size:28px">240 páginas, 30 linhas por página, 60 letras por linha. Nova edição, mesmo texto: 40 linhas de 54 letras. Quantas páginas?</p>
+    <svg viewBox="0 0 640 330" width="640" height="330" style="position:absolute;left:0;top:250px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-label="Esquema: páginas 240 e x, linhas 30 e 40, letras 60 e 54; a seta das páginas aponta para baixo e as outras duas para cima">
+      <g font-size="26" font-weight="800" fill="#4B39B3" text-anchor="middle"><text x="100" y="30">Páginas</text><text x="320" y="30">Linhas</text><text x="540" y="30">Letras</text></g>
+      <g font-size="40" font-weight="700" fill="#292B2C" text-anchor="middle"><text x="100" y="110">240</text><text x="320" y="110">30</text><text x="540" y="110">60</text><text x="100" y="250" fill="#8A6A00" font-style="italic">x</text><text x="320" y="250">40</text><text x="540" y="250">54</text></g>
+      <g data-passo="1"><path class="rz-seta" pathLength="1" d="M170 80 V250" stroke="#E0B300" stroke-width="6" fill="none" stroke-linecap="round"/><path class="rz-ponta" d="M156 236 L170 254 L184 236" stroke="#E0B300" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+      <g data-passo="2"><path class="rz-seta" pathLength="1" d="M380 250 V80" stroke="#C2384F" stroke-width="6" fill="none" stroke-linecap="round"/><path class="rz-ponta" d="M366 94 L380 76 L394 94" stroke="#C2384F" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+      <g data-passo="3"><path class="rz-seta" pathLength="1" d="M600 250 V80" stroke="#C2384F" stroke-width="6" fill="none" stroke-linecap="round"/><path class="rz-ponta" d="M586 94 L600 76 L614 94" stroke="#C2384F" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+      <g data-passo="2" font-size="22" font-weight="700" fill="#5A5C66" text-anchor="middle"><text x="320" y="300">mais linhas, menos páginas</text></g>
+      <g data-passo="3" font-size="22" font-weight="700" fill="#5A5C66" text-anchor="middle"><text x="460" y="330">mais letras, menos páginas</text></g>
+    </svg>
+    <div class="contas" style="position:absolute;left:860px;top:250px;font-size:34px">
+      <div class="eq" data-passo="4"><span>\(\dfrac{240}{x}\)</span><span>\(=\)</span><span>\(\dfrac{40}{30} \cdot \dfrac{54}{60}\)</span></div>
+      <div class="eq" data-passo="5"><span>\(\dfrac{240}{x}\)</span><span>\(=\)</span><span>\(\dfrac{2\,160}{1\,800}\)</span></div>
+      <div class="eq" data-passo="6"><span>\(2\,160x\)</span><span>\(=\)</span><span>\(240 \cdot 1\,800 = 432\,000\)</span></div>
+      <div class="eq final" data-passo="7"><span>\(x\)</span><span>\(=\)</span><span>\(200\) páginas</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a seta do x. Cliques 2 e 3: mais linhas por página, menos páginas (inversa); mais letras por linha, menos páginas (inversa). As duas setas ficam opostas, e as duas razões entram invertidas.</p>
+    <p>Cliques 4 a 7: a conta. Repare: a resposta faz sentido. Em cada página nova cabe mais texto (2 160 letras contra 1 800), então o livro encolhe.</p>
+  </aside>
+</section>
+
+<!-- 7. Por que funciona -->
+<section class="slide" data-nome="Proporcional ao produto">
+  <div class="conteudo">
+    <p class="olho">Por que as setas funcionam?</p>
+    <h2 class="titulo">Proporcional ao produto</h2>
+    <p class="texto" style="position:absolute;left:0;width:1500px;top:160px;margin:0;font-size:30px">Se uma grandeza é diretamente proporcional a duas outras, ela é proporcional ao <b>produto</b> delas: a <b>proporcionalidade multiplicativa</b>.</p>
+    <div style="position:absolute;left:0;right:0;top:300px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px">
+      <div class="rz-card d" data-passo="1"><h3>Energia</h3><p>\(E = P \cdot t\)<br>potência × tempo</p></div>
+      <div class="rz-card d" data-passo="2"><h3>Área</h3><p>retângulo:<br>base × altura</p></div>
+      <div class="rz-card d" data-passo="3"><h3>Distância</h3><p>\(d = v \cdot t\)<br>velocidade constante</p></div>
+      <div class="rz-card d" data-passo="4"><h3>Massa</h3><p>densidade × volume</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A pergunta da apostila: por que o método das setas funciona? Porque a grandeza é proporcional ao produto das outras.</p>
+    <p>Cliques 1 a 4: os exemplos da apostila. Todos são "uma coisa vezes outra".</p>
+  </aside>
+</section>
+
+<!-- 8. A fórmula -->
+<section class="slide" data-nome="Proporcionalidade multiplicativa">
+  <div class="conteudo">
+    <p class="olho">Fórmula</p>
+    <h2 class="titulo">Proporcionalidade multiplicativa</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:900px;top:150px;padding:22px 32px">
+      <div class="texto" style="font-size:29px">\(g\) diretamente proporcional a \(g_1\) e \(g_2\): \(g = k \cdot g_1 \cdot g_2\), com \(k\) constante.</div>
+      <div class="texto" data-passo="1" style="font-size:28px;margin-top:12px">Duas situações, \((a, b, c)\) e \((d, e, f)\) de \(g\), \(g_1\), \(g_2\):</div>
+      <p data-passo="1" style="margin:10px 0 0;font-size:46px;text-align:center">\(\dfrac{a}{d} = \dfrac{b}{e} \cdot \dfrac{c}{f}\)</p>
+    </div>
+    <div data-anima="rz-produto" data-anima-passo="2" data-p='{"a":[6,8],"b":[10,12],"la":"m","lb":"cm","g":[30,48],"lg":"t","ex":44,"ey":20}' role="img" aria-label="O retângulo largura vezes espessura passa de 6 por 10 para 8 por 12; o asfalto acompanha o produto e vai de 30 a 48 toneladas" style="position:absolute;left:1000px;right:0;top:140px;height:440px"></div>
+  </div>
+  <aside class="notas">
+    <p>A fórmula da apostila. Clique 1: a versão para duas situações, que é a conta do método das setas.</p>
+    <p>Clique 2, a animação (ilustração do Quarks, com os números do asfalto): o retângulo largura × espessura cresce de 6 × 10 = 60 para 8 × 12 = 96, e o asfalto acompanha o produto, de 30 para 48 t. A grade mostra as unidades de largura e de espessura.</p>
+  </aside>
+</section>
+
+<!-- 9. A demonstração -->
+<section class="slide" data-nome="A demonstração">
+  <div class="conteudo">
+    <p class="olho">Demonstração</p>
+    <h2 class="titulo">Pela redução à unidade</h2>
+    <p class="texto" style="position:absolute;left:0;width:820px;top:160px;margin:0;font-size:29px">Reduza \(g_1\) a 1 em cada linha: \(g\) passa a valer \(\dfrac{a}{b}\) e \(\dfrac{d}{e}\); \(g_2\) continua \(c\) e \(f\). Com \(g_1\) fixo, \(g\) é diretamente proporcional a \(g_2\).</p>
+    <table class="tabela rz-t" style="position:absolute;left:0;top:330px;font-size:28px">
+      <tr><th>\(g\)</th><th>\(g_1\)</th><th>\(g_2\)</th></tr>
+      <tr><td>\(\dfrac{a}{b}\)</td><td>1</td><td>\(c\)</td></tr>
+      <tr><td>\(\dfrac{d}{e}\)</td><td>1</td><td>\(f\)</td></tr>
+    </table>
+    <div class="contas" style="position:absolute;left:1000px;top:170px;font-size:40px;row-gap:24px">
+      <div class="eq" data-passo="1"><span>\(\dfrac{a}{b} : \dfrac{d}{e}\)</span><span>\(=\)</span><span>\(\dfrac{c}{f}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\dfrac{a}{b} \cdot \dfrac{e}{d}\)</span><span>\(=\)</span><span>\(\dfrac{c}{f}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(\dfrac{a}{d}\)</span><span>\(=\)</span><span>\(\dfrac{b}{e} \cdot \dfrac{c}{f}\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A demonstração da apostila. A tabela mostra a redução de g1 a 1 nas duas linhas. Clique 1: a proporção entre g e g2. Clique 2: dividir por uma fração é multiplicar pelo inverso. Clique 3: passe o b para o outro lado e a fórmula aparece.</p>
+  </aside>
+</section>
+
+<!-- 10. Quantas grandezas e a inversa -->
+<section class="slide" data-nome="Mais grandezas e a inversa">
+  <div class="conteudo">
+    <p class="olho">Generalizando</p>
+    <h2 class="titulo">Quantas grandezas houver</h2>
+    <div class="caixa" style="position:absolute;left:0;width:820px;top:150px;padding:20px 30px">
+      <div class="texto" style="font-size:29px">A razão entre duas medidas de \(g\) é o <b>produto das razões</b> das medidas correspondentes de \(g_1, g_2, \ldots, g_n\).</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:820px;top:350px;padding:20px 30px">
+      <div class="texto" style="font-size:29px">\(g\) <b>inversamente</b> proporcional a uma delas: é direta ao <b>inverso</b> dela, e a razão entra <b>invertida</b>.</div>
+    </div>
+    <div class="rz-card d" data-passo="2" style="position:absolute;left:940px;right:0;top:150px">
+      <h3>Tempo de viagem</h3>
+      <p style="font-size:40px;margin:6px 0 10px">\(t = \dfrac{d}{v}\)</p>
+      <p>direto à distância, inverso à velocidade</p>
+    </div>
+    <div class="rz-card d" data-passo="3" style="position:absolute;left:940px;right:0;top:420px">
+      <h3>Densidade demográfica</h3>
+      <p>\(\dfrac{\text{habitantes}}{\text{área}}\): o mesmo padrão</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A propriedade vale para quantas grandezas houver. Clique 1: o caso inverso (é a seta oposta do método). Cliques 2 e 3: os exemplos da apostila.</p>
+  </aside>
+</section>
+
+<!-- 11. Exemplo: chuveiros -->
+<section class="slide" data-nome="Exemplo: dois chuveiros">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Dois chuveiros</h2>
+    <p class="texto" style="position:absolute;left:0;width:1700px;top:150px;margin:0;font-size:28px">Chuveiro de 4 kW, 15 min por dia: <b>30 kWh</b> num mês de 30 dias. E um de 6 kW, 20 min por dia, no mesmo mês?</p>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:780px;top:250px;padding:14px 26px">
+      <div class="texto" style="font-size:28px">Energia: <b>direta</b> à potência e ao tempo diário.</div>
+    </div>
+    <div class="contas" style="position:absolute;left:0;top:350px;font-size:32px;row-gap:12px">
+      <div class="eq" data-passo="2"><span>\(\dfrac{30}{x}\)</span><span>\(=\)</span><span>\(\dfrac{4}{6} \cdot \dfrac{15}{20} = \dfrac{60}{120}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(60x\)</span><span>\(=\)</span><span>\(30 \cdot 120 = 3\,600\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(x\)</span><span>\(=\)</span><span>\(60\ \text{kWh}\)</span></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="5" style="position:absolute;left:920px;right:0;top:250px;padding:18px 30px">
+      <span class="rotulo">Confira pela fórmula</span>
+      <div class="texto" style="font-size:28px">20 min por dia, em 30 dias: 600 min = 10 h de uso.</div>
+    </div>
+    <div class="contas" style="position:absolute;left:920px;top:440px;font-size:34px">
+      <div class="eq" data-passo="6"><span>\(E\)</span><span>\(=\)</span><span>\(P \cdot t = 6\ \text{kW} \cdot 10\ \text{h}\)</span></div>
+      <div class="eq final" data-passo="7"><span>\(E\)</span><span>\(=\)</span><span>\(60\ \text{kWh}\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: o raciocínio. Cliques 2 a 4: a proporcionalidade multiplicativa. Cliques 5 a 7: a conferência pela fórmula E = P · t. Os dois caminhos dão 60 kWh.</p>
+  </aside>
+</section>
+
+<!-- 12. Como a prova cobra -->
+<section class="slide" data-nome="Dica: como a prova cobra">
+  <div class="conteudo">
+    <p class="olho">Dica</p>
+    <h2 class="titulo">Como a prova cobra</h2>
+    <div class="caixa" style="position:absolute;left:0;right:0;top:150px;padding:20px 32px">
+      <div class="texto" style="font-size:30px">Em contexto: consumo de energia, produção numa fábrica, escala de mapa, densidade de uma cidade, divisão de lucro.</div>
+    </div>
+    <div class="rz-linhas" style="position:absolute;left:620px;right:0;top:330px">
+      <div data-passo="1">Em cada par de grandezas, decida <b>direta ou inversa</b>, com as outras <b>fixas</b>.</div>
+      <div data-passo="2">No fim, confira se \(x\) <b>aumentou ou diminuiu</b> no sentido que o bom senso indica.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A dica da apostila. Os contextos citados apareceram todos no subcapítulo: o chuveiro, os lápis, a planta e o mapa, a praça e a densidade, os sócios. Cliques 1 e 2: as duas atitudes que evitam a maioria dos erros.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · máquinas, horas e dias">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Numa fábrica, 8 máquinas iguais, funcionando 6 horas por dia, produzem 2 400 peças em 5 dias.</p>
+      <p class="enunciado">Quantas peças 6 dessas máquinas produzem funcionando 8 horas por dia durante 4 dias?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>1 080</span></li>
+        <li data-em="2:apaga"><b>B</b><span>1 440</span></li>
+        <li data-em="2:certo"><b>C</b><span>1 920</span></li>
+        <li data-em="2:apaga"><b>D</b><span>2 400</span></li>
+        <li data-em="2:apaga"><b>E</b><span>3 000</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 8 máq., 6 h/dia, 5 dias: 2 400; 6 máq., 8 h/dia, 4 dias: \(x\).</p>
+    <ol class="passos">
+      <li>Peças: direta às três grandezas</li>
+      <li>\(\dfrac{2\,400}{x} = \dfrac{8}{6} \cdot \dfrac{6}{8} \cdot \dfrac{5}{4}\)</li>
+      <li>\(\dfrac{2\,400}{x} = \dfrac{240}{192}\)</li>
+      <li>\(240x = 2\,400 \cdot 192\)</li>
+      <li>\(x = 1\,920\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 1 920 peças. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Compare as peças com cada grandeza, uma de cada vez.</p>
+    <ul class="erros">
+      <li><b>A</b> Inverte a razão das horas: 1 080.</li>
+      <li><b>B</b> Esquece as horas por dia: 1 440.</li>
+      <li><b>D</b> Esquece os dias: 2 400.</li>
+      <li><b>E</b> Inverte a razão dos dias: 3 000.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C. Método das setas com três grandezas, todas diretas, como no asfalto.</p>
+    <p>Modelo PISM I do lote do Portal do AE (ae-portal-razao-e-proporcao, p05, MAT-9466), usado porque não há lote Modelo PISM I próprio de Razão e proporção.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 2 (discursiva) -->
+<section class="slide questao" data-nome="Questão 2 · pedreiros e tijolos (discursiva)">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo Livros · discursiva</p>
+      <p class="enunciado">Três pedreiros, com a mesma velocidade de trabalho, assentam juntos \(200\) tijolos em \(40\) min. Quantos tijolos são assentados em \(36\) min por \(5\) pedreiros como esses?</p>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>\(300\) tijolos</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 3 pedreiros, 200 tijolos, 40 min; 5 pedreiros, \(x\), 36 min.</p>
+    <ol class="passos">
+      <li>Tijolos: direta a pedreiros e a tempo</li>
+      <li>\(\dfrac{200}{x} = \dfrac{3}{5} \cdot \dfrac{40}{36}\)</li>
+      <li>\(\dfrac{200}{x} = \dfrac{120}{180}\)</li>
+      <li>\(120x = 36\,000\)</li>
+      <li>\(x = 300\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 300 tijolos. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Mais pedreiros e mais tempo dão mais tijolos: as duas setas iguais.</p>
+    <ul class="erros">
+      <li>Erro comum: inverter a razão dos pedreiros (dá 108 tijolos).</li>
+      <li>Erro comum: usar só os pedreiros, \(200 \cdot \dfrac{5}{3} \approx 333\), esquecendo o tempo.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: a resposta. O livro resolve pela redução à unidade (1 pedreiro: 120 min para 200 tijolos e 180 min para x); pelas setas, a conta acima dá o mesmo 300. Os dois caminhos desta parte.</p>
+    <p>Exercício em sala do livro de base, lote pism1-matematica-sala-arit, m020, MAT-15240 (Modelo Livros), usado porque não há lote Modelo PISM I de Razão e proporção. Critério sugerido pelo Quarks: metade pelas comparações (as duas diretas), metade pela conta.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · direta a y e inversa a z">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado">Uma grandeza \(x\) é diretamente proporcional a \(y\) e inversamente proporcional a \(z\). Quando \(y = 6\) e \(z = 4\), tem-se \(x = 9\).</p>
+      <p class="enunciado">Quanto vale \(x\) quando \(y = 10\) e \(z = 3\)?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:certo"><b>A</b><span>20</span></li>
+        <li data-em="2:apaga"><b>B</b><span>11,25</span></li>
+        <li data-em="2:apaga"><b>C</b><span>7,2</span></li>
+        <li data-em="2:apaga"><b>D</b><span>4,05</span></li>
+        <li data-em="2:apaga"><b>E</b><span>15</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(x = 9\), \(y = 6\), \(z = 4\); depois \(y = 10\), \(z = 3\).</p>
+    <ol class="passos">
+      <li>\(x = k \cdot \dfrac{y}{z}\)</li>
+      <li>\(9 = k \cdot \dfrac{6}{4} \Rightarrow k = 6\)</li>
+      <li>\(x = 6 \cdot \dfrac{10}{3}\)</li>
+      <li>\(x = 20\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(x = 20\). <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Direta no numerador, inversa no denominador.</p>
+    <ul class="erros">
+      <li><b>B</b> Trata as duas como diretas: \(x = k \cdot y \cdot z\).</li>
+      <li><b>C</b> Trata as duas como inversas: \(x = \dfrac{k}{y \cdot z}\).</li>
+      <li><b>D</b> Troca os papéis: \(x = k \cdot \dfrac{z}{y}\).</li>
+      <li><b>E</b> Usa só \(y\) e ignora a mudança de \(z\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito A. É a proporcionalidade multiplicativa com uma inversa, como t = d/v. Confira o sentido: y subiu e z desceu, as duas fazem x crescer.</p>
+    <p>Modelo PISM I do lote do Portal do AE (ae-portal-razao-e-proporcao, p06, MAT-9467), usado porque não há lote Modelo PISM I próprio de Razão e proporção.</p>
+  </aside>
+</section>
+
+<!-- 16. O essencial do subcapítulo -->
+<section class="slide" data-nome="Resumo do subcapítulo">
+  <div class="conteudo">
+    <p class="olho">Razão e proporção · resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Razão</b> de \(a\) para \(b\): \(\dfrac{a}{b}\), na ordem. Unidades diferentes: velocidade média, densidades. <b>Escala:</b> desenho sobre real, mesma unidade.</div>
+      <div><b>Proporção:</b> \(\dfrac{a}{b} = \dfrac{c}{d}\) dá \(ad = bc\). Soma dos antecedentes sobre soma dos consequentes mantém a razão.</div>
+      <div><b>Direta:</b> razão constante, \(y = kx\), reta pela origem. <b>Inversa:</b> produto constante, \(y = \dfrac{k}{x}\), hipérbole.</div>
+      <div><b>Divisão proporcional:</b> some os pesos e divida o total. Inversa: os inversos (vezes o MMC). Composta: os produtos.</div>
+      <div><b>Regra de três:</b> direta ou inversa em cada par; a inversa entra invertida; na composta, multiplique as razões.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O resumo "O essencial" da apostila para o subcapítulo inteiro (as cinco partes). Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 17. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">A seguir · Porcentagem · Parte 1 de 2</p>
+    <h1 style="font-size:96px;line-height:1.02">Cálculo de porcentagem, aumentos e descontos</h1>
+    <p class="sub">Tudo sobre a base 100</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <circle cx="320" cy="320" r="170" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="44"/>
+    <circle cx="320" cy="320" r="170" fill="none" stroke="#FFD10C" stroke-width="44" stroke-dasharray="267 1068" transform="rotate(-90 320 320)"/>
+    <text x="320" y="350" font-family="Figtree,'Segoe UI',sans-serif" font-size="96" font-weight="800" fill="#fff" text-anchor="middle">%</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: Porcentagem · Parte 1 de 2 (cálculo de porcentagem, aumentos e descontos). Porcentagem é uma razão de consequente 100: tudo o que vimos de razão e proporção vale lá. O emblema: 25% de um círculo, em amarelo.</p></aside>
+</section>

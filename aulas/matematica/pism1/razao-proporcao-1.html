@@ -1,0 +1,564 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM I", "assunto": "Razão e proporção", "parte": "Parte 1 de 5", "titulo": "Razão e escala", "scripts": ["animacoes-razao.js"]}
+-->
+<!-- Fonte: apostila PISM I, Matemática, cap. 1 (Conjuntos e números), 1.5 Razão e proporção, blocos "Teoria: Razão" (a torneira, 18 L em 4 min, 4,5 L/min; definição "Razão", antecedente e consequente; "razão de a para b" e "razão entre a e b, nessa ordem"; razões equivalentes 18/4 = 9/2, 5/3 = 20/12 e 18/12 = 3/2; figura arit-segmentos AB = 5u e BC = 2u, razões inversas e produto 1; comparar a/b com 1 e "quantas vezes"; exemplo "Meninas e meninos" 24 e 16 de 40; atenção "A razão não dá as quantidades"), "Teoria: Velocidade média e densidade" (número puro e grandeza nova; v = d/t, 320 km em 4 h, média e constante; densidade demográfica em hab/km²; densidade d = m/V, água 1 g/cm³, ferro 7,9 g/cm³ e o navio oco; exemplo "Três razões com unidade": 150 km em 2 h 30 min, 90 000 hab em 450 km², 540 g em 200 cm³) e "Teoria: Escala" (definição "Escala"; 1 : 185 000 e 1,85 km; plantas 1 : 50 e 1 : 100, ampliação 1 000 : 1; a proporção 1/250 000 = 6/x, 15 km; exemplo "Planta e microscópio": quarto 3,5 m × 3 m na escala 1 : 50 e célula de 4 cm na escala 1 000 : 1; atenção "Escala só com a mesma unidade"). Questões (não há lote Modelo PISM I de Razão e proporção; o dono liberou completar com outros modelos, 05/12/2026): Modelo IF, lote if-matematica-razao-e-proporcao, m001 (MAT-0626, gabarito B); Modelo PISM I do lote do Portal do AE, ae-portal-razao-e-proporcao, p02 (MAT-9463, D); exercício em sala do livro de base, lote pism1-matematica-sala-arit, m007 (MAT-15227, discursiva: 7,86 g/cm³, afunda; cerca de 0,51 g/cm³, boia; figura refeita em SVG). Contas e gabaritos conferidos em Python com a conferência dos lotes. Animações: rz-torneira, rz-boia e rz-escala em animacoes-razao.js; em CSS, os grupos de 3 meninas e 2 meninos surgindo um a um e as unidades u dos segmentos. -->
+<style>
+  .caixa, .rz-card { box-sizing: border-box; }
+  .rz-card { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px; font-size: 29px; line-height: 1.32; }
+  .rz-card.d { background: var(--d-clara); border-color: color-mix(in srgb, var(--d) 35%, transparent); }
+  .rz-card h3 { margin: 0 0 8px; font: 800 34px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+  .rz-card p { margin: 0; }
+  .rz-card b, .rz-linhas b { color: var(--roxo-titulo); }
+  .rz-linhas { display: flex; flex-direction: column; gap: 18px; }
+  .rz-linhas > div { font-size: 31px; line-height: 1.35; }
+  .rz-tag { display: inline-block; padding: 6px 20px; border-radius: 999px; font-weight: 800; font-size: 26px; background: var(--d-clara); color: var(--d-forte); }
+  .rz-tag.am { background: #FFF4C2; color: #8A6A00; }
+  .resumo > div { font-size: 27px; padding: 16px 24px; }
+  .painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 23px; line-height: 1.35; }
+  .painel-questao .itens b { color: var(--roxo-titulo); }
+  .questao .conteudo.larga .painel-questao { left: 900px; }
+  .questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+  .questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+  /* grupos de 3 meninas e 2 meninos surgindo um a um */
+  .rz-surge { transform-box: fill-box; transform-origin: center; }
+  .slide.ativo .rz-surge { animation: rzSurge .6s ease-out both; animation-delay: var(--atraso, 0s); }
+  @keyframes rzSurge { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
+  /* as unidades u de cada segmento aparecem em fila */
+  .slide.ativo .mostra .rz-u { animation: rzU .45s ease-out both; animation-delay: var(--atraso, 0s); }
+  @keyframes rzU { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">Razão e proporção · Parte 1 de 5</p>
+    <h1>Razão e escala</h1>
+    <p class="sub">Comparar duas quantidades por divisão</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <g fill="#fff" fill-opacity=".9"><rect x="70" y="210" width="76" height="40" rx="12"/><rect x="152" y="210" width="76" height="40" rx="12"/><rect x="234" y="210" width="76" height="40" rx="12"/><rect x="316" y="210" width="76" height="40" rx="12"/><rect x="398" y="210" width="76" height="40" rx="12"/></g>
+    <g fill="#FFD10C"><rect x="70" y="330" width="76" height="40" rx="12"/><rect x="152" y="330" width="76" height="40" rx="12"/></g>
+    <g font-family="Bricolage Grotesque,Figtree,sans-serif" font-weight="800" fill="#fff">
+      <text x="500" y="244" font-size="44">5u</text><text x="250" y="364" font-size="44">2u</text>
+      <text x="320" y="520" font-size="110" text-anchor="middle">5 : 2</text>
+    </g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira das cinco partes de Razão e proporção: razão, as razões com unidade (velocidade média e densidade) e escala. Parte 2: proporção e suas propriedades. Parte 3: grandezas diretamente e inversamente proporcionais. Parte 4: divisão proporcional e regra de três simples. Parte 5: regra de três composta.</p>
+    <p>O emblema é a figura dos segmentos da apostila: AB mede 5 unidades e BC mede 2; a razão de AB para BC é 5 : 2.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Quanta água por minuto?</h2>
+    <p class="texto" style="position:absolute;left:0;width:820px;top:160px;margin:0;font-size:34px">Uma torneira enche um balde de <b>18 L</b> em <b>4 min</b>.</p>
+    <div class="contas" style="position:absolute;left:0;top:250px;font-size:46px">
+      <div class="eq" data-passo="1"><span>\(\text{vazão}\)</span><span>\(=\)</span><span>\(\dfrac{18\ \text{L}}{4\ \text{min}}\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(\text{vazão}\)</span><span>\(=\)</span><span>\(4{,}5\ \text{L/min}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:0;width:860px;top:470px;padding:18px 30px">
+      <div class="texto" style="font-size:30px">Esse quociente, que <b>compara duas quantidades por divisão</b>, é uma <b>razão</b>.</div>
+    </div>
+    <div data-anima="rz-torneira" role="img" aria-label="Balde enchendo: a cada minuto entram 4,5 litros; em 4 minutos, 18 litros" style="position:absolute;left:900px;right:0;top:150px;height:560px"></div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila. A animação enche o balde: o relógio e os litros crescem juntos, e a razão litros por minuto fica sempre em 4,5.</p>
+    <p>Cliques 1 e 2: basta dividir 18 por 4. Clique 3: o nome desse quociente, razão.</p>
+  </aside>
+</section>
+
+<!-- 3. Razão: definição -->
+<section class="slide" data-nome="Razão">
+  <div class="conteudo">
+    <p class="olho">Definição</p>
+    <h2 class="titulo">Razão de a para b</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:900px;top:150px;padding:22px 34px">
+      <span class="rotulo">Razão</span>
+      <div class="texto" style="font-size:32px">\(\dfrac{a}{b}\), com \(b \neq 0\). Também se escreve \(a : b\) (lê-se "\(a\) está para \(b\)").</div>
+    </div>
+    <svg viewBox="0 0 700 380" width="700" height="380" style="position:absolute;left:1000px;top:140px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-label="A fração a sobre b: a é o antecedente e b é o consequente">
+      <text x="250" y="140" font-size="120" font-weight="700" fill="#292B2C" text-anchor="middle" font-style="italic">a</text>
+      <line x1="170" y1="180" x2="330" y2="180" stroke="#292B2C" stroke-width="8" stroke-linecap="round"/>
+      <text x="250" y="300" font-size="120" font-weight="700" fill="#292B2C" text-anchor="middle" font-style="italic">b</text>
+      <g data-passo="1"><path d="M330 100 H430" stroke="#2F6BFF" stroke-width="5" stroke-linecap="round"/><text x="445" y="112" font-size="36" font-weight="800" fill="#1E4FD8">antecedente</text></g>
+      <g data-passo="1"><path d="M330 262 H430" stroke="#2F6BFF" stroke-width="5" stroke-linecap="round"/><text x="445" y="274" font-size="36" font-weight="800" fill="#1E4FD8">consequente</text></g>
+    </svg>
+    <div class="rz-linhas" style="position:absolute;left:0;width:900px;top:380px">
+      <div data-passo="2">"Razão de \(a\) para \(b\)" = "razão entre \(a\) e \(b\), <b>nessa ordem</b>".</div>
+      <div data-passo="3"><b>A ordem importa:</b> \(\dfrac{18}{4} = 4{,}5\), mas \(\dfrac{4}{18} \approx 0{,}22\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A definição da apostila. Clique 1: os nomes dos termos, antecedente (em cima) e consequente (embaixo).</p>
+    <p>Clique 2: as duas formas de dizer, com a ordem dada. Clique 3: trocar a ordem dá outro número. É a armadilha da Questão 1 desta parte.</p>
+  </aside>
+</section>
+
+<!-- 4. Razões equivalentes -->
+<section class="slide" data-nome="Razões equivalentes">
+  <div class="conteudo">
+    <p class="olho">Razões equivalentes</p>
+    <h2 class="titulo">O mesmo número, outra fração</h2>
+    <p style="position:absolute;left:0;top:170px;margin:0;font-size:56px;color:var(--carvao)">\(\dfrac{18}{4} = \dfrac{9}{2} = 4{,}5\ \text{L/min}\)</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:820px;top:340px;padding:20px 30px">
+      <div class="texto" style="font-size:31px">Multiplique ou divida <b>os dois termos</b> pelo mesmo número diferente de zero, como ao simplificar uma fração.</div>
+    </div>
+    <div class="contas" style="position:absolute;left:960px;top:170px;font-size:46px;row-gap:26px">
+      <div class="eq" data-passo="2"><span>\(\dfrac{5}{3}\)</span><span>\(=\)</span><span>\(\dfrac{5 \cdot 4}{3 \cdot 4} = \dfrac{20}{12}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(\dfrac{18}{12}\)</span><span>\(=\)</span><span>\(\dfrac{18 : 6}{12 : 6} = \dfrac{3}{2}\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Dizer 18/4 L/min ou 9/2 L/min é dizer a mesma coisa: as duas valem 4,5. Razões que representam o mesmo número são razões equivalentes.</p>
+    <p>Cliques 2 e 3: os dois exemplos da apostila, multiplicando por 4 e dividindo por 6.</p>
+  </aside>
+</section>
+
+<!-- 5. Razões inversas e comparação -->
+<section class="slide" data-nome="Razões inversas">
+  <div class="conteudo">
+    <p class="olho">Razões inversas</p>
+    <h2 class="titulo">Troque a ordem</h2>
+    <svg viewBox="0 0 820 260" width="820" height="260" style="position:absolute;left:0;top:140px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-label="Segmento AB com 5 unidades u e segmento BC com 2 unidades u">
+      <g font-size="30" font-weight="800" fill="#3F2FA0" text-anchor="middle"><text x="20" y="40">A</text><text x="520" y="40">B</text><text x="720" y="40">C</text></g>
+      <line x1="20" y1="80" x2="720" y2="80" stroke="#292B2C" stroke-width="4"/>
+      <g fill="#292B2C"><circle cx="20" cy="80" r="9"/><circle cx="520" cy="80" r="9"/><circle cx="720" cy="80" r="9"/></g>
+      <g data-passo="1">
+        <rect class="rz-u" style="--atraso:0s" x="24" y="110" width="92" height="44" rx="12" fill="#2F6BFF"/><rect class="rz-u" style="--atraso:.25s" x="124" y="110" width="92" height="44" rx="12" fill="#2F6BFF"/><rect class="rz-u" style="--atraso:.5s" x="224" y="110" width="92" height="44" rx="12" fill="#2F6BFF"/><rect class="rz-u" style="--atraso:.75s" x="324" y="110" width="92" height="44" rx="12" fill="#2F6BFF"/><rect class="rz-u" style="--atraso:1s" x="424" y="110" width="92" height="44" rx="12" fill="#2F6BFF"/>
+        <rect class="rz-u" style="--atraso:1.4s" x="524" y="110" width="92" height="44" rx="12" fill="#FFD10C"/><rect class="rz-u" style="--atraso:1.65s" x="624" y="110" width="92" height="44" rx="12" fill="#FFD10C"/>
+        <g font-size="26" font-weight="800" text-anchor="middle"><text x="270" y="200" fill="#1E4FD8">AB = 5u</text><text x="620" y="200" fill="#8A6A00">BC = 2u</text></g>
+      </g>
+    </svg>
+    <div class="contas" style="position:absolute;left:0;top:410px;font-size:40px">
+      <div class="eq" data-passo="2"><span>\(\dfrac{AB}{BC}\)</span><span>\(=\)</span><span>\(\dfrac{5u}{2u} = \dfrac{5}{2}\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:460px;top:410px;font-size:40px">
+      <div class="eq" data-passo="3"><span>\(\dfrac{BC}{AB}\)</span><span>\(=\)</span><span>\(\dfrac{2u}{5u} = \dfrac{2}{5}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:960px;right:0;top:150px;padding:20px 30px">
+      <span class="rotulo">Razões inversas</span>
+      <div class="texto" style="font-size:31px">\(\dfrac{x}{y}\) e \(\dfrac{y}{x}\), com \(x, y \neq 0\). O produto delas é sempre <b>1</b>.</div>
+    </div>
+    <div class="rz-card" data-passo="5" style="position:absolute;left:960px;right:0;top:400px">
+      <h3>Comparar \(a\) e \(b\) positivos</h3>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0">
+        <div>\(\dfrac{a}{b} < 1\): \(a < b\)</div><div>\(\dfrac{a}{b} > 1\): \(a > b\)</div><div>\(\dfrac{a}{b} = 1\): iguais</div>
+      </div>
+      <p style="margin-top:8px">O valor diz <b>quantas vezes</b> um cabe no outro.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A figura dos segmentos da apostila. Clique 1: as unidades u aparecem, cinco em AB e duas em BC. Cliques 2 e 3: nas duas razões a unidade u se cancela; 5/2 e 2/5 são frações inversas.</p>
+    <p>Clique 4: razões inversas, produto 1 (5/2 · 2/5 = 1). Clique 5: comparar pela razão; 5/2 = 2,5 diz que AB cabe 2,5 vezes BC.</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo: meninas e meninos -->
+<section class="slide" data-nome="Exemplo: meninas e meninos">
+  <div class="conteudo">
+    <p class="olho">Exemplo · meninas e meninos</p>
+    <h2 class="titulo">24 meninas e 16 meninos</h2>
+    <svg viewBox="0 0 510 300" width="510" height="300" style="position:absolute;left:0;top:170px;overflow:visible" aria-label="Oito grupos, cada um com 3 meninas e 2 meninos: 24 meninas e 16 meninos"><g class="rz-surge" style="--atraso:0.30s"><rect x="4" y="4" width="116" height="136" rx="20" fill="#fff" stroke="#C9C0F0" stroke-width="3"/><circle cx="30" cy="30" r="10" fill="#2F6BFF"/><path d="M16 62 Q30 34 44 62Z" fill="#2F6BFF"/><circle cx="62" cy="30" r="10" fill="#2F6BFF"/><path d="M48 62 Q62 34 76 62Z" fill="#2F6BFF"/><circle cx="94" cy="30" r="10" fill="#2F6BFF"/><path d="M80 62 Q94 34 108 62Z" fill="#2F6BFF"/><circle cx="46" cy="88" r="10" fill="#8C7BEA"/><path d="M32 120 Q46 92 60 120Z" fill="#8C7BEA"/><circle cx="78" cy="88" r="10" fill="#8C7BEA"/><path d="M64 120 Q78 92 92 120Z" fill="#8C7BEA"/></g><g class="rz-surge" style="--atraso:0.65s"><rect x="132" y="4" width="116" height="136" rx="20" fill="#fff" stroke="#C9C0F0" stroke-width="3"/><circle cx="158" cy="30" r="10" fill="#2F6BFF"/><path d="M144 62 Q158 34 172 62Z" fill="#2F6BFF"/><circle cx="190" cy="30" r="10" fill="#2F6BFF"/><path d="M176 62 Q190 34 204 62Z" fill="#2F6BFF"/><circle cx="222" cy="30" r="10" fill="#2F6BFF"/><path d="M208 62 Q222 34 236 62Z" fill="#2F6BFF"/><circle cx="174" cy="88" r="10" fill="#8C7BEA"/><path d="M160 120 Q174 92 188 120Z" fill="#8C7BEA"/><circle cx="206" cy="88" r="10" fill="#8C7BEA"/><path d="M192 120 Q206 92 220 120Z" fill="#8C7BEA"/></g><g class="rz-surge" style="--atraso:1.00s"><rect x="260" y="4" width="116" height="136" rx="20" fill="#fff" stroke="#C9C0F0" stroke-width="3"/><circle cx="286" cy="30" r="10" fill="#2F6BFF"/><path d="M272 62 Q286 34 300 62Z" fill="#2F6BFF"/><circle cx="318" cy="30" r="10" fill="#2F6BFF"/><path d="M304 62 Q318 34 332 62Z" fill="#2F6BFF"/><circle cx="350" cy="30" r="10" fill="#2F6BFF"/><path d="M336 62 Q350 34 364 62Z" fill="#2F6BFF"/><circle cx="302" cy="88" r="10" fill="#8C7BEA"/><path d="M288 120 Q302 92 316 120Z" fill="#8C7BEA"/><circle cx="334" cy="88" r="10" fill="#8C7BEA"/><path d="M320 120 Q334 92 348 120Z" fill="#8C7BEA"/></g><g class="rz-surge" style="--atraso:1.35s"><rect x="388" y="4" width="116" height="136" rx="20" fill="#fff" stroke="#C9C0F0" stroke-width="3"/><circle cx="414" cy="30" r="10" fill="#2F6BFF"/><path d="M400 62 Q414 34 428 62Z" fill="#2F6BFF"/><circle cx="446" cy="30" r="10" fill="#2F6BFF"/><path d="M432 62 Q446 34 460 62Z" fill="#2F6BFF"/><circle cx="478" cy="30" r="10" fill="#2F6BFF"/><path d="M464 62 Q478 34 492 62Z" fill="#2F6BFF"/><circle cx="430" cy="88" r="10" fill="#8C7BEA"/><path d="M416 120 Q430 92 444 120Z" fill="#8C7BEA"/><circle cx="462" cy="88" r="10" fill="#8C7BEA"/><path d="M448 120 Q462 92 476 120Z" fill="#8C7BEA"/></g><g class="rz-surge" style="--atraso:1.70s"><rect x="4" y="154" width="116" height="136" rx="20" fill="#fff" stroke="#C9C0F0" stroke-width="3"/><circle cx="30" cy="180" r="10" fill="#2F6BFF"/><path d="M16 212 Q30 184 44 212Z" fill="#2F6BFF"/><circle cx="62" cy="180" r="10" fill="#2F6BFF"/><path d="M48 212 Q62 184 76 212Z" fill="#2F6BFF"/><circle cx="94" cy="180" r="10" fill="#2F6BFF"/><path d="M80 212 Q94 184 108 212Z" fill="#2F6BFF"/><circle cx="46" cy="238" r="10" fill="#8C7BEA"/><path d="M32 270 Q46 242 60 270Z" fill="#8C7BEA"/><circle cx="78" cy="238" r="10" fill="#8C7BEA"/><path d="M64 270 Q78 242 92 270Z" fill="#8C7BEA"/></g><g class="rz-surge" style="--atraso:2.05s"><rect x="132" y="154" width="116" height="136" rx="20" fill="#fff" stroke="#C9C0F0" stroke-width="3"/><circle cx="158" cy="180" r="10" fill="#2F6BFF"/><path d="M144 212 Q158 184 172 212Z" fill="#2F6BFF"/><circle cx="190" cy="180" r="10" fill="#2F6BFF"/><path d="M176 212 Q190 184 204 212Z" fill="#2F6BFF"/><circle cx="222" cy="180" r="10" fill="#2F6BFF"/><path d="M208 212 Q222 184 236 212Z" fill="#2F6BFF"/><circle cx="174" cy="238" r="10" fill="#8C7BEA"/><path d="M160 270 Q174 242 188 270Z" fill="#8C7BEA"/><circle cx="206" cy="238" r="10" fill="#8C7BEA"/><path d="M192 270 Q206 242 220 270Z" fill="#8C7BEA"/></g><g class="rz-surge" style="--atraso:2.40s"><rect x="260" y="154" width="116" height="136" rx="20" fill="#fff" stroke="#C9C0F0" stroke-width="3"/><circle cx="286" cy="180" r="10" fill="#2F6BFF"/><path d="M272 212 Q286 184 300 212Z" fill="#2F6BFF"/><circle cx="318" cy="180" r="10" fill="#2F6BFF"/><path d="M304 212 Q318 184 332 212Z" fill="#2F6BFF"/><circle cx="350" cy="180" r="10" fill="#2F6BFF"/><path d="M336 212 Q350 184 364 212Z" fill="#2F6BFF"/><circle cx="302" cy="238" r="10" fill="#8C7BEA"/><path d="M288 270 Q302 242 316 270Z" fill="#8C7BEA"/><circle cx="334" cy="238" r="10" fill="#8C7BEA"/><path d="M320 270 Q334 242 348 270Z" fill="#8C7BEA"/></g><g class="rz-surge" style="--atraso:2.75s"><rect x="388" y="154" width="116" height="136" rx="20" fill="#fff" stroke="#C9C0F0" stroke-width="3"/><circle cx="414" cy="180" r="10" fill="#2F6BFF"/><path d="M400 212 Q414 184 428 212Z" fill="#2F6BFF"/><circle cx="446" cy="180" r="10" fill="#2F6BFF"/><path d="M432 212 Q446 184 460 212Z" fill="#2F6BFF"/><circle cx="478" cy="180" r="10" fill="#2F6BFF"/><path d="M464 212 Q478 184 492 212Z" fill="#2F6BFF"/><circle cx="430" cy="238" r="10" fill="#8C7BEA"/><path d="M416 270 Q430 242 444 270Z" fill="#8C7BEA"/><circle cx="462" cy="238" r="10" fill="#8C7BEA"/><path d="M448 270 Q462 242 476 270Z" fill="#8C7BEA"/></g></svg>
+    <p class="texto" style="position:absolute;left:0;width:520px;top:500px;margin:0;font-size:28px">Turma de <b>40</b>: a cada 2 meninos, 3 meninas.</p>
+    <div class="contas" style="position:absolute;left:620px;top:170px;font-size:40px;row-gap:16px">
+      <div class="eq" data-passo="1"><span>\(\dfrac{\text{meninas}}{\text{meninos}}\)</span><span>\(=\)</span><span>\(\dfrac{24}{16}\)</span></div>
+      <div class="eq" data-passo="2"><span></span><span>\(=\)</span><span>\(\dfrac{3}{2}\)</span></div>
+      <div class="eq final" data-passo="3"><span></span><span>\(=\)</span><span>\(1{,}5\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:1200px;top:170px;font-size:40px;row-gap:16px">
+      <div class="eq" data-passo="4"><span>\(\dfrac{\text{meninos}}{\text{total}}\)</span><span>\(=\)</span><span>\(\dfrac{16}{40}\)</span></div>
+      <div class="eq" data-passo="5"><span></span><span>\(=\)</span><span>\(\dfrac{2}{5}\)</span></div>
+      <div class="eq final" data-passo="6"><span></span><span>\(=\)</span><span>\(0{,}4\)</span></div>
+    </div>
+    <div class="caixa" data-passo="7" style="position:absolute;left:620px;right:0;top:600px;padding:18px 30px">
+      <div class="texto" style="font-size:29px">\(1{,}5 > 1\): há <b>1,5 vez</b> mais meninas que meninos. Os meninos são <b>0,4</b> da turma.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Meninas e meninos" da apostila. A figura monta a turma em 8 grupos de 3 meninas e 2 meninos: é a razão 3 : 2 vista de perto.</p>
+    <p>Cliques 1 a 3: monte a fração na ordem pedida e simplifique. Cliques 4 a 6: meninos para o total. Clique 7: o que cada uma diz. A razão inversa da primeira, 2/3, compara meninos com meninas.</p>
+  </aside>
+</section>
+
+<!-- 7. Atenção: a razão não dá as quantidades -->
+<section class="slide" data-nome="Atenção: a razão não dá as quantidades">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">A razão não dá as quantidades</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:140px;padding:18px 30px">
+      <div class="texto" style="font-size:31px">Razão \(\dfrac{2}{5}\) entre duas embalagens <b>não</b> quer dizer 2 L e 5 L.</div>
+    </div>
+    <div style="position:absolute;left:0;right:0;top:330px;display:grid;grid-template-columns:repeat(3,1fr);gap:30px">
+      <div class="rz-card" data-passo="1" style="text-align:center"><h3>200 mL e 500 mL</h3><svg viewBox="0 0 300 150" width="300" height="150" aria-hidden="true"><rect x="60" y="102" width="60" height="40" rx="10" fill="#2F6BFF"/><rect x="180" y="42" width="60" height="100" rx="10" fill="#8C7BEA"/></svg></div>
+      <div class="rz-card" data-passo="2" style="text-align:center"><h3>2 L e 5 L</h3><svg viewBox="0 0 300 150" width="300" height="150" aria-hidden="true"><rect x="60" y="102" width="60" height="40" rx="10" fill="#2F6BFF"/><rect x="180" y="42" width="60" height="100" rx="10" fill="#8C7BEA"/></svg></div>
+      <div class="rz-card" data-passo="3" style="text-align:center"><h3>4 L e 10 L</h3><svg viewBox="0 0 300 150" width="300" height="150" aria-hidden="true"><rect x="60" y="102" width="60" height="40" rx="10" fill="#2F6BFF"/><rect x="180" y="42" width="60" height="100" rx="10" fill="#8C7BEA"/></svg></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:560px;right:0;top:660px;padding:18px 30px">
+      <div class="texto" style="font-size:30px">Ela só diz que a primeira tem <b>0,4</b> do conteúdo da segunda.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Atenção da apostila "A razão não dá as quantidades". Cliques 1 a 3: três pares diferentes com a mesma razão 2/5; as barras têm a mesma proporção nos três.</p>
+    <p>Clique 4: a razão compara, não conta. Para achar as quantidades é preciso mais um dado (o total ou a diferença), como na Parte 2.</p>
+  </aside>
+</section>
+
+<!-- 8. Velocidade média e densidade demográfica -->
+<section class="slide" data-nome="Velocidade média e densidade demográfica">
+  <div class="conteudo">
+    <p class="olho">Razões com unidade</p>
+    <h2 class="titulo">Unidades diferentes: grandeza nova</h2>
+    <div class="caixa" style="position:absolute;left:0;right:0;top:130px;padding:14px 30px">
+      <div class="texto" style="font-size:29px">Mesma unidade: <b>número puro</b> (quantas vezes). Unidades diferentes: <b>grandeza nova</b>, com unidade própria.</div>
+    </div>
+    <div class="rz-card d" data-passo="1" style="position:absolute;left:0;width:840px;top:260px">
+      <h3>Velocidade média</h3>
+      <p style="font-size:40px;margin:6px 0 10px">\(v = \dfrac{d}{t}\), com \(t \neq 0\)</p>
+      <p>320 km em 4 h: <b>80 km/h</b>.</p>
+      <p data-passo="2" style="margin-top:8px">Não é andar a 80 km/h o tempo todo. Se a velocidade não muda, ela é <b>constante</b>.</p>
+    </div>
+    <div class="rz-card d" data-passo="3" style="position:absolute;left:920px;right:0;top:260px">
+      <h3>Densidade demográfica</h3>
+      <p style="font-size:40px;margin:6px 0 10px">\(\dfrac{\text{habitantes}}{\text{área}}\) em hab/km²</p>
+      <p>Mede quão "apertada" vive a população: compara uma cidade pequena com uma metrópole.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Quando as unidades são diferentes, a razão vira uma grandeza nova. Clique 1: velocidade média, 320/4 = 80 km/h. Clique 2: média não é constante. Mantendo sempre 80 km/h, o carro faria o mesmo trecho no mesmo tempo.</p>
+    <p>Clique 3: densidade demográfica, habitantes por quilômetro quadrado. A terceira razão (densidade de um material) vem na próxima tela.</p>
+  </aside>
+</section>
+
+<!-- 9. Densidade -->
+<section class="slide" data-nome="Densidade">
+  <div class="conteudo">
+    <p class="olho">Densidade</p>
+    <h2 class="titulo">Massa por volume</h2>
+    <p style="position:absolute;left:0;top:170px;margin:0;font-size:60px;color:var(--carvao)">\(d = \dfrac{m}{V}\) <span style="font-size:34px">(g/cm³)</span></p>
+    <div class="rz-linhas" style="position:absolute;left:0;width:780px;top:330px">
+      <div data-passo="1">Água: <b>1 g/cm³</b>. Objeto maciço mais denso <b>afunda</b>; menos denso, <b>boia</b>.</div>
+      <div data-passo="2">Ferro: cerca de <b>7,9 g/cm³</b>. A bolinha afunda.</div>
+      <div data-passo="3">O navio de ferro é <b>oco</b>: a massa se espalha num volume enorme, cheio de ar.</div>
+    </div>
+    <div data-anima="rz-boia" data-anima-passo="2" role="img" aria-label="Tanque com água: a bolinha de ferro afunda até o fundo e o navio oco fica boiando na superfície" style="position:absolute;left:860px;right:0;top:150px;height:500px"></div>
+  </div>
+  <aside class="notas">
+    <p>A terceira razão com unidade. Clique 1: a comparação com a densidade da água. Clique 2 (animação): a bolinha de ferro afunda devagar e o navio desce até a superfície e fica boiando.</p>
+    <p>Clique 3: o navio boia porque a razão massa por volume do navio inteiro, contando o ar de dentro, fica menor que a da água. A discursiva desta parte (Questão 3) usa exatamente essa ideia.</p>
+  </aside>
+</section>
+
+<!-- 10. Exemplo: três razões com unidade -->
+<section class="slide" data-nome="Exemplo: três razões com unidade">
+  <div class="conteudo">
+    <p class="olho">Exemplo · três razões com unidade</p>
+    <h2 class="titulo">Carro, município e peça</h2>
+    <div style="position:absolute;left:0;right:0;top:150px;display:grid;grid-template-columns:repeat(3,1fr);gap:30px">
+      <p class="texto" style="margin:0;font-size:27px"><b>a)</b> 150 km em 2 h 30 min</p>
+      <p class="texto" style="margin:0;font-size:27px"><b>b)</b> 90 000 habitantes em 450 km²</p>
+      <p class="texto" style="margin:0;font-size:27px"><b>c)</b> alumínio: 540 g e 200 cm³</p>
+    </div>
+    <div class="contas" style="position:absolute;left:0;top:250px;font-size:38px;row-gap:14px">
+      <div class="eq" data-passo="1"><span>\(t\)</span><span>\(=\)</span><span>\(2{,}5\ \text{h}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(v\)</span><span>\(=\)</span><span>\(\dfrac{150}{2{,}5}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(v\)</span><span>\(=\)</span><span>\(60\ \text{km/h}\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:600px;top:250px;font-size:38px;row-gap:14px">
+      <div class="eq" data-passo="4"><span>\(D\)</span><span>\(=\)</span><span>\(\dfrac{90\,000}{450}\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(D\)</span><span>\(=\)</span><span>\(200\ \text{hab/km}^2\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:1200px;top:250px;font-size:38px;row-gap:14px">
+      <div class="eq" data-passo="6"><span>\(d\)</span><span>\(=\)</span><span>\(\dfrac{540}{200}\)</span></div>
+      <div class="eq final" data-passo="7"><span>\(d\)</span><span>\(=\)</span><span>\(2{,}7\ \text{g/cm}^3\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="8" style="position:absolute;right:0;top:640px">\(2{,}7 > 1\): a peça afunda</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Três razões com unidade" da apostila, um clique por linha. Clique 1: escreva o tempo em horas, 2 h 30 min = 2,5 h (30 min é meia hora, não 0,3 h).</p>
+    <p>Cliques 4 e 5: 90 000/450 = 200 hab/km². Cliques 6 a 8: 540/200 = 2,7 g/cm³, maior que a água: afunda.</p>
+  </aside>
+</section>
+
+<!-- 11. Escala: definição -->
+<section class="slide" data-nome="Escala">
+  <div class="conteudo">
+    <p class="olho">Escala</p>
+    <h2 class="titulo">Desenho sobre real</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:860px;top:150px;padding:22px 34px">
+      <span class="rotulo">Escala</span>
+      <div style="font-size:50px;margin:6px 0">\(\text{escala} = \dfrac{\text{desenho}}{\text{real}}\)</div>
+      <div class="texto" style="font-size:30px"><b>Nessa ordem</b> e <b>na mesma unidade</b>: a escala não tem unidade.</div>
+    </div>
+    <div style="position:absolute;left:960px;right:0;top:150px">
+      <div style="font:800 80px var(--fonte-titulo);color:var(--roxo-titulo);letter-spacing:-.02em">1 : 185 000</div>
+      <div class="contas" style="margin-top:20px;font-size:40px">
+        <div class="eq" data-passo="1"><span>\(1\ \text{cm}\)</span><span>\(\to\)</span><span>\(185\,000\ \text{cm}\)</span></div>
+        <div class="eq final" data-passo="2"><span></span><span>\(=\)</span><span>\(1{,}85\ \text{km}\)</span></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:560px;right:0;top:500px;display:grid;grid-template-columns:1fr 1fr;gap:30px">
+      <div class="rz-card" data-passo="3"><h3>Redução</h3><p>Plantas de casas: \(1 : 50\) ou \(1 : 100\).</p></div>
+      <div class="rz-card" data-passo="4"><h3>Ampliação</h3><p>Célula ao microscópio: \(1\,000 : 1\), o desenho mil vezes maior.</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A definição da apostila. Clique 1: 1 unidade no desenho vale 185 000 dessas unidades na realidade. Clique 2: 185 000 cm = 1 850 m = 1,85 km.</p>
+    <p>Cliques 3 e 4: escala de redução (antecedente 1) e de ampliação (consequente 1).</p>
+  </aside>
+</section>
+
+<!-- 12. Escala é proporção -->
+<section class="slide" data-nome="Escala é proporção">
+  <div class="conteudo">
+    <p class="olho">Escala</p>
+    <h2 class="titulo">6 cm na escala 1 : 250 000</h2>
+    <div class="contas" style="position:absolute;left:0;top:170px;font-size:44px;row-gap:16px">
+      <div class="eq" data-passo="1"><span>\(\dfrac{1}{250\,000}\)</span><span>\(=\)</span><span>\(\dfrac{6}{x}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(x\)</span><span>\(=\)</span><span>\(6 \cdot 250\,000\)</span></div>
+      <div class="eq" data-passo="3"><span>\(x\)</span><span>\(=\)</span><span>\(1\,500\,000\ \text{cm}\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(x\)</span><span>\(=\)</span><span>\(15\ \text{km}\)</span></div>
+    </div>
+    <span class="rz-tag am" data-passo="5" style="position:absolute;left:0;top:540px">1 km = 100 000 cm</span>
+    <div data-anima="rz-escala" role="img" aria-label="Mapa com as cidades A e B; a régua mede de 0 a 6 cm e a distância real cresce 2,5 km a cada centímetro, até 15 km" style="position:absolute;left:860px;right:0;top:140px;height:520px"></div>
+  </div>
+  <aside class="notas">
+    <p>Toda questão de escala é uma proporção: escala igual a desenho sobre real. A animação mede o mapa centímetro a centímetro: cada centímetro vale 250 000 cm, ou 2,5 km.</p>
+    <p>Cliques 1 a 4: 6 · 250 000 = 1 500 000 cm = 15 km. Clique 5: a conversão que mais aparece, 1 km = 1 000 m = 100 000 cm.</p>
+  </aside>
+</section>
+
+<!-- 13. Exemplo: planta e microscópio -->
+<section class="slide" data-nome="Exemplo: planta e microscópio">
+  <div class="conteudo">
+    <p class="olho">Exemplo · planta e microscópio</p>
+    <h2 class="titulo">Reduzir e ampliar</h2>
+    <p class="texto" style="position:absolute;left:0;width:1060px;top:150px;margin:0;font-size:28px"><b>a)</b> Quarto de 3,5 m por 3 m, planta na escala \(1 : 50\).</p>
+    <div class="contas" style="position:absolute;left:0;top:230px;font-size:38px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(\dfrac{1}{50}\)</span><span>\(=\)</span><span>\(\dfrac{x}{350}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(50x\)</span><span>\(=\)</span><span>\(350\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(x\)</span><span>\(=\)</span><span>\(7\ \text{cm}\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:520px;top:230px;font-size:38px;row-gap:12px">
+      <div class="eq" data-passo="4"><span>\(\dfrac{1}{50}\)</span><span>\(=\)</span><span>\(\dfrac{y}{300}\)</span></div>
+      <div class="eq" data-passo="5"><span>\(50y\)</span><span>\(=\)</span><span>\(300\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(y\)</span><span>\(=\)</span><span>\(6\ \text{cm}\)</span></div>
+    </div>
+    <p class="texto" style="position:absolute;left:1120px;right:0;top:150px;margin:0;font-size:28px"><b>b)</b> Célula de 4 cm = 40 mm no desenho, escala \(1\,000 : 1\).</p>
+    <div class="contas" style="position:absolute;left:1120px;top:270px;font-size:38px;row-gap:12px">
+      <div class="eq" data-passo="7"><span>\(\dfrac{1\,000}{1}\)</span><span>\(=\)</span><span>\(\dfrac{40}{x}\)</span></div>
+      <div class="eq" data-passo="8"><span>\(1\,000x\)</span><span>\(=\)</span><span>\(40\)</span></div>
+      <div class="eq final" data-passo="9"><span>\(x\)</span><span>\(=\)</span><span>\(0{,}04\ \text{mm}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="10" style="position:absolute;right:0;top:640px">a) 7 cm por 6 cm · b) 0,04 mm</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Planta e microscópio" da apostila. No item a, passe para centímetro antes: 3,5 m = 350 cm e 3 m = 300 cm. Na escala 1 : 50, cada medida real é dividida por 50 (cliques 1 a 6).</p>
+    <p>Item b (cliques 7 a 9): agora o desenho é o maior, então o antecedente da escala é 1 000. Clique 10: as respostas.</p>
+  </aside>
+</section>
+
+<!-- 14. Atenção: escala só com a mesma unidade -->
+<section class="slide" data-nome="Atenção: escala só com a mesma unidade">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Escala só com a mesma unidade</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:140px;padding:18px 30px">
+      <div class="texto" style="font-size:31px">"1 cm para 2 km" <b>não</b> é a escala \(1 : 2\).</div>
+    </div>
+    <div class="contas" style="position:absolute;left:0;top:300px;font-size:44px;row-gap:16px">
+      <div class="eq" data-passo="1"><span>\(2\ \text{km}\)</span><span>\(=\)</span><span>\(200\,000\ \text{cm}\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(\text{escala}\)</span><span>\(=\)</span><span>\(1 : 200\,000\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:900px;right:0;top:300px;padding:20px 30px">
+      <div class="texto" style="font-size:31px">E confira a ordem: <b>desenho</b> no antecedente, <b>real</b> no consequente.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Atenção da apostila "Escala só com a mesma unidade". Cliques 1 e 2: antes de escrever a razão, as duas medidas na mesma unidade. Frase-armadilha desta parte: a razão depende da ordem e da unidade.</p>
+    <p>Clique 3: a ordem. As alternativas erradas da Questão 2 são exatamente erros de conversão de unidade.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · razão na ordem pedida">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo IF</p>
+      <p class="enunciado">Uma turma do 9º ano tem 30 alunos, e 12 deles são meninos. A razão entre o número de meninas e o número total de alunos da turma é:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>\(\dfrac{2}{5}\)</span></li>
+        <li data-em="2:certo"><b>B</b><span>\(\dfrac{3}{5}\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(\dfrac{2}{3}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(\dfrac{3}{2}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(\dfrac{5}{3}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> total 30; meninos 12.</p>
+    <ol class="passos">
+      <li>Meninas: \(30 - 12 = 18\)</li>
+      <li>Ordem: meninas, depois total</li>
+      <li>\(\dfrac{18}{30}\)</li>
+      <li>Divida por 6: \(\dfrac{3}{5}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(\dfrac{3}{5}\) (3 meninas em cada 5 alunos). <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Razão de \(a\) para \(b\) é \(\dfrac{a}{b}\), na ordem do enunciado.</p>
+    <ul class="erros">
+      <li><b>A</b> \(\dfrac{12}{30}\): meninos para o total.</li>
+      <li><b>C</b> \(\dfrac{12}{18}\): meninos para meninas.</li>
+      <li><b>D</b> \(\dfrac{18}{12}\): meninas para meninos.</li>
+      <li><b>E</b> \(\dfrac{30}{18}\): ordem invertida, total para meninas.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B. Testa a frase-armadilha da ordem: as quatro erradas são as outras razões possíveis com 12, 18 e 30.</p>
+    <p>Modelo IF, lote if-matematica-razao-e-proporcao, m001, MAT-0626. Não há lote Modelo PISM I de Razão e proporção; o dono liberou completar com outros modelos (05/12/2026).</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · escala e velocidade média">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Num mapa feito na escala \(1 : 250\,000\), duas cidades estão a 6,4 cm uma da outra, em linha reta. Um carro faz o trajeto entre elas, que é praticamente reto, com velocidade média de 80 km/h. Quanto tempo dura a viagem?</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>1,2 minuto</span></li>
+        <li data-em="2:apaga"><b>B</b><span>2 horas</span></li>
+        <li data-em="2:apaga"><b>C</b><span>20 minutos</span></li>
+        <li data-em="2:certo"><b>D</b><span>12 minutos</span></li>
+        <li data-em="2:apaga"><b>E</b><span>5 horas</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> escala \(1 : 250\,000\); mapa 6,4 cm; \(v = 80\) km/h.</p>
+    <ol class="passos">
+      <li>\(d = 6{,}4 \cdot 250\,000\)</li>
+      <li>\(d = 1\,600\,000\ \text{cm}\)</li>
+      <li>\(d = 16\ \text{km}\)</li>
+      <li>\(t = \dfrac{d}{v} = \dfrac{16}{80}\)</li>
+      <li>\(t = 0{,}2\ \text{h}\)</li>
+      <li>\(0{,}2 \cdot 60 = 12\ \text{min}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 12 minutos. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> 1 km = 100 000 cm; e 0,2 h são 12 min, não 20.</p>
+    <ul class="erros">
+      <li><b>A</b> Divide por 1 000 000: 1,6 km e 1,2 min.</li>
+      <li><b>B</b> Divide por 10 000: 160 km e 2 h.</li>
+      <li><b>C</b> Lê 0,2 h como 20 min.</li>
+      <li><b>E</b> Inverte a razão: \(80 : 16 = 5\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito D. Duas razões em sequência: a escala dá a distância real; a velocidade média dá o tempo.</p>
+    <p>Modelo PISM I do lote do Portal do AE (ae-portal-razao-e-proporcao, p02, MAT-9463), usado nos slides como na Física (grandezas-1), porque não há lote Modelo PISM I próprio de Razão e proporção.</p>
+  </aside>
+</section>
+
+<!-- 17. Questão 3 (discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · placa e caixa: boia ou afunda (discursiva)">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo Livros · discursiva</p>
+      <p class="enunciado" style="font-size:23px">Um corpo afunda num líquido quando a sua densidade é maior que a do líquido e boia quando é menor. A densidade da água é 1 g/cm³. Uma placa retangular de ferro tem 220 cm de comprimento, 120 cm de largura e 0,5 cm de espessura. De cada canto dela foi retirado um quadrado de lado 10 cm (figura 1). A peça que sobrou tem massa de 102,18 kg. Dobrando as abas para cima, obtém-se uma caixa sem tampa (figura 2).</p>
+      <svg viewBox="0 0 820 230" width="820" height="230" style="align-self:center;font-family:Figtree,'Segoe UI',sans-serif" aria-label="Figura 1: placa retangular de 220 por 120 com um quadrado de 10 retirado de cada canto. Figura 2: a caixa sem tampa obtida dobrando as abas">
+        <path d="M40 20 H360 V40 H380 V180 H360 V200 H40 V180 H20 V40 H40 Z" fill="#D9D6E4" stroke="#292B2C" stroke-width="3"/>
+        <path d="M40 40 H360 V180 H40 Z" fill="none" stroke="#7F7A99" stroke-width="2" stroke-dasharray="8 6"/>
+        <g font-size="18" font-weight="700" fill="#3F2FA0" text-anchor="middle"><text x="200" y="224">220 cm</text><text x="408" y="116">120</text><text x="30" y="16">10</text></g>
+        <text x="200" y="118" font-size="20" font-weight="800" fill="#292B2C" text-anchor="middle">figura 1</text>
+        <path d="M480 90 L720 90 L780 50 L540 50 Z" fill="#ECEAF3" stroke="#292B2C" stroke-width="3"/>
+        <path d="M480 90 V170 H720 V90 M720 170 L780 130 V50" fill="#D9D6E4" stroke="#292B2C" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M480 170 H720 V90 H480 Z" fill="#D9D6E4" stroke="#292B2C" stroke-width="3"/>
+        <path d="M720 170 L780 130 V50 L720 90 Z" fill="#C9C5D8" stroke="#292B2C" stroke-width="3"/>
+        <text x="600" y="210" font-size="20" font-weight="800" fill="#292B2C" text-anchor="middle">figura 2</text>
+      </svg>
+      <ul class="itens">
+        <li><b>a)</b> A peça da figura 1, num tanque com água, boia ou afunda?</li>
+        <li><b>b)</b> A caixa da figura 2, com a abertura para cima e o fundo na superfície da água, boia ou afunda? Despreze a espessura da chapa no volume da caixa.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) \(d \approx 7{,}86\) g/cm³: afunda · b) \(d \approx 0{,}51\) g/cm³: boia</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(m = 102{,}18\) kg \(= 102\,180\) g; placa \(220 \times 120 \times 0{,}5\) cm.</p>
+    <ol class="passos">
+      <li><b>a)</b> \(V_1 = 220 \cdot 120 \cdot 0{,}5 - 4 \cdot 10^2 \cdot 0{,}5\)</li>
+      <li>\(V_1 = 13\,200 - 200 = 13\,000\ \text{cm}^3\)</li>
+      <li>\(d_1 = \dfrac{102\,180}{13\,000} \approx 7{,}86\)</li>
+      <li>\(7{,}86 > 1\): afunda</li>
+      <li><b>b)</b> Fundo: 200 cm por 100 cm</li>
+      <li>Altura da caixa: 10 cm</li>
+      <li>\(V_2 = 200 \cdot 100 \cdot 10 = 200\,000\)</li>
+      <li>\(d_2 = \dfrac{102\,180}{200\,000} \approx 0{,}51\)</li>
+      <li>\(0{,}51 < 1\): boia</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) cerca de 7,86 g/cm³: a peça afunda; b) cerca de 0,51 g/cm³: a caixa boia. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> A massa é a mesma; muda o volume, que na caixa inclui o ar. É o navio de ferro.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: esquecer de tirar os 4 quadrados (13 200 cm³).</li>
+      <li><b>a)</b> Erro comum: dividir kg por cm³ sem passar para grama.</li>
+      <li><b>b)</b> Erro comum: usar 220 por 120 no fundo, sem tirar as abas.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os dois itens na área. Clique 2: as respostas. Discursiva: escreva as contas e a comparação com 1 g/cm³.</p>
+    <p>Exercício em sala do livro de base, lote pism1-matematica-sala-arit, m007, MAT-15227 (Modelo Livros), usado porque não há lote Modelo PISM I de Razão e proporção. Figura refeita em SVG a partir da do lote. Critério sugerido pelo Quarks: cada item vale metade; metade pelo volume, metade pela densidade e pela conclusão.</p>
+  </aside>
+</section>
+
+<!-- 18. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Razão de \(a\) para \(b\):</b> \(\dfrac{a}{b}\), com \(b \neq 0\), na ordem dada.</div>
+      <div><b>Equivalentes:</b> mesmo número (\(\dfrac{18}{4} = \dfrac{9}{2}\)). <b>Inversas:</b> \(\dfrac{x}{y}\) e \(\dfrac{y}{x}\), produto 1.</div>
+      <div><b>Com unidades diferentes:</b> velocidade média \(\dfrac{d}{t}\), densidade demográfica, densidade \(\dfrac{m}{V}\).</div>
+      <div><b>Escala:</b> desenho sobre real, na mesma unidade.</div>
+      <div><b>A razão não dá as quantidades:</b> só compara.</div>
+      <div><b>Conversões:</b> 2 h 30 min = 2,5 h; 1 km = 100 000 cm.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O essencial dos três primeiros blocos de Razão e proporção, na linha do resumo da apostila. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 19. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">A seguir · Razão e proporção · Parte 2 de 5</p>
+    <h1>Proporção e suas propriedades</h1>
+    <p class="sub">Duas razões iguais</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="700" font-style="italic" fill="#fff" text-anchor="middle" font-size="110">
+      <text x="200" y="270">a</text><text x="200" y="440">b</text><text x="440" y="270">c</text><text x="440" y="440">d</text>
+    </g>
+    <path d="M140 320 H260 M380 320 H500" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+    <text x="320" y="345" font-family="Figtree,'Segoe UI',sans-serif" font-size="80" font-weight="800" fill="#fff" text-anchor="middle">=</text>
+    <path d="M250 230 L400 410 M250 410 L400 230" stroke="#FFD10C" stroke-width="7" stroke-linecap="round" stroke-dasharray="16 12"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: proporção e propriedade fundamental, e as outras propriedades das proporções. O emblema é a proporção a/b = c/d com a multiplicação cruzada em amarelo.</p></aside>
+</section>

@@ -1,0 +1,512 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM I", "assunto": "Triângulo retângulo", "parte": "Parte 1 de 3", "titulo": "Seno, cosseno e tangente", "scripts": ["animacoes-trigonometria-pism.js"]}
+-->
+<!-- Fonte: apostila PISM I, Matemática, cap. 4 (Trigonometria), 4.6 Triângulo retângulo, bloco "Teoria: Seno, cosseno e tangente": gancho da encosta e do rio; a altura AH que corta qualquer triângulo em dois triângulos retângulos (figura trir-altura); hipotenusa, cateto oposto e cateto adjacente (figura trir-nomes); "A ideia central" (a topógrafa a 40 m, ângulo de 30°, desenho com base 20 cm e cateto de 11,5 cm, h = 23 m; figura trir-semelhantes); quadro fundamental "As três razões trigonométricas"; seno e cosseno entre 0 e 1, tangente sem limite; exemplo "As três razões de um triângulo" (catetos 8 e 15, hipotenusa 17); atenção "Oposto e adjacente mudam"; saiba "De onde vem o nome" (Pitiscus, 1595; papiro Rhind). Questões: Modelo PISM I, lote pism1-matematica-triangulo-retangulo, m001 (MAT-1016, gabarito B) e m003 (MAT-1018, A); lote pism1-matematica-triangulo-retangulo-n1-a, a11 (MAT-11638, E). Gabaritos conferidos em Python. Animação tr-semelhantes (animacoes-trigonometria-pism.js, adaptada de trig-semelhantes da Matemática do IF); em CSS, a altura AH que desce e o arco do ângulo marcado que pulsa de leve. -->
+<style>
+  .caixa, .cartao { box-sizing: border-box; }
+  .fig { position: absolute; overflow: visible; font-family: Figtree, 'Segoe UI', sans-serif; }
+  .rot { font-family: Figtree, 'Segoe UI', sans-serif; font-weight: 700; font-size: 30px; fill: #5E5A70; }
+  .rot-forte { font-family: Figtree, 'Segoe UI', sans-serif; font-weight: 800; font-size: 34px; fill: #3F2FA0; }
+  .rot-op { font-family: Figtree, 'Segoe UI', sans-serif; font-weight: 800; font-size: 32px; fill: #8A6A00; }
+  .rot-adj { font-family: Figtree, 'Segoe UI', sans-serif; font-weight: 800; font-size: 32px; fill: #0F8B8D; }
+  .rot-hip { font-family: Figtree, 'Segoe UI', sans-serif; font-weight: 800; font-size: 32px; fill: var(--d-forte); }
+  .cartao { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 28px; padding: 20px 26px; }
+  .cartao h3 { margin: 0 0 6px; font: 800 36px var(--fonte-titulo); letter-spacing: -.02em; color: var(--roxo-titulo); }
+  .cartao p { margin: 0; font-size: 28px; line-height: 1.3; }
+  .linha-nome { display: grid; grid-template-columns: 26px 1fr; gap: 18px; align-items: center; font-size: 32px; line-height: 1.25; }
+  .linha-nome i { width: 26px; height: 26px; border-radius: 50%; display: block; }
+  .tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+  .tres .cartao { text-align: center; }
+  .tres .formula { font-size: 40px; margin: 6px 0 4px; }
+  .tres svg { width: 300px; height: 150px; display: block; margin: 0 auto; }
+  .painel-questao .fig-q { width: 440px; display: block; margin: 0 auto; overflow: visible; }
+  /* a altura que desce do vértice e corta o triângulo em dois */
+  .desce { stroke-dasharray: var(--L, 400); stroke-dashoffset: var(--L, 400); }
+  .slide.ativo .mostra .desce, .slide.ativo .desce.mostra { animation: trDesce 1.8s ease-in-out forwards; }
+  @keyframes trDesce { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { .desce { stroke-dashoffset: 0; } }
+  /* o ângulo marcado pulsa de leve: os nomes dos catetos dependem dele */
+  @keyframes trPulsa { 0%, 100% { stroke-width: 5; } 50% { stroke-width: 9; } }
+  .slide.ativo .arco-vivo { animation: trPulsa 4s ease-in-out infinite; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:170px">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">Triângulo retângulo · Parte 1 de 3</p>
+    <h1 style="font-size:104px">Seno, cosseno e tangente</h1>
+    <p class="sub">Razões que dependem só do ângulo</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <path d="M110 480 L520 480 L520 243 Z" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M492 480 V452 H520" fill="none" stroke="#fff" stroke-width="5"/>
+    <path d="M520 480 L520 243" stroke="#FFD10C" stroke-width="12" stroke-linecap="round"/>
+    <path d="M110 480 L520 480" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-opacity=".8"/>
+    <path d="M210 480 A100 100 0 0 0 196.6 430" fill="none" stroke="#FFD10C" stroke-width="7" stroke-linecap="round"/>
+    <text x="224" y="462" fill="#FFD10C" font-size="40" font-weight="800" font-family="Figtree,'Segoe UI',sans-serif">30°</text>
+    <circle cx="110" cy="480" r="14" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Abre o capítulo de Trigonometria (último da Matemática do PISM I). Nesta parte: os nomes dos lados do triângulo retângulo, a ideia da semelhança e as três razões. Na Parte 2, as relações entre elas e os ângulos notáveis; na Parte 3, os problemas de altura e distância.</p>
+    <p>O emblema é o triângulo da encosta da apostila: ângulo de 30° no chão e o cateto amarelo, a altura que não dá para medir com a trena.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">A altura da encosta, sem escalar</h2>
+    <svg class="fig" viewBox="0 0 860 430" width="860" height="430" style="left:0;top:150px" aria-hidden="true">
+      <path d="M560 400 L560 70 Q600 60 640 90 L700 140 L760 120 L840 160 L840 400 Z" fill="#E4DEFB" stroke="#9C93C4" stroke-width="4" stroke-linejoin="round"/>
+      <line x1="20" y1="400" x2="850" y2="400" stroke="#BFB6E6" stroke-width="6" stroke-linecap="round"/>
+      <g data-passo="1">
+        <line x1="80" y1="400" x2="560" y2="400" stroke="#0F8B8D" stroke-width="8" stroke-linecap="round"/>
+        <text class="rot-adj" x="320" y="440" text-anchor="middle">40 m</text>
+      </g>
+      <g data-passo="2">
+        <line x1="80" y1="400" x2="560" y2="123" stroke="var(--d)" stroke-width="5" stroke-dasharray="14 10" stroke-linecap="round"/>
+        <path class="arco-vivo" d="M170 400 A90 90 0 0 0 157.9 355" fill="none" stroke="#3F2FA0" stroke-width="5"/>
+        <text x="180" y="382" class="rot-forte">30°</text>
+      </g>
+      <g data-passo="3">
+        <line x1="560" y1="400" x2="560" y2="123" stroke="#FFB800" stroke-width="9" stroke-linecap="round"/>
+        <text x="520" y="280" font-size="48" font-weight="800" font-style="italic" fill="#8A6A00" text-anchor="end">h</text>
+      </g>
+      <circle cx="80" cy="400" r="14" fill="#FFD10C" stroke="#292B2C" stroke-width="3"/>
+      <text class="rot" x="80" y="372" text-anchor="middle">O</text>
+    </svg>
+    <div style="position:absolute;left:960px;right:0;top:170px;display:flex;flex-direction:column;gap:24px">
+      <div class="cartao" data-passo="1"><h3>Uma distância</h3><p>A topógrafa se afasta 40 m da base.</p></div>
+      <div class="cartao" data-passo="2"><h3>Um ângulo</h3><p>Ela mede o ângulo com que vê o topo: 30°.</p></div>
+      <span class="pilula pilula-resposta" data-passo="3">Um ângulo e um lado dão os outros lados</span>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila: como medir a altura de uma encosta sem escalar até o topo, ou a largura de um rio sem atravessar? A trigonometria liga os ângulos de um triângulo aos lados.</p>
+    <p>Cliques 1 e 2: a distância até a base (40 m) e o ângulo do topo (30°). Clique 3: falta o cateto h, que não dá para medir com a trena. A conta vem daqui a três telas.</p>
+  </aside>
+</section>
+
+<!-- 3. Todo triângulo vira triângulo retângulo -->
+<section class="slide" data-nome="A altura corta qualquer triângulo">
+  <div class="conteudo">
+    <p class="olho">Ponto de partida</p>
+    <h2 class="titulo">Qualquer triângulo vira dois retângulos</h2>
+    <svg class="fig" viewBox="0 0 760 440" width="760" height="440" style="left:0;top:150px" aria-hidden="true">
+      <path d="M40 400 L720 400 L250 60 Z" fill="var(--d-clara)" stroke="var(--d-forte)" stroke-width="5" stroke-linejoin="round"/>
+      <g data-passo="1">
+        <path d="M40 400 L250 400 L250 60 Z" fill="#fff" fill-opacity=".55"/>
+        <line class="desce" style="--L:340" x1="250" y1="60" x2="250" y2="400" stroke="#FFB800" stroke-width="7" stroke-linecap="round"/>
+        <path d="M226 400 V376 H250" fill="none" stroke="#292B2C" stroke-width="3"/>
+        <text class="rot-forte" x="262" y="430">H</text>
+      </g>
+      <text class="rot-forte" x="250" y="44" text-anchor="middle">A</text>
+      <text class="rot-forte" x="20" y="430">B</text>
+      <text class="rot-forte" x="724" y="430">C</text>
+    </svg>
+    <div style="position:absolute;left:880px;right:0;top:170px;display:flex;flex-direction:column;gap:26px">
+      <div class="caixa" data-passo="1" style="padding:20px 30px"><div class="texto" style="font-size:32px">A altura \(AH\) corta \(ABC\) em <b>dois triângulos retângulos</b>.</div></div>
+      <div class="caixa caixa-fundamental" data-passo="2" style="padding:20px 30px"><div class="texto" style="font-size:32px">Quem resolve triângulo retângulo resolve <b>qualquer triângulo</b>.</div></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Figura "A altura AH divide o triângulo ABC em dois triângulos retângulos" da apostila. Clique 1: a altura desce de A e forma um ângulo reto em H.</p>
+    <p>Clique 2: por isso a trigonometria começa pelo triângulo retângulo. Com um pouco mais de trabalho, ela resolve qualquer triângulo.</p>
+  </aside>
+</section>
+
+<!-- 4. Os nomes dos lados -->
+<section class="slide" data-nome="Os nomes dos lados">
+  <div class="conteudo">
+    <p class="olho">Triângulo retângulo</p>
+    <h2 class="titulo">Os nomes dependem do ângulo</h2>
+    <svg class="fig" viewBox="0 0 680 440" width="680" height="440" style="left:0;top:140px" aria-hidden="true">
+      <path d="M40 400 L600 400 L600 80 Z" fill="var(--d-clara)" stroke="var(--d-forte)" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M572 400 V372 H600" fill="none" stroke="#292B2C" stroke-width="3"/>
+      <text class="rot-forte" x="616" y="430">A</text>
+      <g data-passo="1"><line x1="40" y1="400" x2="600" y2="80" stroke="var(--d)" stroke-width="10" stroke-linecap="round"/>
+        <text class="rot-hip" x="250" y="214" transform="rotate(-29.74 250 214)">hipotenusa a</text></g>
+      <path class="arco-vivo" d="M110 400 A70 70 0 0 0 100.8 365.3" fill="none" stroke="#3F2FA0" stroke-width="5"/>
+      <text x="118" y="388" font-size="36" font-weight="800" font-style="italic" fill="#3F2FA0" font-family="Figtree,'Segoe UI',sans-serif">α</text>
+      <g data-passo="2"><line x1="600" y1="400" x2="600" y2="80" stroke="#FFB800" stroke-width="10" stroke-linecap="round"/><text class="rot-op" x="618" y="230">oposto</text><text class="rot-op" x="618" y="268">b</text></g>
+      <g data-passo="3"><line x1="40" y1="400" x2="600" y2="400" stroke="#0F8B8D" stroke-width="10" stroke-linecap="round"/><text class="rot-adj" x="320" y="440" text-anchor="middle">adjacente c</text></g>
+    </svg>
+    <div style="position:absolute;left:880px;right:0;top:170px;display:flex;flex-direction:column;gap:30px">
+      <div class="linha-nome" data-passo="1"><i style="background:var(--d)"></i><span><b>Hipotenusa:</b> de frente para o ângulo reto, o <b>maior lado</b></span></div>
+      <div class="linha-nome" data-passo="2"><i style="background:#FFB800"></i><span><b>Cateto oposto</b> a \(\alpha\): fica de frente para \(\alpha\)</span></div>
+      <div class="linha-nome" data-passo="3"><i style="background:#0F8B8D"></i><span><b>Cateto adjacente</b> a \(\alpha\): encosta em \(\alpha\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Figura "Triângulo retângulo em A" da apostila: hipotenusa a, catetos b e c vistos a partir do ângulo α. Uma etiqueta por clique.</p>
+    <p>A hipotenusa nunca muda de nome. Os catetos, sim: "oposto" e "adjacente" só fazem sentido depois de escolher o ângulo agudo. Isso volta na atenção desta parte.</p>
+  </aside>
+</section>
+
+<!-- 5. A ideia central -->
+<section class="slide" data-nome="A ideia central: semelhança">
+  <div class="conteudo">
+    <p class="olho">A ideia central</p>
+    <h2 class="titulo">O desenho no papel resolve</h2>
+    <svg class="fig" viewBox="0 0 700 420" width="700" height="420" style="left:0;top:150px" aria-hidden="true">
+      <path d="M20 380 L420 380 L420 149 Z" fill="var(--d-clara)" stroke="var(--d-forte)" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M396 380 V356 H420" fill="none" stroke="#292B2C" stroke-width="3"/>
+      <path d="M100 380 A80 80 0 0 0 89.3 340" fill="none" stroke="#3F2FA0" stroke-width="5"/><text x="108" y="364" class="rot-forte" style="font-size:28px">30°</text>
+      <text class="rot-adj" x="220" y="416" text-anchor="middle">4000 cm</text>
+      <text x="436" y="276" font-size="40" font-weight="800" font-style="italic" fill="#8A6A00">h</text>
+      <text class="rot" x="220" y="40" text-anchor="middle" style="font-size:26px">encosta</text>
+      <g data-passo="1">
+        <path d="M500 380 L660 380 L660 288 Z" fill="#FFF8D6" stroke="#E0A800" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M546 380 A46 46 0 0 0 539.8 357" fill="none" stroke="#3F2FA0" stroke-width="4"/>
+        <text class="rot-adj" x="580" y="414" text-anchor="middle" style="font-size:26px">20 cm</text>
+        <text class="rot-op" x="668" y="342" style="font-size:26px">11,5 cm</text>
+        <text class="rot" x="580" y="270" text-anchor="middle" style="font-size:26px">papel</text>
+      </g>
+    </svg>
+    <div class="caixa" data-passo="2" style="position:absolute;left:820px;right:0;top:140px;padding:16px 28px">
+      <div class="texto" style="font-size:30px">Mesmos ângulos: <b>semelhantes</b>. Lados proporcionais.</div>
+    </div>
+    <div class="contas" style="position:absolute;left:880px;top:290px;font-size:42px;row-gap:16px">
+      <div class="eq" data-passo="3"><span>\(\dfrac{h}{11{,}5}\)</span><span>\(=\)</span><span>\(\dfrac{4000}{20}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(\dfrac{h}{11{,}5}\)</span><span>\(=\)</span><span>\(200\)</span></div>
+      <div class="eq" data-passo="5"><span>\(h\)</span><span>\(=\)</span><span>\(200 \cdot 11{,}5\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(h\)</span><span>\(=\)</span><span>\(2300\ \text{cm} = 23\ \text{m}\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>"A ideia central" da apostila. Clique 1: no papel, a topógrafa desenha um triângulo retângulo com o mesmo ângulo de 30° e base de 20 cm; com a régua, o cateto vertical dá cerca de 11,5 cm.</p>
+    <p>Clique 2: os dois triângulos têm os ângulos 30°, 90° e 60°: são semelhantes. Cliques 3 a 6: 40 m viram 4000 cm; a escala é 200; h = 2300 cm = 23 m. O tamanho do desenho não importou.</p>
+  </aside>
+</section>
+
+<!-- 6. A razão fica -->
+<section class="slide" data-nome="O triângulo cresce, a razão fica">
+  <div class="conteudo">
+    <p class="olho">O que não muda</p>
+    <h2 class="titulo">O triângulo cresce, a razão fica</h2>
+    <div data-anima="tr-semelhantes" data-anima-passo="1" role="img" aria-label="Triângulo retângulo com ângulo de 30° que cresce e encolhe; os catetos mudam e oposto dividido por adjacente fica perto de 0,577" style="position:absolute;left:0;top:125px;width:1100px;height:470px"></div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:1150px;right:0;top:170px;padding:20px 28px">
+      <span class="rotulo">Para cada ângulo</span>
+      <div class="texto" style="font-size:31px">A razão entre dois lados é <b>sempre a mesma</b>.</div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:1150px;right:0;top:420px;padding:20px 28px">
+      <div class="texto" style="font-size:29px">Por isso existem <b>tabelas</b> de razões por ângulo; hoje, a <b>calculadora</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1 (animação): o triângulo de 30° muda de tamanho em degraus, começando no desenho da topógrafa (adjacente 20 cm, oposto 11,5 cm). O quadro mostra os catetos mudando e a divisão sempre perto de 0,577.</p>
+    <p>Cliques 2 e 3: é o que a apostila diz: num triângulo de papel ou numa encosta, para 30° a razão é a mesma. Por isso as razões ganharam nomes e tabelas.</p>
+  </aside>
+</section>
+
+<!-- 7. As três razões -->
+<section class="slide" data-nome="As três razões">
+  <div class="conteudo">
+    <p class="olho">Fórmula</p>
+    <h2 class="titulo">As três razões</h2>
+    <div class="tres" style="position:absolute;left:0;right:0;top:140px">
+      <div class="cartao" data-passo="1">
+        <h3>Seno</h3>
+        <div class="formula">\(\operatorname{sen} \alpha = \dfrac{\text{oposto}}{\text{hipotenusa}} = \dfrac{b}{a}\)</div>
+        <svg viewBox="0 0 300 150" aria-hidden="true"><path d="M30 130 L270 130 L270 20 Z" fill="var(--lilas-fundo)" stroke="#C9C0F0" stroke-width="3"/>
+          <line x1="270" y1="130" x2="270" y2="20" stroke="#FFB800" stroke-width="9" stroke-linecap="round"/><line x1="30" y1="130" x2="270" y2="20" stroke="var(--d)" stroke-width="9" stroke-linecap="round"/>
+          <path d="M80 130 A50 50 0 0 0 75.5 109" fill="none" stroke="#3F2FA0" stroke-width="4"/><text x="88" y="124" font-size="26" font-weight="800" font-style="italic" fill="#3F2FA0">α</text></svg>
+      </div>
+      <div class="cartao" data-passo="2">
+        <h3>Cosseno</h3>
+        <div class="formula">\(\cos \alpha = \dfrac{\text{adjacente}}{\text{hipotenusa}} = \dfrac{c}{a}\)</div>
+        <svg viewBox="0 0 300 150" aria-hidden="true"><path d="M30 130 L270 130 L270 20 Z" fill="var(--lilas-fundo)" stroke="#C9C0F0" stroke-width="3"/>
+          <line x1="30" y1="130" x2="270" y2="130" stroke="#0F8B8D" stroke-width="9" stroke-linecap="round"/><line x1="30" y1="130" x2="270" y2="20" stroke="var(--d)" stroke-width="9" stroke-linecap="round"/>
+          <path d="M80 130 A50 50 0 0 0 75.5 109" fill="none" stroke="#3F2FA0" stroke-width="4"/><text x="88" y="124" font-size="26" font-weight="800" font-style="italic" fill="#3F2FA0">α</text></svg>
+      </div>
+      <div class="cartao" data-passo="3">
+        <h3>Tangente</h3>
+        <div class="formula">\(\operatorname{tg} \alpha = \dfrac{\text{oposto}}{\text{adjacente}} = \dfrac{b}{c}\)</div>
+        <svg viewBox="0 0 300 150" aria-hidden="true"><path d="M30 130 L270 130 L270 20 Z" fill="var(--lilas-fundo)" stroke="#C9C0F0" stroke-width="3"/>
+          <line x1="270" y1="130" x2="270" y2="20" stroke="#FFB800" stroke-width="9" stroke-linecap="round"/><line x1="30" y1="130" x2="270" y2="130" stroke="#0F8B8D" stroke-width="9" stroke-linecap="round"/>
+          <path d="M80 130 A50 50 0 0 0 75.5 109" fill="none" stroke="#3F2FA0" stroke-width="4"/><text x="88" y="124" font-size="26" font-weight="800" font-style="italic" fill="#3F2FA0">α</text></svg>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:560px;right:0;top:560px;padding:18px 32px">
+      <div class="texto" style="font-size:30px">\(\operatorname{sen}\) e \(\cos\) de ângulo agudo: <b>entre 0 e 1</b> (a hipotenusa é o maior lado). A \(\operatorname{tg}\) pode passar de 1.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Quadro fundamental "As três razões trigonométricas" da apostila, uma razão por clique. Lê-se "seno de alfa", "cosseno de alfa" e "tangente de alfa". Os dois lados usados ficam coloridos: amarelo é o oposto, verde o adjacente, azul a hipotenusa.</p>
+    <p>Clique 4: seno ou cosseno maior que 1 é sinal de razão de cabeça para baixo. A tangente passa de 1 quando o oposto é maior que o adjacente.</p>
+  </aside>
+</section>
+
+<!-- 8. Exemplo -->
+<section class="slide" data-nome="Exemplo: as três razões de um triângulo">
+  <div class="conteudo">
+    <p class="olho">Exemplo · as três razões de um triângulo</p>
+    <h2 class="titulo">Catetos de 8 cm e 15 cm</h2>
+    <svg class="fig" viewBox="0 0 560 360" width="560" height="360" style="left:0;top:160px" aria-hidden="true">
+      <path d="M40 300 L490 300 L490 60 Z" fill="var(--d-clara)" stroke="var(--d-forte)" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M466 300 V276 H490" fill="none" stroke="#292B2C" stroke-width="3"/>
+      <line x1="490" y1="300" x2="490" y2="60" stroke="#FFB800" stroke-width="9" stroke-linecap="round"/>
+      <line x1="40" y1="300" x2="490" y2="300" stroke="#0F8B8D" stroke-width="9" stroke-linecap="round"/>
+      <text class="rot-op" x="508" y="192" style="font-size:40px">8</text>
+      <text class="rot-adj" x="265" y="346" text-anchor="middle" style="font-size:40px">15</text>
+      <text class="rot-hip" x="230" y="160" style="font-size:40px" data-passo="4">17</text>
+      <path class="arco-vivo" d="M120 300 A80 80 0 0 0 110.6 262.4" fill="none" stroke="#3F2FA0" stroke-width="5"/>
+      <text x="128" y="286" font-size="36" font-weight="800" font-style="italic" fill="#3F2FA0">α</text>
+    </svg>
+    <div class="contas" style="position:absolute;left:640px;top:150px;font-size:38px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(a^2\)</span><span>\(=\)</span><span>\(8^2 + 15^2\)</span></div>
+      <div class="eq" data-passo="2"><span>\(a^2\)</span><span>\(=\)</span><span>\(64 + 225 = 289\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(a\)</span><span>\(=\)</span><span>\(17\ \text{cm}\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:1240px;top:150px;font-size:42px;row-gap:16px">
+      <div class="eq final" data-passo="4"><span>\(\operatorname{sen} \alpha\)</span><span>\(=\)</span><span>\(\dfrac{8}{17}\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(\cos \alpha\)</span><span>\(=\)</span><span>\(\dfrac{15}{17}\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(\operatorname{tg} \alpha\)</span><span>\(=\)</span><span>\(\dfrac{8}{15}\)</span></div>
+    </div>
+    <div class="caixa" style="position:absolute;left:640px;width:540px;top:470px;padding:16px 26px">
+      <div class="texto" style="font-size:28px">Falta a hipotenusa: <b>Pitágoras</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "As três razões de um triângulo" da apostila: α é o ângulo oposto ao cateto de 8 cm. Cliques 1 a 3: a hipotenusa pelo Teorema de Pitágoras (Geometria plana), a² = 289, a = 17 cm.</p>
+    <p>Cliques 4 a 6: oposto a α, 8; adjacente, 15. Confira que seno e cosseno ficaram menores que 1 e que a tangente 8/15 também (oposto menor que o adjacente).</p>
+  </aside>
+</section>
+
+<!-- 9. Atenção -->
+<section class="slide" data-nome="Atenção: oposto e adjacente mudam">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Oposto e adjacente mudam</h2>
+    <svg class="fig" viewBox="0 0 560 360" width="560" height="360" style="left:0;top:160px" aria-hidden="true">
+      <path d="M40 300 L490 300 L490 60 Z" fill="var(--d-clara)" stroke="var(--d-forte)" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M466 300 V276 H490" fill="none" stroke="#292B2C" stroke-width="3"/>
+      <g data-em="1:some">
+        <line x1="490" y1="300" x2="490" y2="60" stroke="#FFB800" stroke-width="9" stroke-linecap="round"/>
+        <line x1="40" y1="300" x2="490" y2="300" stroke="#0F8B8D" stroke-width="9" stroke-linecap="round"/>
+        <path d="M120 300 A80 80 0 0 0 110.6 262.4" fill="none" stroke="#3F2FA0" stroke-width="5"/>
+        <text x="128" y="286" font-size="36" font-weight="800" font-style="italic" fill="#3F2FA0">α</text>
+      </g>
+      <g data-passo="1">
+        <line x1="490" y1="300" x2="490" y2="60" stroke="#0F8B8D" stroke-width="9" stroke-linecap="round"/>
+        <line x1="40" y1="300" x2="490" y2="300" stroke="#FFB800" stroke-width="9" stroke-linecap="round"/>
+        <path class="arco-vivo" d="M490 130 A70 70 0 0 1 428.6 96.4" fill="none" stroke="#C2384F" stroke-width="5"/>
+        <text x="436" y="150" font-size="36" font-weight="800" font-style="italic" fill="#C2384F">β</text>
+      </g>
+      <text class="rot" x="508" y="192" style="font-size:40px">8</text>
+      <text class="rot" x="265" y="346" text-anchor="middle" style="font-size:40px">15</text>
+      <text class="rot-hip" x="230" y="160" style="font-size:40px">17</text>
+    </svg>
+    <div class="caixa caixa-atencao" style="position:absolute;left:660px;right:0;top:150px;padding:20px 30px">
+      <div class="texto" style="font-size:31px">A hipotenusa é sempre a mesma. O cateto <b>oposto</b> a um agudo é <b>adjacente</b> ao outro.</div>
+    </div>
+    <div class="contas" style="position:absolute;left:760px;top:390px;font-size:44px;row-gap:16px">
+      <div class="eq final" data-passo="2"><span>\(\operatorname{sen} \beta\)</span><span>\(=\)</span><span>\(\dfrac{15}{17}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="3" style="position:absolute;right:0;top:640px">Marque o ângulo antes de montar a razão</span>
+  </div>
+  <aside class="notas">
+    <p>Atenção "Oposto e adjacente mudam" da apostila, com o mesmo triângulo do exemplo. Clique 1: olhando do outro ângulo agudo, β, o 15 vira o oposto e o 8 vira o adjacente.</p>
+    <p>Clique 2: sen β = 15/17, e não 8/17. Clique 3: a regra prática. É a armadilha desta parte, testada na Questão 2.</p>
+  </aside>
+</section>
+
+<!-- 10. Saiba -->
+<section class="slide" data-nome="De onde vem o nome">
+  <div class="conteudo">
+    <p class="olho">Saiba</p>
+    <h2 class="titulo">De onde vem o nome</h2>
+    <div style="position:absolute;left:0;width:1040px;top:160px;display:flex;flex-direction:column;gap:26px">
+      <div class="cartao" data-passo="1"><h3>Trigonometria</h3><p>Do grego: <b>triângulo</b> + <b>medida</b>. Título de livro de Bartholomeus Pitiscus, em 1595.</p></div>
+      <div class="cartao" data-passo="2"><h3>Papiro Rhind (Egito antigo)</h3><p>A inclinação da face da pirâmide: <b>avanço horizontal ÷ subida</b>, sempre constante.</p></div>
+    </div>
+    <svg class="fig" viewBox="0 0 520 380" width="520" height="380" style="left:1160px;top:170px" aria-hidden="true" data-passo="2">
+      <path d="M20 340 L260 60 L500 340 Z" fill="#FFF3C4" stroke="#C9A227" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M260 60 V340" stroke="#8A6A00" stroke-width="4" stroke-dasharray="10 8"/>
+      <line x1="260" y1="340" x2="500" y2="340" stroke="#0F8B8D" stroke-width="8" stroke-linecap="round"/>
+      <line x1="260" y1="340" x2="260" y2="60" stroke="#FFB800" stroke-width="8" stroke-linecap="round"/>
+      <text class="rot-adj" x="380" y="374" text-anchor="middle" style="font-size:26px">avanço</text>
+      <text class="rot-op" x="240" y="210" text-anchor="end" style="font-size:26px">subida</text>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>Saiba "De onde vem o nome" da apostila. Clique 1: a palavra junta os termos gregos para triângulo e medida; o matemático alemão Pitiscus a usou como título de livro em 1595.</p>
+    <p>Clique 2: a ideia é muito mais antiga. O papiro Rhind traz a inclinação das faces de uma pirâmide medida pela razão entre o avanço horizontal e a subida; manter essa razão garantia faces planas e iguais. É uma razão trigonométrica, sem o nome.</p>
+  </aside>
+</section>
+
+<!-- 11. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · tangente pela figura">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Observe o triângulo retângulo abaixo, em que um dos ângulos agudos foi chamado de \(\alpha\).</p>
+      <svg class="fig-q" viewBox="0 0 440 250" role="img" aria-label="Triângulo retângulo com catetos 8 cm (horizontal) e 6 cm (vertical), hipotenusa 10 cm e o ângulo α entre o cateto de 8 cm e a hipotenusa">
+        <path d="M30 210 L350 210 L350 30 Z" fill="var(--d-clara)" stroke="#2C2A9E" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M326 210 V186 H350" fill="none" stroke="#292B2C" stroke-width="3"/>
+        <path d="M95 210 A65 65 0 0 0 86.7 178.1" fill="none" stroke="var(--d)" stroke-width="4"/>
+        <g font-family="Figtree,'Segoe UI',sans-serif" font-size="26" fill="#292B2C" font-weight="700">
+          <text x="104" y="198" font-style="italic">α</text><text x="190" y="244" text-anchor="middle">8 cm</text><text x="362" y="128">6 cm</text><text x="150" y="108">10 cm</text></g>
+      </svg>
+      <p class="enunciado">O valor de \(\operatorname{tg} \alpha\) é</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(\dfrac{4}{3}\)</span></li>
+        <li data-em="2:certo"><b>B</b><span>\(\dfrac{3}{4}\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(\dfrac{3}{5}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(\dfrac{4}{5}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(\dfrac{5}{3}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> catetos 8 cm e 6 cm; hipotenusa 10 cm.</p>
+    <ol class="passos">
+      <li>Oposto a \(\alpha\): 6 cm</li>
+      <li>Adjacente a \(\alpha\): 8 cm</li>
+      <li>\(\operatorname{tg} \alpha = \dfrac{\text{oposto}}{\text{adjacente}}\)</li>
+      <li>\(\operatorname{tg} \alpha = \dfrac{6}{8} = \dfrac{3}{4}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(\operatorname{tg} \alpha = \dfrac{3}{4}\). <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Tangente não usa a hipotenusa.</p>
+    <ul class="erros">
+      <li><b>A</b> 8/6: oposto e adjacente trocados (é a tangente do outro ângulo).</li>
+      <li><b>C</b> 6/10 é o seno de α.</li>
+      <li><b>D</b> 8/10 é o cosseno de α.</li>
+      <li><b>E</b> 10/6: hipotenusa no numerador; nenhuma razão é assim.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B. Marque α na figura antes de nomear os lados.</p>
+    <p>Modelo PISM I, lote pism1-matematica-triangulo-retangulo, m001, MAT-1016. Figura refeita em SVG a partir da figura do lote.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · tangente de B, cosseno de C">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">No triângulo \(ABC\), retângulo em \(A\), tem-se \(\operatorname{tg} B = \dfrac{40}{9}\), em que \(B\) indica o ângulo do vértice \(B\). O valor de \(\cos C\), em que \(C\) indica o ângulo do vértice \(C\), é</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(\dfrac{9}{41}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(\dfrac{40}{9}\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(\dfrac{9}{40}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(\dfrac{41}{40}\)</span></li>
+        <li data-em="2:certo"><b>E</b><span>\(\dfrac{40}{41}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> reto em \(A\); \(\operatorname{tg} B = \dfrac{40}{9}\).</p>
+    <ol class="passos">
+      <li>Em \(B\): oposto \(AC\), adjacente \(AB\)</li>
+      <li>Tome \(AC = 40\) e \(AB = 9\)</li>
+      <li>\(BC^2 = 40^2 + 9^2 = 1681\)</li>
+      <li>\(BC = 41\)</li>
+      <li>Em \(C\): adjacente é \(AC = 40\)</li>
+      <li>\(\cos C = \dfrac{40}{41}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(\cos C = \dfrac{40}{41}\). <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> O cateto oposto a B é o adjacente a C.</p>
+    <ul class="erros">
+      <li><b>A</b> 9/41: usa o 9, que é oposto a C (é o sen C).</li>
+      <li><b>B</b> 40/9: repete a tangente de B.</li>
+      <li><b>C</b> 9/40: tangente de C, não cosseno.</li>
+      <li><b>D</b> 41/40: razão invertida; cosseno não passa de 1.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito E. Testa a atenção desta parte (oposto e adjacente mudam). Desenhe o triângulo com o ângulo reto em A e marque os dois agudos.</p>
+    <p>Modelo PISM I, lote pism1-matematica-triangulo-retangulo-n1-a, a11, MAT-11638. As erradas foram escritas pelo Quarks (o lote n1 não traz). Repare: cos C = sen B, assunto da Parte 2.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · cerca do terreno">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado">Um terreno tem a forma de um triângulo retângulo. O maior lado do terreno mede 15 m, e um dos ângulos agudos, \(\alpha\), tem \(\operatorname{sen} \alpha = 0{,}6\). O dono quer cercar todo o contorno do terreno.</p>
+      <p class="enunciado">O comprimento total da cerca, em metros, é</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:certo"><b>A</b><span>\(36\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(30\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(21\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(54\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(60\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> hipotenusa \(a = 15\) m (maior lado); \(\operatorname{sen} \alpha = 0{,}6\).</p>
+    <ol class="passos">
+      <li>\(\operatorname{sen} \alpha = \dfrac{b}{15} = 0{,}6\)</li>
+      <li>\(b = 0{,}6 \cdot 15 = 9\) m</li>
+      <li>\(15^2 = 9^2 + c^2\)</li>
+      <li>\(c^2 = 225 - 81 = 144\)</li>
+      <li>\(c = 12\) m</li>
+      <li>\(P = 15 + 9 + 12 = 36\) m</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a cerca tem 36 m. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> O maior lado do triângulo retângulo é a hipotenusa.</p>
+    <ul class="erros">
+      <li><b>B</b> Faz 15 − 9 = 6 no lugar de Pitágoras.</li>
+      <li><b>C</b> Soma só os catetos, 9 + 12.</li>
+      <li><b>D</b> Calcula a área, 9 · 12 ÷ 2.</li>
+      <li><b>E</b> Divide 15 por 0,6 = 25 e trata 25 como hipotenusa.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A. O seno dá um cateto e Pitágoras dá o outro, como no exemplo 8, 15, 17 (aqui é o 9, 12, 15).</p>
+    <p>Modelo PISM I, lote pism1-matematica-triangulo-retangulo, m003, MAT-1018.</p>
+  </aside>
+</section>
+
+<!-- 14. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Hipotenusa:</b> oposta ao ângulo reto, o maior lado.</div>
+      <div><b>Oposto e adjacente</b> dependem do ângulo agudo escolhido.</div>
+      <div>\(\operatorname{sen} \alpha = \dfrac{\text{oposto}}{\text{hipotenusa}}\), \(\cos \alpha = \dfrac{\text{adjacente}}{\text{hipotenusa}}\)</div>
+      <div>\(\operatorname{tg} \alpha = \dfrac{\text{oposto}}{\text{adjacente}}\)</div>
+      <div><b>Só do ângulo:</b> triângulos semelhantes têm as mesmas razões.</div>
+      <div><b>Seno e cosseno</b> de agudo: entre 0 e 1.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O essencial do bloco "Seno, cosseno e tangente" (primeiros itens do resumo da apostila). Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 15. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM I</span>
+    <p class="aula">A seguir · Triângulo retângulo · Parte 2 de 3</p>
+    <h1>Relações e ângulos notáveis</h1>
+    <p class="sub">30°, 45° e 60° saem do quadrado e do equilátero</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="70" y="250" width="230" height="230" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-width="6"/>
+    <path d="M70 480 L300 250" stroke="#FFD10C" stroke-width="9" stroke-linecap="round"/>
+    <path d="M350 480 L580 480 L465 281 Z" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M465 281 V480" stroke="#FFD10C" stroke-width="9" stroke-linecap="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Fim da Parte 1. A seguir: tangente como seno sobre cosseno, o seno de um ângulo como cosseno do complementar e os ângulos notáveis tirados da diagonal do quadrado e da altura do triângulo equilátero (o emblema).</p></aside>
+</section>
