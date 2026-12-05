@@ -8,6 +8,8 @@ Estudo pedido pelo dono em 05/12/2026 ("Agora faça o mesmo para a matemática d
 ## Decisões do dono já tomadas (05/12/2026)
 - **Questões dos slides não precisam estar na apostila** (vale para todas as disciplinas). Gêmeas continuam fora.
 - **Logaritmos, Função logarítmica e Função composta e inversa saem** ("são assuntos do PISM III atualmente").
+- **Inequação-produto e inequação-quociente (quadro de sinais) entram** em teoria, exercícios e slides ("deve ensinar! … Faça agora!"): 2 blocos novos na apostila (Função quadrática, depois de Inequações do 2º grau), lote de 10 Modelo PISM I e 1 parte de slides.
+- **Subcapítulos com poucas Modelo PISM I** (Razão e proporção, Porcentagem, Ângulos e paralelismo, Triângulos): "Pode completar de outros modelos" (Modelo IF, exercícios em sala, outros lotes), anotado nas notas.
 
 ## 1. Tamanho
 - Apostila (teoria de 08/11/2026): 59 183 palavras, 132 exemplos, 107 figuras, 125 blocos, todos dentro do programa do Módulo I.
