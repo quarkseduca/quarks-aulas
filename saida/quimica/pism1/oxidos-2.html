@@ -1035,7 +1035,7 @@ Object.defineProperty(e,"__esModule",{value:!0}),e.mhchemParser=void 0;var r=fun
    Nomes registrados (prefixo q1g-, para não colidir com outros arquivos):
    - q1g-rearranjo (data-reacao): os átomos (ou íons) dos reagentes se soltam, trocam de parceiro e formam os produtos;
      nenhum some nem aparece. Reações: h2o, cao, co2, n2o5, al, caco3, cargas (íons que se juntam na proporção certa),
-     tipos (síntese, análise, simples troca e dupla troca com A, B, C e D); data-inverte="1" faz o caminho de volta.
+     tipos (síntese, análise, simples troca e dupla troca com A, B, C e D); data-inverte="1" faz o caminho de volta (espelhado, para a seta continuar apontando para a direita).
    - q1g-aguadecal: o sopro no canudo solta bolhas de CO2 na água de cal, que vai ficando turva (CaCO3).
    - q1g-bolhas (data-modo): garrafa (o CO2 escapa do refrigerante aberto), metais (o zinco solta H2 no ácido; o cobre não),
      marmore (o carbonato efervesce no ácido).
@@ -1151,14 +1151,16 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     box.innerHTML = "";
     var svg = el("svg", { viewBox: "0 0 " + R.w + " " + R.h, "aria-hidden": "true" });
     svg.style.cssText = "display:block;width:100%;height:100%;overflow:visible";
-    R.setas.forEach(function (s) {
+    var mx = function (x) { return inv ? R.w - x : x; };
+    R.setas.forEach(function (s0) {
+      var s = inv ? [R.w - s0[1], R.w - s0[0], s0[2]] : s0;
       el("path", { d: "M" + s[0] + " " + s[2] + " H" + (s[1] - 4), stroke: "#6551D1", "stroke-width": 7, "stroke-linecap": "round", fill: "none" }, svg);
       el("path", { d: "M" + (s[1] - 20) + " " + (s[2] - 16) + " L" + s[1] + " " + s[2] + " L" + (s[1] - 20) + " " + (s[2] + 16), stroke: "#6551D1", "stroke-width": 7, "stroke-linecap": "round", "stroke-linejoin": "round", fill: "none" }, svg);
     });
     var textos = (R.txt || []).map(function (t) {
       var quando = t[3];
       if (inv && quando !== "sempre") quando = quando === "ini" ? "fim" : "ini";
-      return { e: txt(svg, t[0], t[1], t[2], { "font-size": t[4] || 28 }), q: quando };
+      return { e: txt(svg, mx(t[0]), t[1], t[2], { "font-size": t[4] || 28 }), q: quando };
     });
     var camada = el("g", {}, svg);
     var arco = R.arco || 1;
@@ -1168,7 +1170,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       var fs = rot.length > 2 ? (r > 33 ? 22 : 18) : (r > 25 ? (rot.length > 1 ? 24 : 28) : 21);
       var t = el("text", { "text-anchor": "middle", y: fs * .36, "font-family": "Figtree,sans-serif", "font-weight": 800, "font-size": fs, fill: ESCURO[a[0]] ? "#3F2FA0" : "#fff" }, g);
       t.textContent = rot;
-      var ini = inv ? [a[3], a[4]] : [a[1], a[2]], fim = inv ? [a[1], a[2]] : [a[3], a[4]];
+      var ini = inv ? [mx(a[3]), a[4]] : [a[1], a[2]], fim = inv ? [mx(a[1]), a[2]] : [a[3], a[4]];
       return { g: g, ini: ini, fim: fim, fase: i * 1.37, arco: arco * (i % 2 ? -1 : 1) * (30 + (i % 3) * 14) };
     });
     box.appendChild(svg);

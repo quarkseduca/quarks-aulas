@@ -271,7 +271,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
   anima("quic-radiacoes", (function () {
     var X0 = 200, X1 = 380, X2 = 640, XT = 900, Y0 = 220, V = 300;
     // desvio no fim das placas (px, para cima negativo): alfa pouco para cima (placa −), beta muito para baixo (placa +)
-    var RAIOS = { a: -30, b: 120, g: 0 };
+    var RAIOS = { a: -30, b: 70, g: 0 };
     function yDe(x, d) {
       var L = X2 - X1, k = d / (L * L);
       if (x < X1) return Y0;

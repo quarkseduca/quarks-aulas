@@ -287,20 +287,33 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
   };
 
   /* ================= qa-moleculas ================= */
-  var COR = { O: ["url(#qaO)", "#3A2196"], H: ["#FFFFFF", "#5E5A70"], N: ["url(#qaN)", "#8A6A00"] };
+  var COR = { O: ["url(#qaO)", "#3A2196"], H: ["#FFFFFF", "#5E5A70"], N: ["url(#qaN)", "#8A6A00"], C: ["#4A4C57", "#292B2C"], He: ["#F1EEFD", "#8C7BEA"] };
   var FORMA = {
     o2: [[-0.85, 0, "O", 1], [0.85, 0, "O", 1]],
     n2: [[-0.85, 0, "N", 1], [0.85, 0, "N", 1]],
-    h2o: [[0, -0.2, "O", 1], [-1.1, 0.75, "H", 0.72], [1.1, 0.75, "H", 0.72]]
+    h2: [[-0.6, 0, "H", 0.8], [0.6, 0, "H", 0.8]],
+    h2o: [[0, -0.2, "O", 1], [-1.1, 0.75, "H", 0.72], [1.1, 0.75, "H", 0.72]],
+    o3: [[-1.25, 0.45, "O", 1], [0, -0.35, "O", 1], [1.25, 0.45, "O", 1]],
+    co2: [[-1.55, 0, "O", 1], [0, 0, "C", 1], [1.55, 0, "O", 1]],
+    he: [[0, 0, "He", 1]]
   };
+  // data-tipo="mistura" (3 O2 para 4 N2) ou data-mix="o2:3,n2:4,h2o:2" (lista explícita)
+  function listaMol(box, n) {
+    var mix = box.dataset.mix, tipo = box.dataset.tipo || "o2", l = [];
+    if (mix) mix.split(",").forEach(function (p) { var q = p.split(":"); for (var k = 0; k < +(q[1] || 1); k++) l.push(q[0]); });
+    else for (var i = 0; i < n; i++) l.push(tipo === "mistura" ? (i % 3 === 0 ? "o2" : "n2") : tipo);
+    return l;
+  }
   function montaMol(box) {
     var W = +box.dataset.w || 300, H = +box.dataset.h || 300, r = +(box.dataset.r || 14), tipo = box.dataset.tipo || "o2";
     var n = +(box.dataset.n || 7), rnd = sorte(+(box.dataset.semente || 5)), v = +(box.dataset.v || 32);
     var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, "aria-hidden": "true" });
     svg.style.display = "block";
+    var lista = listaMol(box, n); n = lista.length;
+    if (box.dataset.mix) for (var z = lista.length - 1; z > 0; z--) { var y = Math.floor(rnd() * (z + 1)), tmp = lista[z]; lista[z] = lista[y]; lista[y] = tmp; }
     var cols = Math.ceil(Math.sqrt(n * W / H)), lins = Math.ceil(n / cols), ms = [];
     for (var i = 0; i < n; i++) {
-      var f = tipo === "mistura" ? (i % 3 === 0 ? "o2" : "n2") : tipo;
+      var f = lista[i];
       var g = el("g", {}), at = [];
       FORMA[f].forEach(function (a) {
         var c = el("circle", { r: (r * a[3]).toFixed(1), fill: COR[a[2]][0], stroke: COR[a[2]][1], "stroke-width": 2 });
