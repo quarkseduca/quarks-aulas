@@ -104,7 +104,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       txt(s, pn[0], pn[1] + 11, String(h || 12), { "text-anchor": "middle", "font-size": 30, "font-weight": 700, fill: CINZA });
     }
     var set = el("path", { fill: "rgba(47,107,255,.18)", stroke: AZUL, "stroke-width": 4 }, s);
-    el("line", { x1: O[0], y1: O[1], x2: O[0], y2: O[1] - R + 40, stroke: ROXO, "stroke-width": 9, "stroke-linecap": "round" }, s);
+    el("line", { x1: O[0], y1: O[1], x2: O[0], y2: O[1] - R + 105, stroke: ROXO, "stroke-width": 9, "stroke-linecap": "round" }, s);
     var hora = el("line", { x1: O[0], y1: O[1], stroke: LINHA, "stroke-width": 13, "stroke-linecap": "round" }, s);
     el("circle", { cx: O[0], cy: O[1], r: 12, fill: AMARELO, stroke: LINHA, "stroke-width": 3 }, s);
     var med = txt(s, 280, -10, "", { "text-anchor": "middle", "font-size": 44, "font-weight": 800, fill: ROXO_T, style: "font-variant-numeric:tabular-nums" });
@@ -136,7 +136,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     return { O: O, sA: sA, sB: sB, sC: sC, r2: r2, la: la, lb: lb, lc: lc, placa: placa };
   }, function (e, t) {
     var a = chave([[0, 50], [2.5, 50], [6, 75], [8.5, 75], [12, 35], [14.5, 35], [18, 50]], t), O = e.O;
-    linha(e.r2, pol(O[0], O[1], 260, a), pol(O[0], O[1], -260, a));
+    linha(e.r2, pol(O[0], O[1], 215, a), pol(O[0], O[1], -215, a));
     e.sA.setAttribute("d", setor(O[0], O[1], 70, 0, a));
     e.sB.setAttribute("d", setor(O[0], O[1], 70, 180, 180 + a));
     e.sC.setAttribute("d", setor(O[0], O[1], 56, a, 180));
@@ -212,7 +212,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var Pt = txt(s, 0, 0, "P", { "font-size": 34, "font-weight": 800, fill: ROXO_T });
     var tA = txt(s, 0, 0, "", { "font-size": 28, "font-weight": 800, fill: AZUL_F });
     var tB = txt(s, 0, 0, "", { "font-size": 28, "font-weight": 800, fill: ROXO });
-    var placa = txt(s, 720, 230, "", { "text-anchor": "end", "font-size": 36, "font-weight": 800, fill: ROXO_T, style: "font-variant-numeric:tabular-nums" });
+    var placa = txt(s, 740, 462, "", { "text-anchor": "end", "font-size": 36, "font-weight": 800, fill: ROXO_T, style: "font-variant-numeric:tabular-nums" });
     return { A: A, B: B, par: par, sA: sA, sB: sB, pA: pA, pB: pB, caminho: caminho, P: P, Pt: Pt, tA: tA, tB: tB, placa: placa };
   }, function (e, t) {
     var px = chave([[0, 470], [3, 470], [6.5, 380], [9.5, 380], [13, 520], [16, 520], [18.5, 470]], t);
