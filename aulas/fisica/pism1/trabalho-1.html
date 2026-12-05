@@ -1,0 +1,611 @@
+<!--aula
+{"disciplina": "fisica", "curso": "PISM I", "assunto": "Trabalho e potência", "parte": "Parte 1 de 3", "titulo": "Trabalho de uma força", "scripts": ["animacoes-energia.js"]}
+-->
+<!-- Fonte: apostila PISM I, Física, cap. 4, teoria de 08/11/2026 (4.1 Trabalho e potência > Trabalho de uma força constante, com o exemplo Puxando a mala e a atenção Força perpendicular não trabalha; Trabalho total e trabalho da resultante, com a caixa de 4 kg; Trabalho pela área do gráfico, com o exemplo Lendo a área e a dica Como cai) e questões Modelo PISM I do lote pism1-fisica-trabalho-e-potencia: m004 (FIS-0865), m010 (FIS-0871), m011 (FIS-0872). As oficiais de Trabalho e potência ficam reservadas para o bloco "Questões do PISM · Parte 1 de 4". Animações: en-forca-area (animacoes-energia.js) e, em CSS, as setas e os deslocamentos dos três casos de sinal. -->
+<style>
+.en-cartoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.en-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 24px 22px; font-size: 28px; line-height: 1.32; }
+.en-cartoes h3 { margin: 0 0 4px; font: 800 34px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.en-cartoes > div > svg { display: block; width: 100%; height: auto; margin: 4px 0 8px; }
+.en-cartoes .sinal { display: inline-block; padding: 2px 16px; border-radius: 999px; font-weight: 800; font-size: 24px; }
+.sinal.mais { background: var(--certo-claro); color: var(--certo); }
+.sinal.zero { background: #EFEAFB; color: #5340B8; }
+.sinal.menos { background: var(--erro-claro); color: var(--erro); }
+.painel-questao .figura { display: block; margin: 2px auto 0; flex-shrink: 0; }
+.resumo.compacto > div { font-size: 28px; padding: 16px 24px; }
+.rot-fig { font-family: Figtree, "Segoe UI", sans-serif; font-weight: 700; font-size: 26px; fill: #5E5A70; }
+.rot-forte { font-family: Figtree, "Segoe UI", sans-serif; font-weight: 800; font-size: 28px; fill: #3F2FA0; }
+/* o bloco que anda nos três casos de sinal */
+@keyframes enAnda { 0%, 15% { transform: translateX(0); } 75%, 100% { transform: translateX(120px); } }
+.en-anda { transform-box: view-box; }
+.slide.ativo .mostra .en-anda, .slide.ativo .en-cartoes.mostra .en-anda { animation: enAnda 5s ease-in-out infinite alternate; }
+/* a mala que é puxada pela alça */
+@keyframes enPuxa { 0%, 10% { transform: translateX(0); } 90%, 100% { transform: translateX(90px); } }
+.slide.ativo .en-puxa { animation: enPuxa 6s ease-in-out infinite alternate; transform-box: view-box; }
+/* braço que cansa, mas a mochila não sai do lugar: só um leve tremor */
+@keyframes enTreme { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(1.5px); } }
+.slide.ativo .en-treme { animation: enTreme .9s linear infinite; transform-box: fill-box; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Física · PISM I</span>
+    <p class="aula">Trabalho e potência · Parte 1 de 3</p>
+    <h1>Trabalho de uma força</h1>
+    <p class="sub">Força ao longo de um deslocamento</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M110 540 L110 90 M110 540 L580 540" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M98 108 L110 86 L122 108 M560 528 L584 540 L560 552" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <text x="130" y="100" fill="#fff" font-size="36" font-weight="800" font-family="Figtree,'Segoe UI',sans-serif">F</text>
+    <text x="560" y="590" fill="#fff" font-size="36" font-weight="800" font-family="Figtree,'Segoe UI',sans-serif">d</text>
+    <rect x="110" y="260" width="380" height="280" fill="#FFD10C" fill-opacity=".35"/>
+    <line x1="110" y1="260" x2="490" y2="260" stroke="#FFD10C" stroke-width="9" stroke-linecap="round"/>
+    <text x="300" y="420" text-anchor="middle" fill="#fff" font-size="64" font-weight="800" font-family="Figtree,'Segoe UI',sans-serif">τ</text>
+    <circle cx="490" cy="260" r="15" fill="var(--d)" stroke="#fff" stroke-width="4"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Abre o capítulo de maior peso do PISM I: Energia e quantidade de movimento. Hoje, o que é trabalho para a Física, o sinal dele, o trabalho total e a leitura pela área do gráfico F × d.</p>
+  </aside>
+</section>
+
+<!-- 2. Gancho -->
+<section class="slide" data-nome="Cansar não é trabalho">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Quem realizou trabalho?</h2>
+    <div style="position:absolute;left:0;top:150px;width:1760px;display:grid;grid-template-columns:1fr 1fr;gap:40px">
+      <div class="caixa" style="padding:20px 30px">
+        <span class="rotulo">Mochila segurada, parada</span>
+        <svg viewBox="0 0 780 300" width="780" height="300" style="display:block;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true">
+          <line x1="20" y1="280" x2="760" y2="280" stroke="#292B2C" stroke-width="4"/>
+          <circle cx="300" cy="60" r="30" fill="#8C7BEA"/>
+          <path d="M300 92 L300 200 M300 200 L270 278 M300 200 L330 278" stroke="#8C7BEA" stroke-width="14" stroke-linecap="round" fill="none"/>
+          <path d="M300 120 L380 150" stroke="#8C7BEA" stroke-width="12" stroke-linecap="round"/>
+          <g class="en-treme"><rect x="370" y="140" width="90" height="110" rx="20" fill="var(--d)"/><path d="M390 140 Q415 110 440 140" stroke="#0B6B6D" stroke-width="7" fill="none"/></g>
+          <text x="560" y="150" class="rot-forte">5 minutos…</text>
+          <text x="560" y="196" class="rot-fig">deslocamento = 0</text>
+        </svg>
+        <p class="texto" data-passo="2" style="margin:6px 0 0;font-size:32px">O braço cansa, mas \(\tau = 0\): a mochila <b>não saiu do lugar</b>.</p>
+      </div>
+      <div class="caixa" style="padding:20px 30px">
+        <span class="rotulo">Mala arrastada no saguão</span>
+        <svg viewBox="0 0 780 300" width="780" height="300" style="display:block;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true">
+          <line x1="20" y1="280" x2="760" y2="280" stroke="#292B2C" stroke-width="4"/>
+          <g class="en-puxa">
+            <rect x="120" y="150" width="170" height="122" rx="18" fill="var(--d)"/><circle cx="150" cy="274" r="8" fill="#292B2C"/><circle cx="260" cy="274" r="8" fill="#292B2C"/>
+            <line x1="290" y1="160" x2="400" y2="96" stroke="#292B2C" stroke-width="6"/>
+            <path d="M300 154 L404 94" stroke="#6551D1" stroke-width="7"/><path d="M420 85 L398 85 L408 104 Z" fill="#6551D1"/>
+            <text x="420" y="80" class="rot-forte">F</text>
+          </g>
+          <path d="M120 230 L120 230" />
+          <path d="M150 120 L330 120" stroke="#0B6B6D" stroke-width="5" stroke-dasharray="10 8"/><path d="M330 108 L352 120 L330 132 Z" fill="#0B6B6D"/>
+          <text x="240" y="106" text-anchor="middle" class="rot-forte" style="fill:#0B6B6D">d</text>
+        </svg>
+        <p class="texto" data-passo="1" style="margin:6px 0 0;font-size:32px">A força <b>desloca</b> a mala: aqui há trabalho.</p>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:600px;right:0;top:640px;padding:20px 32px">
+      <div class="texto" style="font-size:32px">Em Física, <b>trabalho</b> mede o efeito de uma força ao longo de um deslocamento. Fala-se em "trabalho <b>de uma força</b>", nunca "de um corpo".</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Pergunte antes de clicar: em qual dos dois casos houve trabalho? Clique 1: a mala, porque a força desloca. Clique 2: a mochila parada não recebe trabalho, por mais que o braço canse.</p>
+    <p>Clique 3: a definição. No dia a dia, trabalho é emprego ou esforço; em Física é força com deslocamento. Diga sempre "trabalho do peso", "trabalho do atrito".</p>
+  </aside>
+</section>
+
+<!-- 3. Motor, nulo e resistente -->
+<section class="slide" data-nome="Motor, nulo e resistente">
+  <div class="conteudo">
+    <p class="olho">Força na direção do deslocamento</p>
+    <h2 class="titulo">Motor, nulo e resistente</h2>
+    <div class="en-cartoes" style="position:absolute;left:0;right:0;top:150px">
+      <div data-passo="1">
+        <h3>A favor <span class="sinal mais">τ = + F d</span></h3>
+        <svg viewBox="0 -24 500 204" aria-hidden="true" style="font-family:Figtree,'Segoe UI',sans-serif">
+          <line x1="10" y1="150" x2="490" y2="150" stroke="#292B2C" stroke-width="4"/>
+          <g class="en-anda"><rect x="110" y="80" width="90" height="70" rx="12" fill="var(--d-clara)" stroke="var(--d)" stroke-width="4"/>
+          <path d="M210 115 L290 115" stroke="#6551D1" stroke-width="7" stroke-linecap="round"/><path d="M286 100 L312 115 L286 130 Z" fill="#6551D1"/><text x="262" y="96" class="rot-forte">F</text></g>
+          <path d="M60 40 L200 40" stroke="#0B6B6D" stroke-width="4" stroke-dasharray="8 7"/><path d="M200 30 L218 40 L200 50 Z" fill="#0B6B6D"/><text x="130" y="28" class="rot-fig">deslocamento</text>
+        </svg>
+        <b>Trabalho motor</b>: a força favorece o movimento. Pedra que cai: o peso é motor.
+      </div>
+      <div data-passo="2">
+        <h3>Perpendicular <span class="sinal zero">τ = 0</span></h3>
+        <svg viewBox="0 -24 500 204" aria-hidden="true" style="font-family:Figtree,'Segoe UI',sans-serif">
+          <line x1="10" y1="150" x2="490" y2="150" stroke="#292B2C" stroke-width="4"/>
+          <g class="en-anda"><rect x="110" y="80" width="90" height="70" rx="12" fill="var(--d-clara)" stroke="var(--d)" stroke-width="4"/>
+          <path d="M155 76 L155 14" stroke="#6551D1" stroke-width="7" stroke-linecap="round"/><path d="M140 20 L155 -4 L170 20 Z" fill="#6551D1"/><text x="172" y="30" class="rot-forte">F</text></g>
+          <path d="M260 40 L400 40" stroke="#0B6B6D" stroke-width="4" stroke-dasharray="8 7"/><path d="M400 30 L418 40 L400 50 Z" fill="#0B6B6D"/>
+        </svg>
+        <b>Trabalho nulo</b>: força perpendicular ao deslocamento não empurra para a frente.
+      </div>
+      <div data-passo="3">
+        <h3>Contra <span class="sinal menos">τ = − F d</span></h3>
+        <svg viewBox="0 -24 500 204" aria-hidden="true" style="font-family:Figtree,'Segoe UI',sans-serif">
+          <line x1="10" y1="150" x2="490" y2="150" stroke="#292B2C" stroke-width="4"/>
+          <g class="en-anda"><rect x="190" y="80" width="90" height="70" rx="12" fill="var(--d-clara)" stroke="var(--d)" stroke-width="4"/>
+          <path d="M180 140 L110 140" stroke="#D9480F" stroke-width="7" stroke-linecap="round"/><path d="M114 125 L88 140 L114 155 Z" fill="#D9480F"/><text x="100" y="122" class="rot-forte" style="fill:#D9480F">F<tspan font-size="20">at</tspan></text></g>
+          <path d="M260 40 L400 40" stroke="#0B6B6D" stroke-width="4" stroke-dasharray="8 7"/><path d="M400 30 L418 40 L400 50 Z" fill="#0B6B6D"/>
+        </svg>
+        <b>Trabalho resistente</b>: o atrito num bloco que desliza. Pedra atirada para cima: o peso é resistente.
+      </div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:600px;right:0;top:650px;padding:18px 30px">
+      <div class="texto" style="font-size:32px">\(\tau\) é a letra grega <b>tau</b>. Trabalho é <b>escalar, com sinal</b>: o sinal diz se a força ajudou ou atrapalhou o movimento.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Caso simples: força constante na direção do deslocamento. Um cartão por clique.</p>
+    <p>Clique 1: mesmo sentido, τ = F d, motor. Clique 2: perpendicular, zero. Clique 3: sentido oposto, τ = −F d, resistente. Use a pedra: caindo, peso motor; subindo, peso resistente.</p>
+    <p>Clique 4: o sinal não é direção; trabalho é escalar.</p>
+  </aside>
+</section>
+
+<!-- 4. Força inclinada -->
+<section class="slide" data-nome="Força inclinada">
+  <div class="conteudo">
+    <p class="olho">E se a força for inclinada?</p>
+    <h2 class="titulo">Só a componente na direção do movimento</h2>
+    <svg viewBox="0 0 820 440" width="820" height="440" style="position:absolute;left:0;top:150px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true">
+      <line x1="20" y1="400" x2="800" y2="400" stroke="#292B2C" stroke-width="5"/>
+      <rect x="90" y="250" width="220" height="146" rx="22" fill="var(--d)"/><circle cx="130" cy="398" r="10" fill="#292B2C"/><circle cx="270" cy="398" r="10" fill="#292B2C"/>
+      <line x1="310" y1="270" x2="470" y2="130" stroke="#292B2C" stroke-width="7"/>
+      <path d="M310 270 L590 270" stroke="#B4A9EE" stroke-width="3" stroke-dasharray="8 8"/>
+      <path d="M318 263 L560 52" stroke="#6551D1" stroke-width="9" stroke-linecap="round"/><path d="M576 38 L548 46 L564 66 Z" fill="#6551D1"/>
+      <text x="584" y="44" class="rot-forte" style="font-size:34px">F</text>
+      <path d="M390 270 A80 80 0 0 0 370 218" fill="none" stroke="#5E5A70" stroke-width="3"/><text x="402" y="246" class="rot-fig">θ</text>
+      <g data-passo="1">
+        <path d="M318 290 L548 290" stroke="#0F8B8D" stroke-width="8" stroke-linecap="round"/><path d="M544 276 L570 290 L544 304 Z" fill="#0F8B8D"/>
+        <text x="420" y="336" text-anchor="middle" class="rot-forte" style="fill:#0B6B6D">F cos θ</text>
+      </g>
+      <g data-passo="2">
+        <path d="M600 262 L600 74" stroke="#C99700" stroke-width="8" stroke-linecap="round" stroke-dasharray="14 10"/><path d="M586 78 L600 52 L614 78 Z" fill="#C99700"/>
+        <text x="618" y="170" class="rot-forte" style="fill:#8A6A00">F sen θ</text>
+      </g>
+    </svg>
+    <div style="position:absolute;left:900px;right:0;top:150px;display:flex;flex-direction:column;gap:22px">
+      <p class="texto" data-passo="1" style="margin:0;font-size:34px"><b>\(F\cos\theta\)</b> aponta na direção do deslocamento: é ela que faz a mala andar.</p>
+      <p class="texto" data-passo="2" style="margin:0;font-size:34px"><b>\(F\operatorname{sen}\theta\)</b> é perpendicular ao chão: alivia o apoio, mas não empurra para a frente.</p>
+      <div class="caixa caixa-fundamental" data-passo="3" style="padding:20px 30px">
+        <span class="rotulo">Trabalho de uma força constante</span>
+        <div style="font-size:68px;text-align:center;margin:4px 0">\(\tau = F\,d\cos\theta\)</div>
+        <div class="texto" style="font-size:28px">\(\theta\): ângulo entre a força e o deslocamento. Unidade no SI: <b>joule</b>, \(1\ \text{J} = 1\ \text{N} \cdot 1\ \text{m}\).</div>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Use a decomposição de Vetores. Clique 1: a componente horizontal, a que trabalha. Clique 2: a vertical, perpendicular ao deslocamento, trabalho zero.</p>
+    <p>Clique 3: a fórmula geral. Com θ = 0°, cos = 1 e volta τ = F d; com θ = 90°, zero; com θ = 180°, τ = −F d. As três situações do slide anterior são casos dela.</p>
+  </aside>
+</section>
+
+<!-- 5. As letras -->
+<section class="slide" data-nome="A fórmula do trabalho">
+  <div class="conteudo">
+    <p class="olho">Fórmula</p>
+    <h2 class="titulo">Trabalho de força constante</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:420px;right:420px;top:140px;text-align:center;font-size:92px;padding:12px">\(\tau = F\,d\cos\theta\)</div>
+    <div class="letras" style="position:absolute;left:0;right:0;top:330px">
+      <div data-passo="1"><span class="simbolo">\(\tau\)</span>trabalho da força, com sinal<br><span class="unidade">joule (J)</span></div>
+      <div data-passo="2"><span class="simbolo">\(F\)</span>módulo da força, constante<br><span class="unidade">newton (N)</span></div>
+      <div data-passo="3"><span class="simbolo">\(d\)</span>módulo do deslocamento<br><span class="unidade">metro (m)</span></div>
+      <div data-passo="4"><span class="simbolo">\(\theta\)</span>ângulo entre \(\vec F\) e o deslocamento<br><span class="unidade">grau</span></div>
+    </div>
+    <div class="caixa" data-passo="5" style="position:absolute;left:600px;right:0;top:600px;padding:18px 30px">
+      <div class="texto" style="font-size:29px"><b>Outra leitura:</b> \(d\cos\theta\) é a projeção do deslocamento na direção da força (vai servir no trabalho do peso). <b>Força inclinada para trás:</b> calcule e ponha o sinal de menos. Múltiplo: \(1\ \text{kJ} = 1000\ \text{J}\) (James P. Joule, 1818-1889).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Uma letra por clique, com a unidade. Clique 5: projetar a força no deslocamento ou o deslocamento na força dá o mesmo número; escolha o que for mais cômodo.</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo: Puxando a mala -->
+<section class="slide" data-nome="Exemplo: a mala">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Puxando a mala</h2>
+    <div style="position:absolute;left:0;width:820px;top:150px">
+      <p class="texto" style="margin:0;font-size:34px">Ana puxa uma mala por <b>20 m</b>, em linha reta, com uma força de <b>50 N</b> inclinada de <b>60°</b> com o chão. Qual é o trabalho dessa força?</p>
+      <div class="caixa" style="margin-top:22px;display:flex;flex-wrap:wrap;gap:12px 34px;align-items:center;padding:18px 30px">
+        <span class="rotulo" style="margin:0">Dados</span>
+        <span class="texto" style="font-size:32px">\(F = 50\ \text{N}\)</span>
+        <span class="texto" style="font-size:32px">\(d = 20\ \text{m}\)</span>
+        <span class="texto" style="font-size:32px">\(\theta = 60°\)</span>
+        <span class="texto" style="font-size:32px">\(\cos 60° = 0{,}5\)</span>
+      </div>
+    </div>
+    <div style="position:absolute;left:940px;right:0;top:150px">
+      <div class="contas">
+        <div class="eq" data-passo="1"><span>\(\tau\)</span><span>\(=\)</span><span>\(F\,d\cos\theta\)</span></div>
+        <div class="eq" data-passo="2"><span>\(\tau\)</span><span>\(=\)</span><span>\(50 \cdot 20 \cdot \cos 60°\)</span></div>
+        <div class="eq" data-passo="3"><span>\(\tau\)</span><span>\(=\)</span><span>\(50 \cdot 20 \cdot 0{,}5\)</span></div>
+        <div class="eq final" data-passo="4"><span>\(\tau\)</span><span>\(=\)</span><span>\(500\ \text{J}\)</span></div>
+      </div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="5" style="position:absolute;left:600px;right:0;top:600px;padding:18px 30px">
+      <span class="rotulo">Repare</span>
+      <div class="texto" style="font-size:31px">Puxando na horizontal (\(\theta = 0°\), \(\cos 0° = 1\)), a mesma força faria <b>1000 J</b>. Inclinar a força desperdiça parte dela.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Uma linha por clique. O ângulo é entre a força e o deslocamento (o chão), então entra o cosseno.</p>
+    <p>Clique 5: 50 · 20 · 1 = 1000 J. Só metade da força está "na direção do movimento".</p>
+  </aside>
+</section>
+
+<!-- 7. Atenção: perpendicular -->
+<section class="slide" data-nome="Atenção: força perpendicular">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Força perpendicular não trabalha</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:150px;padding:22px 34px">
+      <div class="texto" style="font-size:34px">Com \(\theta = 90°\), \(\cos 90° = 0\) e o trabalho é <b>nulo</b>. Carregar uma sacola andando na horizontal não realiza trabalho sobre ela: a força é vertical e o deslocamento, horizontal.</div>
+    </div>
+    <div class="en-cartoes" style="position:absolute;left:0;right:0;top:370px">
+      <div data-passo="1"><h3>A sacola</h3>Força da mão para cima; deslocamento horizontal: \(\tau = 0\).</div>
+      <div data-passo="2"><h3>Peso e normal</h3>Num piso horizontal, os dois são perpendiculares ao movimento: \(\tau = 0\).</div>
+      <div data-passo="3"><h3>Força centrípeta</h3>Sempre perpendicular à velocidade: \(\tau = 0\).</div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="4" style="position:absolute;right:0;top:680px">Cansar não é o mesmo que realizar trabalho</span>
+  </div>
+  <aside class="notas">
+    <p>Frase-armadilha da parte: "cansou, então realizou trabalho". Questões de conceito do PISM exploram isso.</p>
+    <p>Cliques 1 a 3: três casos de trabalho nulo que voltam o capítulo inteiro (o da centrípeta explica por que o MCU não muda a energia cinética).</p>
+  </aside>
+</section>
+
+<!-- 8. Trabalho total -->
+<section class="slide" data-nome="Trabalho total">
+  <div class="conteudo">
+    <p class="olho">Várias forças</p>
+    <h2 class="titulo">Trabalho total</h2>
+    <p class="texto" style="position:absolute;left:0;width:760px;top:140px;margin:0;font-size:32px">Caixa de <b>4 kg</b> puxada por <b>5 m</b> num piso horizontal: força de <b>60 N</b> contra atrito de <b>20 N</b>.</p>
+    <svg viewBox="0 0 760 330" width="760" height="330" style="position:absolute;left:0;top:270px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true">
+      <line x1="20" y1="230" x2="740" y2="230" stroke="#292B2C" stroke-width="5"/>
+      <rect x="290" y="130" width="150" height="100" rx="14" fill="var(--d-clara)" stroke="var(--d)" stroke-width="5"/>
+      <path d="M440 180 L620 180" stroke="#6551D1" stroke-width="9" stroke-linecap="round"/><path d="M616 164 L644 180 L616 196 Z" fill="#6551D1"/><text x="560" y="160" class="rot-forte">F = 60 N</text>
+      <path d="M290 222 L190 222" stroke="#D9480F" stroke-width="9" stroke-linecap="round"/><path d="M194 206 L166 222 L194 238 Z" fill="#D9480F"/><text x="120" y="204" class="rot-forte" style="fill:#D9480F">Fat = 20 N</text>
+      <path d="M365 180 L365 300" stroke="#5E5A70" stroke-width="7" stroke-linecap="round"/><path d="M351 296 L365 322 L379 296 Z" fill="#5E5A70"/><text x="384" y="316" class="rot-fig">P</text>
+      <path d="M365 130 L365 30" stroke="#5E5A70" stroke-width="7" stroke-linecap="round"/><path d="M351 34 L365 8 L379 34 Z" fill="#5E5A70"/><text x="384" y="40" class="rot-fig">N</text>
+    </svg>
+    <div style="position:absolute;left:860px;right:0;top:140px">
+      <div class="contas" style="font-size:40px;row-gap:12px">
+        <div class="eq" data-passo="1"><span>\(\tau_F\)</span><span>\(=\)</span><span>\(60 \cdot 5 = 300\ \text{J}\)</span></div>
+        <div class="eq" data-passo="2"><span>\(\tau_{at}\)</span><span>\(=\)</span><span>\(-20 \cdot 5 = -100\ \text{J}\)</span></div>
+        <div class="eq" data-passo="3"><span>\(\tau_P = \tau_N\)</span><span>\(=\)</span><span>\(0\) (perpendiculares)</span></div>
+        <div class="eq" data-passo="4"><span>\(\tau_{\text{total}}\)</span><span>\(=\)</span><span>\(300 + (-100) + 0 + 0\)</span></div>
+        <div class="eq final" data-passo="5"><span>\(\tau_{\text{total}}\)</span><span>\(=\)</span><span>\(200\ \text{J}\)</span></div>
+      </div>
+      <div class="caixa caixa-fundamental" data-passo="6" style="margin-top:30px;padding:18px 28px">
+        <div class="texto" style="font-size:30px">Trabalho é escalar: o <b>total</b> é a <b>soma algébrica</b> dos trabalhos de todas as forças, cada um com o seu sinal.</div>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Cada força tem o seu trabalho, calculado em separado. Clique 1: a força, a favor. Clique 2: o atrito, contra, negativo. Clique 3: peso e normal, perpendiculares, zero.</p>
+    <p>Cliques 4 e 5: a soma com sinal dá 200 J. Erro comum: somar os módulos (400 J).</p>
+  </aside>
+</section>
+
+<!-- 9. Conferindo pela resultante -->
+<section class="slide" data-nome="Trabalho da resultante">
+  <div class="conteudo">
+    <p class="olho">Outro caminho, mesmo número</p>
+    <h2 class="titulo">Trabalho da resultante</h2>
+    <div style="position:absolute;left:0;width:780px;top:160px">
+      <p class="texto" style="margin:0 0 16px;font-size:32px"><b>Primeiro a resultante</b> (no sentido do movimento):</p>
+      <div class="contas" style="font-size:44px">
+        <div class="eq" data-passo="1"><span>\(F_R\)</span><span>\(=\)</span><span>\(F - F_{at}\)</span></div>
+        <div class="eq" data-passo="2"><span>\(F_R\)</span><span>\(=\)</span><span>\(60 - 20\)</span></div>
+        <div class="eq final" data-passo="3"><span>\(F_R\)</span><span>\(=\)</span><span>\(40\ \text{N}\)</span></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:940px;right:0;top:160px">
+      <p class="texto" style="margin:0 0 16px;font-size:32px" data-passo="4"><b>Depois o trabalho dela:</b></p>
+      <div class="contas" style="font-size:44px">
+        <div class="eq" data-passo="4"><span>\(\tau_R\)</span><span>\(=\)</span><span>\(F_R\,d\)</span></div>
+        <div class="eq" data-passo="5"><span>\(\tau_R\)</span><span>\(=\)</span><span>\(40 \cdot 5\)</span></div>
+        <div class="eq final" data-passo="6"><span>\(\tau_R\)</span><span>\(=\)</span><span>\(200\ \text{J}\)</span></div>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="7" style="position:absolute;left:600px;right:0;top:560px;padding:18px 30px">
+      <div class="texto" style="font-size:30px"><b>Trabalho total = trabalho da resultante.</b> Um jeito confere o outro. Total positivo: no conjunto, as forças favoreceram o movimento, e a velocidade aumenta (você vai ver em Energia mecânica). Sem aviso, o referencial é o <b>chão</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os mesmos 200 J por outro caminho: resultante primeiro, trabalho dela depois.</p>
+    <p>Clique 7: o trabalho depende do referencial porque o deslocamento depende. Nas questões, sem aviso, use o chão.</p>
+  </aside>
+</section>
+
+<!-- 10. A área do gráfico -->
+<section class="slide" data-nome="Trabalho pela área">
+  <div class="conteudo">
+    <p class="olho">Trabalho pela área do gráfico</p>
+    <h2 class="titulo">A área sob F × d é o trabalho</h2>
+    <div data-anima="en-forca-area" data-anima-passo="1" style="position:absolute;left:0;top:110px;width:1760px;height:500px"></div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:600px;right:0;top:630px;padding:16px 30px">
+      <div class="texto" style="font-size:31px">Força constante = reta horizontal na altura \(F\). O retângulo até \(d\) tem área \(F \cdot d\): <b>o próprio trabalho</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p><b>Clique 1:</b> a caixa de 60 N anda 5 m; embaixo, o retângulo do gráfico F × d vai se pintando junto. No fim, 60 · 5 = 300 J, o trabalho da força que você calculou no slide do trabalho total.</p>
+    <p>A caixa e o gráfico estão na mesma escala horizontal: cada metro andado acrescenta 60 J de área.</p>
+  </aside>
+</section>
+
+<!-- 11. Força variável e sinal -->
+<section class="slide" data-nome="Força variável e sinal">
+  <div class="conteudo">
+    <p class="olho">Trabalho pela área do gráfico</p>
+    <h2 class="titulo">Vale também com força variável</h2>
+    <div style="position:absolute;left:0;width:800px;top:150px;display:flex;flex-direction:column;gap:20px">
+      <p class="texto" style="margin:0;font-size:32px">Divida o deslocamento em pedaços tão pequenos que, em cada um, a força quase não muda. Cada pedaço é uma <b>faixa fina</b>; somando as faixas, sai a área.</p>
+      <p class="texto" data-passo="1" style="margin:0;font-size:32px">É a mesma ideia do gráfico <b>v × t</b>, onde a área dava o deslocamento.</p>
+    </div>
+    <svg viewBox="0 0 820 420" width="820" height="420" style="position:absolute;left:940px;top:140px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true">
+      <path d="M60 260 L60 20 M60 260 L800 260 M60 260 L60 400" stroke="#292B2C" stroke-width="4" fill="none"/>
+      <text x="74" y="34" class="rot-forte" style="fill:#292B2C">F</text><text x="770" y="296" class="rot-forte" style="fill:#292B2C">d</text>
+      <path d="M60 260 L60 100 Q300 40 470 180 L540 260 Z" fill="#2B8A3E" fill-opacity=".22"/>
+      <path d="M540 260 L640 360 L760 360 L760 260 Z" fill="#D9480F" fill-opacity=".22" data-passo="2"/>
+      <path d="M60 100 Q300 40 470 180 L540 260 L640 360 L760 360" fill="none" stroke="var(--d)" stroke-width="6" stroke-linejoin="round"/>
+      <g stroke="#2B8A3E" stroke-opacity=".5" stroke-width="2"><line x1="120" y1="260" x2="120" y2="84"/><line x1="180" y1="260" x2="180" y2="72"/><line x1="240" y1="260" x2="240" y2="68"/><line x1="300" y1="260" x2="300" y2="74"/><line x1="360" y1="260" x2="360" y2="94"/><line x1="420" y1="260" x2="420" y2="132"/><line x1="480" y1="260" x2="480" y2="191"/></g>
+      <text x="270" y="200" text-anchor="middle" style="font-size:52px;font-weight:800;fill:#2B8A3E">+</text>
+      <text x="680" y="330" text-anchor="middle" style="font-size:52px;font-weight:800;fill:#D9480F" data-passo="2">−</text>
+    </svg>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:600px;right:0;top:600px;padding:16px 30px">
+      <span class="rotulo">Área sob o gráfico F × d</span>
+      <div class="texto" style="font-size:30px">O trabalho é numericamente igual à <b>área</b> entre o gráfico e o eixo \(d\). Acima do eixo: <b>positivo</b>; abaixo: <b>negativo</b>. Força inclinada: use o gráfico de \(F\cos\theta\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As linhas verticais no verde são as faixas finas. Clique 1: o paralelo com a área do v × t.</p>
+    <p>Clique 2: no trecho em que a força fica negativa (contra o movimento), a área conta com sinal de menos. Clique 3: a regra.</p>
+  </aside>
+</section>
+
+<!-- 12. Exemplo: Lendo a área -->
+<section class="slide" data-nome="Exemplo: lendo a área">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Lendo a área</h2>
+    <p class="texto" style="position:absolute;left:0;width:800px;top:130px;margin:0;font-size:30px">A força num carrinho, na direção do movimento, ao longo de 8 m. Qual é o trabalho de 0 a 8 m?</p>
+    <svg viewBox="0 0 800 400" width="800" height="400" style="position:absolute;left:0;top:220px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true">
+      <g stroke="#E4DEFB" stroke-width="2"><line x1="80" y1="70" x2="740" y2="70"/><line x1="80" y1="150" x2="740" y2="150"/><line x1="80" y1="190" x2="740" y2="190"/><line x1="80" y1="350" x2="740" y2="350"/></g>
+      <path d="M80 380 L80 40 M80 310 L760 310" stroke="#292B2C" stroke-width="4" fill="none"/>
+      <text x="94" y="50" class="rot-forte" style="fill:#292B2C">F (N)</text><text x="770" y="319" class="rot-forte" style="fill:#292B2C">d (m)</text>
+      <g class="rot-fig" text-anchor="middle"><text x="160" y="340">1</text><text x="240" y="340">2</text><text x="320" y="340">3</text><text x="400" y="340">4</text><text x="480" y="340">5</text><text x="560" y="340">6</text><text x="640" y="295">7</text><text x="720" y="295">8</text></g>
+      <g class="rot-fig" text-anchor="end"><text x="70" y="79">30</text><text x="70" y="159">20</text><text x="70" y="239">10</text><text x="70" y="359">−10</text></g>
+      <rect x="80" y="70" width="320" height="240" fill="#0F8B8D" fill-opacity=".22" data-passo="1"/>
+      <path d="M400 70 L640 310 L400 310 Z" fill="#6551D1" fill-opacity=".22" data-passo="2"/>
+      <path d="M640 310 L720 350 L720 310 Z" fill="#D9480F" fill-opacity=".3" data-passo="3"/>
+      <path d="M80 70 L400 70 L640 310 L720 350" fill="none" stroke="var(--d)" stroke-width="6" stroke-linejoin="round"/>
+      <text x="240" y="210" text-anchor="middle" class="rot-forte" data-passo="1">120 J</text>
+      <text x="470" y="250" text-anchor="middle" class="rot-forte" data-passo="2">45 J</text>
+    </svg>
+    <div style="position:absolute;left:900px;right:0;top:150px">
+      <div class="contas" style="font-size:38px;row-gap:12px">
+        <div class="eq" data-passo="1"><span>\(\tau_1\)</span><span>\(=\)</span><span>\(b \cdot h = 4 \cdot 30 = 120\ \text{J}\)</span></div>
+        <div class="eq" data-passo="2"><span>\(\tau_2\)</span><span>\(=\)</span><span>\(\dfrac{b \cdot h}{2} = \dfrac{3 \cdot 30}{2} = 45\ \text{J}\)</span></div>
+        <div class="eq" data-passo="3"><span>\(\tau_3\)</span><span>\(=\)</span><span>\(-\dfrac{b \cdot h}{2} = -\dfrac{1 \cdot 10}{2} = -5\ \text{J}\)</span></div>
+        <div class="eq" data-passo="4"><span>\(\tau\)</span><span>\(=\)</span><span>\(120 + 45 + (-5)\)</span></div>
+        <div class="eq final" data-passo="5"><span>\(\tau\)</span><span>\(=\)</span><span>\(160\ \text{J}\)</span></div>
+      </div>
+      <p class="texto" data-passo="3" style="margin:22px 0 0;font-size:28px">De 7 a 8 m a força já é <b>contrária</b> ao movimento: área abaixo do eixo.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Raciocínio: três pedaços. Clique 1: retângulo de 0 a 4 m. Clique 2: triângulo acima do eixo, de 4 a 7 m. Clique 3: triângulo abaixo, de 7 a 8 m, negativo.</p>
+    <p>Cliques 4 e 5: soma com sinal, 160 J.</p>
+  </aside>
+</section>
+
+<!-- 13. Como cai -->
+<section class="slide" data-nome="Como cai na prova">
+  <div class="conteudo">
+    <p class="olho">Como cai</p>
+    <h2 class="titulo">Gráfico F × d na prova</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:150px;padding:20px 32px">
+      <div class="texto" style="font-size:33px">A questão dá o gráfico (às vezes com trechos inclinados) e pede o trabalho. <b>Divida a área</b> em retângulos, triângulos e trapézios, calcule cada um e <b>some com sinal</b>.</div>
+    </div>
+    <div class="en-cartoes" style="position:absolute;left:0;right:0;top:340px">
+      <div data-passo="1"><h3>Unidades dos eixos</h3>Confira antes: <b>cm</b> e <b>kN</b> mudam o resultado. Passe para m e N.</div>
+      <div data-passo="2"><h3>Força variável</h3>Não use \(F \cdot d\) com um valor só: é a <b>área</b> que vale.</div>
+      <div data-passo="3"><h3>Abaixo do eixo</h3>Força contra o movimento: aquele pedaço de área entra <b>negativo</b>.</div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="4" style="position:absolute;right:0;top:680px">Trapézio: (B + b) · h / 2</span>
+  </div>
+  <aside class="notas">
+    <p>Dica da apostila e as três armadilhas mais comuns no F × d. O trapézio vai aparecer na Questão 3.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · força inclinada">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Considere \(\cos 60° = 0{,}50\) e \(\operatorname{sen} 60° = 0{,}87\). Numa agência dos Correios, um funcionário puxa um carrinho de encomendas pela alça por \(15\ \text{m}\), em linha reta, num piso horizontal. A força que ele aplica tem intensidade constante de \(80\ \text{N}\) e forma um ângulo de \(60°\) com o piso, como mostra a figura. O trabalho realizado por essa força no deslocamento de \(15\ \text{m}\) é de</p>
+      <svg viewBox="0 -40 410 210" width="410" height="210" class="figura" style="font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true">
+        <line x1="10" y1="160" x2="390" y2="160" stroke="#292B2C" stroke-width="3"/>
+        <rect x="60" y="90" width="150" height="56" rx="10" fill="var(--d-clara)" stroke="var(--d)" stroke-width="3"/>
+        <circle cx="85" cy="150" r="9" fill="#292B2C"/><circle cx="185" cy="150" r="9" fill="#292B2C"/>
+        <line x1="210" y1="110" x2="290" y2="30" stroke="#292B2C" stroke-width="4"/>
+        <path d="M290 30 L340 -20" stroke="#6551D1" stroke-width="5"/><path d="M348 -28 L330 -22 L342 -10 Z" fill="#6551D1"/>
+        <text x="350" y="-4" style="font-size:22px;font-weight:800;fill:#3F2FA0">80 N</text>
+        <path d="M210 110 L300 110" stroke="#5E5A70" stroke-width="2" stroke-dasharray="5 5"/>
+        <path d="M255 110 A45 45 0 0 0 241 78" fill="none" stroke="#5E5A70" stroke-width="2"/><text x="262" y="98" style="font-size:18px;font-weight:700;fill:#5E5A70">60°</text>
+      </svg>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(40\ \text{J}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(300\ \text{J}\)</span></li>
+        <li data-em="2:certo"><b>C</b><span>\(600\ \text{J}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(1044\ \text{J}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(1200\ \text{J}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(F = 80\ \text{N}\); \(d = 15\ \text{m}\); \(\theta = 60°\); \(\cos 60° = 0{,}50\).</p>
+    <ol class="passos">
+      <li>Só \(F\cos\theta\) trabalha (horizontal)</li>
+      <li>\(\tau = F\,d\cos\theta\)</li>
+      <li>\(\tau = 80 \cdot 15 \cdot 0{,}50\)</li>
+      <li>\(\tau = 600\ \text{J}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(\tau = 600\ \text{J}\). <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> O ângulo é entre a força e o deslocamento: cosseno. O seno dá a parte vertical, que não trabalha.</p>
+    <ul class="erros">
+      <li><b>A</b> 40 N é \(F\cos 60°\); faltou multiplicar por 15 m.</li>
+      <li><b>B</b> Divide por 2 sem motivo (força constante: retângulo).</li>
+      <li><b>D</b> Usa o seno: componente vertical.</li>
+      <li><b>E</b> Ignora o ângulo (80 · 15).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva com a caneta (D) no quadro à esquerda; E esconde o enunciado e libera a tela toda. Clique 2: gabarito C.</p>
+    <p>τ = 80 · 15 · 0,50 = 600 J. Erros: A é só F cos 60° (40 N); B divide por 2; D usa sen 60° (1044 J); E ignora o ângulo.</p>
+    <p>Questão Modelo PISM I: lote pism1-fisica-trabalho-e-potencia, m004, FIS-0865.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · trabalho total">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Considere \(g = 10\ \text{m/s}^2\). Para mudar a arrumação de uma sala, uma pessoa empurra um armário de \(40\ \text{kg}\) por \(3{,}0\ \text{m}\), em linha reta, num piso horizontal. Ela aplica uma força horizontal constante de \(150\ \text{N}\), no sentido do movimento, e o piso exerce sobre o armário uma força de atrito cinético de \(120\ \text{N}\). O trabalho total realizado sobre o armário nesse deslocamento é de</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(-360\ \text{J}\)</span></li>
+        <li data-em="2:certo"><b>B</b><span>\(90\ \text{J}\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(450\ \text{J}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(810\ \text{J}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(1290\ \text{J}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(F = 150\ \text{N}\); \(F_{at} = 120\ \text{N}\); \(d = 3{,}0\ \text{m}\); \(m = 40\ \text{kg}\).</p>
+    <ol class="passos">
+      <li>\(\tau_F = 150 \cdot 3{,}0 = 450\ \text{J}\)</li>
+      <li>\(\tau_{at} = -120 \cdot 3{,}0 = -360\ \text{J}\)</li>
+      <li>\(\tau_P = \tau_N = 0\) (perpendiculares)</li>
+      <li>\(\tau_{\text{tot}} = 450 - 360 + 0 + 0\)</li>
+      <li>\(\tau_{\text{tot}} = 90\ \text{J}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(\tau_{\text{total}} = 90\ \text{J}\). <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Total = soma com sinal. O atrito, contra o movimento, entra negativo; o peso no piso horizontal não trabalha.</p>
+    <ul class="erros">
+      <li><b>A</b> É só o trabalho do atrito.</li>
+      <li><b>C</b> É só o trabalho da pessoa.</li>
+      <li><b>D</b> Soma os módulos (450 + 360).</li>
+      <li><b>E</b> Soma um "trabalho do peso" de 1200 J.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa; clique 2: gabarito B. Confira pela resultante: 150 − 120 = 30 N; 30 · 3,0 = 90 J.</p>
+    <p>Erros: A só o atrito; C só a pessoa; D soma os módulos; E põe o peso (400 N · 3,0 m) como se trabalhasse.</p>
+    <p>Questão Modelo PISM I: lote pism1-fisica-trabalho-e-potencia, m010, FIS-0871.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · área do gráfico">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado">Um caixote é arrastado em linha reta por um guincho. A força que o guincho aplica ao caixote tem sempre a direção e o sentido do deslocamento, e a sua intensidade \(F\) varia com a distância percorrida \(d\) como mostra o gráfico. O trabalho realizado por essa força nos \(8\ \text{m}\) mostrados no gráfico é de</p>
+      <svg viewBox="0 0 440 230" width="440" height="230" class="figura" style="font-family:Figtree,'Segoe UI',sans-serif" aria-hidden="true">
+        <g stroke="#E4DEFB" stroke-width="1.5"><line x1="50" y1="30" x2="420" y2="30"/><line x1="50" y1="60" x2="420" y2="60"/><line x1="50" y1="90" x2="420" y2="90"/><line x1="50" y1="120" x2="420" y2="120"/><line x1="50" y1="150" x2="420" y2="150"/><line x1="50" y1="180" x2="420" y2="180"/>
+          <line x1="90" y1="20" x2="90" y2="200"/><line x1="130" y1="20" x2="130" y2="200"/><line x1="170" y1="20" x2="170" y2="200"/><line x1="210" y1="20" x2="210" y2="200"/><line x1="250" y1="20" x2="250" y2="200"/><line x1="290" y1="20" x2="290" y2="200"/><line x1="330" y1="20" x2="330" y2="200"/><line x1="370" y1="20" x2="370" y2="200"/></g>
+        <path d="M50 10 L50 210 L430 210" stroke="#292B2C" stroke-width="2.5" fill="none"/>
+        <g style="font-size:15px;font-weight:700;fill:#5E5A70" text-anchor="end"><text x="44" y="185">5</text><text x="44" y="155">10</text><text x="44" y="125">15</text><text x="44" y="95">20</text><text x="44" y="65">25</text><text x="44" y="35">30</text></g>
+        <g style="font-size:15px;font-weight:700;fill:#5E5A70" text-anchor="middle"><text x="90" y="226">1</text><text x="130" y="226">2</text><text x="170" y="226">3</text><text x="210" y="226">4</text><text x="250" y="226">5</text><text x="290" y="226">6</text><text x="330" y="226">7</text><text x="370" y="226">8</text></g>
+        <text x="58" y="18" style="font-size:16px;font-weight:800;fill:#292B2C">F (N)</text><text x="384" y="200" style="font-size:16px;font-weight:800;fill:#292B2C">d (m)</text>
+        <path d="M50 150 L210 30 L290 30 L370 210" fill="none" stroke="var(--d)" stroke-width="4" stroke-linejoin="round"/>
+      </svg>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(130\ \text{J}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(140\ \text{J}\)</span></li>
+        <li data-em="2:certo"><b>C</b><span>\(170\ \text{J}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(200\ \text{J}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(240\ \text{J}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(F\) de 10 a 30 N (0 a 4 m); 30 N (4 a 6 m); de 30 N a 0 (6 a 8 m).</p>
+    <ol class="passos">
+      <li>Trabalho = área sob F × d</li>
+      <li>Trapézio: \(\dfrac{(30 + 10) \cdot 4}{2} = 80\ \text{J}\)</li>
+      <li>Retângulo: \(2 \cdot 30 = 60\ \text{J}\)</li>
+      <li>Triângulo: \(\dfrac{2 \cdot 30}{2} = 30\ \text{J}\)</li>
+      <li>\(\tau = 80 + 60 + 30 = 170\ \text{J}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(\tau = 170\ \text{J}\). <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Força variável: some as áreas; o primeiro trecho é um trapézio, não um retângulo.</p>
+    <ul class="erros">
+      <li><b>A</b> Primeiro trecho como retângulo de 10 N (40 J).</li>
+      <li><b>B</b> Esquece o último trecho.</li>
+      <li><b>D</b> Triângulo sem dividir por 2.</li>
+      <li><b>E</b> Força máxima nos 8 m (30 · 8).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa; clique 2: gabarito C. Divida a área em trapézio (80 J), retângulo (60 J) e triângulo (30 J).</p>
+    <p>Erros: A usa 10 N constantes no início; B esquece o fim; D esquece o ÷ 2 do triângulo; E faz 30 · 8.</p>
+    <p>Questão Modelo PISM I: lote pism1-fisica-trabalho-e-potencia, m011, FIS-0872.</p>
+  </aside>
+</section>
+
+<!-- 17. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo compacto" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Trabalho:</b> efeito de uma força ao longo de um deslocamento. Escalar, com sinal, em joules (1 J = 1 N · m).</div>
+      <div><b>Força constante:</b> \(\tau = F\,d\cos\theta\), com \(\theta\) entre a força e o deslocamento.</div>
+      <div><b>Sinal:</b> motor (+) a favor; resistente (−) contra; <b>nulo</b> se perpendicular (sacola, peso e normal no piso, centrípeta).</div>
+      <div><b>Trabalho total</b> = soma com sinal dos trabalhos de todas as forças = trabalho da resultante.</div>
+      <div><b>Gráfico F × d:</b> o trabalho é a área; abaixo do eixo, negativo. Vale também com força variável.</div>
+      <div><b>Armadilha:</b> cansar não é realizar trabalho; confira cm e kN nos eixos.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Peça para tirarem um print desta tela.</p>
+  </aside>
+</section>
+
+<!-- 18. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Física · PISM I</span>
+    <p class="aula">A seguir · Trabalho e potência · Parte 2 de 3</p>
+    <h1>Trabalho do peso e da mola</h1>
+    <p class="sub">Forças em que o caminho não importa</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M100 520 L540 520 L100 220 Z" fill="#fff" fill-opacity=".15" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="110" y="150" width="70" height="70" rx="12" fill="#FFD10C"/>
+    <path d="M145 230 L145 500" stroke="#FFD10C" stroke-width="6" stroke-dasharray="14 12"/>
+    <path d="M200 230 Q350 300 520 500" stroke="#fff" stroke-width="6" stroke-dasharray="14 12" fill="none"/>
+    <text x="90" y="380" text-anchor="end" fill="#fff" font-size="44" font-weight="800" font-family="Figtree,'Segoe UI',sans-serif">h</text>
+    <circle cx="540" cy="520" r="15" fill="var(--d)" stroke="#fff" stroke-width="4"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: o trabalho do peso (só a altura importa) e o trabalho da força elástica (área do triângulo).</p></aside>
+</section>
