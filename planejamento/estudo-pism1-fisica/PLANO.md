@@ -73,3 +73,9 @@ Estudo pedido pelo dono em 04/12/2026: "check-up em todo o edital, questões ant
 2. Atualizar o `cronograma.json` (58 partes e 11 blocos) e o `planejamento/questoes-pism1.md` (blocos e sobras).
 3. Ajustar os 8 arquivos de Fundamentos e MU 1.
 4. Criar capítulo por capítulo, na ordem do AE: Cinemática, Dinâmica, Energia, Estática. Cada capítulo fecha com os seus blocos, e cada lote é conferido (códigos, build, câmera) antes do próximo.
+
+## 6. Decisões do dono (05/12/2026)
+- 58 partes; blocos divididos ("Questões do PISM · Parte 1 de 3").
+- Grandezas: as questões do lote do Portal do AE valem como Modelo.
+- FIS-0269 (anulada) sai; FIS-0242 fica com duplo gabarito explicado na resolução; FIS-0267 fica com nota (erro leve); FIS-0249 sai (erro grave) e entra outra de Impulso (sobras FIS-0315 e FIS-0308, ou Modelo da apostila); FIS-0443 e FIS-0356 (momento angular) fora.
+- FIS-0291, FIS-0342, FIS-0311 e FIS-0275 restauradas no banco (05/12/2026). As cópias antigas FIS-0190, 0200, 0211 e 0199 ficam (estão em listas); slides e apostila usam só os códigos PISM I.
