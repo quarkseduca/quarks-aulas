@@ -1,0 +1,584 @@
+<!--aula
+{"disciplina": "fisica", "curso": "PISM I", "assunto": "Dinâmica", "parte": "Parte única", "titulo": "Aplicações das leis de Newton", "scripts": ["animacoes-aplicacoes.js"]}
+-->
+<!-- Fonte: apostila PISM I, Física, cap. 3, sem bloco próprio de aplicações (parte pedida e aprovada pelo dono em 05/12/2026): reúne o método e os exemplos de 3.1 Leis de Newton > Tração e blocos ligados (método do conjunto e do bloco isolado, exemplos "Dois blocos e um fio" e "Dois caixotes encostados"), Polias (exemplos "Dois blocos na polia" e "Bloco na mesa e bloco pendurado", tração entre os pesos, fio do teto), dica "Como o PISM cobra"; 3.2 Atrito (coeficiente único, exemplo "Medindo o coeficiente", a caixa de 30 kg com μc = 0,3); 3.4 Plano inclinado > Plano inclinado com polia (decidir o sentido comparando Px com o peso pendurado), Plano inclinado com atrito (N = P cos θ, atenção "Para onde aponta o atrito"), dica "Como o PISM cobra". Os cinco exemplos partem dos exemplos da apostila com números novos, redondos e conferidos (com atrito, Atwood 4 kg e 1 kg, rampa de 45° com sen = cos ≈ 0,7, caixa da garagem em duas etapas). Questões Modelo PISM I: lote pism1-fisica-leis-de-newton-n2-b b15 (FIS-6754); lote pism1-fisica-leis-de-newton-n3-a a21 (FIS-6781); lote pism1-fisica-atrito-n2-b b06 (FIS-6412). -->
+
+<style>
+.questao[data-larga] .painel-questao { left: 900px; }
+.questao[data-larga]:not(.amplia) .area-resolucao { width: 860px; }
+.questao[data-larga]:not(.amplia) .pilula-pausa { left: 430px; }
+.painel-questao .figura { display: block; margin: 2px auto 0; }
+.apl-passos { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 26px; }
+.apl-passos > div { display: grid; grid-template-columns: 56px 1fr; column-gap: 18px; align-items: center; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 16px 24px; font-size: 28px; line-height: 1.3; min-height: 112px; box-sizing: border-box; }
+.apl-passos > div > b:first-child { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--d); color: #fff; font: 800 28px var(--fonte-titulo); }
+.apl-armadilhas { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 26px; }
+.apl-armadilhas .caixa { padding: 18px 28px; }
+.apl-armadilhas .texto { font-size: 28px; margin: 0; }
+.slide.ativo .apl-conjunto { animation: aplConjunto 5s ease-in-out infinite; }
+@keyframes aplConjunto { 0%, 100% { stroke-opacity: .55; } 50% { stroke-opacity: 1; } }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Física · PISM I</span>
+    <p class="aula">Dinâmica · Parte única</p>
+    <h1>Aplicações das leis de Newton</h1>
+    <p class="sub">Blocos, fios, polias, atrito e rampa no mesmo problema</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <path d="M90 380 H470" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+    <path d="M440 380 V560" stroke="#fff" stroke-opacity=".7" stroke-width="6"/>
+    <rect x="130" y="240" width="150" height="140" rx="18" fill="#fff" fill-opacity=".9"/>
+    <path d="M280 300 H490" stroke="#fff" stroke-width="6"/>
+    <path d="M524 334 V440" stroke="#fff" stroke-width="6"/>
+    <circle cx="490" cy="334" r="34" fill="none" stroke="#FFD10C" stroke-width="10"/>
+    <rect x="474" y="440" width="100" height="110" rx="16" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Parte única de aplicações: todas as forças da Dinâmica (peso, normal, tração, atrito, força elástica e as componentes do peso na rampa) no mesmo problema, resolvidas sempre pelo mesmo método.</p>
+    <p>Esta parte reúne conteúdo da apostila (cap. 3: Tração e blocos ligados, Polias, Plano inclinado com polia, Plano inclinado com atrito e as dicas "Como o PISM cobra"), aprovada pelo dono em 05/12/2026, sem bloco próprio de aplicações na apostila ainda. Os exemplos partem dos da apostila, com números novos conferidos.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Todas as forças juntas">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Todas as forças num problema só</h2>
+    <div style="position:absolute;left:0;width:820px;top:160px;display:flex;flex-direction:column;gap:22px">
+      <p class="texto" style="margin:0;font-size:30px">Até aqui, cada força apareceu na sua vez: peso, normal, tração, atrito, força elástica, o peso decomposto na rampa.</p>
+      <p class="texto" data-passo="2" style="margin:0;font-size:30px">Na prova, elas aparecem <b>juntas</b>, em corpos <b>ligados</b> por fios, polias ou encostados.</p>
+      <div class="caixa caixa-fundamental" data-passo="3" style="padding:18px 30px">
+        <div class="texto" style="font-size:30px">O que resolve é sempre o <b>mesmo método</b>: diagrama de cada corpo e \(F_R = m\,a\) em cada um.</div>
+      </div>
+    </div>
+    <svg viewBox="0 0 860 460" width="860" height="460" style="position:absolute;left:900px;top:140px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-label="Bloco A sobre uma mesa com atrito, preso a uma mola na parede e a um fio que passa por uma polia até o bloco B pendurado; no bloco A, peso, normal, tração, atrito e força elástica">
+      <rect x="0" y="150" width="20" height="150" rx="6" fill="#292B2C"/>
+      <rect x="0" y="300" width="624" height="14" rx="4" fill="#292B2C"/>
+      <rect x="580" y="314" width="16" height="146" fill="#292B2C"/>
+      <path d="M20 250 L50 250 L66 228 L96 272 L126 228 L156 272 L186 228 L212 250 L240 250" fill="none" stroke="#0F8B8D" stroke-width="5" stroke-linejoin="round"/>
+      <line x1="380" y1="250" x2="650" y2="250" stroke="#292B2C" stroke-width="3"/>
+      <line x1="670" y1="270" x2="670" y2="340" stroke="#292B2C" stroke-width="3"/>
+      <line x1="616" y1="306" x2="650" y2="270" stroke="#292B2C" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="650" cy="270" r="20" fill="#fff" stroke="#0F8B8D" stroke-width="5"/>
+      <rect x="240" y="200" width="140" height="100" rx="12" fill="#6551D1"/><text x="310" y="262" text-anchor="middle" font-size="30" font-weight="800" fill="#fff">A</text>
+      <rect x="640" y="340" width="60" height="70" rx="10" fill="#8C7BEA"/><text x="670" y="384" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">B</text>
+      <g data-passo="1">
+        <path d="M310 200 L310 120" stroke="#0B6B6D" stroke-width="7" stroke-linecap="round"/><path d="M298 134 L310 110 L322 134 Z" fill="#0B6B6D"/><text x="326" y="134" font-size="28" font-weight="800" fill="#0B6B6D">N</text>
+        <path d="M330 300 L330 400" stroke="#6551D1" stroke-width="7" stroke-linecap="round"/><path d="M318 386 L330 410 L342 386 Z" fill="#6551D1"/><text x="346" y="404" font-size="28" font-weight="800" fill="#6551D1">P</text>
+      </g>
+      <g data-passo="2">
+        <path d="M388 222 L470 222" stroke="#292B2C" stroke-width="7" stroke-linecap="round"/><path d="M458 210 L482 222 L458 234 Z" fill="#292B2C"/><text x="430" y="208" text-anchor="middle" font-size="28" font-weight="800" fill="#292B2C">T</text>
+        <path d="M300 330 L226 330" stroke="#C2384F" stroke-width="7" stroke-linecap="round"/><path d="M238 318 L214 330 L238 342 Z" fill="#C2384F"/><text x="200" y="370" font-size="26" font-weight="800" fill="#C2384F">Fat</text>
+        <path d="M236 214 L150 214" stroke="#0F8B8D" stroke-width="7" stroke-linecap="round"/><path d="M162 202 L138 214 L162 226 Z" fill="#0F8B8D"/><text x="120" y="196" font-size="26" font-weight="800" fill="#0F8B8D">Fel</text>
+      </g>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: peso e normal no bloco A. Clique 2: a tração do fio, o atrito da mesa e a força da mola (esticada, ela puxa A para a parede); o atrito aponta para a esquerda porque A tende a ir para a direita, puxado por B. Clique 3: a ideia da parte inteira.</p>
+    <p>Figura só para mostrar que as forças se somam num corpo só; nos exemplos, cada força aparece com números.</p>
+  </aside>
+</section>
+
+<!-- 3. Método -->
+<section class="slide" data-nome="O método em seis passos">
+  <div class="conteudo">
+    <p class="olho">Método de resolução</p>
+    <h2 class="titulo">O método em seis passos</h2>
+    <div class="apl-passos" style="position:absolute;left:0;right:0;top:150px">
+      <div data-passo="1"><b>1</b><span><b>Isole cada corpo</b>: desenhe-o sozinho, fora do sistema.</span></div>
+      <div data-passo="4"><b>4</b><span>\(F_R = m\,a\) <b>em cada corpo</b>: forças a favor menos forças contra.</span></div>
+      <div data-passo="2"><b>2</b><span><b>Diagrama de corpo livre</b>: todas as forças sobre ele, sem esquecer nenhuma.</span></div>
+      <div data-passo="5"><b>5</b><span><b>Some as equações</b>: as trações e as forças de contato se cancelam.</span></div>
+      <div data-passo="3"><b>3</b><span><b>Sentido positivo</b>: o do movimento de cada corpo.</span></div>
+      <div data-passo="6"><b>6</b><span>Ache \(a\) e, depois, volte a uma equação para a <b>tração</b> ou o <b>contato</b>.</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="7" style="position:absolute;left:580px;right:0;top:600px;padding:18px 30px">
+      <span class="rotulo">Atalho do conjunto</span>
+      <div class="texto" style="font-size:30px">\(a = \dfrac{\text{forças que movem} - \text{forças que freiam}}{\text{soma das massas}}\)</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Um passo por clique, na ordem dos números (coluna da esquerda, depois a da direita). O passo 3 é o que mais evita erro de sinal: com o positivo no sentido do movimento, a aceleração sai positiva.</p>
+    <p>Clique 7: o atalho, que é o resultado dos passos 4 e 5 juntos. A dica da apostila ("Como o PISM cobra") é exatamente esta: aceleração pelo conjunto, tração por um corpo isolado.</p>
+  </aside>
+</section>
+
+<!-- 4. O atalho do conjunto -->
+<section class="slide" data-nome="Por que as trações se cancelam">
+  <div class="conteudo">
+    <p class="olho">Método de resolução</p>
+    <h2 class="titulo">Por que as trações se cancelam</h2>
+    <svg viewBox="0 0 520 440" width="520" height="440" style="position:absolute;left:0;top:150px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-label="Bloco A sobre a mesa, com a tração para a direita e o atrito para a esquerda; bloco B pendurado, com a tração para cima e o peso para baixo; um contorno tracejado envolve os dois">
+      <rect x="0" y="180" width="384" height="14" rx="4" fill="#292B2C"/>
+      <line x1="376" y1="186" x2="410" y2="160" stroke="#292B2C" stroke-width="6" stroke-linecap="round"/>
+      <line x1="170" y1="140" x2="410" y2="140" stroke="#292B2C" stroke-width="3"/>
+      <line x1="430" y1="160" x2="430" y2="250" stroke="#292B2C" stroke-width="3"/>
+      <circle cx="410" cy="160" r="20" fill="#fff" stroke="#0F8B8D" stroke-width="5"/>
+      <rect x="70" y="100" width="100" height="80" rx="10" fill="#6551D1"/><text x="120" y="150" text-anchor="middle" font-size="28" font-weight="800" fill="#fff">A</text>
+      <rect x="400" y="250" width="60" height="70" rx="10" fill="#8C7BEA"/><text x="430" y="294" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">B</text>
+      <g data-em="3:some">
+        <path d="M176 116 L256 116" stroke="#0B6B6D" stroke-width="6" stroke-linecap="round"/><path d="M244 105 L266 116 L244 127 Z" fill="#0B6B6D"/><text x="220" y="100" text-anchor="middle" font-size="26" font-weight="800" fill="#0B6B6D">T</text>
+        <path d="M478 250 L478 186" stroke="#0B6B6D" stroke-width="6" stroke-linecap="round"/><path d="M467 198 L478 176 L489 198 Z" fill="#0B6B6D"/><text x="492" y="214" font-size="26" font-weight="800" fill="#0B6B6D">T</text>
+      </g>
+      <path d="M110 240 L44 240" stroke="#C2384F" stroke-width="6" stroke-linecap="round"/><path d="M56 229 L34 240 L56 251 Z" fill="#C2384F"/><text x="40" y="276" font-size="24" font-weight="800" fill="#C2384F">Fat</text>
+      <path d="M430 320 L430 400" stroke="#6551D1" stroke-width="6" stroke-linecap="round"/><path d="M419 388 L430 410 L441 388 Z" fill="#6551D1"/><text x="446" y="400" font-size="26" font-weight="800" fill="#6551D1">P<tspan font-size="18" dy="6">B</tspan></text>
+      <path class="apl-conjunto" data-passo="3" d="M50 84 H400 Q500 84 500 184 V340 H380 V204 H50 Z" fill="none" stroke="#C99700" stroke-width="4" stroke-dasharray="12 10" stroke-linejoin="round"/>
+    </svg>
+    <div style="position:absolute;left:600px;right:0;top:160px">
+      <p class="texto" style="margin:0;font-size:29px">Sentido positivo: A para a direita, B para baixo.</p>
+      <div class="contas" style="font-size:40px;margin-top:16px;row-gap:16px">
+        <div class="eq" data-passo="1"><span>A: \(T - F_{at}\)</span><span>\(=\)</span><span>\(m_A\,a\)</span></div>
+        <div class="eq" data-passo="2"><span>B: \(P_B - T\)</span><span>\(=\)</span><span>\(m_B\,a\)</span></div>
+        <div class="eq final" data-passo="3"><span>\(P_B - F_{at}\)</span><span>\(=\)</span><span>\((m_A + m_B)\,a\)</span></div>
+      </div>
+      <p class="texto" data-passo="4" style="margin:22px 0 0;font-size:29px">O fio puxa A para a frente e B para trás com a <b>mesma</b> \(T\): é força <b>interna</b> do conjunto. Somando, ela some.</p>
+    </div>
+    <div class="caixa" data-passo="5" style="position:absolute;left:600px;right:0;top:620px;padding:18px 30px">
+      <div class="texto" style="font-size:29px">A soma dá \(a\), mas não dá \(T\). Para a tração, volte a <b>uma</b> das equações, de preferência a do corpo com menos forças.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 e 2: a segunda lei em cada corpo, cada um no sentido do próprio movimento. Clique 3: somando, as duas trações (setas verdes) somem da figura e aparece o contorno do conjunto: é o atalho do conjunto. Clique 4: por que isso funciona. Clique 5: o segundo passo do método.</p>
+    <p>Vale também para blocos encostados: a força de contato que A faz em B e a que B faz em A são ação e reação, internas ao conjunto.</p>
+  </aside>
+</section>
+
+<!-- 5. Frases-armadilha -->
+<section class="slide" data-nome="Frases-armadilha">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Quatro frases que derrubam na prova</h2>
+    <div class="apl-armadilhas" style="position:absolute;left:0;right:0;top:150px">
+      <div class="caixa caixa-atencao" data-passo="1">
+        <span class="rotulo">"A normal é o peso"</span>
+        <p class="texto">Só no piso horizontal, sem outra força vertical. Na rampa, \(N = P\cos\theta\); com uma mão apertando ou um fio aliviando, muda também.</p>
+      </div>
+      <div class="caixa caixa-atencao" data-passo="2">
+        <span class="rotulo">"Cada bloco tem a sua aceleração"</span>
+        <p class="texto">Corpos ligados por fio que não estica, ou encostados, andam <b>juntos</b>: a <b>mesma</b> \(a\) para todos.</p>
+      </div>
+      <div class="caixa caixa-atencao" data-passo="3">
+        <span class="rotulo">"A tração é o peso do bloco pendurado"</span>
+        <p class="texto">Só com o sistema parado ou em MU. Se o bloco desce acelerando, \(T &lt; P\); se sobe acelerando, \(T &gt; P\).</p>
+      </div>
+      <div class="caixa caixa-atencao" data-passo="4">
+        <span class="rotulo">"O atrito é sempre para trás"</span>
+        <p class="texto">Primeiro decida <b>para que lado</b> o sistema anda (e se anda). Só então ponha o atrito, contra esse sentido.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Uma armadilha por clique. As quatro aparecem nos exemplos a seguir: a tração diferente do peso no Atwood (exemplo 3), a decisão do sentido antes do atrito na mesa e na rampa (exemplos 2 e 4), a normal igual a P cos θ na rampa (exemplo 4).</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo 1: caixotes encostados com atrito -->
+<section class="slide" data-nome="Exemplo: caixotes encostados com atrito">
+  <div class="conteudo">
+    <p class="olho">Exemplo 1 · Blocos encostados</p>
+    <h2 class="titulo">Caixotes encostados, com atrito</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:120px;margin:0;font-size:29px">Davi empurra com \(F = 36\ \text{N}\) o caixote A (<b>4 kg</b>), encostado no caixote B (<b>2 kg</b>). O piso tem \(\mu = 0{,}2\) e os dois deslizam. Ache a aceleração e a força entre os caixotes.</p>
+    <div data-anima="apl-encostados" style="position:absolute;left:0;top:230px;width:520px;height:350px"></div>
+    <div style="position:absolute;left:580px;width:580px;top:230px">
+      <p class="texto" style="margin:0;font-size:27px">Piso horizontal: \(N = P\) em cada um.</p>
+      <div class="contas" style="font-size:34px;margin-top:10px;row-gap:10px">
+        <div class="eq" data-passo="1"><span>\(F_{atA}\)</span><span>\(=\)</span><span>\(0{,}2 \cdot 40 = 8\ \text{N}\)</span></div>
+        <div class="eq" data-passo="2"><span>\(F_{atB}\)</span><span>\(=\)</span><span>\(0{,}2 \cdot 20 = 4\ \text{N}\)</span></div>
+        <div class="eq" data-passo="3"><span>\(F - F_{atA} - F_{atB}\)</span><span>\(=\)</span><span>\((m_A + m_B)\,a\)</span></div>
+        <div class="eq" data-passo="4"><span>\(36 - 8 - 4\)</span><span>\(=\)</span><span>\(6\,a\)</span></div>
+        <div class="eq final" data-passo="5"><span>\(a\)</span><span>\(=\)</span><span>\(4\ \text{m/s}^2\)</span></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:1200px;right:0;top:230px">
+      <p class="texto" style="margin:0;font-size:27px">Em B: só o contato \(f\) e o atrito.</p>
+      <div class="contas" style="font-size:34px;margin-top:10px;row-gap:10px">
+        <div class="eq" data-passo="6"><span>\(f - F_{atB}\)</span><span>\(=\)</span><span>\(m_B\,a\)</span></div>
+        <div class="eq" data-passo="7"><span>\(f - 4\)</span><span>\(=\)</span><span>\(2 \cdot 4\)</span></div>
+        <div class="eq final" data-passo="8"><span>\(f\)</span><span>\(=\)</span><span>\(12\ \text{N}\)</span></div>
+        <div class="eq" data-passo="9"><span>A confere:</span><span></span><span>\(36 - 12 - 8 = 4 \cdot 4\)</span></div>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="10" style="position:absolute;left:580px;right:0;top:640px;padding:16px 28px">
+      <div class="texto" style="font-size:28px"><b>Repare:</b> sem atrito, \(a = 36/6 = 6\ \text{m/s}^2\) e \(f = 2 \cdot 6 = 12\ \text{N}\), a mesma força de contato. Com o <b>mesmo</b> \(\mu\) nos dois, o atrito muda a aceleração, mas não o contato.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Versão com atrito do exemplo "Dois caixotes encostados" da apostila (lá, 20 N, 3 kg e 1 kg, piso liso). Números novos, conferidos: atritos de 8 N e 4 N, a = 4 m/s², f = 12 N.</p>
+    <p>Diagrama de B: peso e normal se anulam; na horizontal, o contato f para a frente e o atrito de 4 N para trás. Clique 9: a equação de A (F para a frente, f e atrito de 8 N para trás) dá o mesmo resultado. A figura mostra os dois andando juntos, com a mesma aceleração.</p>
+  </aside>
+</section>
+
+<!-- 7. Exemplo 2: mesa com atrito e bloco pendurado -->
+<section class="slide" data-nome="Exemplo: mesa com atrito e polia">
+  <div class="conteudo">
+    <p class="olho">Exemplo 2 · Bloco na mesa e bloco pendurado</p>
+    <h2 class="titulo">Mesa com atrito e polia</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:120px;margin:0;font-size:29px">O bloco A (<b>3 kg</b>) está numa mesa com \(\mu = 0{,}5\), ligado pelo fio ao bloco B (<b>2 kg</b>), pendurado. Soltos do repouso: o sistema anda? Ache a aceleração e a tração.</p>
+    <div data-anima="apl-mesa" style="position:absolute;left:0;top:220px;width:520px;height:380px"></div>
+    <div style="position:absolute;left:580px;width:580px;top:230px">
+      <p class="texto" style="margin:0;font-size:27px"><b>Anda?</b> Compare quem puxa com o atrito máximo:</p>
+      <div class="contas" style="font-size:34px;margin-top:10px;row-gap:10px">
+        <div class="eq" data-passo="1"><span>\(F_{\text{máx}}\)</span><span>\(=\)</span><span>\(0{,}5 \cdot 30 = 15\ \text{N}\)</span></div>
+        <div class="eq" data-passo="2"><span>\(P_B\)</span><span>\(=\)</span><span>\(20\ \text{N} &gt; 15\ \text{N}\): anda</span></div>
+        <div class="eq" data-passo="3"><span>\(P_B - F_{at}\)</span><span>\(=\)</span><span>\((m_A + m_B)\,a\)</span></div>
+        <div class="eq" data-passo="4"><span>\(20 - 15\)</span><span>\(=\)</span><span>\(5\,a\)</span></div>
+        <div class="eq final" data-passo="5"><span>\(a\)</span><span>\(=\)</span><span>\(1\ \text{m/s}^2\)</span></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:1200px;right:0;top:230px">
+      <p class="texto" style="margin:0;font-size:27px"><b>Tração</b>, pela equação de A:</p>
+      <div class="contas" style="font-size:34px;margin-top:10px;row-gap:10px">
+        <div class="eq" data-passo="6"><span>\(T - F_{at}\)</span><span>\(=\)</span><span>\(m_A\,a\)</span></div>
+        <div class="eq" data-passo="7"><span>\(T - 15\)</span><span>\(=\)</span><span>\(3 \cdot 1\)</span></div>
+        <div class="eq final" data-passo="8"><span>\(T\)</span><span>\(=\)</span><span>\(18\ \text{N}\)</span></div>
+        <div class="eq" data-passo="9"><span>B confere:</span><span></span><span>\(20 - 18 = 2 \cdot 1\)</span></div>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="10" style="position:absolute;left:580px;right:0;top:640px;padding:16px 28px">
+      <div class="texto" style="font-size:28px"><b>Repare:</b> na mesa lisa (exemplo da apostila), \(a = 4\ \text{m/s}^2\) e \(T = 12\ \text{N}\). O atrito <b>diminui</b> a aceleração e <b>aumenta</b> a tração. E \(T = 18\ \text{N}\) não é o peso de B (20 N).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os mesmos blocos do exemplo "Bloco na mesa e bloco pendurado" da apostila (3 kg na mesa, 2 kg pendurado), agora com atrito. Coeficiente único μ = 0,5, usado para parado e deslizando, como a apostila manda quando o enunciado dá um valor só.</p>
+    <p>Cliques 1 e 2: a armadilha do sentido. Antes de pôr o atrito, veja se o sistema anda: o peso de B (20 N) vence o atrito máximo (15 N). Se fosse menor, tudo ficaria parado, o atrito valeria P_B e T = P_B. Na mesa, N = P_A = 30 N.</p>
+  </aside>
+</section>
+
+<!-- 8. Exemplo 3: Atwood -->
+<section class="slide" data-nome="Exemplo: máquina de Atwood">
+  <div class="conteudo">
+    <p class="olho">Exemplo 3 · Polia no teto</p>
+    <h2 class="titulo">Máquina de Atwood</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:120px;margin:0;font-size:29px">Os blocos A (<b>4 kg</b>) e B (<b>1 kg</b>) pendem das pontas de um fio ideal, numa polia ideal presa no teto. Ache a aceleração, a tração e a força no suporte da polia.</p>
+    <div data-anima="apl-atwood" style="position:absolute;left:0;top:210px;width:520px;height:390px"></div>
+    <div style="position:absolute;left:580px;width:580px;top:230px">
+      <p class="texto" style="margin:0;font-size:27px">\(P_A = 40\ \text{N}\) desce; \(P_B = 10\ \text{N}\) sobe.</p>
+      <div class="contas" style="font-size:34px;margin-top:10px;row-gap:10px">
+        <div class="eq" data-passo="1"><span>A: \(P_A - T\)</span><span>\(=\)</span><span>\(m_A\,a\)</span></div>
+        <div class="eq" data-passo="2"><span>B: \(T - P_B\)</span><span>\(=\)</span><span>\(m_B\,a\)</span></div>
+        <div class="eq" data-passo="3"><span>\(P_A - P_B\)</span><span>\(=\)</span><span>\((m_A + m_B)\,a\)</span></div>
+        <div class="eq" data-passo="4"><span>\(40 - 10\)</span><span>\(=\)</span><span>\(5\,a\)</span></div>
+        <div class="eq final" data-passo="5"><span>\(a\)</span><span>\(=\)</span><span>\(6\ \text{m/s}^2\)</span></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:1200px;right:0;top:230px">
+      <p class="texto" style="margin:0;font-size:27px"><b>Tração</b>, pela equação de B:</p>
+      <div class="contas" style="font-size:34px;margin-top:10px;row-gap:10px">
+        <div class="eq" data-passo="6"><span>\(T\)</span><span>\(=\)</span><span>\(P_B + m_B\,a\)</span></div>
+        <div class="eq" data-passo="7"><span>\(T\)</span><span>\(=\)</span><span>\(10 + 1 \cdot 6\)</span></div>
+        <div class="eq final" data-passo="8"><span>\(T\)</span><span>\(=\)</span><span>\(16\ \text{N}\)</span></div>
+        <div class="eq" data-passo="9"><span>Suporte:</span><span></span><span>\(2T = 32\ \text{N}\)</span></div>
+      </div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="10" style="position:absolute;left:580px;right:0;top:640px;padding:16px 28px">
+      <span class="rotulo">Frase-armadilha</span>
+      <div class="texto" style="font-size:28px">A tração não é 10 N nem 40 N: fica <b>entre</b> os pesos. E o suporte segura 32 N, menos que os 50 N dos dois blocos, porque o sistema está acelerado.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A montagem do exemplo "Dois blocos na polia" da apostila (lá, 3 kg e 2 kg: a = 2 m/s², T = 24 N), com números novos: 4 kg e 1 kg dão a = 6 m/s² e T = 16 N. Confere em A: 40 − 16 = 24 = 4 · 6.</p>
+    <p>Cada bloco no sentido do próprio movimento (A para baixo, B para cima), e a soma elimina T. O fio do suporte segura os dois trechos de fio, cada um com T, como a apostila mostra (lá, 48 N). Parados, os blocos não ficariam: só com massas iguais T seria igual ao peso.</p>
+  </aside>
+</section>
+
+<!-- 9. Exemplo 4: rampa, polia e atrito -->
+<section class="slide" data-nome="Exemplo: rampa com atrito e polia">
+  <div class="conteudo">
+    <p class="olho">Exemplo 4 · Atrito e plano inclinado</p>
+    <h2 class="titulo">Rampa com atrito e polia</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:120px;margin:0;font-size:29px">A (<b>10 kg</b>) está numa rampa de 45° com \(\mu = 0{,}2\), ligado por um fio, que passa por uma polia no alto, a B (<b>3 kg</b>), pendurado. Use \(\operatorname{sen}45^\circ = \cos 45^\circ \approx 0{,}7\). Ache \(a\) e \(T\).</p>
+    <div data-anima="apl-rampa" style="position:absolute;left:0;top:220px;width:520px;height:380px"></div>
+    <div style="position:absolute;left:580px;width:580px;top:230px">
+      <p class="texto" style="margin:0;font-size:27px"><b>Para que lado?</b> Compare \(P_{xA}\) com \(P_B\):</p>
+      <div class="contas" style="font-size:34px;margin-top:10px;row-gap:10px">
+        <div class="eq" data-passo="1"><span>\(P_{xA}\)</span><span>\(=\)</span><span>\(100 \cdot 0{,}7 = 70\ \text{N}\)</span></div>
+        <div class="eq" data-passo="2"><span>\(P_B\)</span><span>\(=\)</span><span>\(30\ \text{N}\): A desce</span></div>
+        <div class="eq" data-passo="3"><span>\(N\)</span><span>\(=\)</span><span>\(100 \cdot 0{,}7 = 70\ \text{N}\)</span></div>
+        <div class="eq" data-passo="4"><span>\(F_{at}\)</span><span>\(=\)</span><span>\(0{,}2 \cdot 70 = 14\ \text{N}\)</span></div>
+        <div class="eq" data-passo="5"><span>\(70 - 30\)</span><span>\(=\)</span><span>\(40\ \text{N} &gt; 14\ \text{N}\): anda</span></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:1200px;right:0;top:230px">
+      <p class="texto" style="margin:0;font-size:27px">Atrito <b>rampa acima</b> (A desce):</p>
+      <div class="contas" style="font-size:34px;margin-top:10px;row-gap:10px">
+        <div class="eq" data-passo="6"><span>\(P_{xA} - P_B - F_{at}\)</span><span>\(=\)</span><span>\(13\,a\)</span></div>
+        <div class="eq" data-passo="7"><span>\(70 - 30 - 14\)</span><span>\(=\)</span><span>\(13\,a\)</span></div>
+        <div class="eq final" data-passo="8"><span>\(a\)</span><span>\(=\)</span><span>\(2\ \text{m/s}^2\)</span></div>
+        <div class="eq" data-passo="9"><span>B: \(T - 30\)</span><span>\(=\)</span><span>\(3 \cdot 2\)</span></div>
+        <div class="eq final" data-passo="10"><span>\(T\)</span><span>\(=\)</span><span>\(36\ \text{N}\)</span></div>
+      </div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="11" style="position:absolute;left:580px;right:0;top:660px;padding:16px 28px">
+      <div class="texto" style="font-size:28px">Quem põe o atrito <b>sem</b> decidir o sentido (rampa abaixo, "contra B") acha \((70 - 30 + 14)/13 \approx 4{,}2\ \text{m/s}^2\). Primeiro o sentido, depois o atrito.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Parte do exemplo "Rampa, fio e polia" da apostila (30°, 6 kg e 4 kg, rampa lisa: lá B desce). Aqui, com números novos, o bloco pendurado é o mais leve e quem desce é A: por isso decidir o sentido vem antes de tudo. sen 45° = cos 45° ≈ 0,7, como o PISM costuma dar.</p>
+    <p>A normal é P cos θ = 70 N, não o peso (100 N). Atrito contra o deslizamento de A, rampa acima. Clique 5: confere que o sistema sai do lugar (40 N vence os 14 N do atrito). Confere em A: 70 − 36 − 14 = 20 = 10 · 2. Na soma, a massa é a dos dois, 13 kg.</p>
+  </aside>
+</section>
+
+<!-- 10. Exemplo 5: duas etapas -->
+<section class="slide" data-nome="Exemplo: duas etapas">
+  <div class="conteudo">
+    <p class="olho">Exemplo 5 · Problema de duas etapas</p>
+    <h2 class="titulo">Primeiro Newton, depois o MUV</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:120px;margin:0;font-size:29px">Rafael puxa a caixa de <b>30 kg</b> da garagem (\(\mu_c = 0{,}3\)) com uma força horizontal de <b>150 N</b>, a partir do repouso. Que velocidade, em km/h, ela tem depois de andar <b>4 m</b>?</p>
+    <div data-anima="apl-caixa" style="position:absolute;left:0;top:240px;width:520px;height:340px"></div>
+    <div style="position:absolute;left:580px;width:560px;top:230px">
+      <p class="texto" style="margin:0;font-size:27px"><b>Etapa 1</b> · Newton dá \(a\):</p>
+      <div class="contas" style="font-size:34px;margin-top:10px;row-gap:10px">
+        <div class="eq" data-passo="1"><span>\(F_{at}\)</span><span>\(=\)</span><span>\(0{,}3 \cdot 300 = 90\ \text{N}\)</span></div>
+        <div class="eq" data-passo="2"><span>\(F - F_{at}\)</span><span>\(=\)</span><span>\(m\,a\)</span></div>
+        <div class="eq" data-passo="3"><span>\(150 - 90\)</span><span>\(=\)</span><span>\(30\,a\)</span></div>
+        <div class="eq final" data-passo="4"><span>\(a\)</span><span>\(=\)</span><span>\(2\ \text{m/s}^2\)</span></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:1200px;right:0;top:230px">
+      <p class="texto" style="margin:0;font-size:27px"><b>Etapa 2</b> · Torricelli dá \(v\):</p>
+      <div class="contas" style="font-size:34px;margin-top:10px;row-gap:10px">
+        <div class="eq" data-passo="5"><span>\(v^2\)</span><span>\(=\)</span><span>\(v_0^2 + 2a\,\Delta s\)</span></div>
+        <div class="eq" data-passo="6"><span>\(v^2\)</span><span>\(=\)</span><span>\(0 + 2 \cdot 2 \cdot 4 = 16\)</span></div>
+        <div class="eq" data-passo="7"><span>\(v\)</span><span>\(=\)</span><span>\(4\ \text{m/s}\)</span></div>
+        <div class="eq final" data-passo="8"><span>\(v\)</span><span>\(=\)</span><span>\(4 \cdot 3{,}6 = 14{,}4\ \text{km/h}\)</span></div>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="9" style="position:absolute;left:580px;right:0;top:600px;padding:16px 28px">
+      <div class="texto" style="font-size:28px">A ponte entre as duas etapas é a <b>aceleração</b>: a Dinâmica dá \(a\), a Cinemática usa \(a\) para achar \(v\), \(t\) ou \(\Delta s\). E a resposta pedida em km/h pede o \(\times 3{,}6\) no fim.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A mesma caixa do exemplo "Medindo o coeficiente" da apostila (30 kg, μc = 0,3, atrito de 90 N): lá, Rafael puxava com 90 N e ela andava com velocidade constante; agora, com 150 N, sobram 60 N de resultante. Números novos, conferidos.</p>
+    <p>O formato de duas etapas é o que o PISM mais cobra: Newton para a aceleração e MUV para o resto, com a conversão de unidade como linha à parte (clique 8). Na figura, o relógio, a distância e a velocidade crescem juntos até 4 m e 4 m/s (2 s de movimento). Também dá o tempo: v = a t, 4 = 2 t, t = 2 s.</p>
+  </aside>
+</section>
+
+<!-- 11. Como o PISM cobra -->
+<section class="slide" data-nome="Como o PISM cobra">
+  <div class="conteudo">
+    <p class="olho">Dica</p>
+    <h2 class="titulo">Como o PISM cobra</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:820px;top:150px;padding:22px 32px">
+      <span class="rotulo">Blocos, fios e polias</span>
+      <div class="texto" style="font-size:29px">Pedem a <b>aceleração</b>, a <b>tração</b> ou as duas. Desenhe as forças em cada corpo, ache a aceleração pelo conjunto e só depois isole um corpo para achar a tração.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:900px;right:0;top:150px;padding:22px 32px">
+      <span class="rotulo">Plano inclinado</span>
+      <div class="texto" style="font-size:29px">Pedem a aceleração, a normal, a tração ou <b>se o corpo desliza</b>. Decomponha só o peso nos eixos do plano, decida o sentido do movimento e aplique a segunda lei em cada eixo.</div>
+    </div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:600px;right:0;top:500px;padding:20px 32px">
+      <div class="texto" style="font-size:29px">E muitas vezes a pergunta continua: com \(a\) em mãos, um <b>tempo</b>, uma <b>distância</b> ou uma <b>velocidade</b> pelo MUV, em outra unidade.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As duas dicas "Como o PISM cobra" da apostila, de Leis de Newton e de Plano inclinado, juntas. Clique 2: o formato de duas etapas, que as três questões a seguir cobram (a segunda é exatamente Atwood + MUV).</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 1 -->
+<section class="slide questao" data-larga data-nome="Questão 1 · três blocos e duas forças">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Três blocos, A, B e C, de massas \(2{,}0\ \text{kg}\), \(3{,}0\ \text{kg}\) e \(1{,}0\ \text{kg}\), estão ligados por fios ideais sobre uma superfície horizontal lisa. Duas forças horizontais de sentidos opostos são aplicadas, uma de \(20\ \text{N}\) no bloco A e outra de \(50\ \text{N}\) no bloco C, como mostra a figura.</p>
+      <svg class="figura" viewBox="0 0 860 150" width="820" height="143" style="font-family:Figtree,'Segoe UI',sans-serif" aria-label="Blocos A (2,0 kg), B (3,0 kg) e C (1,0 kg) ligados por fios; 20 N para a esquerda em A e 50 N para a direita em C">
+        <line x1="10" y1="130" x2="850" y2="130" stroke="#292B2C" stroke-width="3"/>
+        <rect x="170" y="50" width="130" height="80" rx="6" fill="#E0F3F3" stroke="#0B3B3C" stroke-width="3"/>
+        <rect x="360" y="50" width="130" height="80" rx="6" fill="#E0F3F3" stroke="#0B3B3C" stroke-width="3"/>
+        <rect x="550" y="50" width="130" height="80" rx="6" fill="#E0F3F3" stroke="#0B3B3C" stroke-width="3"/>
+        <line x1="300" y1="90" x2="360" y2="90" stroke="#292B2C" stroke-width="3"/><line x1="490" y1="90" x2="550" y2="90" stroke="#292B2C" stroke-width="3"/>
+        <g font-size="24" font-weight="700" fill="#0B3B3C" text-anchor="middle"><text x="235" y="84">A</text><text x="235" y="114">2,0 kg</text><text x="425" y="84">B</text><text x="425" y="114">3,0 kg</text><text x="615" y="84">C</text><text x="615" y="114">1,0 kg</text></g>
+        <path d="M166 90 L70 90" stroke="#0B6B6D" stroke-width="6" stroke-linecap="round"/><path d="M82 79 L58 90 L82 101 Z" fill="#0B6B6D"/><text x="90" y="66" font-size="26" font-weight="800" fill="#0B6B6D">20 N</text>
+        <path d="M684 90 L780 90" stroke="#0B6B6D" stroke-width="6" stroke-linecap="round"/><path d="M768 79 L792 90 L768 101 Z" fill="#0B6B6D"/><text x="710" y="66" font-size="26" font-weight="800" fill="#0B6B6D">50 N</text>
+      </svg>
+      <p class="enunciado">Os módulos das trações no fio entre A e B e no fio entre B e C valem, respectivamente:</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>20 N e 50 N.</span></li>
+        <li data-em="2:certo"><b>B</b><span>30 N e 45 N.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>10 N e 5,0 N.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>35 N e 35 N.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>30 N e 15 N.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(m_A = 2\), \(m_B = 3\), \(m_C = 1\) kg; 20 N em A, 50 N em C.</p>
+    <ol class="passos">
+      <li>Conjunto, + para a direita</li>
+      <li>\(50 - 20 = 6\,a\)</li>
+      <li>\(a = 5\ \text{m/s}^2\)</li>
+      <li>A: \(T_{AB} - 20 = 2 \cdot 5\)</li>
+      <li>\(T_{AB} = 30\ \text{N}\)</li>
+      <li>C: \(50 - T_{BC} = 1 \cdot 5\)</li>
+      <li>\(T_{BC} = 45\ \text{N}\)</li>
+      <li>B confere: \(45 - 30 = 3 \cdot 5\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 30 N e 45 N. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> as trações são internas: somem no conjunto e só aparecem ao isolar A e C.</p>
+    <ul class="erros">
+      <li><b>A</b> Copia as forças externas como se fossem as trações.</li>
+      <li><b>C</b> Faz só \(m_A a\) e \(m_C a\), esquecendo os 20 N e os 50 N.</li>
+      <li><b>D</b> Tira a média das forças: (20 + 50)/2.</li>
+      <li><b>E</b> Acerta \(T_{AB}\), mas usa \(m_B a\) para \(T_{BC}\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito B. O método inteiro: sentido positivo pelo movimento (o lado dos 50 N), conjunto para a, um bloco isolado em cada ponta para cada tração.</p>
+    <p>Questão Modelo PISM I: lote pism1-fisica-leis-de-newton-n2-b, b15, FIS-6754. Figura refeita em SVG a partir da do lote. Os porquês das erradas saem da conferência do lote.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 2 -->
+<section class="slide questao" data-larga data-nome="Questão 2 · cabine e contrapeso">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <div style="display:grid;grid-template-columns:1fr 250px;column-gap:20px;align-items:start">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <p class="enunciado">Considere \(g = 10\ \text{m/s}^2\).</p>
+          <p class="enunciado">Num elevador de carga, a cabine, de massa total \(900\ \text{kg}\), está ligada por um cabo ideal, que passa por uma polia ideal, a um contrapeso de \(600\ \text{kg}\), como na figura. Num teste, o motor é desligado, e a cabine, inicialmente em repouso, desce \(4{,}0\ \text{m}\) até o piso. Os atritos são desprezíveis.</p>
+        </div>
+        <svg class="figura" viewBox="0 0 250 330" width="250" height="330" style="font-family:Figtree,'Segoe UI',sans-serif" aria-label="Polia no teto; cabo com a cabine de 900 kg à esquerda e o contrapeso de 600 kg à direita; a cabine está 4,0 m acima do piso">
+          <line x1="70" y1="8" x2="210" y2="8" stroke="#292B2C" stroke-width="4"/>
+          <circle cx="140" cy="44" r="34" fill="#E0F3F3" stroke="#0B3B3C" stroke-width="4"/><circle cx="140" cy="44" r="4" fill="#0B3B3C"/>
+          <line x1="106" y1="44" x2="106" y2="96" stroke="#292B2C" stroke-width="3"/><line x1="174" y1="44" x2="174" y2="160" stroke="#292B2C" stroke-width="3"/>
+          <rect x="64" y="96" width="84" height="66" fill="#fff" stroke="#0B3B3C" stroke-width="3"/>
+          <text x="106" y="124" text-anchor="middle" font-size="18" font-weight="700" fill="#0B3B3C">cabine</text><text x="106" y="148" text-anchor="middle" font-size="18" font-weight="700" fill="#0B3B3C">900 kg</text>
+          <rect x="140" y="160" width="104" height="56" fill="#fff" stroke="#0B3B3C" stroke-width="3"/>
+          <text x="192" y="184" text-anchor="middle" font-size="17" font-weight="700" fill="#0B3B3C">contrapeso</text><text x="192" y="206" text-anchor="middle" font-size="18" font-weight="700" fill="#0B3B3C">600 kg</text>
+          <path d="M30 166 L30 316" stroke="#292B2C" stroke-width="3"/><path d="M22 178 L30 162 L38 178 M22 304 L30 320 L38 304" fill="none" stroke="#292B2C" stroke-width="3"/>
+          <text x="6" y="248" font-size="18" font-weight="700" fill="#292B2C" transform="rotate(-90 14 244)">4,0 m</text>
+          <line x1="20" y1="322" x2="130" y2="322" stroke="#292B2C" stroke-width="4"/>
+        </svg>
+      </div>
+      <p class="enunciado">O tempo que a cabine leva para descer esses \(4{,}0\ \text{m}\) é de:</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(0{,}9\ \text{s}\)</span></li>
+        <li data-em="2:certo"><b>B</b><span>\(2{,}0\ \text{s}\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(1{,}4\ \text{s}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(2{,}8\ \text{s}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(1{,}5\ \text{s}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(m_1 = 900\) kg; \(m_2 = 600\) kg; \(\Delta s = 4{,}0\) m; \(v_0 = 0\).</p>
+    <ol class="passos">
+      <li>\(P_1 = 9000\) N; \(P_2 = 6000\) N</li>
+      <li>\(P_1 - P_2 = (m_1 + m_2)\,a\)</li>
+      <li>\(3000 = 1500\,a\)</li>
+      <li>\(a = 2{,}0\ \text{m/s}^2\)</li>
+      <li>\(\Delta s = a\,t^2/2\)</li>
+      <li>\(4{,}0 = 2{,}0\,t^2/2\)</li>
+      <li>\(t^2 = 4{,}0\)</li>
+      <li>\(t = 2{,}0\) s</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 2,0 s. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> duas etapas: Newton dá a; o MUV a partir do repouso dá t.</p>
+    <ul class="erros">
+      <li><b>A</b> Usa \(a = g\), como se a cabine caísse livre.</li>
+      <li><b>C</b> Esquece o 2 do MUV: \(t^2 = \Delta s / a\).</li>
+      <li><b>D</b> Usa metade da aceleração, \(a = 1{,}0\ \text{m/s}^2\).</li>
+      <li><b>E</b> Divide a força só pela massa da cabine.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito B. É uma máquina de Atwood (exemplo 3) seguida de MUV (exemplo 5): a questão de duas etapas no estilo do PISM.</p>
+    <p>Questão Modelo PISM I: lote pism1-fisica-leis-de-newton-n3-a, a21, FIS-6781. Figura refeita em SVG a partir da do lote. Os porquês das erradas saem da conferência do lote (D: (2·4/(a/2))^0,5 ≈ 2,8 s).</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 3 -->
+<section class="slide questao" data-larga data-nome="Questão 3 · subir e descer a rampa">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado">Um entregador movimenta uma caixa de \(5{,}0\ \text{kg}\) sobre uma rampa fixa, sempre com forças <b>paralelas à rampa</b>. Para fazer a caixa <b>subir</b> com velocidade constante, ele precisa empurrá-la rampa acima com \(46\ \text{N}\). Para fazê-la <b>descer</b> com velocidade constante, ele precisa segurá-la, aplicando rampa acima uma força de \(14\ \text{N}\).</p>
+      <p class="enunciado">O ângulo da rampa não foi medido. Considere \(g = 10\ \text{m/s}^2\). O coeficiente de atrito cinético entre a caixa e a rampa vale:</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:certo"><b>A</b><span>\(0{,}40\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(0{,}32\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(0{,}75\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(0{,}35\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(0{,}60\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(P = 50\) N; subir: 46 N; descer: 14 N rampa acima; v constante.</p>
+    <ol class="passos">
+      <li>Subindo: \(P_x + F_{at} = 46\)</li>
+      <li>Descendo: \(P_x - F_{at} = 14\)</li>
+      <li>Somando: \(2P_x = 60\)</li>
+      <li>\(P_x = 30\) N</li>
+      <li>\(F_{at} = 46 - 30 = 16\) N</li>
+      <li>\(P_y^2 = 50^2 - 30^2\)</li>
+      <li>\(N = P_y = 40\) N</li>
+      <li>\(\mu_c = 16/40 = 0{,}40\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 0,40. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> o atrito troca de sentido com o movimento; \(P_x\) não.</p>
+    <ul class="erros">
+      <li><b>B</b> Divide o atrito pelo peso (16/50), não pela normal.</li>
+      <li><b>C</b> Faz \(P_x/N\) = 0,75, que é a tangente do ângulo.</li>
+      <li><b>D</b> Divide a força de descida pela normal (14/40).</li>
+      <li><b>E</b> Faz \(P_x/P\) = 0,60, que é o seno do ângulo.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito A. Atrito e plano inclinado no mesmo problema: velocidade constante, resultante nula nas duas situações. Subindo, o atrito vai rampa abaixo, junto com Px; descendo, vai rampa acima, junto com a força do entregador.</p>
+    <p>Sem o ângulo, Px e Py saem do triângulo retângulo com o peso (30, 40, 50). Questão Modelo PISM I: lote pism1-fisica-atrito-n2-b, b06, FIS-6412. Os porquês das erradas saem da conferência do lote.</p>
+  </aside>
+</section>
+
+<!-- 15. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial das aplicações</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Método:</b> isole cada corpo, faça o diagrama, positivo no sentido do movimento, \(F_R = m\,a\) em cada um.</div>
+      <div><b>Somando</b> as equações, as trações e os contatos somem: \(a\) pelo conjunto, com a massa total.</div>
+      <div>Depois, <b>um corpo isolado</b> (o de menos forças) dá a tração ou a força de contato.</div>
+      <div><b>Sentido antes do atrito:</b> veja se o sistema anda e para que lado; o atrito máximo é \(\mu N\).</div>
+      <div>\(N\) não é sempre \(P\) (na rampa, \(P\cos\theta\)); \(T\) não é o peso pendurado se há aceleração.</div>
+      <div><b>Duas etapas:</b> Newton dá \(a\); o MUV dá \(v\), \(t\) ou \(\Delta s\) (km/h = m/s × 3,6).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Reúne o "O essencial" de Leis de Newton (blocos, fios e polias: conjunto para a aceleração, um corpo isolado para a tração) e de Plano inclinado (com fio e polia: compare Px com a força do outro lado), mais o método e as frases-armadilha desta parte.</p>
+  </aside>
+</section>
+
+<!-- 16. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Física · PISM I</span>
+    <p class="aula">A seguir · Força centrípeta · Parte 1 de 2</p>
+    <h1>A resultante que aponta para o centro</h1>
+    <p class="sub">Curvas, lombadas e depressões</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="210" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="5" stroke-dasharray="14 14"/>
+    <circle cx="320" cy="320" r="12" fill="#fff"/>
+    <circle cx="468" cy="172" r="30" fill="#FFD10C"/>
+    <path d="M448 192 L360 280" stroke="#FFD10C" stroke-width="9" stroke-linecap="round"/>
+    <path d="M362 252 L354 286 L388 278" fill="#FFD10C"/>
+    <path d="M490 194 L560 264" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+    <path d="M536 262 L566 270 L558 240" fill="#fff"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Fim das aplicações. A seguir, a força centrípeta: o mesmo método (diagrama e segunda lei), agora com a resultante apontando para o centro da curva.</p></aside>
+</section>

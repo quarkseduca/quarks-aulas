@@ -1,0 +1,598 @@
+<!--aula
+{"disciplina": "fisica", "curso": "PISM I", "assunto": "Leis de Newton", "parte": "Parte 3 de 4", "titulo": "Diagrama de corpo livre", "scripts": ["animacoes-diagrama.js"]}
+-->
+<!-- Fonte: apostila PISM I, Física, cap. 3 (3.1 Leis de Newton > forças de contato e de campo, Força peso (P = m g, "Gravidade no PISM"), Força normal (livro na mesa, pares de ação e reação, bloco de 2 kg, atenção "A normal não é reação do peso"), Tração e blocos ligados (fio ideal, exemplo "Dois blocos e um fio": F = 30 N, 4 kg e 2 kg), Elevadores (Lúcia, 60 kg, a = 2 m/s²), dica "Como o PISM cobra" ("Desenhe as forças em cada corpo") e resumo; 3.5 "não é uma força nova, é um papel"; decomposição de Vetores, cap. 1). O método do diagrama de corpo livre (roteiro campo → contato, erros comuns, eixos) é conteúdo novo, pedido e aprovado pelo dono em 05/12/2026, ainda não escrito na apostila. Questões: Modelo PISM I, lote pism1-fisica-leis-de-newton-n1-a a26 (FIS-6666) e a39 (FIS-6679); lote pism1-fisica-leis-de-newton-n1-b b20 (FIS-6699). Animações: dg-isola, dg-bola e dg-eixos (animacoes-diagrama.js) e, em CSS, as forças que chegam ao corpo isolado e a pedra que gira. -->
+
+<style>
+.questao[data-larga] .painel-questao { left: 900px; }
+.questao[data-larga]:not(.amplia) .area-resolucao { width: 860px; }
+.questao[data-larga]:not(.amplia) .pilula-pausa { left: 430px; }
+.slide.ativo .mostra .dg-chega { animation: dgChega 1.4s cubic-bezier(.2,.7,.3,1) both; }
+@keyframes dgChega { 0% { transform: translate(var(--dx, 0px), var(--dy, 0px)); opacity: 0; } 30% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+.slide.ativo .mostra .dg-gira { animation: dgGira 24s linear infinite; transform-box: view-box; transform-origin: 110px 110px; }
+@keyframes dgGira { to { transform: rotate(-360deg); } }
+.dg-lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 18px; }
+.dg-lista li { display: flex; align-items: baseline; gap: 18px; font-size: 31px; line-height: 1.32; }
+.dg-lista li b.n { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--d); color: #fff; font: 800 26px var(--fonte-titulo); transform: translateY(6px); }
+.dg-lista li b { color: var(--roxo-titulo); }
+.dg-toque { display: flex; flex-direction: column; gap: 12px; }
+.dg-toque > div { display: grid; grid-template-columns: 210px 1fr; gap: 18px; align-items: center; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 22px; padding: 10px 22px; font-size: 26px; line-height: 1.3; }
+.dg-toque .quem { font-weight: 800; color: var(--carvao); }
+.dg-toque i { font-style: normal; font-size: 21px; font-weight: 700; color: var(--d-forte); background: var(--d-clara); border-radius: 999px; padding: 1px 12px; white-space: nowrap; }
+.dg-cartoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.dg-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 16px 22px 18px; font-size: 25px; line-height: 1.32; }
+.dg-cartoes h3 { margin: 0 0 4px; font: 800 32px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.dg-cartoes > div > svg { display: block; width: 100%; height: auto; margin: 2px 0 6px; }
+.dg-cartoes p { margin: 0; }
+.dg-cartoes b { color: var(--roxo-titulo); }
+.dg-nota { font-size: 22px; font-weight: 700; color: var(--cinza); margin-left: 14px; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 24px; line-height: 1.35; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Física · PISM I</span>
+    <p class="aula">Leis de Newton · Parte 3 de 4</p>
+    <h1>Diagrama de corpo livre</h1>
+    <p class="sub">Isolar o corpo e desenhar só as forças que agem nele</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <rect x="250" y="250" width="140" height="140" rx="18" fill="#fff" fill-opacity=".9"/>
+    <path d="M320 320 V540" stroke="#FFD10C" stroke-width="10" stroke-linecap="round"/><path d="M302 520 L320 556 L338 520" fill="#FFD10C"/>
+    <path d="M320 320 V100" stroke="#FFD10C" stroke-width="10" stroke-linecap="round"/><path d="M302 120 L320 84 L338 120" fill="#FFD10C"/>
+    <path d="M320 320 L510 210" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M486 206 L524 202 L504 236 Z" fill="#fff"/>
+    <circle cx="320" cy="320" r="10" fill="#6551D1"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Esta parte ensina a fazer o diagrama de corpo livre: isolar o corpo, achar todas as forças sem esquecer nem inventar nenhuma, e passar do desenho para as equações.</p>
+    <p>Atenção, professor: o método do diagrama (roteiro campo → contato, erros comuns, eixos) é conteúdo novo, pedido e aprovado pelo dono em 05/12/2026. A apostila ainda não tem um bloco próprio sobre isso; ela só diz "desenhe as forças em cada corpo" e "isole um bloco". Todas as forças e números usados aqui são os da apostila (peso, normal, tração, blocos ligados, elevador da Lúcia).</p>
+  </aside>
+</section>
+
+<!-- 2. Gancho -->
+<section class="slide" data-nome="Primeiro as forças">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Primeiro as forças, depois a conta</h2>
+    <div style="position:absolute;left:0;width:800px;top:160px;display:flex;flex-direction:column;gap:24px">
+      <p class="texto" style="margin:0;font-size:32px">Toda questão de Dinâmica começa pela mesma pergunta: <b>quais forças agem neste corpo?</b></p>
+      <p class="texto" data-passo="2" style="margin:0;font-size:30px">Nas discursivas, o PISM pede o desenho: "desenhe um <b>diagrama das forças</b> que atuam…" (2022, 2024 e 2025).</p>
+    </div>
+    <svg viewBox="0 0 860 440" width="860" height="440" style="position:absolute;left:900px;top:140px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-label="Uma pessoa puxa uma caixa por um fio, num chão plano; pontos de interrogação no chão, no fio e embaixo, na Terra">
+      <line x1="40" y1="340" x2="820" y2="340" stroke="#292B2C" stroke-width="5" stroke-linecap="round"/>
+      <rect x="170" y="230" width="170" height="110" rx="14" fill="#6551D1"/><rect x="170" y="230" width="170" height="16" rx="8" fill="#8C7BEA"/>
+      <line x1="340" y1="285" x2="612" y2="285" stroke="#5E5A70" stroke-width="5" stroke-linecap="round"/>
+      <g transform="translate(650 340) rotate(8)" fill="#292B2C"><circle cx="0" cy="-118" r="17"/><rect x="-16" y="-98" width="32" height="56" rx="14"/><rect x="-14" y="-50" width="11" height="50" rx="5"/><rect x="3" y="-50" width="11" height="50" rx="5"/></g>
+      <line x1="660" y1="254" x2="614" y2="285" stroke="#292B2C" stroke-width="10" stroke-linecap="round"/>
+      <g data-passo="1" font-weight="800" font-size="44" fill="#C99700" text-anchor="middle">
+        <text x="255" y="210">?</text><text x="470" y="268">?</text><text x="255" y="398">?</text>
+        <text x="470" y="420" font-size="26" fill="#5E5A70">Terra, chão, fio, pessoa…</text>
+      </g>
+    </svg>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:600px;right:0;top:640px;padding:20px 32px">
+      <div class="texto" style="font-size:30px">Esquecer uma força ou <b>inventar</b> outra estraga a resposta, mesmo com a álgebra perfeita. O <b>diagrama de corpo livre</b> evita os dois erros.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: na cena, várias coisas estão em volta da caixa. Quais delas fazem força sobre ela? E a pessoa, faz força na caixa diretamente? (Não: ela puxa o fio, e o fio puxa a caixa.)</p>
+    <p>Clique 2: o PISM pediu diagrama de forças nas discursivas de 2022, 2024 e 2025, e desde 2025 o cabeçalho avisa que resposta sem desenvolvimento não vale. Clique 3: o objetivo da parte.</p>
+  </aside>
+</section>
+
+<!-- 3. O que é -->
+<section class="slide" data-nome="O que é o diagrama de corpo livre">
+  <div class="conteudo">
+    <p class="olho">Diagrama de corpo livre</p>
+    <h2 class="titulo">O corpo sozinho, com as suas forças</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:130px;padding:18px 32px">
+      <span class="rotulo">Definição</span>
+      <div class="texto" style="font-size:30px">Desenhe <b>só o corpo</b> (um ponto ou uma caixinha), sem o resto da cena. Nele, <b>só as forças que outros corpos fazem sobre ele</b>, cada uma como uma seta que <b>sai do corpo</b>.</div>
+    </div>
+    <div data-anima="dg-isola" data-anima-passo="1" style="position:absolute;left:0;top:312px;width:1760px;height:310px"></div>
+    <div data-passo="2" style="position:absolute;left:600px;right:0;top:680px;display:flex;gap:20px">
+      <div class="caixa" style="flex:1;padding:16px 24px"><div class="texto" style="font-size:26px">Cada seta: <b>nome</b> e <b>quem faz</b>.</div></div>
+      <div class="caixa" style="flex:1;padding:16px 24px"><div class="texto" style="font-size:26px">Tamanho: maior força, <b>seta maior</b>.</div></div>
+      <div class="caixa" style="flex:1;padding:16px 24px"><div class="texto" style="font-size:26px">Forças que ele faz <b>nos outros</b>: fora.</div></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1 (animação): a caixa sai da cena e vai para o quadro "corpo isolado". Depois chegam as forças, uma de cada vez, e na cena acende quem faz cada uma: a Terra (peso), o chão (normal), o fio (tração). A pessoa não aparece no diagrama: ela não toca a caixa.</p>
+    <p>Clique 2: as três regras do desenho. A força que a caixa faz no fio ou no chão existe, mas age no fio e no chão; no diagrama da caixa, só entra o que age na caixa.</p>
+  </aside>
+</section>
+
+<!-- 4. Roteiro -->
+<section class="slide" data-nome="Como achar todas as forças">
+  <div class="conteudo">
+    <p class="olho">Como achar todas as forças</p>
+    <h2 class="titulo">O roteiro: campo, depois contato</h2>
+    <ol class="dg-lista" style="position:absolute;left:0;width:860px;top:150px">
+      <li data-passo="1"><b class="n">1</b><span><b>Isole</b> o corpo e desenhe-o sozinho.</span></li>
+      <li data-passo="2"><b class="n">2</b><span><b>Campo:</b> o peso \(P = m\,g\), vertical para baixo. <b>Sempre.</b></span></li>
+      <li data-passo="3"><b class="n">3</b><span><b>Contato:</b> percorra o contorno do corpo. Cada coisa que <b>toca</b> nele faz uma força.</span></li>
+      <li data-passo="5"><b class="n">4</b><span><b>Nada mais.</b> Quem não toca não empurra nem puxa (só o peso age de longe).</span></li>
+    </ol>
+    <div class="dg-toque" data-passo="4" style="position:absolute;left:940px;right:0;top:150px">
+      <div><span class="quem">chão, mesa, parede</span><span><b style="color:#0B6B6D">normal \(N\)</b>: perpendicular à superfície</span></div>
+      <div><span class="quem">superfície áspera</span><span><b style="color:#D64545">atrito</b>: rente à superfície <i>parte Atrito</i></span></div>
+      <div><span class="quem">fio, corda, cabo</span><span><b style="color:#8A6A00">tração \(T\)</b>: ao longo do fio, <b>sempre puxa</b></span></div>
+      <div><span class="quem">mola</span><span><b style="color:#0B6B6D">força elástica</b> <i>parte Força elástica</i></span></div>
+      <div><span class="quem">mão, empurrão</span><span><b>força aplicada \(F\)</b></span></div>
+    </div>
+    <div class="caixa" data-passo="6" style="position:absolute;left:600px;right:0;top:690px;padding:18px 30px">
+      <span class="rotulo">O que vem depois</span>
+      <div class="texto" style="font-size:27px">Atrito, mola e rampa têm partes próprias (<b>Atrito</b>, <b>Força elástica</b> e <b>Plano inclinado</b>). O roteiro é o mesmo.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O roteiro evita esquecer força. Cliques 1 e 2: primeiro a força de campo, o peso, que está em todo corpo perto da Terra (no PISM, g = 10 m/s²). Clique 3: depois as de contato; passe o dedo pelo contorno do corpo e pare em cada coisa que encosta nele.</p>
+    <p>Clique 4: a tabela de quem toca e que força faz. A normal é perpendicular ao apoio; a tração é ao longo do fio e sempre puxa. Atrito e força elástica estão aqui só para o roteiro ficar completo: têm partes próprias. Clique 5: se nada toca, não há força de contato. Clique 6: o que vem depois.</p>
+  </aside>
+</section>
+
+<!-- 5. Treino 1: livro -->
+<section class="slide" data-nome="Treino 1 · o livro na mesa">
+  <div class="conteudo">
+    <p class="olho">Treino 1 · montando o diagrama</p>
+    <h2 class="titulo">O livro na mesa</h2>
+    <svg viewBox="0 0 760 440" width="760" height="440" style="position:absolute;left:0;top:150px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-label="Livro parado sobre uma mesa">
+      <rect x="160" y="300" width="440" height="24" rx="8" fill="#B79B7A"/><rect x="190" y="324" width="20" height="116" fill="#B79B7A"/><rect x="550" y="324" width="20" height="116" fill="#B79B7A"/>
+      <rect x="300" y="244" width="160" height="56" rx="8" fill="#6551D1"/><rect x="300" y="244" width="160" height="12" rx="6" fill="#8C7BEA"/>
+      <g data-passo="2"><text x="380" y="432" text-anchor="middle" font-size="24" font-weight="800" fill="#6551D1">a Terra puxa de longe</text></g>
+      <g data-passo="3"><line x1="300" y1="300" x2="460" y2="300" stroke="#0F8B8D" stroke-width="10" stroke-linecap="round"/><text x="480" y="284" font-size="24" font-weight="800" fill="#0B6B6D">a mesa toca</text></g>
+    </svg>
+    <svg viewBox="0 0 900 500" width="900" height="500" style="position:absolute;left:860px;top:130px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-label="Diagrama do livro: peso para baixo e normal para cima, do mesmo tamanho">
+      <g data-passo="1"><rect x="60" y="14" width="520" height="472" rx="30" fill="#F6F4FF" stroke="#C9C0F0" stroke-width="3" stroke-dasharray="12 10"/><text x="86" y="52" font-size="22" font-weight="800" fill="#5E5A70">livro isolado</text>
+        <g class="dg-chega" style="--dx:-780px;--dy:42px"><rect x="225" y="224" width="150" height="52" rx="8" fill="#6551D1"/><rect x="225" y="224" width="150" height="12" rx="6" fill="#8C7BEA"/></g></g>
+      <g data-passo="2"><g class="dg-chega" style="--dy:140px"><path d="M300 250 L300 422" stroke="#6551D1" stroke-width="8" stroke-linecap="round"/><path d="M286 406 L300 430 L314 406 Z" fill="#6551D1"/><text x="318" y="420" font-size="28" font-weight="800" fill="#6551D1">P · Terra</text></g></g>
+      <g data-passo="3"><g class="dg-chega" style="--dy:140px"><path d="M300 250 L300 78" stroke="#0F8B8D" stroke-width="8" stroke-linecap="round"/><path d="M286 94 L300 70 L314 94 Z" fill="#0F8B8D"/><text x="318" y="96" font-size="28" font-weight="800" fill="#0B6B6D">N · mesa</text></g></g>
+    </svg>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:600px;right:0;top:660px;padding:18px 30px">
+      <div class="texto" style="font-size:28px">Duas forças, do mesmo tamanho: parado, \(N = P\) por <b>equilíbrio</b>. O livro também aperta a mesa, mas essa força age <b>na mesa</b>: não entra no diagrama do livro.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: o livro sai da cena para o quadro. Clique 2: campo primeiro, o peso, que vem da Terra (chega de baixo). Clique 3: contato; quem toca o livro? Só a mesa: a normal, perpendicular ao tampo.</p>
+    <p>Clique 4: as setas têm o mesmo tamanho porque o livro está parado (resultante nula, primeira lei), e não por ação e reação: os pares estão na Terra e na mesa, como na parte anterior.</p>
+  </aside>
+</section>
+
+<!-- 6. Treino 2: caixa puxada por fio inclinado -->
+<section class="slide" data-nome="Treino 2 · caixa puxada pelo fio">
+  <div class="conteudo">
+    <p class="olho">Treino 2 · montando o diagrama</p>
+    <h2 class="titulo">A caixa puxada pelo fio inclinado</h2>
+    <svg viewBox="0 0 760 440" width="760" height="440" style="position:absolute;left:0;top:150px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-label="Caixa num piso liso puxada por um fio inclinado 30 graus acima da horizontal">
+      <line x1="20" y1="360" x2="740" y2="360" stroke="#292B2C" stroke-width="5" stroke-linecap="round"/>
+      <rect x="180" y="250" width="160" height="110" rx="12" fill="#6551D1"/><rect x="180" y="250" width="160" height="16" rx="8" fill="#8C7BEA"/>
+      <line x1="340" y1="280" x2="430" y2="280" stroke="#8C7BEA" stroke-width="3" stroke-dasharray="8 8"/>
+      <path d="M400 280 A60 60 0 0 0 392 250" fill="none" stroke="#5E5A70" stroke-width="3"/><text x="410" y="272" font-size="22" font-weight="700" fill="#5E5A70">30°</text>
+      <line x1="340" y1="280" x2="565" y2="150" stroke="#5E5A70" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="572" cy="146" r="15" fill="#292B2C"/><text x="598" y="138" font-size="24" font-weight="800" fill="#5E5A70">a mão puxa</text>
+      <g data-passo="2"><text x="560" y="412" text-anchor="middle" font-size="24" font-weight="800" fill="#6551D1">a Terra puxa de longe</text></g>
+      <g data-passo="3"><line x1="180" y1="360" x2="340" y2="360" stroke="#0F8B8D" stroke-width="10" stroke-linecap="round"/><text x="190" y="400" font-size="24" font-weight="800" fill="#0B6B6D">o chão toca</text></g>
+      <g data-passo="4"><line x1="340" y1="280" x2="565" y2="150" stroke="#C99700" stroke-width="10" stroke-linecap="round"/><text x="590" y="200" font-size="24" font-weight="800" fill="#8A6A00">o fio toca</text></g>
+    </svg>
+    <svg viewBox="0 0 900 500" width="900" height="500" style="position:absolute;left:860px;top:130px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-label="Diagrama da caixa: peso para baixo, normal para cima menor que o peso e tração inclinada 30 graus">
+      <g data-passo="1"><rect x="60" y="14" width="520" height="472" rx="30" fill="#F6F4FF" stroke="#C9C0F0" stroke-width="3" stroke-dasharray="12 10"/><text x="86" y="52" font-size="22" font-weight="800" fill="#5E5A70">caixa isolada</text>
+        <g class="dg-chega" style="--dx:-900px;--dy:75px"><rect x="230" y="208" width="140" height="84" rx="12" fill="#6551D1"/><rect x="230" y="208" width="140" height="14" rx="7" fill="#8C7BEA"/></g></g>
+      <g data-passo="2"><g class="dg-chega" style="--dy:140px"><path d="M300 250 L300 412" stroke="#6551D1" stroke-width="8" stroke-linecap="round"/><path d="M286 396 L300 420 L314 396 Z" fill="#6551D1"/><text x="318" y="412" font-size="28" font-weight="800" fill="#6551D1">P · Terra</text></g></g>
+      <g data-passo="3"><g class="dg-chega" style="--dy:140px"><path d="M300 250 L300 138" stroke="#0F8B8D" stroke-width="8" stroke-linecap="round"/><path d="M286 154 L300 130 L314 154 Z" fill="#0F8B8D"/><text x="318" y="150" font-size="28" font-weight="800" fill="#0B6B6D">N · chão</text></g></g>
+      <g data-passo="4"><g class="dg-chega" style="--dx:100px;--dy:-58px"><path d="M300 250 L431.7 174" stroke="#C99700" stroke-width="8" stroke-linecap="round"/><path d="M424.8 194.1 L438.6 170 L410.8 169.9 Z" fill="#C99700"/><text x="452" y="170" font-size="28" font-weight="800" fill="#8A6A00">T · fio</text></g></g>
+    </svg>
+    <div class="caixa caixa-fundamental" data-passo="5" style="position:absolute;left:600px;right:0;top:660px;padding:18px 30px">
+      <div class="texto" style="font-size:28px">O fio puxa <b>um pouco para cima</b>: o chão precisa empurrar menos, e \(N &lt; P\). Piso liso: sem atrito. Com atrito, haveria mais uma seta, rente ao chão e para trás.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: isolar. Clique 2: o peso. Clique 3: o chão toca a caixa por baixo: normal, perpendicular ao chão. Clique 4: o fio toca a caixa: tração, ao longo do fio, puxando (a mão não aparece: ela toca o fio, não a caixa).</p>
+    <p>Clique 5: a seta N foi desenhada menor que P de propósito. A tração tem uma parte vertical, para cima, que ajuda a sustentar a caixa. A conta, com números, está no exemplo do fim (N = 15 N para P = 20 N). O atrito fica para a parte Atrito.</p>
+  </aside>
+</section>
+
+<!-- 7. Treino 3: bloco pendurado -->
+<section class="slide" data-nome="Treino 3 · o bloco pendurado">
+  <div class="conteudo">
+    <p class="olho">Treino 3 · montando o diagrama</p>
+    <h2 class="titulo">O bloco pendurado no fio</h2>
+    <svg viewBox="0 0 760 440" width="760" height="440" style="position:absolute;left:0;top:150px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-label="Bloco de 2 kg parado, pendurado no teto por um fio">
+      <rect x="220" y="20" width="320" height="24" rx="6" fill="#292B2C"/>
+      <line x1="380" y1="44" x2="380" y2="230" stroke="#5E5A70" stroke-width="5"/>
+      <rect x="310" y="230" width="140" height="100" rx="12" fill="#6551D1"/><text x="380" y="292" text-anchor="middle" font-size="30" font-weight="800" fill="#fff">2 kg</text>
+      <g data-passo="2"><text x="380" y="420" text-anchor="middle" font-size="24" font-weight="800" fill="#6551D1">a Terra puxa de longe</text></g>
+      <g data-passo="3"><line x1="380" y1="44" x2="380" y2="230" stroke="#C99700" stroke-width="10" stroke-linecap="round"/><text x="400" y="140" font-size="24" font-weight="800" fill="#8A6A00">o fio toca</text></g>
+    </svg>
+    <svg viewBox="0 0 900 500" width="900" height="500" style="position:absolute;left:860px;top:130px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-label="Diagrama do bloco: peso para baixo e tração para cima, do mesmo tamanho">
+      <g data-passo="1"><rect x="60" y="14" width="520" height="472" rx="30" fill="#F6F4FF" stroke="#C9C0F0" stroke-width="3" stroke-dasharray="12 10"/><text x="86" y="52" font-size="22" font-weight="800" fill="#5E5A70">bloco isolado</text>
+        <g class="dg-chega" style="--dx:-780px;--dy:50px"><rect x="235" y="205" width="130" height="90" rx="12" fill="#6551D1"/></g></g>
+      <g data-passo="2"><g class="dg-chega" style="--dy:140px"><path d="M300 250 L300 412" stroke="#6551D1" stroke-width="8" stroke-linecap="round"/><path d="M286 396 L300 420 L314 396 Z" fill="#6551D1"/><text x="318" y="412" font-size="28" font-weight="800" fill="#6551D1">P · Terra</text></g></g>
+      <g data-passo="3"><g class="dg-chega" style="--dy:-140px"><path d="M300 250 L300 88" stroke="#C99700" stroke-width="8" stroke-linecap="round"/><path d="M286 104 L300 80 L314 104 Z" fill="#C99700"/><text x="318" y="104" font-size="28" font-weight="800" fill="#8A6A00">T · fio</text></g></g>
+    </svg>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:600px;right:0;top:660px;padding:18px 30px">
+      <div class="texto" style="font-size:28px">Parado: \(T = P = m\,g = 2 \cdot 10 = 20\ \text{N}\). <b>Sem normal</b>: nada apoia o bloco. A tração sai do bloco <b>para cima</b>, ao longo do fio.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 2: o peso. Clique 3: o que toca o bloco? Só o fio, que puxa para cima (a tração chega de cima, do lado do fio). O teto não toca o bloco: não entra.</p>
+    <p>Clique 4: resultante nula, então T = P = 20 N. Não existe normal sem apoio; é um erro comum desenhar "N" em todo corpo.</p>
+  </aside>
+</section>
+
+<!-- 8. Treino 4: elevador -->
+<section class="slide" data-nome="Treino 4 · a pessoa no elevador">
+  <div class="conteudo">
+    <p class="olho">Treino 4 · montando o diagrama</p>
+    <h2 class="titulo">A pessoa no elevador</h2>
+    <svg viewBox="0 0 760 440" width="760" height="440" style="position:absolute;left:0;top:150px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-label="Lúcia, de 60 kg, de pé num elevador que acelera para cima com 2 metros por segundo ao quadrado">
+      <line x1="380" y1="0" x2="380" y2="40" stroke="#5E5A70" stroke-width="5"/>
+      <rect x="230" y="40" width="300" height="360" rx="18" fill="#E0F4F4" stroke="#0F8B8D" stroke-width="5"/>
+      <line x1="236" y1="396" x2="524" y2="396" stroke="#0B6B6D" stroke-width="8"/>
+      <g transform="translate(380 392) scale(1.5)" fill="#6551D1"><circle cx="0" cy="-118" r="17"/><rect x="-16" y="-98" width="32" height="56" rx="14"/><rect x="-14" y="-50" width="11" height="50" rx="5"/><rect x="3" y="-50" width="11" height="50" rx="5"/></g>
+      <text x="380" y="92" text-anchor="middle" font-size="26" font-weight="800" fill="#0B6B6D">Lúcia · 60 kg</text>
+      <path d="M620 330 L620 178" stroke="#9C93C4" stroke-width="7" stroke-linecap="round"/><path d="M606 194 L620 170 L634 194 Z" fill="#9C93C4"/><text x="640" y="200" font-size="26" font-weight="800" fill="#6E6694">a = 2 m/s²</text><text x="640" y="234" font-size="22" font-weight="700" fill="#6E6694">(não é força)</text>
+      <g data-passo="2"><text x="380" y="434" text-anchor="middle" font-size="24" font-weight="800" fill="#6551D1">a Terra puxa de longe</text></g>
+      <g data-passo="3"><line x1="345" y1="396" x2="415" y2="396" stroke="#0F8B8D" stroke-width="13" stroke-linecap="round"/><text x="426" y="380" font-size="24" font-weight="800" fill="#0B6B6D">o piso</text></g>
+    </svg>
+    <svg viewBox="0 0 900 500" width="900" height="500" style="position:absolute;left:860px;top:130px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-label="Diagrama da Lúcia: peso de 600 N para baixo e normal para cima, maior que o peso">
+      <g data-passo="1"><rect x="60" y="14" width="520" height="472" rx="30" fill="#F6F4FF" stroke="#C9C0F0" stroke-width="3" stroke-dasharray="12 10"/><text x="86" y="52" font-size="22" font-weight="800" fill="#5E5A70">Lúcia isolada</text>
+        <g class="dg-chega" style="--dx:-780px;--dy:70px"><rect x="255" y="185" width="90" height="130" rx="22" fill="#6551D1"/></g></g>
+      <g data-passo="2"><g class="dg-chega" style="--dy:140px"><path d="M300 250 L300 392" stroke="#6551D1" stroke-width="8" stroke-linecap="round"/><path d="M286 376 L300 400 L314 376 Z" fill="#6551D1"/><text x="318" y="392" font-size="28" font-weight="800" fill="#6551D1">P = 600 N · Terra</text></g></g>
+      <g data-passo="3"><g class="dg-chega" style="--dy:140px"><path d="M300 250 L300 78" stroke="#0F8B8D" stroke-width="8" stroke-linecap="round"/><path d="M286 94 L300 70 L314 94 Z" fill="#0F8B8D"/><text x="318" y="96" font-size="28" font-weight="800" fill="#0B6B6D">N · piso</text></g></g>
+    </svg>
+    <div class="caixa caixa-atencao" data-passo="4" style="position:absolute;left:600px;right:0;top:660px;padding:18px 30px">
+      <div class="texto" style="font-size:28px">O <b>cabo</b> puxa o elevador, não a Lúcia: não entra. A <b>aceleração não é força</b>: fica fora do diagrama. Com \(a\) para cima, a resultante é para cima: \(N &gt; P\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Lúcia, 60 kg, num elevador com aceleração de 2 m/s² para cima (o exemplo da apostila). Clique 2: o peso, 600 N. Clique 3: quem toca a Lúcia? Só o piso do elevador: normal para cima.</p>
+    <p>Clique 4: dois erros de uma vez: desenhar a força do cabo na pessoa (o cabo toca o elevador) e desenhar "ma" como se fosse uma força. A seta N foi desenhada maior que P (720 N contra 600 N, a conta vem na próxima parte, Elevadores), porque a resultante tem o sentido da aceleração.</p>
+  </aside>
+</section>
+
+<!-- 9. Treino 5: dois blocos -->
+<section class="slide" data-nome="Treino 5 · dois blocos e um fio">
+  <div class="conteudo">
+    <p class="olho">Treino 5 · um diagrama para cada corpo</p>
+    <h2 class="titulo">Dois blocos e um fio</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:120px;margin:0;font-size:28px">Piso liso: \(F = 30\ \text{N}\) puxa A (\(4\ \text{kg}\)), ligado por um fio a B (\(2\ \text{kg}\)). Os dois andam juntos, com \(a = 5\ \text{m/s}^2\).</p>
+    <svg viewBox="0 0 1760 200" width="1760" height="200" style="position:absolute;left:0;top:170px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-label="Bloco B, fio e bloco A em fila; a força F puxa A para a direita">
+      <line x1="300" y1="180" x2="1500" y2="180" stroke="#292B2C" stroke-width="5" stroke-linecap="round"/>
+      <rect x="420" y="90" width="140" height="90" rx="12" fill="#8C7BEA"/><text x="490" y="146" text-anchor="middle" font-size="28" font-weight="800" fill="#fff">B · 2 kg</text>
+      <line x1="560" y1="135" x2="760" y2="135" stroke="#5E5A70" stroke-width="5"/>
+      <rect x="760" y="60" width="200" height="120" rx="12" fill="#6551D1"/><text x="860" y="132" text-anchor="middle" font-size="30" font-weight="800" fill="#fff">A · 4 kg</text>
+      <path d="M960 120 L1132 120" stroke="#292B2C" stroke-width="8" stroke-linecap="round"/><path d="M1116 106 L1140 120 L1116 134 Z" fill="#292B2C"/><text x="1050" y="100" text-anchor="middle" font-size="28" font-weight="800" fill="#292B2C">F = 30 N</text>
+      <g data-passo="4"><line x1="560" y1="135" x2="760" y2="135" stroke="#C99700" stroke-width="10" stroke-linecap="round"/><text x="660" y="118" text-anchor="middle" font-size="24" font-weight="800" fill="#8A6A00">o fio toca os dois</text></g>
+    </svg>
+    <svg viewBox="0 0 1200 380" width="1200" height="380" style="position:absolute;left:560px;top:380px;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-label="Diagrama de B: peso, normal e tração para a direita. Diagrama de A: peso, normal, F para a direita e tração para a esquerda">
+      <g data-passo="1"><rect x="80" y="6" width="360" height="368" rx="28" fill="#F6F4FF" stroke="#C9C0F0" stroke-width="3" stroke-dasharray="12 10"/><text x="104" y="40" font-size="22" font-weight="800" fill="#5E5A70">B isolado</text>
+        <rect x="500" y="6" width="640" height="368" rx="28" fill="#F6F4FF" stroke="#C9C0F0" stroke-width="3" stroke-dasharray="12 10"/><text x="524" y="40" font-size="22" font-weight="800" fill="#5E5A70">A isolado</text>
+        <g class="dg-chega" style="--dx:-310px;--dy:-265px"><rect x="200" y="162" width="80" height="56" rx="10" fill="#8C7BEA"/></g>
+        <g class="dg-chega" style="--dx:-460px;--dy:-280px"><rect x="710" y="155" width="100" height="70" rx="10" fill="#6551D1"/></g></g>
+      <g data-passo="2"><g class="dg-chega" style="--dy:110px">
+        <path d="M240 190 L240 252" stroke="#6551D1" stroke-width="7" stroke-linecap="round"/><path d="M226 236 L240 260 L254 236 Z" fill="#6551D1"/><text x="256" y="268" font-size="24" font-weight="800" fill="#6551D1">P<tspan font-size="17" dy="6">B</tspan><tspan dy="-6"> = 20 N</tspan></text>
+        <path d="M240 190 L240 128" stroke="#0F8B8D" stroke-width="7" stroke-linecap="round"/><path d="M226 144 L240 120 L254 144 Z" fill="#0F8B8D"/><text x="256" y="126" font-size="24" font-weight="800" fill="#0B6B6D">N<tspan font-size="17" dy="6">B</tspan><tspan dy="-6"> = 20 N</tspan></text>
+        <path d="M760 190 L760 322" stroke="#6551D1" stroke-width="8" stroke-linecap="round"/><path d="M746 306 L760 330 L774 306 Z" fill="#6551D1"/><text x="776" y="324" font-size="24" font-weight="800" fill="#6551D1">P<tspan font-size="17" dy="6">A</tspan><tspan dy="-6"> = 40 N</tspan></text>
+        <path d="M760 190 L760 58" stroke="#0F8B8D" stroke-width="8" stroke-linecap="round"/><path d="M746 74 L760 50 L774 74 Z" fill="#0F8B8D"/><text x="776" y="72" font-size="24" font-weight="800" fill="#0B6B6D">N<tspan font-size="17" dy="6">A</tspan><tspan dy="-6"> = 40 N</tspan></text></g></g>
+      <g data-passo="3"><g class="dg-chega" style="--dx:110px"><path d="M760 190 L1072 190" stroke="#292B2C" stroke-width="8" stroke-linecap="round"/><path d="M1056 176 L1080 190 L1056 204 Z" fill="#292B2C"/><text x="890" y="172" font-size="24" font-weight="800" fill="#292B2C">F = 30 N</text></g></g>
+      <g data-passo="4"><g class="dg-chega" style="--dx:-80px"><path d="M760 190 L628 190" stroke="#C99700" stroke-width="8" stroke-linecap="round"/><path d="M644 176 L620 190 L644 204 Z" fill="#C99700"/><text x="626" y="150" font-size="24" font-weight="800" fill="#8A6A00">T = 10 N</text></g>
+        <g class="dg-chega" style="--dx:80px"><path d="M240 190 L362 190" stroke="#C99700" stroke-width="8" stroke-linecap="round"/><path d="M346 176 L370 190 L346 204 Z" fill="#C99700"/><text x="296" y="230" font-size="24" font-weight="800" fill="#8A6A00">T = 10 N</text></g></g>
+    </svg>
+    <div class="caixa caixa-fundamental" data-passo="5" style="position:absolute;left:600px;right:0;top:775px;padding:14px 28px">
+      <div class="texto" style="font-size:26px">O fio puxa A <b>para trás</b> e B <b>para a frente</b>, com a <b>mesma</b> \(T\). Não se anulam: estão em corpos diferentes.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os números são do exemplo "Dois blocos e um fio" da apostila (resolvido na parte anterior: a = 5 m/s², T = 10 N). Agora um diagrama para cada bloco. Clique 1: os dois isolados. Clique 2: pesos e normais (piso horizontal, se anulam em cada bloco). Clique 3: F só age em A.</p>
+    <p>Clique 4: o fio toca os dois: puxa A para a esquerda e B para a direita, com a mesma tração (fio ideal). Setas horizontais em escala (F três vezes T); as verticais, aproximadas. Clique 5: as duas trações não são um par de ação e reação entre A e B: cada uma tem o seu par no fio. Não desenhe o fio puxando B dentro do diagrama de A.</p>
+  </aside>
+</section>
+
+<!-- 10. Erros 1 -->
+<section class="slide" data-nome="Erros comuns · forças que não existem">
+  <div class="conteudo">
+    <p class="olho">Erros comuns · 1</p>
+    <h2 class="titulo">Forças que ninguém faz</h2>
+    <div data-anima="dg-bola" style="position:absolute;left:0;top:140px;width:760px;height:460px"></div>
+    <div class="caixa caixa-atencao" style="position:absolute;left:860px;right:0;top:140px;padding:18px 30px">
+      <span class="rotulo">"Força do movimento"? Não existe</span>
+      <div class="texto" style="font-size:28px">Depois que a bola sai da mão, <b>ninguém</b> a empurra para cima: só o peso age, subindo ou descendo. Força <b>muda</b> a velocidade; não é preciso força para manter o movimento.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="1" style="position:absolute;left:860px;right:0;top:430px;padding:18px 30px;display:flex;gap:24px;align-items:center">
+      <svg viewBox="0 0 220 220" width="200" height="200" style="flex:none;overflow:visible;font-family:Figtree,'Segoe UI',sans-serif" aria-label="Pedra girando presa a um fio: a única força horizontal é a tração, para o centro">
+        <circle cx="110" cy="110" r="80" fill="none" stroke="#C9C0F0" stroke-width="3" stroke-dasharray="8 8"/>
+        <g class="dg-gira"><line x1="110" y1="110" x2="190" y2="110" stroke="#5E5A70" stroke-width="3"/><path d="M176 110 L136 110" stroke="#C99700" stroke-width="6" stroke-linecap="round"/><path d="M152 96 L128 110 L152 124 Z" fill="#C99700"/><path d="M190 110 L190 56" stroke="#9C93C4" stroke-width="5" stroke-linecap="round"/><path d="M176 72 L190 48 L204 72 Z" fill="#9C93C4"/><circle cx="190" cy="110" r="14" fill="#5E5A70"/></g>
+        <circle cx="110" cy="110" r="7" fill="#292B2C"/>
+      </svg>
+      <div>
+        <span class="rotulo">Centrípeta não é força a mais</span>
+        <div class="texto" style="font-size:27px">Na pedra girando presa ao fio, só a <b>tração</b> aponta para o centro: ela <b>faz o papel</b> de centrípeta. Não desenhe outra seta (parte <b>Força centrípeta</b>).</div>
+      </div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="2" style="position:absolute;right:0;top:780px">Para cada seta, pergunte: quem faz?</span>
+  </div>
+  <aside class="notas">
+    <p>A animação mostra a bola lançada para cima: a seta lilás é a velocidade (não é força), que diminui, some no topo e cresce para baixo. A seta roxa, o peso, não muda nunca. Não há seta para cima porque nada toca a bola. "Força do movimento" ou "força do lançamento" é a ideia de Aristóteles que a primeira lei derrubou.</p>
+    <p>Clique 1: na pedra girando (vista de cima; peso e normal da mesa, se houver, ficam na vertical), a única força no plano é a tração, para o centro. A "força centrípeta" é o nome do papel que a resultante faz; a apostila diz: "não é uma força nova, é um papel". A seta lilás é a velocidade, tangente. Clique 2: o teste que pega os dois erros.</p>
+  </aside>
+</section>
+
+<!-- 11. Erros 2 -->
+<section class="slide" data-nome="Erros comuns · setas no lugar errado">
+  <div class="conteudo">
+    <p class="olho">Erros comuns · 2</p>
+    <h2 class="titulo">Setas no lugar errado</h2>
+    <div class="dg-cartoes" style="position:absolute;left:0;right:0;top:140px">
+      <div data-passo="1">
+        <h3>Par no mesmo corpo</h3>
+        <svg viewBox="0 0 520 230" aria-label="Livro na mesa: a normal está certa; a força do livro na mesa, desenhada no livro, está errada">
+          <rect x="110" y="150" width="300" height="20" rx="6" fill="#B79B7A"/><rect x="130" y="170" width="16" height="30" fill="#B79B7A"/><rect x="374" y="170" width="16" height="30" fill="#B79B7A"/>
+          <rect x="190" y="110" width="140" height="40" rx="6" fill="#6551D1"/>
+          <path d="M230 130 L230 38" stroke="#0F8B8D" stroke-width="7" stroke-linecap="round"/><path d="M216 54 L230 30 L244 54 Z" fill="#0F8B8D"/><text x="246" y="50" font-size="24" font-weight="800" fill="#0B6B6D">N ✓</text>
+          <path d="M290 130 L290 200" stroke="#D64545" stroke-width="7" stroke-linecap="round"/><path d="M276 184 L290 208 L304 184 Z" fill="#D64545"/><text x="306" y="228" font-size="22" font-weight="800" fill="#D64545">✗ livro na mesa</text>
+        </svg>
+        <p>A força do livro <b>na mesa</b> age na mesa. O par de cada força fica no <b>outro</b> corpo, nunca no mesmo diagrama.</p>
+      </div>
+      <div data-passo="2">
+        <h3>Normal = peso, sempre?</h3>
+        <svg viewBox="0 0 520 230" aria-label="Bloco numa rampa de 30 graus: a normal é perpendicular à rampa e menor que o peso">
+          <polygon points="40,215 400,215 400,7" fill="#F1EEFD" stroke="#B79B7A" stroke-width="4" stroke-linejoin="round"/>
+          <g transform="translate(200.7 93.3) rotate(-30)"><rect x="-35" y="-25" width="70" height="50" rx="8" fill="#6551D1"/></g>
+          <path d="M200.7 93.3 L200.7 205" stroke="#6551D1" stroke-width="7" stroke-linecap="round"/><path d="M186.7 189 L200.7 213 L214.7 189 Z" fill="#6551D1"/><text x="214" y="200" font-size="24" font-weight="800" fill="#6551D1">P</text>
+          <path d="M200.7 93.3 L157.2 18" stroke="#0F8B8D" stroke-width="7" stroke-linecap="round"/><path d="M177.3 24.8 L153.2 11 L153.1 38.8 Z" fill="#0F8B8D"/><text x="120" y="34" font-size="24" font-weight="800" fill="#0B6B6D">N</text>
+          <text x="300" y="196" font-size="26" font-weight="800" fill="#3F2FA0">N &lt; P</text>
+        </svg>
+        <p>Só em alguns equilíbrios. Na rampa, \(N\) é perpendicular a ela e <b>menor</b> que \(P\). Decompor fica para <b>Plano inclinado</b>.</p>
+      </div>
+      <div data-passo="3">
+        <h3>Tração empurrando</h3>
+        <svg viewBox="0 0 520 230" aria-label="Bloco preso a um fio: a seta da tração apontando para dentro do bloco está errada; para fora, ao longo do fio, está certa">
+          <line x1="40" y1="200" x2="320" y2="200" stroke="#292B2C" stroke-width="4" stroke-linecap="round"/>
+          <rect x="120" y="110" width="120" height="90" rx="10" fill="#6551D1"/>
+          <line x1="240" y1="150" x2="500" y2="150" stroke="#5E5A70" stroke-width="4"/>
+          <path d="M400 112 L256 112" stroke="#D64545" stroke-width="7" stroke-linecap="round"/><path d="M272 98 L248 112 L272 126 Z" fill="#D64545"/><text x="300" y="92" font-size="22" font-weight="800" fill="#D64545">✗ empurra</text>
+          <path d="M240 184 L392 184" stroke="#C99700" stroke-width="7" stroke-linecap="round"/><path d="M376 170 L400 184 L376 198 Z" fill="#C99700"/><text x="300" y="226" font-size="22" font-weight="800" fill="#8A6A00">✓ puxa</text>
+        </svg>
+        <p>Fio só <b>puxa</b>: a seta sai do corpo, ao longo do fio, para o lado do fio.</p>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:600px;right:0;top:650px;padding:18px 30px">
+      <span class="rotulo">Conferência final</span>
+      <div class="texto" style="font-size:28px">Cada seta tem <b>um nome</b> e <b>quem faz</b>, fora do corpo. Se não achar quem faz, apague a seta.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: ação e reação agem em corpos diferentes; no diagrama do livro só entra o que age no livro. Este erro aparece nas questões que trocam "normal" por "reação do peso".</p>
+    <p>Clique 2: prévia do plano inclinado: a normal é perpendicular à rampa e menor que o peso (com 30°, cerca de 87% dele). A decomposição do peso nos eixos da rampa é assunto da parte Plano inclinado; aqui basta a direção da normal. Clique 3: tração só puxa. Clique 4: a conferência que pega todos esses erros.</p>
+  </aside>
+</section>
+
+<!-- 12. Do diagrama às equações -->
+<section class="slide" data-nome="Do diagrama às equações">
+  <div class="conteudo">
+    <p class="olho">Do diagrama às equações</p>
+    <h2 class="titulo">Um eixo de cada vez</h2>
+    <ol class="dg-lista" style="position:absolute;left:0;width:820px;top:150px">
+      <li><b class="n">1</b><span>Faça o <b>diagrama</b> de cada corpo.</span></li>
+      <li data-passo="1"><b class="n">2</b><span>Escolha os <b>eixos</b>: um na direção da aceleração, outro perpendicular a ela.</span></li>
+      <li data-passo="2"><b class="n">3</b><span>Em cada eixo, \(F_R = m\,a\): forças a favor da aceleração com <b>+</b>, contra com <b>−</b>.</span></li>
+      <li data-passo="3"><b class="n">4</b><span>Eixo sem aceleração: as forças se <b>equilibram</b>.</span></li>
+    </ol>
+    <div style="position:absolute;left:920px;right:0;top:150px">
+      <p class="texto" data-passo="4" style="margin:0;font-size:28px">Os blocos do treino 5, no eixo do movimento:</p>
+      <div class="contas" style="font-size:38px;row-gap:12px;margin-top:16px">
+        <div class="eq" data-passo="4"><span>\(T\)</span><span>\(=\)</span><span>\(m_B\,a\)<span class="dg-nota">em B</span></span></div>
+        <div class="eq" data-passo="5"><span>\(F - T\)</span><span>\(=\)</span><span>\(m_A\,a\)<span class="dg-nota">em A</span></span></div>
+        <div class="eq" data-passo="6"><span>\(F\)</span><span>\(=\)</span><span>\((m_A + m_B)\,a\)<span class="dg-nota">somando</span></span></div>
+        <div class="eq" data-passo="7"><span>\(30\)</span><span>\(=\)</span><span>\(6\,a \;\Rightarrow\; a = 5\ \text{m/s}^2\)</span></div>
+        <div class="eq final" data-passo="8"><span>\(T\)</span><span>\(=\)</span><span>\(2 \cdot 5 = 10\ \text{N}\)</span></div>
+      </div>
+    </div>
+    <div class="caixa" data-passo="9" style="position:absolute;left:600px;right:0;top:690px;padding:18px 30px">
+      <span class="rotulo">Repare</span>
+      <div class="texto" style="font-size:27px">Somar as equações cancela a tração. É o método do <b>conjunto</b> da parte anterior, agora saído dos diagramas. Na vertical, em cada bloco: \(N = P\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 a 3: o método. O eixo vai na direção da aceleração (ou do movimento, se ela ainda não é conhecida); o sinal de cada força sai da comparação com esse sentido.</p>
+    <p>Cliques 4 a 8, uma linha por clique: em B, só T na horizontal; em A, F para a frente e T para trás. Somando as duas equações, T some e sobra a do conjunto: a = 5 m/s², T = 10 N, como na parte anterior. Clique 9: o vertical de cada bloco tem aceleração zero, por isso N = P (40 N em A, 20 N em B).</p>
+  </aside>
+</section>
+
+<!-- 13. Exemplo -->
+<section class="slide" data-nome="Exemplo: caixa puxada pelo fio">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">A caixa puxada pelo fio inclinado</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:118px;margin:0;font-size:27px">Caixa de <b>2 kg</b> (\(P = 20\ \text{N}\)), piso liso, fio com \(T = 10\ \text{N}\) a \(30^\circ\) da horizontal. Ache \(N\) e \(a\). Use \(\cos 30^\circ \approx 0{,}87\) e \(\operatorname{sen} 30^\circ = 0{,}5\).</p>
+    <div data-anima="dg-eixos" data-anima-passo="1" style="position:absolute;left:0;top:175px;width:760px;height:430px"></div>
+    <div class="contas" style="position:absolute;left:820px;top:190px;font-size:36px;row-gap:8px">
+      <div class="eq" data-passo="2"><span>\(T_x\)</span><span>\(=\)</span><span>\(T \cos 30^\circ = 10 \cdot 0{,}87 = 8{,}7\ \text{N}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(T_y\)</span><span>\(=\)</span><span>\(T\,\operatorname{sen} 30^\circ = 10 \cdot 0{,}5 = 5\ \text{N}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(y\!:\ \ N + T_y\)</span><span>\(=\)</span><span>\(P\)</span></div>
+      <div class="eq" data-passo="5"><span>\(N\)</span><span>\(=\)</span><span>\(20 - 5\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(N\)</span><span>\(=\)</span><span>\(15\ \text{N}\)</span></div>
+      <div class="eq" data-passo="7"><span>\(x\!:\ \ T_x\)</span><span>\(=\)</span><span>\(m\,a\)</span></div>
+      <div class="eq" data-passo="8"><span>\(8{,}7\)</span><span>\(=\)</span><span>\(2\,a\)</span></div>
+      <div class="eq final" data-passo="9"><span>\(a\)</span><span>\(=\)</span><span>\(4{,}35\ \text{m/s}^2\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="10" style="position:absolute;right:0;top:790px">N = 15 N, menor que P = 20 N: o fio alivia o chão</span>
+  </div>
+  <aside class="notas">
+    <p>A caixa do treino 2, com números. Ela é o bloco de 2 kg da apostila (P = 20 N; lá, um fio vertical de 5 N deixava a normal em 15 N). Aqui o fio está inclinado; a decomposição é a de Vetores (Parte 2). Valores montados para esta parte, não estão na apostila.</p>
+    <p>Clique 1 (animação): a tração se divide em Tx, ao longo do chão, e Ty, para cima; diagrama em escala. Cliques 2 e 3: as componentes (cos 30° = sen 60° ≈ 0,87, valor que o PISM costuma dar). Cliques 4 a 6: no eixo y não há aceleração: N + Ty = P, N = 15 N. Cliques 7 a 9: no eixo x, só Tx: a = 8,7 ÷ 2 = 4,35 m/s². Clique 10: a frase-armadilha "a normal é sempre igual ao peso" cai aqui.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 1 -->
+<section class="slide questao" data-larga data-nome="Questão 1 · bola no ponto mais alto">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Considere \(g = 10\ \text{m/s}^2\) e despreze a resistência do ar.</p>
+      <p class="enunciado">Uma bola de vôlei de \(0{,}4\ \text{kg}\) é lançada verticalmente para cima. No ponto mais alto da trajetória, a velocidade dela é nula por um instante.</p>
+      <p class="enunciado">Nesse instante, a força resultante sobre a bola tem módulo e sentido:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>zero, porque a velocidade é nula.</span></li>
+        <li data-em="2:certo"><b>B</b><span>\(4\ \text{N}\), para baixo.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(4\ \text{N}\), para cima.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(0{,}4\ \text{N}\), para baixo.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(40\ \text{N}\), para baixo.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(m = 0{,}4\) kg; \(g = 10\) m/s²; no topo, \(v = 0\).</p>
+    <ol class="passos">
+      <li>Diagrama no topo: só o peso</li>
+      <li>Nada empurra a bola para cima</li>
+      <li>\(F_R = P = m\,g\)</li>
+      <li>\(F_R = 0{,}4 \cdot 10 = 4\ \text{N}\)</li>
+      <li>Sentido: para baixo</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 4 N, para baixo. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Velocidade nula não é resultante nula. A resultante dá a aceleração (aqui, g), não a velocidade.</p>
+    <ul class="erros">
+      <li><b>A</b> Confunde v = 0 com resultante nula; a bola não fica parada no ar.</li>
+      <li><b>C</b> Desenha uma "força do lançamento", que não existe depois que a bola sai da mão.</li>
+      <li><b>D</b> Usa a massa como se fosse a força (esquece o g).</li>
+      <li><b>E</b> Multiplica por 10 duas vezes.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso. Clique 2: gabarito B. Peça o diagrama da bola no topo antes da conta: uma seta só, o peso. É a animação da bola, congelada no topo.</p>
+    <p>Questão Modelo PISM I: lote pism1-fisica-leis-de-newton-n1-a, a26, FIS-6666. Frase-armadilha desta parte: "força do movimento".</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 2 -->
+<section class="slide questao" data-larga data-nome="Questão 2 · pilha de caixas">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Considere \(g = 10\ \text{m/s}^2\).</p>
+      <p class="enunciado">Três caixas iguais, de \(10\ \text{kg}\) cada, estão empilhadas e em repouso sobre um piso horizontal.</p>
+      <p class="enunciado">A caixa de baixo exerce sobre a caixa do meio uma força vertical, para cima, de módulo:</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(100\ \text{N}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(300\ \text{N}\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>zero.</span></li>
+        <li data-em="2:certo"><b>D</b><span>\(200\ \text{N}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(400\ \text{N}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 3 caixas de 10 kg; \(P = 100\) N cada; repouso.</p>
+    <ol class="passos">
+      <li>Isole a caixa do meio</li>
+      <li>Peso dela: 100 N para baixo</li>
+      <li>A de cima aperta: 100 N para baixo</li>
+      <li>A de baixo empurra: \(N\) para cima</li>
+      <li>Repouso: \(N - 100 - 100 = 0\)</li>
+      <li>\(N = 200\ \text{N}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 200 N. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> No diagrama da caixa do meio entra a força da caixa de cima (contato), e não o peso da caixa de cima.</p>
+    <ul class="erros">
+      <li><b>A</b> Esquece a caixa de cima: só equilibra o próprio peso.</li>
+      <li><b>B</b> Soma os três pesos: é a força do piso na caixa de baixo.</li>
+      <li><b>C</b> Confunde repouso com ausência de forças.</li>
+      <li><b>E</b> Soma a força e a sua reação, contando 200 N duas vezes.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso. Clique 2: gabarito D. Desenhe na área as três caixas e, ao lado, só a do meio, com três setas: peso (Terra), força da caixa de cima (para baixo) e força da caixa de baixo (para cima).</p>
+    <p>Questão Modelo PISM I: lote pism1-fisica-leis-de-newton-n1-a, a39, FIS-6679. A força da caixa de cima vale 100 N porque ela está em repouso (a do meio a sustenta com 100 N; pela terceira lei, ela aperta a do meio com 100 N).</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 3 -->
+<section class="slide questao" data-larga data-nome="Questão 3 · cavalo e carroça">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:24px">Um cavalo de \(500\ \text{kg}\) puxa uma carroça de \(300\ \text{kg}\) por meio de uma corda horizontal, numa estrada reta e plana. O conjunto ganha velocidade com aceleração constante de \(0{,}5\ \text{m/s}^2\). Sobre a carroça age uma resistência ao movimento (atrito nas rodas) de \(400\ \text{N}\); a resistência sobre o cavalo pode ser desprezada.</p>
+      <p class="enunciado" style="font-size:24px">Alguém argumenta: "Pela terceira lei, a carroça puxa o cavalo para trás com a mesma força com que o cavalo a puxa para a frente; então o conjunto nem deveria sair do lugar." O que move o conjunto é a força horizontal que o chão faz nos cascos do cavalo.</p>
+      <p class="enunciado" style="font-size:24px">O módulo da força que a carroça exerce no cavalo, pela corda, e o módulo da força horizontal que o chão exerce no cavalo valem, respectivamente,</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>\(400\ \text{N}\) e \(650\ \text{N}\).</span></li>
+        <li data-em="2:certo"><b>B</b><span>\(550\ \text{N}\) e \(800\ \text{N}\).</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(550\ \text{N}\) e \(550\ \text{N}\).</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(150\ \text{N}\) e \(400\ \text{N}\).</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(800\ \text{N}\) e \(550\ \text{N}\).</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> cavalo 500 kg; carroça 300 kg; \(a = 0{,}5\) m/s²; \(R = 400\) N.</p>
+    <ol class="passos">
+      <li>Carroça: \(T - R = m\,a\)</li>
+      <li>\(T - 400 = 300 \cdot 0{,}5\)</li>
+      <li>\(T = 400 + 150 = 550\ \text{N}\)</li>
+      <li>Cavalo: \(F_{ch} - T = m\,a\)</li>
+      <li>\(F_{ch} - 550 = 500 \cdot 0{,}5\)</li>
+      <li>\(F_{ch} = 550 + 250 = 800\ \text{N}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 550 N e 800 N. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Um diagrama para cada corpo. No cavalo: chão para a frente (800 N), corda para trás (550 N). Ação e reação estão em corpos diferentes.</p>
+    <ul class="erros">
+      <li><b>A</b> Toma a tração igual à resistência: esquece que a carroça acelera.</li>
+      <li><b>C</b> Esquece que o cavalo também acelera: faz o chão igual à tração.</li>
+      <li><b>D</b> Usa só \(m\,a\) da carroça e esquece a resistência.</li>
+      <li><b>E</b> Troca as duas forças.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso. Clique 2: gabarito B. Faça dois diagramas na área: carroça (corda para a frente, resistência para trás) e cavalo (chão para a frente, corda para trás); peso e normal se anulam em cada um.</p>
+    <p>Questão Modelo PISM I: lote pism1-fisica-leis-de-newton-n1-b, b20, FIS-6699. O argumento do enunciado erra por somar forças de corpos diferentes; é o erro "par de ação e reação no mesmo diagrama".</p>
+  </aside>
+</section>
+
+<!-- 17. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Diagrama:</b> o corpo sozinho e só as forças que <b>outros</b> corpos fazem nele.</div>
+      <div><b>Roteiro:</b> o <b>peso</b> sempre; depois cada coisa que <b>toca</b> o corpo (apoio, fio, mola, mão).</div>
+      <div><b>Normal:</b> perpendicular ao apoio. <b>Tração:</b> ao longo do fio, sempre puxa.</div>
+      <div><b>Não existem:</b> "força do movimento" e centrípeta como força a mais.</div>
+      <div><b>Armadilhas:</b> par de ação e reação no mesmo diagrama; \(N = P\) sempre.</div>
+      <div><b>Equações:</b> eixos e \(F_R = m\,a\) em cada um; eixo sem aceleração, equilíbrio.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O método desta parte, que a apostila resume em "desenhe as forças em cada corpo" (dica "Como o PISM cobra" do 3.1). Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 18. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Física · PISM I</span>
+    <p class="aula">A seguir · Leis de Newton · Parte 4 de 4</p>
+    <h1>Elevadores e polias</h1>
+    <p class="sub">A balança que marca mais e o fio que passa pela roldana</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="170" r="70" fill="none" stroke="#fff" stroke-width="10"/><circle cx="320" cy="170" r="12" fill="#fff"/>
+    <path d="M320 40 V100" stroke="#fff" stroke-width="8"/>
+    <path d="M250 170 V400 M390 170 V320" stroke="#FFD10C" stroke-width="8"/>
+    <rect x="200" y="400" width="100" height="100" rx="16" fill="#FFD10C"/>
+    <rect x="350" y="320" width="80" height="80" rx="14" fill="#fff" fill-opacity=".9"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: o diagrama aplicado ao elevador (a balança mede a normal) e às polias.</p></aside>
+</section>

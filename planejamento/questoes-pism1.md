@@ -101,3 +101,8 @@ Atualizado em 05/12/2026. Fonte: `estudo-pism1-fisica/estudo-questoes.md` e deci
 - **Lançamento horizontal e oblíquo:** FIS-0345 (2016 f-a1)
 - **Colisões:** FIS-0346 (2016 f-a2)
 - **Movimento circular:** FIS-0471 (prova do PISM II 2016, discursiva do Módulo I; π = 3,14)
+
+## Partes novas da Dinâmica (dono, 05/12/2026)
+- **Leis de Newton · Parte 3 de 4, "Diagrama de corpo livre"** (`newton-diagrama.html`): Modelo PISM I FIS-6666, FIS-6679, FIS-6699. Elevadores e polias (`newton-3.html`) passou a ser a Parte 4 de 4.
+- **"Aplicações das leis de Newton"** (`aplicacoes-newton.html`, parte única, depois de Plano inclinado): Modelo PISM I FIS-6754, FIS-6781, FIS-6412.
+- O método do diagrama e o bloco de aplicações ainda não estão escritos na apostila (incluir quando ela for criada).
