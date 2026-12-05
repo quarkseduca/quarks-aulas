@@ -468,13 +468,15 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var svg = el("svg", { viewBox: "0 0 " + W + " " + H, "aria-hidden": "true" });
     svg.style.cssText = "display:block;width:100%;height:100%";
     copo(svg, 90, 60, 440, 370, "#EEF4FC", .9);
-    var cam = el("g", {}, svg), ions = [];
+    var cam = el("g", {}, svg), ions = [], vagas = [];
+    for (var v = 0; v < 16; v++) vagas.push([150 + (v % 4) * 107 + (rnd() - .5) * 30, 140 + Math.floor(v / 4) * 64 + (rnd() - .5) * 20]);
+    for (var v2 = 15; v2 > 0; v2--) { var j = Math.floor(rnd() * (v2 + 1)), tmp = vagas[v2]; vagas[v2] = vagas[j]; vagas[j] = tmp; }
     var tipos = [["Na⁺", "#8C7BEA", "#fff", 22], ["NO₃⁻", "#2A5BD0", "#fff", 24], ["Ag⁺", "#C9CCD6", "#3F2FA0", 22], ["Cl⁻", "#4CA34A", "#fff", 22]];
     for (var i = 0; i < 4; i++) tipos.forEach(function (tp, k) {
       var g = el("g", {}, cam);
       el("circle", { r: tp[3], fill: tp[1], stroke: "#3F2FA0", "stroke-width": 1.5 }, g);
       txt(g, 0, 6, tp[0], { "font-size": 15, fill: tp[2] });
-      ions.push({ g: g, k: k, par: i, bx: 130 + rnd() * 360, by: 110 + rnd() * 230, f: rnd() * 6.3, v: .5 + rnd() * .5 });
+      var vg = vagas[ions.length]; ions.push({ g: g, k: k, par: i, bx: vg[0], by: vg[1], f: rnd() * 6.3, v: .5 + rnd() * .5 });
     });
     var rotulo = txt(svg, 310, 462, "Ag⁺ + Cl⁻ → AgCl (s)", { "font-size": 24, opacity: 0 });
     box.appendChild(svg);
@@ -482,12 +484,12 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     passoDupla(box._S, 0);
   }
   function posDupla(a, t, final) {
-    var x = a.bx + 40 * Math.sin(t * a.v + a.f), y = a.by + 30 * Math.cos(t * a.v * .8 + a.f * 1.3);
+    var x = a.bx + 24 * Math.sin(t * a.v + a.f), y = a.by + 16 * Math.cos(t * a.v * .8 + a.f * 1.3);
     if (a.k < 2) return [x, y];
     var t0 = 2 + a.par * 1.6, u1 = final ? 1 : Math.max(0, Math.min(1, (t - t0) / 1.4)), u2 = final ? 1 : Math.max(0, Math.min(1, (t - t0 - 1.4) / 1.6));
     var mx = 160 + a.par * 100, my = 200, lado = a.k === 2 ? -22 : 22;
     var px = mx + lado, py = my, fx = 250 + a.par * 46 + (a.k === 2 ? -21 : 21) * .0, fy = 400 - (a.k === 2 ? 0 : 0);
-    if (u2 > 0) { fx = 200 + a.par * 100 + lado; return [px + (fx - px) * suave(u2), py + (fy - py) * suave(u2)]; }
+    if (u2 > 0) { fx = 190 + a.par * 90 + lado; return [px + (fx - px) * suave(u2), py + (fy - py) * suave(u2)]; }
     return [x + (px - x) * suave(u1), y + (py - y) * suave(u1)];
   }
   function passoDupla(S, dt) {
