@@ -6,7 +6,7 @@ Atualizado em 05/12/2026. Fonte: `estudo-pism1-fisica/estudo-questoes.md` e deci
 - As questões dos blocos estão no campo `questoes` de cada capítulo em `cronograma.json` e ficam **reservadas** para os blocos. As partes usam as sobras abaixo e as Modelo PISM I do banco (`apostilas/questoes/modelos/pism1/fisica/`).
 - Na Física do PISM I as questões dos slides **não precisam estar na apostila** (a apostila ainda não foi criada).
 - Nunca gêmeas. Fora dos slides: FIS-0269 (anulada), FIS-0249 (erro grave: o gabarito despreza o peso), FIS-0443 e FIS-0356 (momento angular, prova do PISM II), FIS-0469 (anulada, prova do PISM II).
-- FIS-0242 (2026 q12) entra com **duplo gabarito** explicado na resolução (B e E). FIS-0267 (2022 q11) entra com nota (o texto diz 40 km/h e o gráfico começa em 36 km/h; a resposta não muda).
+- FIS-0242 (2026 q12) entra com **duplo gabarito** explicado na resolução (C, oficial, e E, pela leitura literal em segundos). FIS-0267 (2022 q11) entra com nota (o texto diz 40 km/h e o gráfico começa em 36 km/h; a resposta não muda).
 - FIS-0291, FIS-0342, FIS-0311 e FIS-0275 foram restauradas no banco em 05/12/2026: use esses códigos (nunca as cópias antigas FIS-0190, 0200, 0211, 0199).
 - FIS-0262 (tração no pêndulo) e FIS-0314 (lançamento + impulso) estão no último bloco de Energia porque precisam do capítulo 4.
 

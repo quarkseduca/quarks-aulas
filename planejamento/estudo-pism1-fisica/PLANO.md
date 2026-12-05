@@ -58,7 +58,7 @@ Estudo pedido pelo dono em 04/12/2026: "check-up em todo o edital, questões ant
 3. **Grandezas e unidades:** as questões de `grandezas-1/2` vêm do lote do Portal do AE, que no banco tem fonte "Modelo PISM I" mas cujo cabeçalho diz "gêmeas". Falta definir se valem como Modelo ou se é preciso criar um lote Modelo de 10.
 4. **Questões com problema:**
    - FIS-0269 (anulada, 2022) fica fora;
-   - FIS-0242 (2026, duas alternativas corretas) é trocada;
+   - FIS-0242 (2026, duas alternativas corretas) fica com duplo gabarito (decisão de 05/12/2026);
    - FIS-0267 (2022, 40 km/h no texto e 36 km/h no gráfico) e FIS-0249 (2025, despreza o peso sem avisar) esperam o dono.
 5. **Momento angular** (FIS-0443 e 0356, do PISM II): não está na teoria e fica fora, salvo decisão em contrário.
 6. **Os 8 arquivos já feitos:**

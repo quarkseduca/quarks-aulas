@@ -259,7 +259,7 @@ Este checklist resume o `quarks-aulas/CLAUDE.md`, o motor, o `build.py`, o `scri
 - [ ] **Nunca escreva "aula"** em tela visível (a verificação falha). Use o assunto e a divisão. Exceção: dentro do enunciado de uma questão.
 - [ ] **Zona da câmera:** nada abaixo de y = 720 à esquerda de x = 620 (a moldura é 480x270 em X = 40, Y = 770). Não há órbitas no fundo dos slides de conteúdo.
 - [ ] Cor: roxo do Quarks como base e o verde-azulado da Física (`data-disc="fisica"`: `--d` #0F8B8D) como acento. Bricolage Grotesque nos títulos e Figtree no texto. Nunca azul-marinho.
-- [ ] "o Quarks" no masculino (a verificação falha com "a Quarks", "da Quarks", "na Quarks").
+- [ ] "o Quarks" no masculino (a verificação falha se o nome vier com artigo feminino).
 
 ### Animações (padrão desde 01/11/2026)
 - [ ] Toda parte tem figuras que se movem **mostrando o conteúdo**, nunca enfeite.
