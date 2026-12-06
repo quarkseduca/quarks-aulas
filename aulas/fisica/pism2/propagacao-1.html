@@ -1,0 +1,549 @@
+<!--aula
+{"disciplina": "fisica", "curso": "PISM II", "assunto": "Propagação do calor", "parte": "Parte 1 de 3", "titulo": "Condução térmica e lei de Fourier", "scripts": ["animacoes-propagacao.js"]}
+-->
+<!-- Fonte: apostila PISM II, Física, cap. 6 (6.5 Propagação do calor > Fluxo de calor e os três processos: sentido do calor, condução, convecção e irradiação, fluxo Φ = Q/Δt e o exemplo da janela; Condução térmica: barra de ferro e de vidro, definição, bons condutores e isolantes, regime variável e estacionário, atenção "Piso frio, tapete morno"; Lei de Fourier: Φ = k A (T1 − T2)/L, unidades, tabela de condutividades, os exemplos "Parede de tijolo" e "Barra entre vapor e gelo" e a temperatura a 40 cm) e questões: Modelo PISM II, lote pism2-fisica-propagacao-do-calor m002 (FIS-1248), m004 (FIS-1250) e m009 (FIS-1255, discursiva); lote pism2-fisica-propagacao-do-calor-n1-a a13 (FIS-8133). As oficiais de Propagação do calor (FIS-0459, PISM II 2017; FIS-0348, PISM II 2023) estão reservadas para o bloco "Temperatura e calor · Questões do PISM · Parte 3 de 3". -->
+<style>
+.mini { font-family: Figtree, 'Segoe UI', sans-serif; }
+.painel-questao .figura { display: block; margin: 2px auto 0; flex-shrink: 0; }
+.questao[data-larga] .painel-questao { left: 900px; }
+.questao[data-larga]:not(.amplia) .area-resolucao { width: 860px; }
+.questao[data-larga]:not(.amplia) .pilula-pausa { left: 430px; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 23px; line-height: 1.35; }
+.tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.tres .caixa { padding: 20px 26px; }
+.tres svg { display: block; margin: 0 auto 8px; }
+.slide.ativo .mostra .tremula { transform-box: fill-box; transform-origin: bottom; animation: tcp-chama 1.4s ease-in-out infinite alternate; }
+@keyframes tcp-chama { from { transform: scaleY(1); } to { transform: scaleY(1.08); } }
+.slide.ativo .mostra .onda-ir { stroke-dasharray: 10 8; animation: tcp-onda 1.2s linear infinite; }
+@keyframes tcp-onda { to { stroke-dashoffset: -36; } }
+.slide.ativo .mostra .gira-agua { transform-box: view-box; transform-origin: 90px 85px; animation: tcp-gira 6s linear infinite; }
+@keyframes tcp-gira { to { transform: rotate(360deg); } }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Física · PISM II</span>
+    <p class="aula">Propagação do calor · Parte 1 de 3</p>
+    <h1>Condução térmica e lei de Fourier</h1>
+    <p class="sub">Por qual caminho o calor viaja</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <rect x="90" y="290" width="460" height="60" rx="30" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-opacity=".75" stroke-width="5"/>
+    <g fill="#FFD10C"><circle cx="140" cy="320" r="16"/><circle cx="210" cy="320" r="14" fill-opacity=".85"/><circle cx="280" cy="320" r="13" fill-opacity=".7"/><circle cx="350" cy="320" r="12" fill-opacity=".55"/><circle cx="420" cy="320" r="11" fill-opacity=".4"/><circle cx="490" cy="320" r="10" fill-opacity=".28"/></g>
+    <path d="M110 470 C70 420 95 390 115 350 C122 395 140 380 148 360 C170 410 160 450 110 470 Z" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Começa o último subcapítulo de Temperatura e calor: a propagação do calor. Teoria no capítulo 6 da apostila do PISM II (6.5). Hoje: o sentido do calor, os três processos, o fluxo de calor, a condução e a lei de Fourier.</p>
+    <p>Na prova do PISM II, Propagação do calor caiu em 2017, 2023 e 2025, sempre objetiva e conceitual (qual processo age em cada situação). A lei de Fourier está no programa e entra nas questões Modelo.</p>
+  </aside>
+</section>
+
+<!-- 2. Por qual caminho? -->
+<section class="slide" data-nome="Por qual caminho?">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Por qual caminho?</h2>
+    <p class="texto" style="position:absolute;left:0;width:980px;top:140px;margin:0;font-size:32px">Perto de uma fogueira, o rosto esquenta. O cabo da panela no fogo esquenta, a água lá dentro ferve, e o Sol aquece a Terra através do espaço vazio. Em todos os casos, <b>energia térmica viaja</b>.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:980px;top:400px;padding:22px 32px">
+      <span class="rotulo">Sentido do calor</span>
+      <div class="texto" style="font-size:31px">Espontaneamente, o calor passa sempre do corpo de <b>maior</b> temperatura para o de <b>menor</b> temperatura, até os dois chegarem ao <b>equilíbrio térmico</b>.</div>
+    </div>
+    <svg class="mini" viewBox="0 0 600 460" width="600" height="460" style="position:absolute;left:1130px;top:130px;overflow:visible" aria-hidden="true">
+      <circle cx="500" cy="70" r="44" fill="#FFD10C"/>
+      <rect x="40" y="250" width="260" height="120" rx="10" fill="#B9B4CC" stroke="#292B2C" stroke-width="5"/>
+      <rect x="52" y="262" width="236" height="96" fill="#BFE6E6"/>
+      <path d="M300 280 L460 270" stroke="#292B2C" stroke-width="14" stroke-linecap="round"/>
+      <g class="tremula"><path d="M110 440 C90 405 115 395 130 375 C140 400 160 395 165 380 C190 410 180 430 150 440 Z" fill="#E8590C"/><path d="M190 440 C175 410 195 400 205 385 C215 405 230 400 232 390 C250 415 240 432 215 440 Z" fill="#E8590C"/></g>
+      <text x="380" y="250" font-size="24" font-weight="800" fill="#A8431B">o cabo esquenta</text>
+      <text x="300" y="140" font-size="24" font-weight="800" fill="#A8431B" text-anchor="middle">o Sol, pelo vácuo</text>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>Três cenas do dia a dia e uma pergunta: por qual caminho o calor vai de um lugar para outro? Clique 1: o sentido, que já vimos em Termometria e Calorimetria. O calor nunca vai sozinho do frio para o quente.</p>
+  </aside>
+</section>
+
+<!-- 3. Os três processos -->
+<section class="slide" data-nome="Os três processos">
+  <div class="conteudo">
+    <p class="olho">Visão geral</p>
+    <h2 class="titulo">Três maneiras de propagar o calor</h2>
+    <div class="tres" style="position:absolute;left:0;right:0;top:160px">
+      <div class="caixa" data-passo="1">
+        <svg class="mini" viewBox="0 0 180 120" width="180" height="120" aria-hidden="true"><rect x="10" y="45" width="160" height="30" rx="12" fill="#F1EEFD" stroke="#5E5A70" stroke-width="3"/><g fill="#E8590C"><circle cx="30" cy="60" r="9"/><circle cx="60" cy="60" r="9" fill-opacity=".8"/><circle cx="90" cy="60" r="9" fill-opacity=".6"/><circle cx="120" cy="60" r="9" fill-opacity=".45"/><circle cx="150" cy="60" r="9" fill-opacity=".3"/></g></svg>
+        <span class="rotulo">Condução</span>
+        <div class="texto" style="font-size:28px">De <b>partícula em partícula</b>, sem que o material se desloque (o cabo da panela).</div>
+      </div>
+      <div class="caixa" data-passo="2">
+        <svg class="mini" viewBox="0 0 180 120" width="180" height="120" aria-hidden="true"><rect x="30" y="20" width="120" height="90" fill="#BFE6E6" stroke="#292B2C" stroke-width="3"/><g class="gira-agua"><path d="M90 50 A35 35 0 1 1 55 85" fill="none" stroke="#0B6B6D" stroke-width="5"/><path d="M50 78 L55 92 L64 80 Z" fill="#0B6B6D"/></g></svg>
+        <span class="rotulo">Convecção</span>
+        <div class="texto" style="font-size:28px">Carregado pelo <b>próprio fluido</b>, que se movimenta (a água que circula na panela).</div>
+      </div>
+      <div class="caixa" data-passo="3">
+        <svg class="mini" viewBox="0 0 180 120" width="180" height="120" aria-hidden="true"><circle cx="35" cy="60" r="24" fill="#FFD10C"/><path class="onda-ir" d="M66 60 C76 46 86 74 96 60 C106 46 116 74 126 60 C136 46 146 74 156 60" fill="none" stroke="#E8590C" stroke-width="5"/></svg>
+        <span class="rotulo">Irradiação</span>
+        <div class="texto" style="font-size:28px">Por <b>ondas eletromagnéticas</b>, mesmo no <b>vácuo</b> (o calor do Sol).</div>
+      </div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="4" style="position:absolute;left:640px;top:660px">Hoje: condução. Depois: convecção e irradiação.</span>
+  </div>
+  <aside class="notas">
+    <p>Um clique por processo. A condução precisa de meio material e não move o material; a convecção só acontece em fluidos; a irradiação é a única que funciona no vácuo. Clique 4: o plano das três partes deste subcapítulo.</p>
+  </aside>
+</section>
+
+<!-- 4. Fluxo de calor -->
+<section class="slide" data-nome="Fluxo de calor">
+  <div class="conteudo">
+    <p class="olho">Definição</p>
+    <h2 class="titulo">Fluxo de calor</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:900px;top:150px;padding:22px 32px">
+      <div class="texto" style="font-size:31px">A rapidez da propagação é o <b>fluxo de calor</b> \(\Phi\) (fi): o calor \(Q\) que atravessa uma superfície dividido pelo tempo \(\Delta t\).</div>
+      <div style="font-size:66px;text-align:center;margin-top:6px">\(\Phi = \dfrac{Q}{\Delta t}\)</div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:900px;top:470px;margin:0;font-size:30px">Unidades: <b>cal/s</b> ou <b>kcal/s</b>; no SI, <b>J/s = watt (W)</b>, a mesma unidade da potência.</p>
+    <p class="texto" style="position:absolute;left:1000px;width:760px;top:150px;margin:0;font-size:30px"><b>Exemplo:</b> 1800 J de calor atravessam uma janela em 1 min. Qual é o fluxo?</p>
+    <div class="contas" style="position:absolute;left:1000px;top:300px;font-size:44px;row-gap:12px">
+      <div class="eq" data-passo="2"><span>\(\Phi\)</span><span>\(=\)</span><span>\(\dfrac{Q}{\Delta t}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(\Phi\)</span><span>\(=\)</span><span>\(\dfrac{1800}{60}\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(\Phi\)</span><span>\(=\)</span><span>\(30\ \text{W}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="5" style="position:absolute;left:640px;top:680px">30 W: passam 30 J pela janela a cada segundo</span>
+  </div>
+  <aside class="notas">
+    <p>Seja qual for o processo, a rapidez se mede pelo fluxo. Clique 1: unidades. Cliques 2 a 4: o exemplo da apostila (1 min = 60 s). Clique 5: o significado do número.</p>
+  </aside>
+</section>
+
+<!-- 5. Condução -->
+<section class="slide" data-nome="Condução térmica">
+  <div class="conteudo">
+    <p class="olho">Definição</p>
+    <h2 class="titulo">Condução térmica</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:140px;margin:0;font-size:30px">Uma barra de <b>ferro</b> com uma ponta na chama logo queima a mão na outra ponta. Uma barra de <b>vidro</b> igual demoraria muito mais.</p>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:0;width:860px;top:330px;padding:22px 32px">
+      <span class="rotulo">Condução</span>
+      <div class="texto" style="font-size:30px">Propagação do calor pela <b>agitação e pelos choques</b> entre as partículas vizinhas, <b>sem transporte de matéria</b>. Precisa de meio material; é o processo típico dos <b>sólidos</b>.</div>
+    </div>
+    <div data-anima="tc-prop-particulas" data-anima-passo="1" style="position:absolute;left:920px;top:150px;width:840px;height:322px"></div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: na ponta da chama, as partículas passam a vibrar mais; os choques passam a agitação para as vizinhas, até a outra ponta. Nenhuma partícula sai do lugar: só a energia caminha. Clique 2: a definição.</p>
+  </aside>
+</section>
+
+<!-- 6. Condutores e isolantes -->
+<section class="slide" data-nome="Condutores e isolantes">
+  <div class="conteudo">
+    <p class="olho">Materiais</p>
+    <h2 class="titulo">Bons condutores e isolantes</h2>
+    <div class="caixa" style="position:absolute;left:0;width:820px;top:160px;padding:22px 30px">
+      <span class="rotulo">Bons condutores</span>
+      <div class="texto" style="font-size:30px">O calor se propaga depressa. Os <b>metais</b> são os melhores: além da vibração das partículas, têm <b>elétrons livres</b> que carregam energia com facilidade.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:900px;width:860px;top:160px;padding:22px 30px">
+      <span class="rotulo">Isolantes térmicos</span>
+      <div class="texto" style="font-size:30px">Dificultam a passagem: vidro, madeira, plástico, borracha, lã, isopor e, principalmente, o <b>ar parado</b>.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:640px;width:1120px;top:470px;padding:22px 30px">
+      <div class="texto" style="font-size:30px"><b>Líquidos e gases</b>, em geral, conduzem mal. Quando eles levam calor, quase sempre é por outro caminho: a convecção.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: os isolantes; o ar parado é o campeão (a tabela da lei de Fourier vai mostrar). Clique 2: a ponte para a próxima parte.</p>
+  </aside>
+</section>
+
+<!-- 7. Regime variável e estacionário -->
+<section class="slide" data-nome="Regime variável e estacionário">
+  <div class="conteudo">
+    <p class="olho">Barra entre vapor e gelo</p>
+    <h2 class="titulo">Regime variável e estacionário</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:140px;margin:0;font-size:27px">Uma barra de metal a <b>20 °C</b>, isolada na lateral, tem uma ponta no vapor de água fervente (<b>100 °C</b>) e a outra no gelo derretendo (<b>0 °C</b>).</p>
+    <div class="caixa" data-passo="2" style="position:absolute;left:0;width:860px;top:265px;padding:16px 26px">
+      <span class="rotulo">Regime variável</span>
+      <div class="texto" style="font-size:28px">Cada trecho recebe mais calor do que passa adiante e usa a diferença para esquentar: as temperaturas <b>vão mudando</b>.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:0;width:860px;top:430px;padding:16px 26px">
+      <span class="rotulo">Regime estacionário</span>
+      <div class="texto" style="font-size:28px">Cada trecho cede o que recebe: o <b>mesmo fluxo</b> atravessa todas as seções, e a temperatura cai <b>em linha reta</b>.</div>
+    </div>
+    <div data-anima="tc-prop-regime" data-anima-passo="1" style="position:absolute;left:940px;top:130px;width:820px;height:460px"></div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a animação mostra a barra e o gráfico da temperatura ao longo dela, do início (tudo a 20 °C, fora as pontas) até o regime estacionário (a reta tracejada). Cliques 2 e 3: os dois nomes. A lei de Fourier, a seguir, vale no regime estacionário.</p>
+    <p>A curva é calculada passo a passo (difusão do calor), não desenhada à mão: a forma intermediária é a que a física prevê.</p>
+  </aside>
+</section>
+
+<!-- 8. Atenção: piso frio -->
+<section class="slide" data-nome="Atenção: piso frio, tapete morno">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Piso frio, tapete morno</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:1000px;top:150px;padding:24px 34px">
+      <div class="texto" style="font-size:32px">Descalço numa manhã fria, a cerâmica parece mais gelada que o tapete ao lado. Mas os dois estão <b>à mesma temperatura</b>, a do quarto.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:1000px;top:400px;padding:24px 34px">
+      <div class="texto" style="font-size:32px">A cerâmica conduz melhor e <b>tira calor do pé mais depressa</b>. A pele mede a <b>rapidez com que perde calor</b>, não a temperatura do objeto.</div>
+    </div>
+    <svg class="mini" viewBox="0 0 560 420" width="560" height="420" style="position:absolute;left:1160px;top:150px;overflow:visible" aria-hidden="true">
+      <g stroke="#292B2C" stroke-width="3"><rect x="10" y="260" width="120" height="60" fill="#E4E0F2"/><rect x="130" y="260" width="120" height="60" fill="#E4E0F2"/></g>
+      <rect x="290" y="250" width="250" height="70" rx="14" fill="#C9B8E8" stroke="#292B2C" stroke-width="3"/>
+      <text x="130" y="360" text-anchor="middle" font-size="24" font-weight="800" fill="#0B6B6D">cerâmica</text>
+      <text x="415" y="360" text-anchor="middle" font-size="24" font-weight="800" fill="#3F2FA0">tapete</text>
+      <g data-passo="1">
+        <path d="M100 250 L100 140" stroke="#E8590C" stroke-width="12" stroke-linecap="round"/>        <path d="M70 240 L70 170 M130 240 L130 170" stroke="#E8590C" stroke-width="7" stroke-linecap="round"/>
+        <path d="M415 240 L415 200" stroke="#E8590C" stroke-width="5" stroke-linecap="round"/>
+        <text x="100" y="110" text-anchor="middle" font-size="24" font-weight="800" fill="#A8431B">muito calor sai do pé</text>
+        <text x="415" y="180" text-anchor="middle" font-size="24" font-weight="800" fill="#A8431B">pouco calor</text>
+      </g>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>Os dois estão à temperatura do quarto. Clique 1: a explicação; as setas mostram quanto calor sai do pé em cada um. É a mesma ideia da maçaneta de metal e da porta de madeira, que vai aparecer na Questão 1.</p>
+  </aside>
+</section>
+
+<!-- 9. Lei de Fourier -->
+<section class="slide" data-nome="Lei de Fourier">
+  <div class="conteudo">
+    <p class="olho">Lei</p>
+    <h2 class="titulo">Lei de Fourier</h2>
+    <p class="texto" style="position:absolute;left:0;width:880px;top:140px;margin:0;font-size:29px">Numa parede (ou barra) de espessura \(L\) e área \(A\), entre \(T_1\) (quente) e \(T_2\) (frio), em regime estacionário, o fluxo é maior com <b>área maior</b>, <b>diferença de temperatura maior</b> e <b>espessura menor</b>. E depende do material.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:880px;top:360px;padding:20px 30px">
+      <div style="font-size:64px;text-align:center">\(\Phi = \dfrac{k\,A\,(T_1 - T_2)}{L}\)</div>
+      <div class="texto" style="font-size:27px">\(k\): <b>condutividade térmica</b> do material (grande nos condutores, pequena nos isolantes).</div>
+    </div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:960px;width:800px;top:150px;padding:20px 28px">
+      <span class="rotulo">Unidades</span>
+      <div class="texto" style="font-size:27px">SI: \(A\) em m², \(L\) em m, \(k\) em W/(m·K), \(\Phi\) em W. A diferença \(T_1 - T_2\) pode ir em <b>K ou °C</b>: variar 1 °C é variar 1 K.</div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:960px;width:800px;top:430px;padding:20px 28px">
+      <span class="rotulo">Unidades práticas</span>
+      <div class="texto" style="font-size:27px">\(k\) em cal/(s·cm·°C), \(A\) em cm², \(L\) em cm: o fluxo sai em <b>cal/s</b>. 1 cal/(s·cm·°C) ≈ 420 W/(m·K).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a lei. Leia em voz alta: área e diferença de temperatura no numerador, espessura no denominador. Clique 2: unidades do SI; a diferença de temperatura pode ser em Celsius. Clique 3: as unidades práticas, que aparecem em muitas questões; nunca misture os dois sistemas.</p>
+  </aside>
+</section>
+
+<!-- 10. Tabela de condutividades -->
+<section class="slide" data-nome="Condutividade térmica">
+  <div class="conteudo">
+    <p class="olho">Tabela</p>
+    <h2 class="titulo">Quanto cada material conduz</h2>
+    <div style="position:absolute;left:0;top:160px;display:flex;gap:40px">
+      <table class="tabela" style="font-size:30px">
+        <tr><th>Material</th><th>k (W/(m·K))</th></tr>
+        <tr><td>prata</td><td>420</td></tr>
+        <tr><td>cobre</td><td>400</td></tr>
+        <tr><td>alumínio</td><td>240</td></tr>
+        <tr><td>ferro</td><td>80</td></tr>
+        <tr><td>vidro</td><td>0,8</td></tr>
+      </table>
+      <table class="tabela" style="font-size:30px" data-passo="1">
+        <tr><th>Material</th><th>k (W/(m·K))</th></tr>
+        <tr><td>tijolo e água</td><td>0,6</td></tr>
+        <tr><td>madeira</td><td>0,15</td></tr>
+        <tr><td>lã</td><td>0,04</td></tr>
+        <tr><td>isopor</td><td>0,03</td></tr>
+        <tr><td>ar parado</td><td>0,025</td></tr>
+      </table>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:1080px;width:680px;top:200px;padding:22px 30px">
+      <div class="texto" style="font-size:30px">Valores aproximados. O <b>cobre</b> conduz cerca de <b>16 mil vezes</b> melhor que o ar parado.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: os isolantes. Clique 2: 400 ÷ 0,025 = 16 000. Repare que a água conduz mal (0,6), como o tijolo: a água quente da panela não chega à superfície por condução, e sim por convecção (próxima parte).</p>
+  </aside>
+</section>
+
+<!-- 11. Exemplo: parede de tijolo -->
+<section class="slide" data-nome="Exemplo: parede de tijolo">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Parede de tijolo</h2>
+    <p class="texto" style="position:absolute;left:0;width:900px;top:140px;margin:0;font-size:29px">Uma parede de tijolo tem <b>10 m²</b> de área e <b>15 cm</b> de espessura. Por fora está a <b>35 °C</b> e, por dentro, a <b>20 °C</b>. Adote \(k = 0{,}6\) W/(m·K). Qual é o fluxo de calor?</p>
+    <div style="position:absolute;left:0;top:300px;display:grid;grid-template-columns:auto auto;column-gap:60px">
+      <div class="contas" style="font-size:40px;row-gap:10px">
+        <div class="eq" data-passo="1"><span>\(\Phi\)</span><span>\(=\)</span><span>\(\dfrac{k\,A\,(T_1 - T_2)}{L}\)</span></div>
+        <div class="eq" data-passo="2"><span>\(\Phi\)</span><span>\(=\)</span><span>\(\dfrac{0{,}6 \cdot 10 \cdot (35 - 20)}{0{,}15}\)</span></div>
+      </div>
+      <div class="contas" style="font-size:40px;row-gap:10px">
+        <div class="eq" data-passo="3"><span>\(\Phi\)</span><span>\(=\)</span><span>\(\dfrac{90}{0{,}15}\)</span></div>
+        <div class="eq final" data-passo="4"><span>\(\Phi\)</span><span>\(=\)</span><span>\(600\ \text{W}\)</span></div>
+      </div>
+    </div>
+    <div data-anima="tc-prop-fourier" data-anima-passo="5" style="position:absolute;left:960px;top:150px;width:800px;height:440px"></div>
+    <span class="pilula pilula-resposta" data-passo="5" style="position:absolute;left:960px;top:650px">Parede duas vezes mais grossa: 300 W</span>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 a 4: a conta, com a espessura em metros (15 cm = 0,15 m). Clique 5: a animação dobra a espessura da parede; os pacotes de calor passam com a metade da rapidez e o fluxo cai para 300 W. É o "Repare" da apostila: \(\Phi\) é inversamente proporcional a \(L\).</p>
+  </aside>
+</section>
+
+<!-- 12. Exemplo: barra entre vapor e gelo -->
+<section class="slide" data-nome="Exemplo: barra entre vapor e gelo">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Barra entre vapor e gelo</h2>
+    <p class="texto" style="position:absolute;left:0;width:1700px;top:140px;margin:0;font-size:28px">Barra de alumínio, \(k = 0{,}5\) cal/(s·cm·°C), com <b>50 cm</b> de comprimento e seção de <b>4 cm²</b>, isolada na lateral, entre vapor (<b>100 °C</b>) e gelo derretendo (<b>0 °C</b>). Quanto gelo derrete em <b>10 min</b>? (\(L_F = 80\) cal/g)</p>
+    <div style="position:absolute;left:0;top:270px;display:grid;grid-template-columns:auto auto auto;column-gap:70px">
+      <div class="contas" style="font-size:38px;row-gap:10px">
+        <div class="eq" data-passo="1"><span>\(\Phi\)</span><span>\(=\)</span><span>\(\dfrac{k\,A\,(T_1 - T_2)}{L}\)</span></div>
+        <div class="eq" data-passo="2"><span>\(\Phi\)</span><span>\(=\)</span><span>\(\dfrac{0{,}5 \cdot 4 \cdot (100 - 0)}{50}\)</span></div>
+        <div class="eq final" data-passo="3"><span>\(\Phi\)</span><span>\(=\)</span><span>\(4\ \text{cal/s}\)</span></div>
+      </div>
+      <div class="contas" style="font-size:38px;row-gap:10px">
+        <div class="eq" data-passo="4"><span>\(Q\)</span><span>\(=\)</span><span>\(\Phi\,\Delta t\)</span></div>
+        <div class="eq" data-passo="5"><span>\(Q\)</span><span>\(=\)</span><span>\(4 \cdot 600\)</span></div>
+        <div class="eq final" data-passo="6"><span>\(Q\)</span><span>\(=\)</span><span>\(2400\ \text{cal}\)</span></div>
+      </div>
+      <div class="contas" style="font-size:38px;row-gap:10px">
+        <div class="eq" data-passo="7"><span>\(Q\)</span><span>\(=\)</span><span>\(m\,L_F\)</span></div>
+        <div class="eq" data-passo="8"><span>\(2400\)</span><span>\(=\)</span><span>\(m \cdot 80\)</span></div>
+        <div class="eq final" data-passo="9"><span>\(m\)</span><span>\(=\)</span><span>\(30\ \text{g}\)</span></div>
+      </div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="10" style="position:absolute;left:640px;top:660px">Derretem 30 g de gelo em 10 min</span>
+  </div>
+  <aside class="notas">
+    <p>Tudo em unidades práticas (cm, cal, s): não precisa converter para o SI. Cliques 1 a 3: o fluxo. Cliques 4 a 6: o calor em 10 min = 600 s. Cliques 7 a 9: a massa de gelo, com o calor latente de fusão (Mudanças de fase). Clique 10: a resposta.</p>
+  </aside>
+</section>
+
+<!-- 13. Temperatura a 40 cm -->
+<section class="slide" data-nome="A temperatura no meio da barra">
+  <div class="conteudo">
+    <p class="olho">Mesma barra</p>
+    <h2 class="titulo">E a 40 cm da ponta quente?</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:140px;margin:0;font-size:29px">O <b>mesmo fluxo</b> (4 cal/s) atravessa qualquer trecho. Aplique a lei só aos 40 cm entre a ponta quente e o ponto de temperatura \(T\):</p>
+    <div class="contas" style="position:absolute;left:0;top:290px;font-size:40px;row-gap:8px">
+      <div class="eq" data-passo="1"><span>\(4\)</span><span>\(=\)</span><span>\(\dfrac{0{,}5 \cdot 4 \cdot (100 - T)}{40}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(160\)</span><span>\(=\)</span><span>\(2 \cdot (100 - T)\)</span></div>
+      <div class="eq" data-passo="3"><span>\(100 - T\)</span><span>\(=\)</span><span>\(80\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(T\)</span><span>\(=\)</span><span>\(20\ {}^{\circ}\text{C}\)</span></div>
+    </div>
+    <svg class="mini" viewBox="0 0 700 420" width="700" height="420" style="position:absolute;left:1060px;top:150px;overflow:visible" aria-hidden="true" data-passo="5">
+      <path d="M70 30 L70 340 L660 340" fill="none" stroke="#292B2C" stroke-width="3"/>
+      <line x1="70" y1="40" x2="630" y2="340" stroke="#E8590C" stroke-width="6"/>
+      <line x1="518" y1="340" x2="518" y2="280" stroke="#3F2FA0" stroke-width="3" stroke-dasharray="8 6"/><line x1="70" y1="280" x2="518" y2="280" stroke="#3F2FA0" stroke-width="3" stroke-dasharray="8 6"/>
+      <circle cx="518" cy="280" r="10" fill="#3F2FA0"/>
+      <g font-size="22" font-weight="700" fill="#292B2C"><text x="58" y="46" text-anchor="end">100</text><text x="58" y="286" text-anchor="end">20</text><text x="58" y="346" text-anchor="end">0</text><text x="70" y="372" text-anchor="middle">0</text><text x="518" y="372" text-anchor="middle">40</text><text x="630" y="372" text-anchor="middle">50</text></g>
+      <g font-size="22" font-weight="800" fill="#292B2C"><text x="80" y="22">T (°C)</text><text x="600" y="406">x (cm)</text></g>
+    </svg>
+    <span class="pilula pilula-resposta" data-passo="5" style="position:absolute;left:640px;top:680px">Em linha reta: cai 2 °C a cada centímetro</span>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 a 4: \(L'\) = 40 cm no lugar dos 50 cm. Clique 5: o gráfico do regime estacionário; de 100 °C a 0 °C em 50 cm são 2 °C por centímetro, e 100 − 2 · 40 = 20 °C bate com a conta.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 1 -->
+<section class="slide questao" data-larga data-nome="Questão 1 · maçaneta e porta">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:23px">Numa manhã de inverno em Juiz de Fora, uma estudante encosta uma das mãos na maçaneta de metal da porta do quarto e a outra mão na própria porta, de madeira. As duas estão no quarto, fechado, há muitas horas. A maçaneta parece bem mais fria que a madeira.</p>
+      <p class="enunciado" style="font-size:23px">Assinale a alternativa que explica corretamente essa sensação.</p>
+      <ol class="alternativas" style="font-size:22px">
+        <li data-em="2:apaga"><b>A</b><span>A maçaneta está a uma temperatura menor que a da madeira, porque os metais esfriam mais durante a noite.</span></li>
+        <li data-em="2:certo"><b>B</b><span>A maçaneta e a madeira estão à mesma temperatura, mas o metal é melhor condutor de calor e retira calor da mão mais depressa.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>A maçaneta transmite frio para a mão, enquanto a madeira, que é isolante, não transmite frio.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>A madeira produz um pouco de calor, que aquece a mão; o metal não produz calor nenhum.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>A maçaneta e a madeira estão à mesma temperatura, mas a madeira é melhor condutora de calor e devolve calor à mão.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> horas no mesmo quarto; metal × madeira.</p>
+    <ol class="passos">
+      <li>Horas no quarto: equilíbrio térmico.</li>
+      <li>Maçaneta e porta: mesma temperatura.</li>
+      <li>O calor sai da mão (mais quente) nos dois.</li>
+      <li>Metal: bom condutor, tira calor depressa.</li>
+      <li>A pele sente a rapidez da perda de calor.</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> mesma temperatura; o metal retira calor mais depressa. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> a pele mede a rapidez com que perde calor, não a temperatura do objeto.</p>
+    <ul class="erros">
+      <li><b>A</b> Ignora o equilíbrio térmico: horas no mesmo ambiente, mesma temperatura.</li>
+      <li><b>C</b> Não existe "transmissão de frio": o calor vai da mão para o objeto.</li>
+      <li><b>D</b> A madeira não produz calor; só conduz mal.</li>
+      <li><b>E</b> Inverte: o metal é o bom condutor; nenhum dos dois devolve calor.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B. É o piso frio e o tapete da teoria.</p>
+    <p>Modelo PISM II, lote pism2-fisica-propagacao-do-calor, m002, FIS-1248.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · forno de pizza">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:25px">A abóbada de um forno de pizza a lenha é feita de tijolos refratários. Um trecho dessa parede tem \(2{,}0\ \text{m}^2\) de área e \(20\ \text{cm}\) de espessura. Com o forno aceso, em regime estacionário, a face interna da parede fica a \(220\ {}^{\circ}\text{C}\) e a face externa, a \(40\ {}^{\circ}\text{C}\).</p>
+      <p class="enunciado" style="font-size:25px">Adote para o tijolo refratário a condutividade térmica \(k = 1{,}0\ \text{W/(m}\cdot\text{K)}\). O fluxo de calor que atravessa esse trecho da parede é de</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(1{,}8\ \text{W}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(18\ \text{W}\)</span></li>
+        <li data-em="2:certo"><b>C</b><span>\(1800\ \text{W}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(2200\ \text{W}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(2600\ \text{W}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(k = 1{,}0\); \(A = 2{,}0\ \text{m}^2\); \(L = 0{,}20\ \text{m}\); 220 °C e 40 °C.</p>
+    <ol class="passos">
+      <li>\(\Phi = \dfrac{k\,A\,(T_1 - T_2)}{L}\)</li>
+      <li>\(\Phi = \dfrac{1{,}0 \cdot 2{,}0 \cdot (220 - 40)}{0{,}20}\)</li>
+      <li>\(\Phi = \dfrac{360}{0{,}20}\)</li>
+      <li>\(\Phi = 1800\ \text{W}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(1800\ \text{W}\). <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> espessura em <b>metros</b> e a <b>diferença</b> de temperatura.</p>
+    <ul class="erros">
+      <li><b>A</b> Espessura em milímetros (200): 1000 vezes menor.</li>
+      <li><b>B</b> Espessura em centímetros (20): 100 vezes menor.</li>
+      <li><b>D</b> Usa só 220 °C, sem subtrair.</li>
+      <li><b>E</b> Soma as temperaturas: 220 + 40.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito C. Mesma conta da parede de tijolo; aqui a diferença de 180 °C pode entrar direto, sem passar para kelvin.</p>
+    <p>Modelo PISM II, lote pism2-fisica-propagacao-do-calor, m004, FIS-1250.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · barra de cobre">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:25px">Uma barra de cobre, de \(50\ \text{cm}\) de comprimento e \(2{,}0\ \text{cm}^2\) de seção, tem uma extremidade a \(100\ {}^{\circ}\text{C}\) e a outra a \(50\ {}^{\circ}\text{C}\). A barra está isolada dos lados e as temperaturas estão estabilizadas (regime estacionário). Adote \(k = 400\ \text{W/(m}\cdot\text{K)}\) para o cobre.</p>
+      <p class="enunciado" style="font-size:25px">O intervalo de tempo necessário para que \(2400\ \text{J}\) de calor atravessem a barra é de</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(0{,}03\ \text{s}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(8\ \text{s}\)</span></li>
+        <li data-em="2:certo"><b>C</b><span>\(300\ \text{s}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(19\,200\ \text{s}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(30\,000\ \text{s}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(A = 2{,}0 \cdot 10^{-4}\ \text{m}^2\); \(L = 0{,}50\ \text{m}\); \(\Delta T = 50\ \text{K}\); \(Q = 2400\ \text{J}\).</p>
+    <ol class="passos">
+      <li>\(\Phi = \dfrac{400 \cdot 2{,}0 \cdot 10^{-4} \cdot 50}{0{,}50}\)</li>
+      <li>\(\Phi = \dfrac{4{,}0}{0{,}50} = 8\ \text{W}\)</li>
+      <li>\(\Delta t = \dfrac{Q}{\Phi} = \dfrac{2400}{8}\)</li>
+      <li>\(\Delta t = 300\ \text{s}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(300\ \text{s}\) (5 min). <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> \(1\ \text{cm}^2 = 10^{-4}\ \text{m}^2\) e \(1\ \text{cm} = 10^{-2}\ \text{m}\).</p>
+    <ul class="erros">
+      <li><b>A</b> Deixa a área em cm² (2,0) com o resto no SI.</li>
+      <li><b>B</b> Para no fluxo: 8 W não é tempo.</li>
+      <li><b>D</b> Multiplica Q pelo fluxo em vez de dividir.</li>
+      <li><b>E</b> Deixa o comprimento em cm (50) com o resto no SI.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito C. Duas etapas: lei de Fourier no SI e depois \(\Phi = Q/\Delta t\).</p>
+    <p>Modelo PISM II, lote pism2-fisica-propagacao-do-calor-n1-a, a13, FIS-8133. O lote não traz o porquê das erradas; foram escritos a partir da conferência do lote (cada distrator corresponde a um erro calculado lá).</p>
+  </aside>
+</section>
+
+<!-- 17. Questão 4 (discursiva) -->
+<section class="slide questao" data-larga data-nome="Questão 4 · câmara fria">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 4 · Modelo PISM · Discursiva</p>
+      <p class="enunciado" style="font-size:23px">Uma indústria de laticínios da Zona da Mata mineira guarda queijos numa câmara fria. As paredes e o teto da câmara somam \(40\ \text{m}^2\) de área e são feitos de painéis de espuma de poliuretano com \(10\ \text{cm}\) de espessura. Em regime estacionário, a face externa dos painéis está a \(25\ {}^{\circ}\text{C}\) e a face interna, a \(-5\ {}^{\circ}\text{C}\).</p>
+      <p class="enunciado" style="font-size:23px">Adote para o poliuretano a condutividade térmica \(k = 0{,}025\ \text{W/(m}\cdot\text{K)}\) e despreze as trocas de calor pelo piso e pela porta.</p>
+      <ul class="itens">
+        <li><b>a)</b> Calcule o fluxo de calor que entra na câmara pelas paredes e pelo teto.</li>
+        <li><b>b)</b> O sistema de refrigeração precisa retirar da câmara todo o calor que entra. Calcule a quantidade de calor que entra na câmara em 24 horas, em joules.</li>
+        <li><b>c)</b> Se os painéis fossem trocados por paredes de tijolo, com a mesma área e a mesma espessura, quantas vezes maior seria o fluxo de calor? Adote para o tijolo \(k = 0{,}6\ \text{W/(m}\cdot\text{K)}\).</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) \(300\ \text{W}\) · b) \(\approx 2{,}6 \cdot 10^7\ \text{J}\) · c) 24 vezes</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(A = 40\ \text{m}^2\); \(L = 0{,}10\ \text{m}\); 25 °C e −5 °C; \(k = 0{,}025\).</p>
+    <ol class="passos">
+      <li><b>a)</b> \(T_1 - T_2 = 25 - (-5) = 30\ {}^{\circ}\text{C}\)</li>
+      <li>\(\Phi = \dfrac{0{,}025 \cdot 40 \cdot 30}{0{,}10} = 300\ \text{W}\)</li>
+      <li><b>b)</b> \(\Delta t = 24 \cdot 3600 = 86\,400\ \text{s}\)</li>
+      <li>\(Q = 300 \cdot 86\,400 \approx 2{,}6 \cdot 10^7\ \text{J}\)</li>
+      <li><b>c)</b> só muda \(k\): \(\dfrac{0{,}6}{0{,}025} = 24\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) \(300\ \text{W}\); b) \(\approx 2{,}6 \cdot 10^7\ \text{J}\); c) 24 vezes (7200 W). <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> \(25 - (-5) = 30\), não 20.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: diferença de 20 °C (25 − 5) ou espessura em cm.</li>
+      <li><b>c)</b> Erro comum: refazer toda a conta; basta a razão entre os \(k\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: as respostas. Em b, 25 920 000 J; a resposta com dois algarismos significativos fica 2,6 · 10⁷ J.</p>
+    <p>Modelo PISM II, lote pism2-fisica-propagacao-do-calor, m009, FIS-1255. Critério sugerido pelo Quarks: três itens de mesmo peso; em cada um, metade pelo método e metade pelo valor. No item a, não pontua diferença de 20 °C nem espessura em centímetros.</p>
+  </aside>
+</section>
+
+<!-- 18. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Sentido:</b> o calor vai sozinho do mais quente para o mais frio.</div>
+      <div><b>Três processos:</b> condução, convecção e irradiação.</div>
+      <div><b>Fluxo:</b> \(\Phi = Q/\Delta t\), em W (J/s) ou cal/s.</div>
+      <div><b>Condução:</b> de partícula a partícula, sem transporte de matéria; metais conduzem, ar parado isola.</div>
+      <div><b>Lei de Fourier:</b> \(\Phi = \dfrac{k\,A\,(T_1 - T_2)}{L}\); em regime estacionário, a temperatura cai em linha reta.</div>
+      <div><b>Atenção:</b> a pele sente a rapidez da perda de calor, não a temperatura.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Peça para tirarem um print desta tela.</p>
+  </aside>
+</section>
+
+<!-- 19. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Física · PISM II</span>
+    <p class="aula">A seguir · Propagação do calor · Parte 2 de 3</p>
+    <h1>Convecção térmica</h1>
+    <p class="sub">Isolantes no dia a dia e o fluido que carrega o calor</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="140" y="160" width="360" height="320" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".7" stroke-width="5"/>
+    <path d="M320 440 L320 220 M200 220 L200 440 M440 220 L440 440" stroke="#FFD10C" stroke-width="10" stroke-linecap="round"/>
+    <path d="M300 240 L320 200 L340 240 Z M180 420 L200 460 L220 420 Z M420 420 L440 460 L460 420 Z" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: a condução no dia a dia (isolantes, ar parado, iglu) e a convecção (correntes, brisas e inversão térmica).</p></aside>
+</section>
