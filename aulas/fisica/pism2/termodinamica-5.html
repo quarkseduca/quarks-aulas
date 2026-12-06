@@ -1,0 +1,523 @@
+<!--aula
+{"disciplina": "fisica", "curso": "PISM II", "assunto": "Termodinâmica", "parte": "Parte 5 de 6", "titulo": "Máquinas frigoríficas e ciclo de Carnot", "scripts": ["animacoes-termodinamica-b.js"]}
+-->
+<!-- Fonte: apostila PISM II, Física, cap. 6 (6.7 Termodinâmica > Máquinas frigoríficas: definição, compressor, condensador, válvula e evaporador, Q1 = Q2 + τ, eficiência e = Q2/τ (pode passar de 1), o exemplo "Uma geladeira em funcionamento" e a atenção "Porta aberta não esfria a cozinha"; Ciclo de Carnot: Sadi Carnot (1824) e a roda-d'água, as duas isotermas e as duas adiabáticas, Q1/T1 = Q2/T2, η = 1 − T2/T1 em kelvin, zero absoluto inatingível, os exemplos "Promessa de inventor" e "Máquina de Carnot", e_máx = T2/(T1 − T2) com o freezer a 270 K e 300 K e a atenção "Kelvin no Carnot") e questões: Modelo PISM II, lote pism2-fisica-termodinamica m019 (FIS-0710), m020 (FIS-0711), m023 (FIS-0714) e m024 (FIS-0715). -->
+<style>
+.mini { font-family: Figtree, 'Segoe UI', sans-serif; }
+.painel-questao .figura { display: block; margin: 2px auto 0; flex-shrink: 0; }
+.questao[data-larga] .painel-questao { left: 900px; }
+.questao[data-larga]:not(.amplia) .area-resolucao { width: 860px; }
+.questao[data-larga]:not(.amplia) .pilula-pausa { left: 430px; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 23px; line-height: 1.35; }
+.tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.tres .caixa { padding: 20px 26px; }
+.slide.ativo .mostra .gt-termo-b-fluido, .slide.ativo .gt-termo-b-fluido.sempre { stroke-dasharray: 16 14; animation: gt-termo-b-fluido 2.6s linear infinite; }
+@keyframes gt-termo-b-fluido { to { stroke-dashoffset: -60; } }
+.slide.ativo .mostra .gt-termo-b-roda { transform-box: fill-box; transform-origin: center; animation: gt-termo-b-roda 24s linear infinite; }
+@keyframes gt-termo-b-roda { to { transform: rotate(360deg); } }
+.slide.ativo .mostra .gt-termo-b-gota { animation: gt-termo-b-gota 2.4s linear infinite; }
+.slide.ativo .mostra .gt-termo-b-gota.f2 { animation-delay: -.8s; }
+.slide.ativo .mostra .gt-termo-b-gota.f3 { animation-delay: -1.6s; }
+@keyframes gt-termo-b-gota { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(150px); opacity: 0; } }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Física · PISM II</span>
+    <p class="aula">Termodinâmica · Parte 5 de 6</p>
+    <h1>Máquinas frigoríficas e ciclo de Carnot</h1>
+    <p class="sub">A geladeira e o limite de qualquer motor</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <path d="M170 190 Q230 300 260 420 L420 440 Q380 330 360 200 Z" fill="#fff" fill-opacity=".16" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M150 190 Q260 160 380 200" fill="none" stroke="#FFD10C" stroke-width="8" stroke-dasharray="14 12"/>
+    <path d="M240 420 Q340 460 440 440" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="8" stroke-dasharray="14 12"/>
+    <circle cx="170" cy="190" r="16" fill="#FFD10C"/><circle cx="360" cy="200" r="16" fill="#fff"/><circle cx="420" cy="440" r="16" fill="#fff"/><circle cx="260" cy="420" r="16" fill="#fff"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Quinta parte de Termodinâmica (apostila do PISM II, 6.7). Hoje: as máquinas frigoríficas (geladeira, freezer, ar-condicionado) e o ciclo de Carnot, que dá o rendimento máximo possível de um motor e a eficiência máxima de uma geladeira.</p>
+  </aside>
+</section>
+
+<!-- 2. Máquina frigorífica -->
+<section class="slide" data-nome="Máquina frigorífica">
+  <div class="conteudo">
+    <p class="olho">Máquinas frigoríficas</p>
+    <h2 class="titulo">O calor no caminho contrário</h2>
+    <p class="texto" style="position:absolute;left:0;width:960px;top:140px;margin:0;font-size:28px">Na geladeira, no freezer e no ar-condicionado, o calor sai do lugar <b>frio</b> e vai para o <b>quente</b>, o caminho que nunca faria sozinho. A segunda lei permite, desde que alguém <b>pague com trabalho</b>.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:960px;top:310px;padding:20px 30px">
+      <span class="rotulo">Máquina frigorífica</span>
+      <div class="texto" style="font-size:27px">A cada ciclo, retira \(Q_2\) da <b>fonte fria</b> (o interior), recebe o trabalho \(\tau\) do compressor e rejeita \(Q_1\) para a <b>fonte quente</b> (a cozinha).</div>
+    </div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:640px;width:1120px;top:560px;padding:18px 28px">
+      <div class="texto" style="font-size:27px">É a máquina térmica com as <b>setas invertidas</b>: converte trabalho em calor, num ciclo percorrido no sentido <b>anti-horário</b>.</div>
+    </div>
+    <div data-anima="gt-termo-b-geladeira" data-anima-passo="1" style="position:absolute;left:1060px;top:20px;width:700px;height:480px"></div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a definição; o esquema mostra o calor saindo do interior (\(Q_2\)), o trabalho do compressor entrando e tudo saindo para a cozinha (\(Q_1\)), com os números do exemplo desta parte. Clique 2: compare com o esquema da máquina térmica da Parte 4, com as setas ao contrário.</p>
+  </aside>
+</section>
+
+<!-- 3. Por dentro da geladeira -->
+<section class="slide" data-nome="Por dentro da geladeira">
+  <div class="conteudo">
+    <p class="olho">Máquinas frigoríficas</p>
+    <h2 class="titulo">Por dentro da geladeira</h2>
+    <div class="texto" style="position:absolute;left:0;width:900px;top:150px;display:flex;flex-direction:column;gap:14px;font-size:27px;line-height:1.3">
+      <div>Dentro dela circula um <b>fluido refrigerante</b>.</div>
+      <div data-passo="1"><b>Compressor:</b> comprime o vapor, que esquenta.</div>
+      <div data-passo="2"><b>Condensador</b> (a grade de trás): o vapor quente cede calor à cozinha e vira líquido.</div>
+      <div data-passo="3"><b>Válvula</b> estreita: a pressão cai, o líquido se expande e esfria muito.</div>
+      <div data-passo="4"><b>Evaporador</b> (a serpentina de dentro): o fluido gelado retira calor dos alimentos, evapora e volta ao compressor.</div>
+    </div>
+    <svg class="mini" viewBox="0 0 760 480" width="760" height="480" style="position:absolute;left:1000px;top:130px;overflow:visible" aria-hidden="true">
+      <rect x="40" y="20" width="330" height="440" rx="24" fill="#EEF5FC" stroke="#292B2C" stroke-width="5"/>
+      <text x="205" y="60" text-anchor="middle" font-size="24" font-weight="800" fill="#1F5FA8">interior (frio)</text>
+      <text x="600" y="60" text-anchor="middle" font-size="24" font-weight="800" fill="#A8431B">cozinha</text>
+      <path d="M110 120 L300 120 L300 160 L110 160 L110 200 L300 200" fill="none" stroke="#2F7FD8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M300 200 L420 200 L420 400" fill="none" stroke="#5E5A70" stroke-width="8" stroke-linecap="round"/>
+      <path d="M520 400 L520 120 L560 120 L560 360 L600 360 L600 120 L640 120 L640 360 L680 360 L680 100 L420 100 L420 70 L110 70 L110 120" fill="none" stroke="#E8590C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path class="gt-termo-b-fluido sempre" d="M110 120 L300 120 L300 160 L110 160 L110 200 L300 200 L420 200 L420 400 L470 410 L520 400 L520 120 L560 120 L560 360 L600 360 L600 120 L640 120 L640 360 L680 360 L680 100 L420 100 L420 70 L110 70 L110 120" fill="none" stroke="#FFD10C" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="430" y="380" width="80" height="60" rx="12" fill="#6551D1"/>
+      <g data-passo="1"><text x="470" y="470" text-anchor="middle" font-size="22" font-weight="800" fill="#3F2FA0">compressor</text></g>
+      <g data-passo="2"><text x="740" y="240" text-anchor="end" font-size="22" font-weight="800" fill="#A8431B" transform="rotate(90 740 240)">condensador</text></g>
+      <g data-passo="3"><circle cx="110" cy="95" r="12" fill="#292B2C"/><text x="130" y="100" font-size="22" font-weight="800" fill="#292B2C">válvula</text></g>
+      <g data-passo="4"><text x="205" y="250" text-anchor="middle" font-size="22" font-weight="800" fill="#1F5FA8">evaporador</text></g>
+    </svg>
+    <span class="pilula pilula-resposta" data-passo="5" style="position:absolute;left:640px;top:660px">A grade de trás esquenta: joga na cozinha mais calor do que tirou de dentro</span>
+  </div>
+  <aside class="notas">
+    <p>Esquema fora de escala: o tracejado amarelo mostra o fluido circulando (azul: frio, laranja: quente). Um clique por peça. Clique 5: por conservação da energia, entram \(Q_2\) e \(\tau\), sai \(Q_1\).</p>
+  </aside>
+</section>
+
+<!-- 4. Balanço e eficiência -->
+<section class="slide" data-nome="Balanço e eficiência">
+  <div class="conteudo">
+    <p class="olho">Máquinas frigoríficas</p>
+    <h2 class="titulo">Balanço e eficiência</h2>
+    <p class="texto" style="position:absolute;left:0;width:1760px;top:140px;margin:0;font-size:29px">Tudo o que entra na máquina sai dela: entram \(Q_2\) e \(\tau\), sai \(Q_1\).</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:1100px;top:230px;padding:20px 30px">
+      <div style="font-size:54px;text-align:center">\(Q_1 = Q_2 + \tau \qquad e = \dfrac{Q_2}{\tau}\)</div>
+      <div class="texto" style="font-size:26px">\(e\): <b>eficiência</b> (ou coeficiente de desempenho), o calor retirado da fonte fria para cada joule de trabalho gasto. Sem unidade; calores e trabalho em módulo.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:640px;width:1120px;top:520px;padding:20px 30px">
+      <div class="texto" style="font-size:28px">A eficiência mede o que interessa a quem compra: calor tirado de dentro por joule pago na conta de luz. Ao contrário do rendimento de um motor, ela <b>pode ser maior que 1</b>, e numa boa geladeira é.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: as fórmulas. Clique 2: não confunda eficiência (pode passar de 1) com rendimento (sempre menor que 100%).</p>
+  </aside>
+</section>
+
+<!-- 5. Exemplo geladeira -->
+<section class="slide" data-nome="Exemplo: uma geladeira em funcionamento">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Uma geladeira em funcionamento</h2>
+    <p class="texto" style="position:absolute;left:0;width:1760px;top:140px;margin:0;font-size:29px">Em cada ciclo, uma geladeira retira <b>600 J</b> do seu interior, e o compressor realiza <b>200 J</b> de trabalho. Calcule o calor rejeitado na cozinha e a eficiência.</p>
+    <div style="position:absolute;left:0;top:270px;display:grid;grid-template-columns:auto auto;column-gap:110px">
+      <div class="contas" style="font-size:36px;row-gap:4px">
+        <div class="eq" data-passo="1"><span>\(Q_1\)</span><span>\(=\)</span><span>\(Q_2 + \tau\)</span></div>
+        <div class="eq" data-passo="2"><span>\(Q_1\)</span><span>\(=\)</span><span>\(600 + 200\)</span></div>
+        <div class="eq final" data-passo="3"><span>\(Q_1\)</span><span>\(=\)</span><span>\(800\ \text{J}\)</span></div>
+      </div>
+      <div class="contas" style="font-size:36px;row-gap:4px">
+        <div class="eq" data-passo="4"><span>\(e\)</span><span>\(=\)</span><span>\(\dfrac{Q_2}{\tau}\)</span></div>
+        <div class="eq" data-passo="5"><span>\(e\)</span><span>\(=\)</span><span>\(\dfrac{600}{200}\)</span></div>
+        <div class="eq final" data-passo="6"><span>\(e\)</span><span>\(=\)</span><span>\(3\)</span></div>
+      </div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="7" style="position:absolute;left:640px;top:640px">A cozinha recebe 800 J por ciclo; a geladeira retira 3 J de dentro para cada joule de trabalho</span>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 a 3: o calor que vai para a cozinha. Cliques 4 a 6: a eficiência. Clique 7: a resposta. São os números do esquema da tela 2.</p>
+  </aside>
+</section>
+
+<!-- 6. Atenção: porta aberta -->
+<section class="slide" data-nome="Atenção: porta aberta">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Porta aberta não esfria a cozinha</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:1200px;top:160px;padding:24px 34px">
+      <div class="texto" style="font-size:32px">Deixar a geladeira aberta num dia quente <b>esquenta</b> a cozinha. O calor que ela tira do ar (\(Q_2\)) volta pela grade de trás, somado ao trabalho do compressor: \(Q_1 = Q_2 + \tau\) é maior que \(Q_2\).</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:1200px;top:420px;padding:24px 34px">
+      <div class="texto" style="font-size:32px">O <b>ar-condicionado</b> só esfria o quarto porque rejeita \(Q_1\) do <b>lado de fora</b> da casa.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Pergunte antes de mostrar: "e se eu deixar a geladeira aberta, a cozinha esfria?". Clique 1: o ar-condicionado separa as duas fontes, o quarto e a rua (é a Questão 1).</p>
+  </aside>
+</section>
+
+<!-- 7. Carnot -->
+<section class="slide" data-nome="Ciclo de Carnot: a ideia">
+  <div class="conteudo">
+    <p class="olho">Ciclo de Carnot</p>
+    <h2 class="titulo">Até onde dá para ir?</h2>
+    <p class="texto" style="position:absolute;left:0;width:1000px;top:140px;margin:0;font-size:29px">Se nenhuma máquina chega a 100%, qual é o limite? Em <b>1824</b>, o engenheiro francês <b>Sadi Carnot</b> respondeu: o limite depende <b>só das temperaturas das duas fontes</b>.</p>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:1000px;top:310px;padding:20px 30px">
+      <div class="texto" style="font-size:28px">Ele comparou a máquina a uma <b>roda-d'água</b>: a água precisa cair de um nível alto para um baixo, e o calor precisa "cair" de uma temperatura alta para uma baixa.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:640px;width:1120px;top:520px;padding:20px 30px">
+      <span class="rotulo">Ciclo de Carnot</span>
+      <div class="texto" style="font-size:28px">Ciclo <b>ideal e reversível</b> formado por <b>duas isotermas</b> e <b>duas adiabáticas</b>, alternadas.</div>
+    </div>
+    <svg class="mini" viewBox="0 0 520 380" width="520" height="380" style="position:absolute;left:1220px;top:120px;overflow:visible" aria-hidden="true" data-passo="1">
+      <rect x="20" y="40" width="200" height="40" rx="10" fill="#2F7FD8"/>
+      <g fill="#2F7FD8"><circle class="gt-termo-b-gota" cx="215" cy="90" r="9"/><circle class="gt-termo-b-gota f2" cx="225" cy="90" r="8"/><circle class="gt-termo-b-gota f3" cx="210" cy="90" r="7"/></g>
+      <g class="gt-termo-b-roda">
+        <circle cx="330" cy="200" r="120" fill="none" stroke="#6551D1" stroke-width="10"/>
+        <path d="M330 80 L330 320 M210 200 L450 200 M245 115 L415 285 M415 115 L245 285" stroke="#6551D1" stroke-width="6"/>
+        <circle cx="330" cy="200" r="16" fill="#3F2FA0"/>
+      </g>
+      <rect x="140" y="330" width="360" height="30" rx="10" fill="#9CC6EF"/>
+      <text x="20" y="28" font-size="22" font-weight="800" fill="#A8431B">nível alto ↔ T₁</text>
+      <text x="140" y="390" font-size="22" font-weight="800" fill="#1F5FA8">nível baixo ↔ T₂</text>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a analogia (a roda gira devagar com a água que cai). Assim como a roda não aproveita a água que fica no nível de baixo, a máquina não aproveita o calor que vai para a fonte fria. Clique 2: o ciclo ideal, desenhado na próxima tela.</p>
+  </aside>
+</section>
+
+<!-- 8. As quatro etapas -->
+<section class="slide" data-nome="Ciclo de Carnot: as quatro etapas">
+  <div class="conteudo">
+    <p class="olho">Ciclo de Carnot</p>
+    <h2 class="titulo">As quatro etapas</h2>
+    <p class="texto" style="position:absolute;left:0;width:1760px;top:140px;margin:0;font-size:28px">Percorrido no sentido horário, como motor. A área de dentro é o trabalho.</p>
+    <div data-anima="gt-termo-b-carnot" data-anima-passo="0" style="position:absolute;left:840px;top:200px;width:820px;height:470px"></div>
+  </div>
+  <aside class="notas">
+    <p>A animação percorre o ciclo e acende cada etapa: AB, expansão isotérmica a \(T_1\) (recebe \(Q_1\)); BC, expansão adiabática (esfria de \(T_1\) a \(T_2\)); CD, compressão isotérmica a \(T_2\) (rejeita \(Q_2\)); DA, compressão adiabática (esquenta de volta). No fim, pinta a área de dentro. As isotermas tracejadas são as curvas de \(T_1\) e \(T_2\); as adiabáticas são mais inclinadas. Forma desenhada sem escala.</p>
+  </aside>
+</section>
+
+<!-- 9. Rendimento de Carnot -->
+<section class="slide" data-nome="Rendimento de Carnot">
+  <div class="conteudo">
+    <p class="olho">Ciclo de Carnot</p>
+    <h2 class="titulo">O rendimento máximo</h2>
+    <p class="texto" style="position:absolute;left:0;width:1100px;top:140px;margin:0;font-size:28px">Nesse ciclo, os calores são proporcionais às temperaturas absolutas: \(\dfrac{Q_1}{T_1} = \dfrac{Q_2}{T_2}\). Em \(\eta = 1 - \dfrac{Q_2}{Q_1}\), a razão \(\dfrac{Q_2}{Q_1}\) vira \(\dfrac{T_2}{T_1}\):</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:1100px;top:300px;padding:18px 30px">
+      <div style="font-size:54px;text-align:center">\(\eta_{\text{Carnot}} = 1 - \dfrac{T_2}{T_1} = \dfrac{T_1 - T_2}{T_1}\)</div>
+      <div class="texto" style="font-size:25px">\(T_1\) e \(T_2\) <b>em kelvin</b>. É o <b>maior rendimento possível</b> entre essas duas fontes, e não depende da substância de trabalho.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:640px;width:1120px;top:560px;padding:18px 28px">
+      <div class="texto" style="font-size:26px">Máquinas reais ficam abaixo. E nem a de Carnot chega a 100%: seria preciso \(T_2 = 0\) K, e ela converteria todo o calor em trabalho. Por isso o <b>zero absoluto é inatingível</b> (já se chegou a menos de um bilionésimo de kelvin, nunca ao zero).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a fórmula. Clique 2: o teto e o zero absoluto. A dedução de \(Q_1/T_1 = Q_2/T_2\) não é cobrada: vale como resultado.</p>
+  </aside>
+</section>
+
+<!-- 10. Exemplo: promessa de inventor -->
+<section class="slide" data-nome="Exemplo: promessa de inventor">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Promessa de inventor</h2>
+    <p class="texto" style="position:absolute;left:0;width:1760px;top:140px;margin:0;font-size:29px">Um inventor diz que seu motor, operando entre <b>327 °C</b> e <b>27 °C</b>, tem rendimento de <b>60%</b>. É possível?</p>
+    <div style="position:absolute;left:0;top:250px;display:grid;grid-template-columns:auto auto;column-gap:110px">
+      <div class="contas" style="font-size:32px;row-gap:2px">
+        <div class="eq" data-passo="1"><span>\(T_1\)</span><span>\(=\)</span><span>\(327 + 273 = 600\ \text{K}\)</span></div>
+        <div class="eq" data-passo="1"><span>\(T_2\)</span><span>\(=\)</span><span>\(27 + 273 = 300\ \text{K}\)</span></div>
+      </div>
+      <div class="contas" style="font-size:32px;row-gap:2px">
+        <div class="eq" data-passo="2"><span>\(\eta_{\text{Carnot}}\)</span><span>\(=\)</span><span>\(1 - \dfrac{T_2}{T_1}\)</span></div>
+        <div class="eq" data-passo="3"><span>\(\eta_{\text{Carnot}}\)</span><span>\(=\)</span><span>\(1 - \dfrac{300}{600}\)</span></div>
+        <div class="eq final" data-passo="4"><span>\(\eta_{\text{Carnot}}\)</span><span>\(=\)</span><span>\(0{,}5 = 50\%\)</span></div>
+      </div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="5" style="position:absolute;left:640px;top:640px">Impossível: nem a máquina ideal passa de 50%; 60% violaria a segunda lei</span>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: as temperaturas em kelvin. Cliques 2 a 4: o máximo teórico. Clique 5: a promessa passa do teto.</p>
+  </aside>
+</section>
+
+<!-- 11. Exemplo: máquina de Carnot -->
+<section class="slide" data-nome="Exemplo: máquina de Carnot">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Máquina de Carnot</h2>
+    <p class="texto" style="position:absolute;left:0;width:1760px;top:140px;margin:0;font-size:28px">Uma máquina de Carnot opera entre <b>227 °C</b> e <b>27 °C</b> e realiza <b>800 J</b> de trabalho por ciclo. Calcule o rendimento e os calores trocados com as fontes.</p>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:920px;top:240px;padding:12px 24px">
+      <div class="texto" style="font-size:27px">Em kelvin: \(T_1 = 500\ \text{K}\) e \(T_2 = 300\ \text{K}\).</div>
+    </div>
+    <div style="position:absolute;left:0;top:325px;display:grid;grid-template-columns:auto auto auto;column-gap:56px">
+      <div class="contas" style="font-size:30px;row-gap:2px">
+        <div class="eq" data-passo="2"><span>\(\eta\)</span><span>\(=\)</span><span>\(1 - \dfrac{300}{500}\)</span></div>
+        <div class="eq final" data-passo="2"><span>\(\eta\)</span><span>\(=\)</span><span>\(0{,}4 = 40\%\)</span></div>
+      </div>
+      <div class="contas" style="font-size:30px;row-gap:2px">
+        <div class="eq" data-passo="3"><span>\(Q_1\)</span><span>\(=\)</span><span>\(\dfrac{\tau}{\eta} = \dfrac{800}{0{,}4}\)</span></div>
+        <div class="eq final" data-passo="3"><span>\(Q_1\)</span><span>\(=\)</span><span>\(2000\ \text{J}\)</span></div>
+      </div>
+      <div class="contas" style="font-size:30px;row-gap:2px">
+        <div class="eq" data-passo="4"><span>\(Q_2\)</span><span>\(=\)</span><span>\(2000 - 800\)</span></div>
+        <div class="eq final" data-passo="4"><span>\(Q_2\)</span><span>\(=\)</span><span>\(1200\ \text{J}\)</span></div>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="5" style="position:absolute;left:640px;width:1120px;top:580px;padding:14px 26px">
+      <div class="texto" style="font-size:27px"><b>Confira:</b> \(\dfrac{Q_1}{T_1} = \dfrac{2000}{500} = 4\) e \(\dfrac{Q_2}{T_2} = \dfrac{1200}{300} = 4\). Razões iguais, como deve ser no ciclo de Carnot.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: kelvin. Clique 2: o rendimento. Clique 3: \(Q_1\) a partir do trabalho. Clique 4: o calor rejeitado. Clique 5: a conferência pelas razões \(Q/T\).</p>
+  </aside>
+</section>
+
+<!-- 12. Eficiência máxima da geladeira -->
+<section class="slide" data-nome="Eficiência máxima da geladeira">
+  <div class="conteudo">
+    <p class="olho">Ciclo de Carnot</p>
+    <h2 class="titulo">A geladeira também tem teto</h2>
+    <p class="texto" style="position:absolute;left:0;width:1000px;top:140px;margin:0;font-size:28px">Com o ciclo de Carnot percorrido ao contrário, \(e = \dfrac{Q_2}{Q_1 - Q_2}\) e, trocando calores por temperaturas:</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:1000px;top:270px;padding:16px 30px">
+      <div style="font-size:54px;text-align:center">\(e_{\text{máx}} = \dfrac{T_2}{T_1 - T_2}\)</div>
+      <div class="texto" style="font-size:26px">Quanto mais perto as duas temperaturas, maior a eficiência possível: esfriar pouco é barato; esfriar muito é caro.</div>
+    </div>
+    <div class="contas" data-passo="2" style="position:absolute;left:1120px;top:180px;font-size:32px;row-gap:2px">
+      <div class="eq"><span>\(e_{\text{máx}}\)</span><span>\(=\)</span><span>\(\dfrac{270}{300 - 270}\)</span></div>
+      <div class="eq final"><span>\(e_{\text{máx}}\)</span><span>\(=\)</span><span>\(9\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="2" style="position:absolute;left:640px;top:600px">Freezer a −3 °C (270 K) numa cozinha a 27 °C (300 K): no máximo 9</span>
+    <span class="pilula pilula-resposta" data-passo="3" style="position:absolute;left:640px;top:680px">Os freezers reais ficam bem abaixo disso</span>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a fórmula (no numerador vai a fonte fria). Clique 2: o freezer da apostila. Clique 3: o teto é teórico. É a Questão 2.</p>
+  </aside>
+</section>
+
+<!-- 13. Atenção: kelvin -->
+<section class="slide" data-nome="Atenção: kelvin no Carnot">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Kelvin no Carnot</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:1200px;top:160px;padding:24px 34px">
+      <div class="texto" style="font-size:33px">Com Celsius, o inventor faria \(1 - \dfrac{27}{327}\) e acharia cerca de <b>92%</b>, um absurdo.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:1200px;top:400px;padding:24px 34px">
+      <div class="texto" style="font-size:33px">As fórmulas de Carnot são <b>razões entre temperaturas absolutas</b>: converta para kelvin antes de qualquer conta.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>1 − 27/327 ≈ 0,917. Distratores com Celsius aparecem em toda questão de Carnot (Questão 3 desta parte).</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 1 -->
+<section class="slide questao" data-larga data-nome="Questão 1 · o ar-condicionado">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:14px">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:24px">No verão de Juiz de Fora, um aparelho de ar-condicionado mantém um quarto fresco retirando calor do ar de dentro e lançando calor no ar de fora da casa. Em certo intervalo de tempo, o aparelho retira \(3000\ \text{J}\) de calor do quarto, e o seu compressor realiza \(1000\ \text{J}\) de trabalho.</p>
+      <p class="enunciado" style="font-size:24px">Nesse intervalo, a quantidade de calor lançada no ar de fora da casa e a eficiência do aparelho (calor retirado do quarto para cada joule de trabalho) são, respectivamente,</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(2000\ \text{J}\) e \(3\).</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(3000\ \text{J}\) e \(3\).</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(4000\ \text{J}\) e \(0{,}33\).</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(4000\ \text{J}\) e \(0{,}75\).</span></li>
+        <li data-em="2:certo"><b>E</b><span>\(4000\ \text{J}\) e \(3\).</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(Q_2 = 3000\ \text{J}\); \(\tau = 1000\ \text{J}\).</p>
+    <ol class="passos">
+      <li>\(Q_1 = Q_2 + \tau\)</li>
+      <li>\(Q_1 = 3000 + 1000 = 4000\ \text{J}\)</li>
+      <li>\(e = Q_2 / \tau\)</li>
+      <li>\(e = 3000 / 1000 = 3\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 4000 J e 3. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> o trabalho do compressor também sai como calor lá fora.</p>
+    <ul class="erros">
+      <li><b>A</b> Subtrai o trabalho: \(Q_1 = Q_2 - \tau\).</li>
+      <li><b>B</b> \(Q_1 = Q_2\): esquece o compressor.</li>
+      <li><b>C</b> Inverte a eficiência: \(\tau/Q_2\).</li>
+      <li><b>D</b> \(Q_2/Q_1 = 0{,}75\) não é a eficiência.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito E.</p>
+    <p>Modelo PISM II, lote pism2-fisica-termodinamica, m019, FIS-0710.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 2 -->
+<section class="slide questao" data-larga data-nome="Questão 2 · o anúncio do freezer">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:23px">O anúncio de um novo freezer afirma que ele mantém o seu interior a \(-18\ {}^{\circ}\text{C}\) numa cozinha a \(27\ {}^{\circ}\text{C}\) e que, em cada ciclo, retira \(1200\ \text{J}\) de calor do interior com apenas \(200\ \text{J}\) de trabalho do compressor.</p>
+      <p class="enunciado" style="font-size:23px">Considere \(T_K = T_C + 273\). A partir dessas informações, é correto concluir que</p>
+      <ol class="alternativas" style="font-size:21px">
+        <li data-em="2:apaga"><b>A</b><span>o anúncio pode ser verdadeiro, pois a eficiência de uma máquina frigorífica pode ser maior que 1.</span></li>
+        <li data-em="2:certo"><b>B</b><span>o anúncio não pode ser verdadeiro, pois a eficiência anunciada, 6, é maior que a máxima possível entre essas temperaturas, cerca de 5,7.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>o anúncio pode ser verdadeiro, pois a eficiência máxima entre essas temperaturas é cerca de 6,7, maior que a anunciada.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>o anúncio não pode ser verdadeiro, pois o freezer retiraria do interior mais energia do que recebe como trabalho, o que viola a conservação da energia.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>o anúncio pode ser verdadeiro, e o freezer lançaria na cozinha \(1000\ \text{J}\) de calor por ciclo.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(Q_2 = 1200\ \text{J}\); \(\tau = 200\ \text{J}\); −18 °C e 27 °C.</p>
+    <ol class="passos">
+      <li>\(e = 1200 / 200 = 6\)</li>
+      <li>\(T_1 = 300\ \text{K}\); \(T_2 = 255\ \text{K}\)</li>
+      <li>\(e_{\text{máx}} = T_2 / (T_1 - T_2)\)</li>
+      <li>\(e_{\text{máx}} = 255 / 45 \approx 5{,}7\)</li>
+      <li>\(6 > 5{,}7\): impossível</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> o anúncio não pode ser verdadeiro. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> no numerador, a fonte <b>fria</b>.</p>
+    <ul class="erros">
+      <li><b>A</b> Pode passar de 1, mas não do teto (≈ 5,7).</li>
+      <li><b>C</b> Usa \(T_1\) no numerador: \(300/45 \approx 6{,}7\).</li>
+      <li><b>D</b> Não viola a conservação (\(Q_1 = Q_2 + \tau\)); viola a segunda lei.</li>
+      <li><b>E</b> É impossível; e seriam \(1200 + 200 = 1400\ \text{J}\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito B.</p>
+    <p>Modelo PISM II, lote pism2-fisica-termodinamica, m020, FIS-0711.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 3 -->
+<section class="slide questao" data-larga data-nome="Questão 3 · as cinco propostas de motor">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:23px">Uma empresa recebe cinco propostas de motores térmicos para operar entre uma fonte quente a \(427\ {}^{\circ}\text{C}\) e o ar ambiente a \(27\ {}^{\circ}\text{C}\). Os dados de cada proposta, por ciclo, estão nas alternativas.</p>
+      <p class="enunciado" style="font-size:23px">Considere \(T_K = T_C + 273\). A única proposta que <b>pode</b> corresponder a um motor real é a do motor que</p>
+      <ol class="alternativas" style="font-size:22px">
+        <li data-em="2:certo"><b>A</b><span>recebe \(1000\ \text{J}\) da fonte quente e realiza \(500\ \text{J}\) de trabalho.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>recebe \(1000\ \text{J}\) da fonte quente e rejeita \(300\ \text{J}\) para o ambiente.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>realiza \(650\ \text{J}\) de trabalho e rejeita \(350\ \text{J}\) para o ambiente.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>recebe \(800\ \text{J}\) da fonte quente e realiza \(800\ \text{J}\) de trabalho.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>recebe \(1000\ \text{J}\) da fonte quente e rejeita \(400\ \text{J}\) para o ambiente.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 427 °C e 27 °C; \(\eta = \tau / Q_1\).</p>
+    <ol class="passos">
+      <li>\(T_1 = 700\ \text{K}\); \(T_2 = 300\ \text{K}\)</li>
+      <li>\(\eta_{\text{C}} = 1 - 300/700 = 4/7 \approx 57\%\)</li>
+      <li>A: 50%; B: 70%; C: 65%</li>
+      <li>D: 100%; E: 60%</li>
+      <li>Só A fica abaixo de 57%</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> o motor que recebe 1000 J e realiza 500 J. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> em Celsius, o limite viraria 94% e B, C e E passariam.</p>
+    <ul class="erros">
+      <li><b>B</b> \(\tau = 700\ \text{J}\): 70%, acima de 57%.</li>
+      <li><b>C</b> \(Q_1 = 1000\ \text{J}\): 65%, acima de 57%.</li>
+      <li><b>D</b> 100%: a segunda lei proíbe.</li>
+      <li><b>E</b> \(\tau = 600\ \text{J}\): 60%, pouco acima de 57%.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito A. Repare que a E fica só um pouco acima do limite: é preciso fazer a conta.</p>
+    <p>Modelo PISM II, lote pism2-fisica-termodinamica, m023, FIS-0714.</p>
+  </aside>
+</section>
+
+<!-- 17. Questão 4 (discursiva) -->
+<section class="slide questao" data-larga data-nome="Questão 4 · a máquina de Carnot e o técnico">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 4 · Modelo PISM · discursiva</p>
+      <p class="enunciado" style="font-size:24px">Se for necessário, considere \(T_K = T_C + 273\).</p>
+      <p class="enunciado" style="font-size:24px">Uma máquina térmica ideal funciona segundo o ciclo de Carnot, entre uma fonte quente a \(527\ {}^{\circ}\text{C}\) e uma fonte fria a \(47\ {}^{\circ}\text{C}\). Em cada ciclo, ela recebe \(2000\ \text{J}\) de calor da fonte quente.</p>
+      <ul class="itens" style="font-size:24px">
+        <li>a) Calcule o rendimento dessa máquina.</li>
+        <li>b) Calcule o trabalho realizado e o calor rejeitado para a fonte fria em cada ciclo.</li>
+        <li>c) Um técnico afirma que, com peças de melhor qualidade, um motor real funcionando entre as mesmas fontes poderia chegar a um rendimento de \(70\%\). A afirmação está correta? Justifique.</li>
+      </ul>
+      <ol class="alternativas curtas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) 60% · b) 1200 J e 800 J · c) não: o teto é 60%</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 527 °C e 47 °C; \(Q_1 = 2000\ \text{J}\).</p>
+    <ol class="passos">
+      <li>a) \(T_1 = 800\ \text{K}\); \(T_2 = 320\ \text{K}\)</li>
+      <li>\(\eta = 1 - 320/800 = 0{,}60 = 60\%\)</li>
+      <li>b) \(\tau = 0{,}60 \cdot 2000 = 1200\ \text{J}\)</li>
+      <li>\(Q_2 = 2000 - 1200 = 800\ \text{J}\)</li>
+      <li>c) Não: nenhuma máquina passa de Carnot (60%)</li>
+      <li>O teto só depende das temperaturas</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) 60%; b) 1200 J e 800 J; c) não, porque o limite de Carnot é 60%.</p>
+    <p class="atencao"><b>Destaque no quadro:</b> peças melhores aproximam do teto, não passam dele.</p>
+    <ul class="erros">
+      <li><b>a</b> Em Celsius: \(1 - 47/527 \approx 91\%\) (não pontua).</li>
+      <li><b>b</b> \(Q_2 = Q_1 \cdot \eta\) troca trabalho por calor rejeitado.</li>
+      <li><b>c</b> "Sim, sem atrito chega a 70%": o limite é a segunda lei.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: as respostas.</p>
+    <p><b>Critério de correção (sugerido pelo Quarks):</b> três partes iguais. a) metade: converte para kelvin; metade: 60%. b) metade: 1200 J; metade: 800 J. c) metade: "não"; metade: justificativa pelo limite de Carnot (60%), que depende só das temperaturas. Não pontua em a: usar Celsius (≈ 91%).</p>
+    <p>Modelo PISM II, lote pism2-fisica-termodinamica, m024, FIS-0715.</p>
+  </aside>
+</section>
+
+<!-- 18. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Máquina frigorífica:</b> retira \(Q_2\) da fria, recebe \(\tau\), rejeita \(Q_1\) na quente.</div>
+      <div><b>Balanço e eficiência:</b> \(Q_1 = Q_2 + \tau\); \(e = Q_2/\tau\), que pode passar de 1.</div>
+      <div><b>Porta aberta:</b> esquenta a cozinha (\(Q_1 > Q_2\)).</div>
+      <div><b>Carnot:</b> duas isotermas e duas adiabáticas; \(Q_1/T_1 = Q_2/T_2\).</div>
+      <div><b>Teto do motor:</b> \(\eta = 1 - T_2/T_1\); da geladeira: \(e_{\text{máx}} = T_2/(T_1 - T_2)\).</div>
+      <div><b>Sempre em kelvin</b>; o zero absoluto é inatingível.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Peça para tirarem um print desta tela.</p>
+  </aside>
+</section>
+
+<!-- 19. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Física · PISM II</span>
+    <p class="aula" style="font-size:26px">A seguir · Termodinâmica · Parte 6 de 6</p>
+    <h1>Degradação da energia e entropia</h1>
+    <p class="sub">Por que a energia fica cada vez menos aproveitável</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="130" y="170" width="380" height="300" rx="30" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".7" stroke-width="8"/>
+    <g fill="#fff"><circle cx="180" cy="230" r="14"/><circle cx="460" cy="260" r="14"/><circle cx="300" cy="400" r="14"/><circle cx="220" cy="350" r="14"/><circle cx="400" cy="420" r="14"/><circle cx="350" cy="230" r="14"/><circle cx="270" cy="290" r="14"/><circle cx="440" cy="350" r="14"/></g>
+    <circle cx="480" cy="480" r="66" fill="#FFD10C"/>
+    <text x="480" y="505" text-anchor="middle" font-size="70" font-weight="800" fill="#292B2C" font-family="Figtree, sans-serif">S</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>A seguir, a Parte 6, a última de Termodinâmica: degradação da energia, entropia e expansão livre.</p></aside>
+</section>

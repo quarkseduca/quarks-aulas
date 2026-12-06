@@ -1,0 +1,594 @@
+<!--aula
+{"disciplina": "fisica", "curso": "PISM II", "assunto": "Termodinâmica", "parte": "Parte 4 de 6", "titulo": "Ciclos, segunda lei e máquinas térmicas", "scripts": ["animacoes-termodinamica-b.js"]}
+-->
+<!-- Fonte: apostila PISM II, Física, cap. 6 (6.7 Termodinâmica > Transformações cíclicas: ciclo, ΔU = 0 e Q = τ, área interna, sentido horário (motor) e anti-horário (geladeira), o exemplo "Trabalho e potência de um ciclo" (ABCDA, 800 J e 8000 W) e a dica "Como cai"; Segunda lei da termodinâmica: café, pêndulo e gota de tinta, reversível e irreversível, enunciados de Clausius e de Kelvin e Planck, "espontaneamente", caráter estatístico; Máquinas térmicas: maria-fumaça, duas fontes, substância de trabalho, τ = Q1 − Q2, η = τ/Q1 = 1 − Q2/Q1, os exemplos "Usina termelétrica" e "Do rendimento ao calor" e o motor de quatro tempos) e questões: Modelo PISM II, lote pism2-fisica-termodinamica m013 (FIS-0704), m018 (FIS-0709) e m017 (FIS-0708); lote pism2-fisica-termodinamica-n2-a a11 (FIS-8331). -->
+<style>
+.mini { font-family: Figtree, 'Segoe UI', sans-serif; }
+.painel-questao .figura { display: block; margin: 2px auto 0; flex-shrink: 0; }
+.questao[data-larga] .painel-questao { left: 900px; }
+.questao[data-larga]:not(.amplia) .area-resolucao { width: 860px; }
+.questao[data-larga]:not(.amplia) .pilula-pausa { left: 430px; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 23px; line-height: 1.35; }
+.tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.tres .caixa { padding: 20px 26px; }
+.dois { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.slide.ativo .mostra .gt-termo-b-corre, .slide.ativo .gt-termo-b-corre.sempre { stroke-dasharray: 14 12; animation: gt-termo-b-corre 2.4s linear infinite; }
+.slide.ativo .mostra .gt-termo-b-corre.anti, .slide.ativo .gt-termo-b-corre.anti.sempre { animation-direction: reverse; }
+@keyframes gt-termo-b-corre { to { stroke-dashoffset: -52; } }
+.slide.ativo .mostra .gt-termo-b-espalha { animation: gt-termo-b-espalha 6s ease-in-out infinite alternate; }
+@keyframes gt-termo-b-espalha { from { r: 26; opacity: .9; } to { r: 100; opacity: .35; } }
+.slide.ativo .mostra .gt-termo-b-fumaca { animation: gt-termo-b-fumaca 4.5s linear infinite; }
+.slide.ativo .mostra .gt-termo-b-fumaca.f2 { animation-delay: -1.5s; }
+.slide.ativo .mostra .gt-termo-b-fumaca.f3 { animation-delay: -3s; }
+@keyframes gt-termo-b-fumaca { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: .8; } 100% { transform: translate(-60px, -120px); opacity: 0; } }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Física · PISM II</span>
+    <p class="aula">Termodinâmica · Parte 4 de 6</p>
+    <h1>Ciclos, segunda lei e máquinas térmicas</h1>
+    <p class="sub">Por que nenhum motor aproveita todo o calor</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <rect x="150" y="190" width="340" height="230" rx="10" fill="#fff" fill-opacity=".16" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M320 190 L340 180 L320 170" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M320 420 L300 430 L320 440" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="150" cy="420" r="18" fill="#FFD10C"/><circle cx="150" cy="190" r="18" fill="#fff"/><circle cx="490" cy="190" r="18" fill="#fff"/><circle cx="490" cy="420" r="18" fill="#fff"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Quarta parte de Termodinâmica (apostila do PISM II, 6.7). Hoje: transformações cíclicas (o trabalho é a área de dentro), a segunda lei da termodinâmica e as máquinas térmicas (rendimento e motor de quatro tempos).</p>
+    <p>Vem depois da primeira lei e das transformações gasosas (Partes 1 a 3).</p>
+  </aside>
+</section>
+
+<!-- 2. Ciclo -->
+<section class="slide" data-nome="Transformações cíclicas">
+  <div class="conteudo">
+    <p class="olho">Transformações cíclicas</p>
+    <h2 class="titulo">O gás que volta ao início</h2>
+    <p class="texto" style="position:absolute;left:0;width:1000px;top:140px;margin:0;font-size:29px">Um motor não pode se expandir para sempre: o pistão vai e volta. Para funcionar sem parar, o gás precisa repetir sempre a mesma sequência de transformações.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:1000px;top:300px;padding:22px 30px">
+      <span class="rotulo">Ciclo</span>
+      <div class="texto" style="font-size:29px">Sequência de transformações em que o gás <b>volta ao estado inicial</b>: mesma pressão, mesmo volume e mesma temperatura.</div>
+    </div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:640px;width:1120px;top:520px;padding:20px 30px">
+      <div class="texto" style="font-size:28px">Temperatura final igual à inicial: \(\Delta U_{\text{ciclo}} = 0\). A primeira lei fica</div>
+      <div style="font-size:50px;text-align:center;margin-top:4px">\(Q_{\text{ciclo}} = \tau_{\text{ciclo}}\)</div>
+      <div class="texto" style="font-size:25px">O calor total (a soma algébrica dos calores de cada etapa) é igual ao trabalho total.</div>
+    </div>
+    <svg class="mini" viewBox="0 0 560 360" width="560" height="360" style="position:absolute;left:1160px;top:130px;overflow:visible" aria-hidden="true" data-passo="1">
+      <path d="M40 330 L40 20 M40 330 L540 330" stroke="#292B2C" stroke-width="3"/>
+      <text x="20" y="20" font-size="24" font-weight="800" fill="#292B2C" text-anchor="end">p</text>
+      <text x="540" y="320" font-size="24" font-weight="800" fill="#292B2C">V</text>
+      <path d="M120 260 C140 120 300 60 440 110 C480 200 380 290 120 260 Z" fill="#DDF1F1" stroke="#0B6B6D" stroke-width="5"/>
+      <path class="gt-termo-b-corre" d="M120 260 C140 120 300 60 440 110 C480 200 380 290 120 260 Z" fill="none" stroke="#FFD10C" stroke-width="5"/>
+      <circle cx="120" cy="260" r="10" fill="#0B6B6D"/>
+      <text x="130" y="300" font-size="22" font-weight="800" fill="#0B6B6D">início = fim</text>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a definição; na figura, um ciclo qualquer, e o tracejado amarelo percorre a figura e volta ao mesmo ponto. Clique 2: como a energia interna só depende da temperatura, ela não muda no ciclo, e todo o calor líquido vira trabalho.</p>
+  </aside>
+</section>
+
+<!-- 3. Área e sentido -->
+<section class="slide" data-nome="Área interna e sentido do ciclo">
+  <div class="conteudo">
+    <p class="olho">Transformações cíclicas</p>
+    <h2 class="titulo">O trabalho é a área de dentro</h2>
+    <p class="texto" style="position:absolute;left:0;width:1760px;top:140px;margin:0;font-size:28px">No sentido horário, a ida (para a direita) vai pela curva de cima: o gás <b>realiza</b> trabalho (área positiva). A volta vem pela curva de baixo: o gás <b>recebe</b> trabalho (área negativa). Sobra a diferença: a <b>área dentro da figura</b>.</p>
+    <div class="dois" style="position:absolute;left:640px;right:0;top:290px">
+      <div class="caixa caixa-fundamental">
+        <span class="rotulo">Horário</span>
+        <div class="texto" style="font-size:27px">\(\tau_{\text{ciclo}} > 0\). Recebe calor e entrega trabalho: converte calor em trabalho. É o ciclo de um <b>motor</b>.</div>
+      </div>
+      <div class="caixa caixa-fundamental" data-passo="1">
+        <span class="rotulo">Anti-horário</span>
+        <div class="texto" style="font-size:27px">\(\tau_{\text{ciclo}} < 0\). Recebe trabalho e cede calor: converte trabalho em calor. É o ciclo de uma <b>geladeira</b>.</div>
+      </div>
+    </div>
+    <svg class="mini" viewBox="0 0 1120 300" width="1120" height="300" style="position:absolute;left:640px;top:560px;overflow:visible" aria-hidden="true">
+      <g>
+        <path d="M30 280 L30 40 M30 280 L520 280" stroke="#292B2C" stroke-width="3"/>
+        <text x="20" y="40" font-size="22" font-weight="800" text-anchor="end" fill="#292B2C">p</text><text x="510" y="270" font-size="22" font-weight="800" fill="#292B2C">V</text>
+        <path d="M110 230 C130 110 300 70 420 110 C450 190 360 250 110 230 Z" fill="#DDF1F1" stroke="#0B6B6D" stroke-width="5"/>
+        <path class="gt-termo-b-corre sempre" d="M110 230 C130 110 300 70 420 110 C450 190 360 250 110 230 Z" fill="none" stroke="#FFD10C" stroke-width="5"/>
+        <text x="270" y="175" font-size="30" font-weight="800" text-anchor="middle" fill="#0B6B6D">τ &gt; 0</text>
+      </g>
+      <g data-passo="1">
+        <path d="M600 280 L600 40 M600 280 L1090 280" stroke="#292B2C" stroke-width="3"/>
+        <text x="590" y="40" font-size="22" font-weight="800" text-anchor="end" fill="#292B2C">p</text><text x="1080" y="270" font-size="22" font-weight="800" fill="#292B2C">V</text>
+        <path d="M680 230 C700 110 870 70 990 110 C1020 190 930 250 680 230 Z" fill="#FBE3D6" stroke="#A8431B" stroke-width="5"/>
+        <path class="gt-termo-b-corre anti" d="M680 230 C700 110 870 70 990 110 C1020 190 930 250 680 230 Z" fill="none" stroke="#FFD10C" stroke-width="5"/>
+        <text x="840" y="175" font-size="30" font-weight="800" text-anchor="middle" fill="#A8431B">τ &lt; 0</text>
+      </g>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>O tracejado amarelo corre no sentido do ciclo. Clique 1: o sentido anti-horário. A área dá o módulo do trabalho; o sinal vem do sentido. Lembrete das Partes 1 a 3: trabalho na expansão é positivo, na compressão é negativo.</p>
+  </aside>
+</section>
+
+<!-- 4. Exemplo do ciclo -->
+<section class="slide" data-nome="Exemplo: trabalho e potência de um ciclo">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Trabalho e potência de um ciclo</h2>
+    <p class="texto" style="position:absolute;left:0;width:920px;top:140px;margin:0;font-size:28px">Um gás percorre o ciclo ABCDA do gráfico. Calcule o trabalho por ciclo e a potência de uma máquina que faz <b>10 ciclos por segundo</b>.</p>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:920px;top:250px;padding:14px 24px">
+      <div class="texto" style="font-size:26px">AB e CD: volume constante, \(\tau = 0\). BC e DA: \(\Delta V = 4\ \text{L} = 4 \cdot 10^{-3}\ \text{m}^3\).</div>
+    </div>
+    <div style="position:absolute;left:0;top:350px;display:grid;grid-template-columns:auto auto;column-gap:50px">
+      <div class="contas" style="font-size:30px;row-gap:2px">
+        <div class="eq" data-passo="2"><span>\(\tau_{BC}\)</span><span>\(=\)</span><span>\(3 \cdot 10^{5} \cdot 4 \cdot 10^{-3}\)</span></div>
+        <div class="eq" data-passo="2"><span>\(\tau_{BC}\)</span><span>\(=\)</span><span>\(1200\ \text{J}\)</span></div>
+        <div class="eq" data-passo="3"><span>\(\tau_{DA}\)</span><span>\(=\)</span><span>\(10^{5} \cdot (-4 \cdot 10^{-3})\)</span></div>
+        <div class="eq" data-passo="3"><span>\(\tau_{DA}\)</span><span>\(=\)</span><span>\(-400\ \text{J}\)</span></div>
+      </div>
+      <div class="contas" style="font-size:30px;row-gap:2px">
+        <div class="eq" data-passo="4"><span>\(\tau_{\text{ciclo}}\)</span><span>\(=\)</span><span>\(1200 - 400\)</span></div>
+        <div class="eq final" data-passo="4"><span>\(\tau_{\text{ciclo}}\)</span><span>\(=\)</span><span>\(800\ \text{J}\)</span></div>
+      </div>
+    </div>
+    <div data-anima="gt-termo-b-ciclo" data-anima-passo="1" style="position:absolute;left:1000px;top:120px;width:760px;height:470px"></div>
+    <div class="contas" data-passo="5" style="position:absolute;left:660px;top:640px;font-size:30px;row-gap:2px">
+      <div class="eq"><span>\(\text{Pot}\)</span><span>\(=\)</span><span>\(\dfrac{10 \cdot 800}{1}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="6" style="position:absolute;left:1000px;top:660px">Pot = 8000 W</span>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: o raciocínio; a animação percorre o ciclo: em BC aparece a área sob a curva (+1200 J), em DA a área sob ela (−400 J), e no fim fica só a área de dentro. Cliques 2 a 4: as contas. É a área do retângulo: \(2 \cdot 10^5\) Pa de altura por \(4 \cdot 10^{-3}\) m³ de base.</p>
+    <p>Cliques 5 e 6: em 1 s são 10 ciclos, 8000 J por segundo, 8000 W.</p>
+  </aside>
+</section>
+
+<!-- 5. Dica -->
+<section class="slide" data-nome="Dica: como cai">
+  <div class="conteudo">
+    <p class="olho">Dica</p>
+    <h2 class="titulo">Como cai na prova</h2>
+    <p class="texto" style="position:absolute;left:0;width:1700px;top:140px;margin:0;font-size:30px">A questão mostra um ciclo no p × V e pergunta:</p>
+    <div class="tres" style="position:absolute;left:0;right:0;top:230px">
+      <div class="caixa" data-passo="1"><span class="rotulo">O trabalho</span><div class="texto" style="font-size:29px">É a <b>área interna</b>; o sinal vem do <b>sentido</b>.</div></div>
+      <div class="caixa" data-passo="2"><span class="rotulo">O calor líquido</span><div class="texto" style="font-size:29px">\(Q_{\text{ciclo}} = \tau_{\text{ciclo}}\).</div></div>
+      <div class="caixa" data-passo="3"><span class="rotulo">A energia interna</span><div class="texto" style="font-size:29px">\(\Delta U = 0\) no ciclo, em qualquer sentido.</div></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="4" style="position:absolute;left:640px;width:1120px;top:500px;padding:20px 30px">
+      <div class="texto" style="font-size:28px">Às vezes pede o <b>calor de uma etapa</b>: aí aplique a primeira lei, \(Q = \tau + \Delta U\), só àquela etapa.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Um clique por pergunta. Clique 4: o calor de uma etapa sai da primeira lei aplicada só a ela (é a Questão 4 desta parte).</p>
+  </aside>
+</section>
+
+<!-- 6. O sentido da natureza -->
+<section class="slide" data-nome="O sentido da natureza">
+  <div class="conteudo">
+    <p class="olho">Segunda lei da termodinâmica</p>
+    <h2 class="titulo">A natureza tem um sentido</h2>
+    <div class="tres" style="position:absolute;left:0;right:0;top:160px">
+      <div class="caixa"><span class="rotulo">Café</span><div class="texto" style="font-size:27px">O café quente esfria sozinho. Nunca uma xícara morna esquenta sozinha tirando calor do ar, embora isso <b>não violasse</b> a conservação da energia.</div></div>
+      <div class="caixa" data-passo="1"><span class="rotulo">Pêndulo</span><div class="texto" style="font-size:27px">Para por causa do atrito com o ar: a energia vira agitação térmica. As moléculas do ar nunca se combinam para empurrá-lo de volta.</div></div>
+      <div class="caixa" data-passo="2"><span class="rotulo">Gota de tinta</span><div class="texto" style="font-size:27px">Espalha-se na água e não se junta de novo.</div></div>
+    </div>
+    <svg class="mini" viewBox="0 0 400 260" width="400" height="260" style="position:absolute;left:1340px;top:470px;overflow:visible" aria-hidden="true" data-passo="2">
+      <rect x="40" y="20" width="320" height="230" rx="18" fill="#EAF6F6" stroke="#0B6B6D" stroke-width="4"/>
+      <circle class="gt-termo-b-espalha" cx="200" cy="135" r="26" fill="#6551D1" opacity=".9"/>
+    </svg>
+    <span class="pilula pilula-resposta" data-passo="3" style="position:absolute;left:640px;top:560px">A primeira lei não diz qual é o sentido</span>
+  </div>
+  <aside class="notas">
+    <p>Um exemplo por clique; a tinta se espalha devagar no copo. Clique 3: a conservação da energia permitiria os processos ao contrário; quem proíbe é a segunda lei.</p>
+  </aside>
+</section>
+
+<!-- 7. Reversível e irreversível -->
+<section class="slide" data-nome="Reversível e irreversível">
+  <div class="conteudo">
+    <p class="olho">Segunda lei da termodinâmica</p>
+    <h2 class="titulo">Reversível e irreversível</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:1760px;top:160px;padding:22px 30px">
+      <span class="rotulo">Reversível</span>
+      <div class="texto" style="font-size:29px">Pode ser desfeita passando pelos mesmos estados intermediários, <b>sem deixar mudança no ambiente</b>. Para um gás, exige uma transformação <b>muito lenta</b> (quase estática), com pressão e temperatura iguais em todo o gás a cada instante.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:1760px;top:380px;padding:22px 30px">
+      <span class="rotulo">Irreversível</span>
+      <div class="texto" style="font-size:29px">As transformações naturais, com <b>atrito</b>, <b>choques</b> e <b>diferenças de temperatura</b>. Só podem ser desfeitas com a ajuda de outros corpos, que ficam modificados.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: os processos reais são todos irreversíveis; o reversível é um modelo ideal (vai aparecer no ciclo de Carnot, na Parte 5).</p>
+  </aside>
+</section>
+
+<!-- 8. Enunciados -->
+<section class="slide" data-nome="Segunda lei: os dois enunciados">
+  <div class="conteudo">
+    <p class="olho">Segunda lei da termodinâmica</p>
+    <h2 class="titulo">Os dois enunciados</h2>
+    <p class="texto" style="position:absolute;left:0;width:1760px;top:140px;margin:0;font-size:29px">A lei que diz o sentido dos processos naturais tem dois enunciados clássicos, <b>equivalentes</b>.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:1760px;top:230px;padding:22px 30px">
+      <span class="rotulo">Clausius</span>
+      <div class="texto" style="font-size:31px">O calor <b>não passa espontaneamente</b> de um corpo mais frio para um corpo mais quente.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:0;width:1760px;top:410px;padding:22px 30px">
+      <span class="rotulo">Kelvin e Planck</span>
+      <div class="texto" style="font-size:31px">É impossível uma máquina que, operando em ciclos, retire calor de uma fonte e o converta <b>integralmente</b> em trabalho. Uma parte do calor sempre vai para um corpo mais frio.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Um enunciado por clique. Os dois dizem a mesma coisa: se um falhasse, o outro também falharia. Kelvin e Planck é o que cai nas questões de máquinas (rendimento nunca chega a 100%).</p>
+  </aside>
+</section>
+
+<!-- 9. Espontaneamente e estatística -->
+<section class="slide" data-nome="Espontaneamente e caráter estatístico">
+  <div class="conteudo">
+    <p class="olho">Segunda lei da termodinâmica</p>
+    <h2 class="titulo">"Espontaneamente"</h2>
+    <div class="caixa" style="position:absolute;left:0;width:1760px;top:160px;padding:22px 30px">
+      <div class="texto" style="font-size:30px">O calor <b>pode</b> ir do frio para o quente, como na geladeira, mas só se alguém <b>pagar com trabalho</b>. E a primeira lei, sozinha, permitiria um motor com 100% de aproveitamento: é a <b>segunda lei</b> que proíbe.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:1760px;top:370px;padding:22px 30px">
+      <span class="rotulo">Caráter estatístico</span>
+      <div class="texto" style="font-size:30px">Nada impede, em princípio, que as moléculas de tinta se reagrupem na gota, mas a chance é tão pequena que, na prática, <b>nunca acontece</b>. Os sistemas evoluem para os estados <b>mais prováveis</b>, que são os mais desorganizados.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A palavra "espontaneamente" é a que mais aparece nas afirmativas de prova. Clique 1: a lei é estatística; volta na Parte 6, com a entropia.</p>
+  </aside>
+</section>
+
+<!-- 10. Máquina térmica -->
+<section class="slide" data-nome="Máquina térmica">
+  <div class="conteudo">
+    <p class="olho">Máquinas térmicas</p>
+    <h2 class="titulo">A máquina térmica</h2>
+    <p class="texto" style="position:absolute;left:0;width:1000px;top:140px;margin:0;font-size:28px">A <b>maria-fumaça</b> queima lenha ou carvão na fornalha, ferve a água da caldeira e usa o vapor para empurrar os pistões que giram as rodas. O vapor usado sai pela chaminé, ainda quente.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:1000px;top:310px;padding:20px 30px">
+      <span class="rotulo">Máquina térmica</span>
+      <div class="texto" style="font-size:28px">Dispositivo que transforma <b>calor em trabalho</b>, funcionando em <b>ciclos</b>.</div>
+    </div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:640px;width:1120px;top:500px;padding:20px 30px">
+      <div class="texto" style="font-size:27px">Pela segunda lei, precisa de <b>duas fontes</b>: retira \(Q_1\) da <b>fonte quente</b> (\(T_1\)), converte parte no trabalho \(\tau\) e rejeita \(Q_2\) para a <b>fonte fria</b> (\(T_2\)). Quem faz o ciclo é a <b>substância de trabalho</b>: o vapor-d'água na locomotiva, a mistura de ar e combustível no carro.</div>
+    </div>
+    <svg class="mini" viewBox="0 0 600 340" width="600" height="340" style="position:absolute;left:1140px;top:120px;overflow:visible" aria-hidden="true">
+      <rect x="60" y="160" width="330" height="110" rx="20" fill="#3F2FA0"/>
+      <rect x="300" y="90" width="140" height="180" rx="16" fill="#6551D1"/>
+      <rect x="110" y="110" width="44" height="54" rx="6" fill="#3F2FA0"/>
+      <circle cx="130" cy="290" r="40" fill="#292B2C"/><circle cx="250" cy="290" r="40" fill="#292B2C"/><circle cx="380" cy="295" r="34" fill="#292B2C"/>
+      <circle cx="130" cy="290" r="14" fill="#B9B4CC"/><circle cx="250" cy="290" r="14" fill="#B9B4CC"/><circle cx="380" cy="295" r="12" fill="#B9B4CC"/>
+      <rect x="40" y="250" width="60" height="22" rx="6" fill="#E8590C"/>
+      <g fill="#D9D6E3" class="mostra"><circle class="gt-termo-b-fumaca" cx="132" cy="96" r="18"/><circle class="gt-termo-b-fumaca f2" cx="132" cy="96" r="22"/><circle class="gt-termo-b-fumaca f3" cx="132" cy="96" r="16"/></g>
+      <text x="470" y="140" font-size="22" font-weight="800" fill="#3F2FA0">caldeira</text>
+      <text x="150" y="40" font-size="22" font-weight="800" fill="#5E5A70">vapor sai quente</text>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>A fumaça que sai da chaminé leva o calor rejeitado. Clique 1: a definição. Clique 2: as duas fontes e a substância de trabalho; o esquema com números vem na próxima tela.</p>
+  </aside>
+</section>
+
+<!-- 11. Rendimento -->
+<section class="slide" data-nome="Trabalho e rendimento">
+  <div class="conteudo">
+    <p class="olho">Máquinas térmicas</p>
+    <h2 class="titulo">Trabalho e rendimento</h2>
+    <p class="texto" style="position:absolute;left:0;width:960px;top:140px;margin:0;font-size:28px">A substância volta ao estado inicial a cada ciclo: \(\Delta U = 0\), e a energia que entra é igual à que sai, \(Q_1 = \tau + Q_2\). O <b>rendimento</b> \(\eta\) é a fração do calor recebido que vira trabalho útil.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:960px;top:300px;padding:18px 30px">
+      <div style="font-size:46px;text-align:center">\(\tau = Q_1 - Q_2 \qquad \eta = \dfrac{\tau}{Q_1} = 1 - \dfrac{Q_2}{Q_1}\)</div>
+      <div class="texto" style="font-size:24px">\(Q_1\), \(Q_2\) e \(\tau\) em módulo, na mesma unidade; \(\eta\) sem unidade (costuma vir em %).</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:640px;width:1120px;top:560px;padding:18px 28px">
+      <div class="texto" style="font-size:27px">\(Q_2\) nunca é zero (Kelvin e Planck): \(\eta < 100\%\). Motores de automóvel aproveitam <b>menos de um terço</b> do calor da combustão; o resto sai pelo escapamento e pelo radiador.</div>
+    </div>
+    <div data-anima="gt-termo-b-maquina" data-anima-passo="1" style="position:absolute;left:1060px;top:20px;width:700px;height:480px"></div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: as fórmulas; o esquema mostra o calor saindo da fonte quente, uma parte virando trabalho e o resto indo para a fonte fria. As larguras das setas são proporcionais às energias, com os números da usina da próxima tela. Clique 2: o rendimento é sempre menor que 100%.</p>
+  </aside>
+</section>
+
+<!-- 12. Exemplo usina -->
+<section class="slide" data-nome="Exemplo: usina termelétrica">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Usina termelétrica</h2>
+    <p class="texto" style="position:absolute;left:0;width:1760px;top:140px;margin:0;font-size:28px">A caldeira de uma usina fornece, a cada segundo, \(5{,}0 \cdot 10^6\) J de calor à turbina, e o condensador (fonte fria) recebe \(3{,}5 \cdot 10^6\) J por segundo. Calcule a potência útil e o rendimento.</p>
+    <div style="position:absolute;left:0;top:280px;display:grid;grid-template-columns:auto auto;column-gap:90px">
+      <div class="contas" style="font-size:34px;row-gap:4px">
+        <div class="eq" data-passo="1"><span>\(\tau\)</span><span>\(=\)</span><span>\(Q_1 - Q_2\)</span></div>
+        <div class="eq" data-passo="2"><span>\(\tau\)</span><span>\(=\)</span><span>\(5{,}0 \cdot 10^{6} - 3{,}5 \cdot 10^{6}\)</span></div>
+        <div class="eq final" data-passo="3"><span>\(\tau\)</span><span>\(=\)</span><span>\(1{,}5 \cdot 10^{6}\ \text{J}\)</span></div>
+      </div>
+      <div class="contas" style="font-size:34px;row-gap:4px">
+        <div class="eq" data-passo="4"><span>\(\eta\)</span><span>\(=\)</span><span>\(\dfrac{\tau}{Q_1}\)</span></div>
+        <div class="eq" data-passo="5"><span>\(\eta\)</span><span>\(=\)</span><span>\(\dfrac{1{,}5 \cdot 10^{6}}{5{,}0 \cdot 10^{6}}\)</span></div>
+        <div class="eq final" data-passo="6"><span>\(\eta\)</span><span>\(=\)</span><span>\(0{,}30 = 30\%\)</span></div>
+      </div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="7" style="position:absolute;left:640px;top:640px">Esse trabalho sai a cada segundo: potência útil de 1,5 · 10⁶ W (1,5 MW), com rendimento de 30%</span>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 a 3: o trabalho em 1 s. Cliques 4 a 6: o rendimento. Clique 7: trabalho por segundo é potência. Os mesmos números estão no esquema da tela anterior.</p>
+  </aside>
+</section>
+
+<!-- 13. Exemplo do rendimento ao calor -->
+<section class="slide" data-nome="Exemplo: do rendimento ao calor">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Do rendimento ao calor</h2>
+    <p class="texto" style="position:absolute;left:0;width:1760px;top:140px;margin:0;font-size:28px">Um motor tem rendimento de <b>25%</b> e potência útil de <b>50 kW</b>. Quanto calor ele retira da fonte quente e quanto rejeita, a cada segundo?</p>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:920px;top:230px;padding:14px 24px">
+      <div class="texto" style="font-size:27px"><b>Dados:</b> em 1 s, \(\tau = 50\ \text{kJ}\); \(\eta = 0{,}25\).</div>
+    </div>
+    <div style="position:absolute;left:0;top:320px;display:grid;grid-template-columns:auto auto;column-gap:90px">
+      <div class="contas" style="font-size:32px;row-gap:2px">
+        <div class="eq" data-passo="2"><span>\(Q_1\)</span><span>\(=\)</span><span>\(\dfrac{\tau}{\eta}\)</span></div>
+        <div class="eq" data-passo="3"><span>\(Q_1\)</span><span>\(=\)</span><span>\(\dfrac{50}{0{,}25}\)</span></div>
+        <div class="eq final" data-passo="4"><span>\(Q_1\)</span><span>\(=\)</span><span>\(200\ \text{kJ}\)</span></div>
+      </div>
+      <div class="contas" style="font-size:32px;row-gap:2px">
+        <div class="eq" data-passo="5"><span>\(Q_2\)</span><span>\(=\)</span><span>\(Q_1 - \tau\)</span></div>
+        <div class="eq" data-passo="6"><span>\(Q_2\)</span><span>\(=\)</span><span>\(200 - 50\)</span></div>
+        <div class="eq final" data-passo="7"><span>\(Q_2\)</span><span>\(=\)</span><span>\(150\ \text{kJ}\)</span></div>
+      </div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="8" style="position:absolute;left:640px;top:660px">A cada segundo, retira 200 kJ da fonte quente e rejeita 150 kJ para a fonte fria</span>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: 50 kW são 50 kJ a cada segundo. Cliques 2 a 4: \(Q_1\) a partir do rendimento. Cliques 5 a 7: o calor rejeitado. Repare: três quartos do calor vão embora.</p>
+  </aside>
+</section>
+
+<!-- 14. Quatro tempos -->
+<section class="slide" data-nome="Motor de quatro tempos">
+  <div class="conteudo">
+    <p class="olho">Máquinas térmicas</p>
+    <h2 class="titulo">O motor de quatro tempos</h2>
+    <div class="texto" style="position:absolute;left:0;width:920px;top:150px;display:flex;flex-direction:column;gap:14px;font-size:27px;line-height:1.3">
+      <div data-passo="1"><b>1. Admissão:</b> o pistão desce e puxa a mistura de ar e combustível para o cilindro.</div>
+      <div data-passo="2"><b>2. Compressão:</b> o pistão sobe e comprime a mistura depressa (quase adiabática), que esquenta.</div>
+      <div data-passo="3"><b>3. Explosão</b> (ou expansão): a faísca da vela queima a mistura, e os gases quentes empurram o pistão para baixo: o <b>único tempo com trabalho útil</b>.</div>
+      <div data-passo="4"><b>4. Escape:</b> o pistão sobe e expulsa os gases queimados, que levam embora o calor rejeitado.</div>
+    </div>
+    <div data-anima="gt-termo-b-tempos" data-anima-passo="1" style="position:absolute;left:1000px;top:110px;width:760px;height:520px"></div>
+    <span class="pilula pilula-resposta" data-passo="5" style="position:absolute;left:640px;top:660px">Usinas, turbinas de avião, navios e locomotivas: o mesmo princípio</span>
+  </div>
+  <aside class="notas">
+    <p>A animação roda os quatro tempos em sequência (duas voltas do virabrequim por ciclo), com o nome de cada tempo ao lado; a faísca acende no início da explosão. Um clique por tempo no texto. Clique 5: todas tiram trabalho da passagem do calor de uma fonte quente para uma fria.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 1 -->
+<section class="slide questao" data-larga data-nome="Questão 1 · o ciclo da geladeira">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:23px">Na geladeira, um gás chamado fluido refrigerante circula sem parar entre o interior e a grade de trás, passando sempre pela mesma sequência de transformações. Num gráfico da pressão em função do volume, cada volta desse gás é um ciclo fechado percorrido no sentido <b>anti-horário</b>, ao contrário do que acontece no motor de um carro.</p>
+      <p class="enunciado" style="font-size:23px">Considerando o fluido refrigerante um gás ideal, em cada ciclo</p>
+      <ol class="alternativas" style="font-size:21px">
+        <li data-em="2:apaga"><b>A</b><span>o trabalho total realizado pelo gás é nulo, porque ele volta ao estado inicial.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>o trabalho total realizado pelo gás é positivo, porque a área dentro do ciclo é sempre positiva.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>a variação da energia interna do gás é negativa, porque o ciclo é percorrido no sentido anti-horário.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>o gás recebe mais calor do que cede, porque o interior da geladeira está mais frio que a cozinha.</span></li>
+        <li data-em="2:certo"><b>E</b><span>o trabalho total realizado pelo gás é negativo, e o gás cede mais calor do que recebe.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> ciclo anti-horário; gás ideal.</p>
+    <ol class="passos">
+      <li>Ciclo: volta à mesma T, \(\Delta U = 0\).</li>
+      <li>Primeira lei: \(Q_{\text{ciclo}} = \tau_{\text{ciclo}}\).</li>
+      <li>Anti-horário: \(\tau_{\text{ciclo}} < 0\).</li>
+      <li>Então \(Q_{\text{ciclo}} < 0\): cede mais do que recebe.</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> trabalho negativo, e o gás cede mais calor do que recebe. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> a área dá o módulo; o sentido dá o sinal.</p>
+    <ul class="erros">
+      <li><b>A</b> Voltar ao início anula \(\Delta U\), não o trabalho (a área não é zero).</li>
+      <li><b>B</b> A área é o módulo; no anti-horário o trabalho do gás é negativo.</li>
+      <li><b>C</b> Em qualquer ciclo, \(\Delta U = 0\).</li>
+      <li><b>D</b> Inverte o balanço: com \(\tau < 0\), \(Q < 0\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito E. É a geladeira jogando na cozinha mais calor do que tirou de dentro (Parte 5).</p>
+    <p>Modelo PISM II, lote pism2-fisica-termodinamica, m013, FIS-0704.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 2 -->
+<section class="slide questao" data-larga data-nome="Questão 2 · afirmativas sobre máquinas">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:24px">Sobre as máquinas térmicas, analise as afirmativas.</p>
+      <ul class="itens">
+        <li>I. Se o atrito entre as peças fosse totalmente eliminado, uma máquina térmica poderia converter em trabalho todo o calor recebido da fonte quente.</li>
+        <li>II. Em um ciclo completo, o gás volta ao estado inicial, e por isso o trabalho realizado é a diferença entre o calor recebido e o calor rejeitado.</li>
+        <li>III. Em cada ciclo, uma parte do calor recebido da fonte quente precisa ser rejeitada para uma fonte mais fria.</li>
+      </ul>
+      <p class="enunciado" style="font-size:24px">Está(ão) correta(s)</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>apenas I.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>apenas II.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>apenas I e III.</span></li>
+        <li data-em="2:certo"><b>D</b><span>apenas II e III.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>I, II e III.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> três afirmativas sobre máquinas térmicas.</p>
+    <ol class="passos">
+      <li>I: falsa (sem atrito, ainda rejeita \(Q_2\)).</li>
+      <li>II: verdadeira (\(\Delta U = 0\): \(\tau = Q_1 - Q_2\)).</li>
+      <li>III: verdadeira (Kelvin e Planck: \(Q_2 \neq 0\)).</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> II e III. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> o limite é a segunda lei, não o atrito.</p>
+    <ul class="erros">
+      <li><b>A</b> Só a I, que é falsa.</li>
+      <li><b>B</b> Esquece a III, que é a própria segunda lei.</li>
+      <li><b>C</b> Aceita a I, que é falsa, e deixa de fora a II.</li>
+      <li><b>E</b> Aceita a I: mesmo sem atrito, \(\eta < 100\%\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito D. A afirmativa I é a pegadinha clássica: atrito é perda a mais, mas mesmo uma máquina ideal rejeita calor.</p>
+    <p>Modelo PISM II, lote pism2-fisica-termodinamica-n2-a, a11, FIS-8331. O lote não traz o comentário das alternativas erradas; o daqui foi escrito a partir da resolução do banco.</p>
+  </aside>
+</section>
+
+<!-- 17. Questão 3 -->
+<section class="slide questao" data-larga data-nome="Questão 3 · o motor no teste de bancada">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:14px">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:25px">Num teste de bancada, verificou-se que, em cada ciclo, o motor a combustão de um carro recebe \(2000\ \text{J}\) de calor da queima do combustível e rejeita \(1500\ \text{J}\) de calor para o ambiente, pelo escapamento e pelo radiador.</p>
+      <p class="enunciado" style="font-size:25px">O trabalho realizado pelo motor em cada ciclo e o seu rendimento são, respectivamente,</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:certo"><b>A</b><span>\(500\ \text{J}\) e \(25\%\).</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(500\ \text{J}\) e \(33\%\).</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(500\ \text{J}\) e \(75\%\).</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(1500\ \text{J}\) e \(75\%\).</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(2000\ \text{J}\) e \(100\%\).</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(Q_1 = 2000\ \text{J}\); \(Q_2 = 1500\ \text{J}\).</p>
+    <ol class="passos">
+      <li>\(\tau = Q_1 - Q_2\)</li>
+      <li>\(\tau = 2000 - 1500 = 500\ \text{J}\)</li>
+      <li>\(\eta = \tau / Q_1\)</li>
+      <li>\(\eta = 500 / 2000 = 0{,}25 = 25\%\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 500 J e 25%. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> rendimento divide pelo calor <b>recebido</b>, \(Q_1\).</p>
+    <ul class="erros">
+      <li><b>B</b> Divide pelo calor rejeitado: \(500/1500 \approx 33\%\).</li>
+      <li><b>C</b> \(Q_2/Q_1 = 75\%\) é a fração desperdiçada.</li>
+      <li><b>D</b> Toma o calor rejeitado como trabalho.</li>
+      <li><b>E</b> Todo o calor em trabalho: a segunda lei proíbe.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito A. Bate com a tela do rendimento: carro aproveita menos de um terço.</p>
+    <p>Modelo PISM II, lote pism2-fisica-termodinamica, m018, FIS-0709.</p>
+  </aside>
+</section>
+
+<!-- 18. Questão 4 (discursiva) -->
+<section class="slide questao" data-larga data-nome="Questão 4 · o protótipo de motor">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:8px">
+      <p class="olho">Questão 4 · Modelo PISM · discursiva</p>
+      <p class="enunciado" style="font-size:23px">Se for necessário, considere que a energia interna de um gás ideal monoatômico é \(U = \tfrac{3}{2}\,n\,R\,T\) e que \(1\ \text{L} = 10^{-3}\ \text{m}^3\).</p>
+      <p class="enunciado" style="font-size:23px">Num protótipo de motor desenvolvido num laboratório, uma amostra de gás ideal monoatômico percorre, a cada volta, o ciclo ABCDA mostrado no gráfico da pressão em função do volume.</p>
+      <svg class="figura mini" viewBox="0 0 470 250" width="560" height="298" aria-hidden="true">
+        <path d="M60 220 L60 14 M60 220 L450 220" stroke="#292B2C" stroke-width="2.5"/>
+        <path d="M60 14 l-6 12 l12 0 Z M450 220 l-12 -6 l0 12 Z" fill="#292B2C"/>
+        <text x="70" y="22" font-size="17" font-weight="700" fill="#292B2C">p (10⁵ Pa)</text>
+        <text x="400" y="245" font-size="17" font-weight="700" fill="#292B2C">V (L)</text>
+        <path d="M60 180 L140 180 M60 60 L140 60 M140 220 L140 180 M260 220 L260 180" stroke="#9C93C4" stroke-width="1.5" stroke-dasharray="5 5"/>
+        <text x="50" y="186" font-size="18" font-weight="700" text-anchor="end" fill="#292B2C">1</text>
+        <text x="50" y="66" font-size="18" font-weight="700" text-anchor="end" fill="#292B2C">3</text>
+        <text x="140" y="242" font-size="18" font-weight="700" text-anchor="middle" fill="#292B2C">2</text>
+        <text x="260" y="242" font-size="18" font-weight="700" text-anchor="middle" fill="#292B2C">5</text>
+        <path d="M140 180 L140 60 L260 60 L260 180 Z" fill="#DDF1F1" stroke="#0B6B6D" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M134 128 l6 -12 l6 12 Z M194 54 l12 6 l-12 6 Z M254 112 l6 12 l6 -12 Z M206 174 l-12 6 l12 6 Z" fill="#0B6B6D"/>
+        <g font-size="19" font-weight="800" fill="#292B2C"><text x="124" y="200">A</text><text x="124" y="52">B</text><text x="266" y="52">C</text><text x="266" y="200">D</text></g>
+      </svg>
+      <ul class="itens" style="font-size:23px;gap:6px">
+        <li>a) Calcule o trabalho realizado pelo gás em um ciclo.</li>
+        <li>b) Identifique em quais etapas do ciclo o gás recebe calor e calcule a quantidade total de calor que ele recebe por ciclo.</li>
+        <li>c) Calcule o rendimento desse motor.</li>
+      </ul>
+      <ol class="alternativas curtas" style="font-size:22px">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) 600 J · b) AB e BC, 2850 J · c) ≈ 21%</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> A(2 L; 1·10⁵), B(2 L; 3·10⁵), C(5 L; 3·10⁵), D(5 L; 1·10⁵); \(U = \tfrac{3}{2}pV\).</p>
+    <ol class="passos">
+      <li>a) \(\tau = 2 \cdot 10^{5} \cdot 3 \cdot 10^{-3} = 600\ \text{J}\)</li>
+      <li>\(pV\): A 200, B 600, C 1500, D 500 (J)</li>
+      <li>b) pV sobe em AB e BC: recebe calor</li>
+      <li>\(Q_{AB} = \tfrac{3}{2}(600 - 200) = 600\ \text{J}\)</li>
+      <li>\(Q_{BC} = 900 + \tfrac{3}{2}(1500 - 600)\)</li>
+      <li>\(Q_{BC} = 900 + 1350 = 2250\ \text{J}\)</li>
+      <li>\(Q_{\text{rec}} = 600 + 2250 = 2850\ \text{J}\)</li>
+      <li>c) \(\eta = 600 / 2850 \approx 0{,}21\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) 600 J; b) AB e BC, 2850 J; c) cerca de 21%.</p>
+    <p class="atencao"><b>Destaque no quadro:</b> no rendimento vai o calor <b>recebido</b>, não o líquido.</p>
+    <ul class="erros">
+      <li><b>c</b> Dividir pelo calor líquido (600 J) daria 100%: errado.</li>
+      <li><b>b</b> CD e DA: temperatura cai, o gás cede calor (1500 J e 750 J).</li>
+      <li><b>a</b> Contar só a área sob BC (900 J) esquece a compressão DA.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: as respostas. Discursiva no formato da segunda etapa do PISM.</p>
+    <p><b>Critério de correção (sugerido pelo Quarks):</b> três partes iguais. a) metade: trabalho como área interna (ou soma dos trabalhos das isobáricas); metade: 600 J. b) metade: AB e BC, com justificativa; metade: 600 J, 2250 J e total de 2850 J. c) metade: usa o calor recebido; metade: cerca de 21%. Não pontua em c: dividir pelo calor líquido (100%).</p>
+    <p>Modelo PISM II, lote pism2-fisica-termodinamica, m017, FIS-0708. Gráfico redesenhado a partir da figura do banco (mesmos pontos).</p>
+  </aside>
+</section>
+
+<!-- 19. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Ciclo:</b> \(\Delta U = 0\) e \(Q = \tau\) = área interna.</div>
+      <div><b>Sentido:</b> horário é motor (\(\tau > 0\)); anti-horário é geladeira (\(\tau < 0\)).</div>
+      <div><b>Clausius:</b> calor não vai sozinho do frio para o quente.</div>
+      <div><b>Kelvin e Planck:</b> nenhuma máquina converte todo o calor em trabalho.</div>
+      <div><b>Máquina térmica:</b> \(\tau = Q_1 - Q_2\) e \(\eta = \tau/Q_1 = 1 - Q_2/Q_1 < 100\%\).</div>
+      <div><b>Quatro tempos:</b> admissão, compressão, explosão (o trabalho) e escape.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Peça para tirarem um print desta tela.</p>
+  </aside>
+</section>
+
+<!-- 20. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Física · PISM II</span>
+    <p class="aula" style="font-size:26px">A seguir · Termodinâmica · Parte 5 de 6</p>
+    <h1>Máquinas frigoríficas e ciclo de Carnot</h1>
+    <p class="sub">A geladeira e o limite de qualquer motor</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="200" y="110" width="240" height="420" rx="34" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".7" stroke-width="8"/>
+    <path d="M200 260 L440 260" stroke="#fff" stroke-opacity=".7" stroke-width="8"/>
+    <path d="M240 170 L240 220 M240 300 L240 380" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="470" cy="470" r="70" fill="#FFD10C"/>
+    <path d="M470 430 L470 510 M435 450 L505 490 M435 490 L505 450" stroke="#292B2C" stroke-width="10" stroke-linecap="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>A seguir, a Parte 5: a máquina térmica com as setas invertidas (geladeira e ar-condicionado) e o ciclo de Carnot, o rendimento máximo possível entre duas fontes.</p></aside>
+</section>
