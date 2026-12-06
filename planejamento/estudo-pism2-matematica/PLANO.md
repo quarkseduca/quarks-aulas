@@ -1,6 +1,6 @@
 # Slides de Matemática do PISM II · estudo antes de criar (06/12/2026)
 
-Estudo pedido pelo dono em 06/12/2026 ("Faça a análise agora da matemática do PISM II"), no molde da Física do PISM II e da Matemática do PISM I. Nenhuma parte foi criada, o cronograma não mudou e nada foi gravado no banco. Relatórios completos nesta pasta:
+Estudo pedido pelo dono em 06/12/2026 ("Faça a análise agora da matemática do PISM II"), no molde da Física do PISM II e da Matemática do PISM I. **Aprovado pelo dono em 06/12/2026** ("aprovado, mas geometria de posição deve ser o primeiro conteúdo de geometria espacial. pode corrigir o que precisa"): cronograma refeito com 40 partes e 11 blocos, Geometria de posição como primeiro subcapítulo da Geometria espacial (apostila e AE na mesma ordem), blocos e sobras em `planejamento/questoes-pism2-matematica.md`. Relatórios completos nesta pasta:
 - `estudo-edital.md`: programa do Módulo II × trilha × AE × apostila × cronograma, medida da apostila e lista de partes proposta (sub, t, top);
 - `estudo-questoes.md`: as 78 oficiais do Módulo II, raio-x da banca, blocos "Questões do PISM", sobras e Modelo por subcapítulo;
 - `estudo-slides.md`: padrão da Matemática do PISM I, o que aproveitar do IF e do PISM I, cerca de 70 animações propostas e checklist.
