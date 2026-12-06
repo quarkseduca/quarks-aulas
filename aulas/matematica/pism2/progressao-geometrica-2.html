@@ -1,0 +1,387 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM II", "assunto": "Progressão geométrica", "parte": "Parte 2 de 3", "titulo": "Interpolação e soma da PG finita", "scripts": ["animacoes-pg.js"]}
+-->
+<!-- Fonte: apostila PISM II, Matemática, cap. 2, 2.2 Progressão geométrica, blocos "Teoria: Interpolação geométrica" (meios geométricos; com k meios a PG tem k + 2 termos; exemplo "Três meios entre 2 e 162": q⁴ = 81, q = ±3, duas PGs; atenção "Expoente par, duas razões") e "Teoria: Soma dos termos da PG finita" (a notícia em 5 rodadas; o truque de escrever S_n e q · S_n e subtrair; fórmula S_n = a1(q^n − 1)/(q − 1) e a forma a1(1 − q^n)/(1 − q); exemplo "A notícia e o cofrinho" (363 pessoas; 1023 reais); exemplo "Quantos dias para juntar" (255 reais: n = 8, igualdade de potências de Função exponencial); atenção "Razão igual a 1" (S_n = n · a1; 120 nos 30 termos de (4, 4, 4, …))). Questões: Modelo PISM II, lote pism2-matematica-progressao-geometrica-n2-a, a08 (MAT-12955, gabarito A); lote pism2-matematica-progressao-geometrica-n1-a, a19 (MAT-13106, C) e a26 (MAT-13113, A); textos iguais aos do banco; contas conferidas em Python. Animações: pg-interpola e pg-soma em animacoes-pg.js. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .pequeno { font-size: 30px; line-height: 1.35; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">Progressão geométrica · Parte 2 de 3</p>
+    <h1 style="font-size:100px;line-height:1.02">Interpolação e soma da PG finita</h1>
+    <p class="sub">Meios geométricos e o truque de multiplicar a soma pela razão</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".7" stroke-width="3">
+      <rect x="40" y="260" width="100" height="80" rx="18"/><rect x="155" y="260" width="100" height="80" rx="18" stroke-dasharray="8 6"/>
+      <rect x="270" y="260" width="100" height="80" rx="18" stroke-dasharray="8 6"/><rect x="385" y="260" width="100" height="80" rx="18" stroke-dasharray="8 6"/>
+      <rect x="500" y="260" width="100" height="80" rx="18"/>
+    </g>
+    <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="40" fill="#fff" text-anchor="middle">
+      <text x="90" y="314">2</text><text x="205" y="314" fill="#FFD10C">6</text><text x="320" y="314" fill="#FFD10C">18</text><text x="435" y="314" fill="#FFD10C">54</text><text x="550" y="314">162</text>
+    </g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda das três partes de Progressão geométrica: interpolar meios geométricos e somar os termos de uma PG finita. Na Parte 3: soma infinita e PG como função exponencial.</p>
+    <p>O emblema são os 3 meios (em amarelo) entre 2 e 162, o exemplo da apostila.</p>
+  </aside>
+</section>
+
+<!-- 2. Interpolação: definição -->
+<section class="slide" data-nome="Interpolar meios geométricos">
+  <div class="conteudo">
+    <p class="olho">Interpolação geométrica</p>
+    <h2 class="titulo">Inserir números para formar uma PG</h2>
+    <div class="caixa" style="position:absolute;left:0;right:0;top:160px;padding:20px 32px">
+      <div class="texto pequeno">Interpolar <b>meios geométricos</b> entre dois números é inserir números entre eles de modo que todos formem uma PG.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:860px;top:340px;padding:20px 32px">
+      <span class="rotulo">A contagem, igual à da PA</span>
+      <div class="texto pequeno">Com \(k\) meios, a PG tem \(n = k + 2\) termos; os números dados são os <b>extremos</b>.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:960px;right:0;top:340px;padding:20px 32px">
+      <div class="texto pequeno">A diferença está na conta final, que agora pede uma <b>raiz</b>: \(q^{\,n-1} = \dfrac{a_n}{a_1}\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A apostila: interpolar meios geométricos é completar uma PG entre dois números dados. A contagem é a mesma da interpolação aritmética: k meios mais os 2 extremos.</p>
+    <p>Clique 2: na PA a conta final era uma divisão; na PG, uma raiz, porque a razão aparece como potência.</p>
+  </aside>
+</section>
+
+<!-- 3. Exemplo: três meios entre 2 e 162 -->
+<section class="slide" data-nome="Exemplo: três meios entre 2 e 162">
+  <div class="conteudo">
+    <p class="olho">Exemplo · três meios entre 2 e 162</p>
+    <h2 class="titulo">3 meios mais 2 extremos: 5 termos</h2>
+    <div class="contas" style="position:absolute;left:0;top:160px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(a_5\)</span><span>\(=\)</span><span>\(a_1 \cdot q^4\)</span></div>
+      <div class="eq" data-passo="2"><span>\(162\)</span><span>\(=\)</span><span>\(2 \cdot q^4\)</span></div>
+      <div class="eq" data-passo="3"><span>\(q^4\)</span><span>\(=\)</span><span>\(81\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(q\)</span><span>\(=\)</span><span>\(\pm 3\)</span></div>
+    </div>
+    <div data-anima="pg-interpola" data-anima-passo="5" data-passo="5" role="img" aria-label="Duas PGs entre 2 e 162: com q = 3, 2, 6, 18, 54, 162; com q = −3, 2, −6, 18, −54, 162" style="position:absolute;left:640px;right:0;top:140px;height:380px"></div>
+    <p class="texto pequeno" data-passo="6" style="position:absolute;left:640px;right:0;top:540px;margin:0"><b>Duas PGs</b> servem: \((2, 6, 18, 54, 162)\) e \((2, -6, 18, -54, 162)\).</p>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Três meios entre 2 e 162" da apostila, um clique por linha: \(a_1 = 2\) e, com 3 meios mais os 2 extremos, \(a_5 = 162\).</p>
+    <p>Clique 5: a animação preenche os meios com q = 3 e, na segunda linha, com q = −3. As duas PGs são respostas (próxima tela).</p>
+  </aside>
+</section>
+
+<!-- 4. Atenção: expoente par -->
+<section class="slide" data-nome="Atenção: expoente par, duas razões">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Expoente par, duas razões</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:160px;padding:20px 32px">
+      <div class="texto" style="font-size:34px">Terminou em \(q^2\), \(q^4\), \(q^6\)…: a razão pode ser <b>positiva ou negativa</b>.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:860px;top:330px;padding:20px 32px">
+      <div class="texto pequeno">As duas PGs servem. Só descarte uma se o enunciado pedir <b>termos positivos</b> ou <b>PG crescente</b>.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:960px;right:0;top:330px;padding:20px 32px">
+      <div class="texto pequeno">Expoente <b>ímpar</b>: razão única. \(q^3 = 27 \Rightarrow q = 3\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Atenção "Expoente par, duas razões" da apostila. Frase-armadilha da primeira metade: com expoente par, olhe o enunciado antes de descartar a razão negativa.</p>
+    <p>A Questão 1 pede justamente a razão negativa; a alternativa B usa a positiva.</p>
+  </aside>
+</section>
+
+<!-- 5. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · meios com razão negativa">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Interpolam-se três termos geométricos entre \(4\) e \(324\), de modo que a PG de \(5\) termos obtida tenha razão <b>negativa</b>: \((4, \_, \_, \_, 324)\).</p>
+      <p class="enunciado">Qual é a soma dos três termos interpolados?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:certo"><b>A</b><span>\(-84\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(156\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(84\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(-108\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(36\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(a_1 = 4\), \(a_5 = 324\); razão negativa.</p>
+    <ol class="passos">
+      <li>\(324 = 4 \cdot q^4\)</li>
+      <li>\(q^4 = 81 \Rightarrow q = \pm 3\)</li>
+      <li>Negativa: \(q = -3\)</li>
+      <li>PG: \(4, -12, 36, -108, 324\)</li>
+      <li>\(-12 + 36 - 108 = -84\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> −84. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> \(q^4 = 81\) dá \(q = \pm 3\): o enunciado escolhe.</p>
+    <ul class="erros">
+      <li><b>B</b> Usa \(q = 3\): \(12 + 36 + 108\).</li>
+      <li><b>C</b> Troca os sinais dos termos.</li>
+      <li><b>D</b> Dá só o 4º termo, −108.</li>
+      <li><b>E</b> Dá só o termo do meio, 36.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A. Testa a atenção "Expoente par, duas razões".</p>
+    <p>Modelo PISM II, lote pism2-matematica-progressao-geometrica-n2-a, a08, MAT-12955.</p>
+  </aside>
+</section>
+
+<!-- 6. Soma: para começar -->
+<section class="slide" data-nome="Para começar: quantos receberam a notícia">
+  <div class="conteudo">
+    <p class="olho">Soma dos termos da PG finita</p>
+    <h2 class="titulo">Quantas pessoas em 5 rodadas?</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:170px;margin:0;font-size:52px;text-align:center">\(3 + 9 + 27 + 81 + 243\)</p>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:860px;top:330px;padding:20px 32px">
+      <div class="texto pequeno">Com 5 parcelas ainda dá para somar à mão. Com <b>20</b>, já não dá.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:960px;right:0;top:330px;padding:20px 32px">
+      <div class="texto pequeno">A PG também tem um atalho, e ele vem de um truque <b>diferente do de Gauss</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila: a notícia da Parte 1, agora somando as rodadas. Na PA, o atalho era o de Gauss (somar o primeiro com o último); na PG os pares não dão somas iguais, e o truque é outro.</p>
+  </aside>
+</section>
+
+<!-- 7. A dedução -->
+<section class="slide" data-nome="O truque: S e q vezes S">
+  <div class="conteudo">
+    <p class="olho">De onde vem a fórmula</p>
+    <h2 class="titulo">Escreva \(S\) e, embaixo, \(q \cdot S\)</h2>
+    <div data-anima="pg-soma" role="img" aria-label="S = 3 + 9 + 27 + 81 + 243 e, deslocada uma casa, 3S = 9 + 27 + 81 + 243 + 729; as parcelas repetidas se cancelam e sobra 3S − S = 729 − 3, 2S = 726, S = 363" style="position:absolute;left:0;width:1100px;top:130px;height:360px"></div>
+    <div class="contas" style="position:absolute;left:1180px;top:160px;font-size:36px">
+      <div class="eq" data-passo="1"><span>\(qS - S\)</span><span>\(=\)</span><span>\(a_1 q^n - a_1\)</span></div>
+      <div class="eq" data-passo="2"><span>\(S_n (q - 1)\)</span><span>\(=\)</span><span>\(a_1 (q^n - 1)\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(S_n\)</span><span>\(=\)</span><span>\(\dfrac{a_1 (q^n - 1)}{q - 1}\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="3" style="position:absolute;left:1180px;right:0;top:480px;margin:0">Dividir por \(q - 1\) pede \(q \neq 1\).</p>
+  </div>
+  <aside class="notas">
+    <p>A dedução da apostila: quase todas as parcelas de S e de q · S se repetem, deslocadas de uma posição. A animação faz com a notícia (q = 3): 3S − S = 729 − 3, então 2S = 726 e S = 363.</p>
+    <p>Cliques 1 a 3: a mesma conta em letras. Subtraindo a primeira linha da segunda, sobram só \(a_1 q^n\) e \(-a_1\).</p>
+  </aside>
+</section>
+
+<!-- 8. Fórmula -->
+<section class="slide" data-nome="A fórmula da soma">
+  <div class="conteudo">
+    <p class="olho">Fórmula</p>
+    <h2 class="titulo">Soma dos \(n\) termos da PG</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:1000px;top:160px;padding:22px 34px;display:grid;grid-template-columns:auto 1fr;gap:34px;align-items:center">
+      <div style="font-size:54px">\(S_n = \dfrac{a_1 (q^n - 1)}{q - 1}\)</div>
+      <div class="texto" style="font-size:26px">\(a_1\): primeiro termo; \(q\): razão, \(q \neq 1\); \(n\): número de termos.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:1000px;top:410px;padding:18px 32px;display:grid;grid-template-columns:auto 1fr;gap:30px;align-items:center">
+      <div style="font-size:44px">\(S_n = \dfrac{a_1 (1 - q^n)}{1 - q}\)</div>
+      <div class="texto pequeno">é a <b>mesma</b> fórmula, com numerador e denominador trocados de sinal.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A fórmula da apostila. Clique 1: a segunda forma é mais confortável quando 0 &lt; q &lt; 1 (os dois parênteses ficam positivos); é a que leva à soma infinita na Parte 3.</p>
+  </aside>
+</section>
+
+<!-- 9. Exemplo: a notícia e o cofrinho -->
+<section class="slide" data-nome="Exemplo: a notícia e o cofrinho">
+  <div class="conteudo">
+    <p class="olho">Exemplo · a notícia e o cofrinho</p>
+    <h2 class="titulo">5 rodadas da notícia; 10 dias de cofrinho</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:820px;top:150px;margin:0">a) Notícia: \(a_1 = 3\), \(q = 3\), \(n = 5\).</p>
+    <p class="texto pequeno" style="position:absolute;left:900px;right:0;top:150px;margin:0">b) Lia põe 1 real, 2, 4…, dobrando: \(a_1 = 1\), \(q = 2\), \(n = 10\).</p>
+    <div class="contas" style="position:absolute;left:0;top:270px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(S_5\)</span><span>\(=\)</span><span>\(\dfrac{3 (3^5 - 1)}{3 - 1}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(S_5\)</span><span>\(=\)</span><span>\(\dfrac{3 \cdot 242}{2}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(S_5\)</span><span>\(=\)</span><span>\(363\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:900px;top:270px;font-size:40px">
+      <div class="eq" data-passo="4"><span>\(S_{10}\)</span><span>\(=\)</span><span>\(\dfrac{1 (2^{10} - 1)}{2 - 1}\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(S_{10}\)</span><span>\(=\)</span><span>\(1023\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="6" style="position:absolute;left:900px;right:0;top:500px;margin:0">a) <b>363 pessoas</b>; b) <b>1023 reais</b>.</p>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "A notícia e o cofrinho" da apostila, um clique por linha. Em a), 3⁵ = 243; em b), 2¹⁰ = 1024.</p>
+    <p>Confira o a) com a soma à mão da tela "Para começar": 3 + 9 + 27 + 81 + 243 = 363.</p>
+  </aside>
+</section>
+
+<!-- 10. Exemplo: quantos dias para juntar -->
+<section class="slide" data-nome="Exemplo: quantos dias para juntar">
+  <div class="conteudo">
+    <p class="olho">Exemplo · quantos dias para juntar</p>
+    <h2 class="titulo">Em quantos dias o cofrinho chega a 255 reais?</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:1000px;top:150px;margin:0">Agora a incógnita é \(n\). Com \(a_1 = 1\) e \(q = 2\):</p>
+    <div class="contas" style="position:absolute;left:0;top:240px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(255\)</span><span>\(=\)</span><span>\(\dfrac{1 (2^n - 1)}{2 - 1}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(255\)</span><span>\(=\)</span><span>\(2^n - 1\)</span></div>
+      <div class="eq" data-passo="3"><span>\(2^n\)</span><span>\(=\)</span><span>\(256\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:760px;top:240px;font-size:40px">
+      <div class="eq" data-passo="4"><span>\(2^n\)</span><span>\(=\)</span><span>\(2^8\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(n\)</span><span>\(=\)</span><span>\(8\)</span></div>
+    </div>
+    <div class="caixa" data-passo="6" style="position:absolute;left:760px;right:0;top:450px;padding:16px 30px">
+      <div class="texto pequeno">Em <b>8 dias</b>. A última linha é a igualdade de potências de mesma base (Função exponencial).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Quantos dias para juntar" da apostila: monte a soma e iguale a 255. Um clique por linha.</p>
+    <p>Sem logaritmo: 256 é potência de 2, e bases iguais dão expoentes iguais, como em Função exponencial do PISM I.</p>
+  </aside>
+</section>
+
+<!-- 11. Atenção: razão igual a 1 -->
+<section class="slide" data-nome="Atenção: razão igual a 1">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Razão igual a 1</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:160px;padding:20px 32px">
+      <div class="texto" style="font-size:34px">Com \(q = 1\), a fórmula daria <b>divisão por zero</b>.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:860px;top:320px;padding:20px 32px;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center">
+      <div style="font-size:48px">\(S_n = n \cdot a_1\)</div>
+      <div class="texto pequeno">A PG é <b>constante</b>.</div>
+    </div>
+    <p class="texto pequeno" data-passo="2" style="position:absolute;left:960px;right:0;top:340px;margin:0">\((4, 4, 4, \ldots)\): nos 30 primeiros termos, \(30 \cdot 4 = 120\).</p>
+  </div>
+  <aside class="notas">
+    <p>Atenção "Razão igual a 1" da apostila. Frase-armadilha da segunda metade: antes da fórmula, confira se q ≠ 1.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · selos do aplicativo">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Em um aplicativo de estudos, um aluno ganha \(2\) selos no 1º dia e, em cada dia seguinte, o triplo de selos do dia anterior. Depois de certo número de dias, ele acumulou \(242\) selos.</p>
+      <p class="enunciado">Quantos dias se passaram?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(3\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(4\)</span></li>
+        <li data-em="2:certo"><b>C</b><span>\(5\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(6\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(81\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(a_1 = 2\), \(q = 3\), \(S_n = 242\).</p>
+    <ol class="passos">
+      <li>\(242 = \dfrac{2(3^n - 1)}{3 - 1}\)</li>
+      <li>\(242 = 3^n - 1\)</li>
+      <li>\(3^n = 243 = 3^5\)</li>
+      <li>\(n = 5\)</li>
+      <li>Confere: \(2 + 6 + 18 + 54 + 162\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 5 dias. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Total acumulado é <b>soma</b>, não termo.</p>
+    <ul class="erros">
+      <li><b>A</b> Confunde a razão 3 com o número de dias.</li>
+      <li><b>B</b> Usa o expoente \(n - 1\) do termo geral.</li>
+      <li><b>D</b> Conta um dia a mais.</li>
+      <li><b>E</b> Dá a potência \(3^4 = 81\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C. Mesmo caminho do exemplo "Quantos dias para juntar".</p>
+    <p>Modelo PISM II, lote pism2-matematica-progressao-geometrica-n1-a, a19, MAT-13106.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · duas propostas de pagamento">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado">Um trabalhador recebeu duas propostas de pagamento por \(8\) dias de serviço.</p>
+      <p class="enunciado">Proposta I: R$ \(120\) por dia, todos os dias.</p>
+      <p class="enunciado">Proposta II: R$ \(4\) no 1º dia e, em cada dia seguinte, o dobro do valor pago no dia anterior.</p>
+      <p class="enunciado">Comparando os totais pagos nos \(8\) dias, é correto afirmar que</p>
+      <ol class="alternativas">
+        <li data-em="2:certo"><b>A</b><span>a proposta II paga R$ 60 a mais que a proposta I.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>a proposta I paga R$ 448 a mais que a proposta II.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>a proposta I paga R$ 60 a mais que a proposta II.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>as duas propostas pagam o mesmo total.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>a proposta II paga R$ 64 a mais que a proposta I.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> I: 120 por dia, 8 dias. II: PG com \(a_1 = 4\), \(q = 2\), \(n = 8\).</p>
+    <ol class="passos">
+      <li>I: \(120 \cdot 8 = 960\)</li>
+      <li>II: \(S_8 = \dfrac{4(2^8 - 1)}{2 - 1}\)</li>
+      <li>\(S_8 = 4 \cdot 255 = 1\,020\)</li>
+      <li>\(1\,020 - 960 = 60\), a favor da II</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a II paga R$ 60 a mais. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Não esqueça o \(-1\): \(2^8 - 1 = 255\).</p>
+    <ul class="erros">
+      <li><b>B</b> Usa só o 8º dia, 512, como total.</li>
+      <li><b>C</b> Contas certas, mas inverte quem paga mais.</li>
+      <li><b>D</b> Erra a potência: \(2^8 = 240\).</li>
+      <li><b>E</b> Esquece o −1: \(4 \cdot 256 = 1\,024\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A. Compara uma quantia fixa por dia (que daria uma PA de razão 120 no acumulado) com uma PG.</p>
+    <p>Modelo PISM II, lote pism2-matematica-progressao-geometrica-n1-a, a26, MAT-13113.</p>
+  </aside>
+</section>
+
+<!-- 14. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:140px;gap:18px 28px">
+      <div style="padding:16px 26px;font-size:29px"><b>Interpolação:</b> com \(k\) meios, a PG tem \(k + 2\) termos; os dados são os extremos.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Expoente par:</b> \(q\) positiva ou negativa; o enunciado decide.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Soma finita:</b> \(S_n = \dfrac{a_1 (q^n - 1)}{q - 1}\), com \(q \neq 1\).</div>
+      <div style="padding:16px 26px;font-size:29px"><b>De onde vem:</b> \(q \cdot S - S\) cancela as parcelas repetidas.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Razão 1:</b> \(S_n = n \cdot a_1\).</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Achar \(n\):</b> iguale a soma e use potências de mesma base.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O terceiro e o quarto itens do resumo da apostila (interpolação e soma finita), com a dedução e o caso de achar n. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 15. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">A seguir · Progressão geométrica · Parte 3 de 3</p>
+    <h1>Soma infinita e função exponencial</h1>
+    <p class="sub">O quadrado pintado pela metade, a bola que quica e o carro que perde valor</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="120" y="120" width="400" height="400" fill="none" stroke="#fff" stroke-width="5"/>
+    <rect x="122" y="122" width="198" height="396" fill="#7FB2FF" fill-opacity=".85"/>
+    <rect x="320" y="122" width="198" height="198" fill="#7FB2FF" fill-opacity=".6"/>
+    <rect x="320" y="320" width="99" height="198" fill="#7FB2FF" fill-opacity=".4"/>
+    <rect x="419" y="320" width="99" height="99" fill="#FFD10C" fill-opacity=".8"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: Progressão geométrica · Parte 3 de 3 (Soma da PG infinita: o quadrado pintado pela metade, a condição −1 &lt; q &lt; 1, a bola que quica e as dízimas; PG e função exponencial: o carro que perde 20% ao ano e a comparação PA × PG).</p></aside>
+</section>

@@ -1,0 +1,439 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM II", "assunto": "Progressão geométrica", "parte": "Parte 3 de 3", "titulo": "Soma infinita e função exponencial", "scripts": ["animacoes-pg.js"]}
+-->
+<!-- Fonte: apostila PISM II, Matemática, cap. 2, 2.2 Progressão geométrica, blocos "Teoria: Soma da PG infinita" (o quadrado de área 1 pintado pela metade do que falta, figura seq-metades; tabela das somas parciais 7/8, 15/16, 31/32; q^n → 0 quando −1 < q < 1; fundamental "Soma da PG infinita" S∞ = a1/(1 − q) e o caso sem soma finita; dedução por S∞ − q · S∞; conferência no quadrado (= 1); exemplo "A bola que quica" (8 m, metade: 16 + 8 = 24 m); dízima 0,777… = 7/9; atenção "A condição vem antes da fórmula" (1, 3, 9, … não tem soma, a fórmula "daria" −1/2)) e "Teoria: PG e função exponencial" (carro de 50 000 que perde 20% ao ano, q = 1 + i; V(t) = 50 000 · 0,8^t; V(3) = 25 600, o 4º termo; figura seq-pg-exponencial; a_n = (a1/q) · q^n; definição "PG como função exponencial"; q ≤ 0 ou q = 1 fora da curva; PA × PG, reta × curva; tabela juros simples × compostos a 10%: 1 100, 1 200, 1 300 × 1 100, 1 210, 1 331; atenção "Razão 0,8, não −0,2"; dica "Como a prova cobra"; resumo "O essencial" completo). Questões: Modelo PISM II, lote pism2-matematica-progressao-geometrica-n1-a, a29 (MAT-13116, gabarito C) e a30 (MAT-13117, E); lote pism2-matematica-progressao-geometrica-n2-a, a19 (MAT-12966, B); textos iguais aos do banco; contas conferidas em Python. Animações: pg-metades, pg-bola e pg-exp em animacoes-pg.js. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .pequeno { font-size: 30px; line-height: 1.35; }
+  .tab-pg { border-collapse: separate; border-spacing: 0; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 20px; overflow: hidden; font-size: 28px; }
+  .tab-pg td { padding: 7px 24px; border-top: 2px solid var(--lilas); text-align: center; }
+  .tab-pg tr:first-child td { border-top: 0; font-weight: 800; color: var(--roxo-titulo); font-size: 22px; text-transform: uppercase; letter-spacing: .04em; }
+  .tab-q { border-collapse: collapse; font-size: 22px; margin: 2px 0; }
+  .tab-q td { border: 2px solid var(--lilas-2); padding: 4px 12px; text-align: center; background: var(--branco); }
+  .tab-q td:first-child { font-weight: 800; color: var(--roxo-titulo); }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">Progressão geométrica · Parte 3 de 3</p>
+    <h1 style="font-size:100px;line-height:1.02">Soma infinita e função exponencial</h1>
+    <p class="sub">Somar para sempre e ainda dar um número</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="120" y="120" width="400" height="400" fill="none" stroke="#fff" stroke-width="5"/>
+    <rect x="122" y="122" width="198" height="396" fill="#7FB2FF" fill-opacity=".85"/>
+    <rect x="320" y="122" width="198" height="198" fill="#7FB2FF" fill-opacity=".6"/>
+    <rect x="320" y="320" width="99" height="198" fill="#7FB2FF" fill-opacity=".4"/>
+    <rect x="419" y="320" width="99" height="99" fill="#FFD10C" fill-opacity=".8"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Última das três partes de Progressão geométrica: a soma dos infinitos termos (quando existe) e a PG vista como função exponencial, que prepara Juros compostos.</p>
+    <p>O emblema é o quadrado de área 1 pintado pela metade do que falta.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar: metades -->
+<section class="slide" data-nome="Para começar: metade do que falta">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Pinte metade do que falta, para sempre</h2>
+    <div data-anima="pg-metades" role="img" aria-label="Quadrado de área 1: pinta-se metade, depois metade do resto, e assim por diante; o contador da área pintada vai 1/2, 3/4, 7/8 e se aproxima de 1" style="position:absolute;left:0;top:120px;width:470px;height:470px"></div>
+    <p class="texto pequeno" style="position:absolute;left:600px;right:0;top:160px;margin:0">As áreas pintadas formam a PG \(\left(\tfrac12, \tfrac14, \tfrac18, \ldots\right)\).</p>
+    <table class="tab-pg" data-passo="1" style="position:absolute;left:600px;top:250px">
+      <tr><td>parcelas</td><td>soma</td><td>decimal</td></tr>
+      <tr><td>3</td><td>\(\tfrac{7}{8}\)</td><td>0,875</td></tr>
+      <tr><td>4</td><td>\(\tfrac{15}{16}\)</td><td>0,9375</td></tr>
+      <tr><td>5</td><td>\(\tfrac{31}{32}\)</td><td>0,96875</td></tr>
+    </table>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:1260px;right:0;top:250px;padding:18px 28px">
+      <div class="texto pequeno">Nunca passa de <b>1</b>, e chega tão perto de 1 quanto você quiser.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila: pinte metade de um quadrado de área 1, depois metade do que sobrou, e assim por diante. A animação pinta as peças e conta a área.</p>
+    <p>Clique 1: a tabela das somas parciais da apostila. Clique 2: a soma dos infinitos termos é 1.</p>
+  </aside>
+</section>
+
+<!-- 3. Fundamental -->
+<section class="slide" data-nome="Soma da PG infinita">
+  <div class="conteudo">
+    <p class="olho">Fundamental</p>
+    <h2 class="titulo">Se \(-1 < q < 1\), \(q^n\) some</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:880px;top:150px;margin:0">\(\left(\tfrac12\right)^{10}\) já é menor que um milésimo. Em \(S_n = \dfrac{a_1 (1 - q^n)}{1 - q}\), o \(q^n\) vai a zero.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:880px;top:320px;padding:20px 32px;display:grid;grid-template-columns:auto 1fr;gap:30px;align-items:center">
+      <div style="font-size:56px">\(S_\infty = \dfrac{a_1}{1 - q}\)</div>
+      <div class="texto pequeno">vale só se \(-1 < q < 1\).</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:980px;right:0;top:320px;padding:20px 32px">
+      <div class="texto pequeno">Se \(q \geq 1\) ou \(q \leq -1\) (com \(a_1 \neq 0\)), a soma infinita <b>não tem valor finito</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A apostila: com a razão entre −1 e 1, as potências de q ficam cada vez mais perto de zero. Na forma da soma finita com (1 − qⁿ), esse termo some, e a soma se aproxima de um valor fixo, a soma dos infinitos termos.</p>
+  </aside>
+</section>
+
+<!-- 4. Dedução e conferência -->
+<section class="slide" data-nome="De onde vem a soma infinita">
+  <div class="conteudo">
+    <p class="olho">De onde vem</p>
+    <h2 class="titulo">O mesmo truque: \(S_\infty - q \cdot S_\infty\)</h2>
+    <div class="contas" style="position:absolute;left:0;top:170px;font-size:36px">
+      <div class="eq"><span>\(S_\infty\)</span><span>\(=\)</span><span>\(a_1 + a_1 q + a_1 q^2 + \ldots\)</span></div>
+      <div class="eq" data-passo="1"><span>\(q \cdot S_\infty\)</span><span>\(=\)</span><span>\(a_1 q + a_1 q^2 + \ldots\)</span></div>
+      <div class="eq" data-passo="2"><span>\(S_\infty (1 - q)\)</span><span>\(=\)</span><span>\(a_1\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(S_\infty\)</span><span>\(=\)</span><span>\(\dfrac{a_1}{1 - q}\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="4" style="position:absolute;left:1020px;right:0;top:170px;margin:0">No quadrado: \(a_1 = \tfrac12\) e \(q = \tfrac12\).</p>
+    <div class="contas" style="position:absolute;left:1020px;top:260px;font-size:38px">
+      <div class="eq" data-passo="5"><span>\(S_\infty\)</span><span>\(=\)</span><span>\(\dfrac{\frac{1}{2}}{1 - \frac{1}{2}}\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(S_\infty\)</span><span>\(=\)</span><span>\(1\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="7" style="position:absolute;left:0;width:900px;top:520px;margin:0">Só vale porque a soma <b>existe</b>: com \(q = 2\), daria \(-a_1\). Absurdo.</p>
+  </div>
+  <aside class="notas">
+    <p>A dedução da apostila: admitindo que a soma existe, multiplique por q; as duas linhas têm as mesmas parcelas, menos a primeira.</p>
+    <p>Cliques 4 a 6: a conferência no quadrado, que dá 1. Clique 7: com q = 2, a mesma conta daria −a₁, um absurdo para a soma de números positivos cada vez maiores.</p>
+  </aside>
+</section>
+
+<!-- 5. Exemplo: a bola que quica -->
+<section class="slide" data-nome="Exemplo: a bola que quica">
+  <div class="conteudo">
+    <p class="olho">Exemplo · a bola que quica</p>
+    <h2 class="titulo">Solta de 8 m, sobe metade a cada quique</h2>
+    <div data-anima="pg-bola" role="img" aria-label="Bola solta de 8 m que sobe 4, 2, 1 m e assim por diante; o contador da distância percorrida se aproxima de 24 m" style="position:absolute;left:0;top:125px;width:740px;height:458px"></div>
+    <p class="texto pequeno" style="position:absolute;left:860px;right:0;top:150px;margin:0">Descidas: \((8, 4, 2, \ldots)\). Subidas: \((4, 2, 1, \ldots)\). As duas com \(q = \tfrac12\).</p>
+    <div class="contas" style="position:absolute;left:860px;top:240px;font-size:34px">
+      <div class="eq" data-passo="1"><span>\(D\)</span><span>\(=\)</span><span>\(\dfrac{8}{1 - \frac{1}{2}} = 16\ \text{m}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(U\)</span><span>\(=\)</span><span>\(\dfrac{4}{1 - \frac{1}{2}} = 8\ \text{m}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(D + U\)</span><span>\(=\)</span><span>\(24\ \text{m}\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="4" style="position:absolute;left:860px;right:0;top:560px;margin:0">A bola real para antes; o modelo dá o valor de que a distância se aproxima.</p>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "A bola que quica" da apostila: some as descidas e as subidas separadamente, cada uma como PG infinita de razão 1/2. Um clique por linha.</p>
+    <p>A animação desenha os quiques e conta a distância: 8, 16, 20, 22, 23… até perto de 24 m.</p>
+  </aside>
+</section>
+
+<!-- 6. Dízimas -->
+<section class="slide" data-nome="Dízimas periódicas como PG">
+  <div class="conteudo">
+    <p class="olho">Dízimas periódicas</p>
+    <h2 class="titulo">\(0{,}777\ldots = 0{,}7 + 0{,}07 + 0{,}007 + \ldots\)</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:1000px;top:160px;margin:0">Uma PG com \(a_1 = \tfrac{7}{10}\) e \(q = \tfrac{1}{10}\).</p>
+    <div class="contas" style="position:absolute;left:0;top:225px;font-size:34px">
+      <div class="eq" data-passo="1"><span>\(S_\infty\)</span><span>\(=\)</span><span>\(\dfrac{\frac{7}{10}}{1 - \frac{1}{10}}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(S_\infty\)</span><span>\(=\)</span><span>\(\dfrac{\frac{7}{10}}{\frac{9}{10}}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(S_\infty\)</span><span>\(=\)</span><span>\(\dfrac{7}{9}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:760px;right:0;top:300px;padding:20px 32px">
+      <div class="texto pequeno">É a mesma <b>fração geratriz</b> que você já sabia achar por outro caminho.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A apostila: a soma infinita explica as dízimas periódicas. Cada parcela é a anterior dividida por 10. Um clique por linha.</p>
+  </aside>
+</section>
+
+<!-- 7. Atenção -->
+<section class="slide" data-nome="Atenção: a condição vem antes da fórmula">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">A condição vem antes da fórmula</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:160px;padding:20px 32px">
+      <div class="texto" style="font-size:34px">Antes de usar \(S_\infty = \dfrac{a_1}{1 - q}\), confira se \(-1 < q < 1\).</div>
+    </div>
+    <div class="contas" data-passo="1" style="position:absolute;left:0;top:360px;font-size:40px">
+      <div class="eq"><span>\((1, 3, 9, \ldots)\):</span><span></span><span>\(\dfrac{1}{1 - 3} = -\dfrac{1}{2}\ \ ✗\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="2" style="position:absolute;left:860px;right:0;top:380px;margin:0">Essa PG não tem soma infinita finita: a fórmula "dá" um número, mas ele não significa nada.</p>
+  </div>
+  <aside class="notas">
+    <p>Atenção "A condição vem antes da fórmula" da apostila. Frase-armadilha da primeira metade: a fórmula responde mesmo quando a soma não existe.</p>
+  </aside>
+</section>
+
+<!-- 8. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · a dízima 0,3636…">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">A dízima periódica \(0{,}363636\ldots\) pode ser escrita como a soma infinita \(0{,}36 + 0{,}0036 + 0{,}000036 + \cdots\), que é uma PG.</p>
+      <p class="enunciado">Qual é a fração irredutível que representa essa dízima?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(\dfrac{1}{3}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(\dfrac{9}{25}\)</span></li>
+        <li data-em="2:certo"><b>C</b><span>\(\dfrac{4}{11}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(\dfrac{2}{5}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(\dfrac{4}{9}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(a_1 = \tfrac{36}{100}\); cada termo é o anterior \(: 100\).</p>
+    <ol class="passos">
+      <li>\(q = \tfrac{1}{100}\)</li>
+      <li>\(S_\infty = \dfrac{36/100}{1 - 1/100}\)</li>
+      <li>\(S_\infty = \dfrac{36/100}{99/100} = \dfrac{36}{99}\)</li>
+      <li>\(S_\infty = \dfrac{4}{11}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 4/11. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Período de 2 algarismos: \(q = \tfrac{1}{100}\).</p>
+    <ul class="erros">
+      <li><b>A</b> Confunde com 0,333…</li>
+      <li><b>B</b> Usa só o 1º termo, 0,36.</li>
+      <li><b>D</b> Usa \(q = \tfrac{1}{10}\).</li>
+      <li><b>E</b> Simplifica 36/99 errado.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C. Mesmo caminho de 0,777… = 7/9, com período de dois algarismos. Confira: 4 ÷ 11 = 0,3636…</p>
+    <p>Modelo PISM II, lote pism2-matematica-progressao-geometrica-n1-a, a29, MAT-13116.</p>
+  </aside>
+</section>
+
+<!-- 9. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · o pêndulo">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Um pêndulo é posto a oscilar. O comprimento do arco que sua ponta descreve em cada oscilação é \(\tfrac{3}{4}\) do comprimento do arco da oscilação anterior, e o 1º arco mede \(48\ \text{cm}\). Suponha que o movimento continue indefinidamente.</p>
+      <p class="enunciado">Qual é a distância total percorrida pela ponta do pêndulo, em cm?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(36\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(64\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(111\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(144\)</span></li>
+        <li data-em="2:certo"><b>E</b><span>\(192\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(a_1 = 48\), \(q = \tfrac34\) (entre −1 e 1).</p>
+    <ol class="passos">
+      <li>\(S_\infty = \dfrac{48}{1 - \frac{3}{4}}\)</li>
+      <li>\(S_\infty = \dfrac{48}{\frac{1}{4}}\)</li>
+      <li>\(S_\infty = 48 \cdot 4 = 192\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 192 cm. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Divida por \(1 - q\), e não por \(q\).</p>
+    <ul class="erros">
+      <li><b>A</b> Dá o 2º arco, \(48 \cdot \tfrac34\).</li>
+      <li><b>B</b> Divide por \(q\): \(48 : \tfrac34\).</li>
+      <li><b>C</b> Soma só 3 arcos: \(48 + 36 + 27\).</li>
+      <li><b>D</b> Multiplica 48 por 3.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito E. Antes da fórmula, a condição: 3/4 está entre −1 e 1.</p>
+    <p>Modelo PISM II, lote pism2-matematica-progressao-geometrica-n1-a, a30, MAT-13117.</p>
+  </aside>
+</section>
+
+<!-- 10. PG e exponencial: o carro -->
+<section class="slide" data-nome="O carro que perde 20% ao ano">
+  <div class="conteudo">
+    <p class="olho">PG e função exponencial</p>
+    <h2 class="titulo">Carro de 50 000 reais, perde 20% ao ano</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:880px;top:150px;margin:0">Perder 20% é multiplicar por \(0{,}8\): \(50\,000;\ 40\,000;\ 32\,000;\ 25\,600;\ \ldots\) Taxa \(i\) por período dá \(q = 1 + i\).</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:880px;top:300px;padding:18px 30px">
+      <div style="font-size:46px">\(V(t) = 50\,000 \cdot 0{,}8^t\)</div>
+    </div>
+    <div class="contas" style="position:absolute;left:980px;top:160px;font-size:38px">
+      <div class="eq" data-passo="2"><span>\(V(3)\)</span><span>\(=\)</span><span>\(50\,000 \cdot 0{,}8^3\)</span></div>
+      <div class="eq" data-passo="3"><span>\(V(3)\)</span><span>\(=\)</span><span>\(50\,000 \cdot 0{,}512\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(V(3)\)</span><span>\(=\)</span><span>\(25\,600\)</span></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="5" style="position:absolute;left:980px;right:0;top:450px;padding:16px 30px">
+      <div class="texto pequeno">Com \(a_1 = 50\,000\) (ano zero), 25 600 é o <b>quarto</b> termo, e não o terceiro.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila. Em Porcentagem, perder 20% é multiplicar por 0,8; os valores ano a ano formam uma PG de razão 0,8. Em geral, taxa i por período dá q = 1 + i (i negativo na perda).</p>
+    <p>Cliques 2 a 4: o valor depois de 3 anos pelo modelo. Clique 5: o deslize de índice que a prova explora.</p>
+  </aside>
+</section>
+
+<!-- 11. PG como função exponencial -->
+<section class="slide" data-nome="PG como função exponencial">
+  <div class="conteudo">
+    <p class="olho">Definição</p>
+    <h2 class="titulo">Pontos isolados sobre a curva</h2>
+    <div data-anima="pg-exp" role="img" aria-label="Gráfico: os valores do carro, em mil reais, 50, 40, 32, 25,6 e assim por diante, aparecem como pontos nos anos 0 a 6, e a curva tracejada y = 50 · 0,8 elevado a x passa por eles" style="position:absolute;left:0;top:110px;width:740px;height:481px"></div>
+    <div class="contas" style="position:absolute;left:900px;top:160px;font-size:38px">
+      <div class="eq"><span>\(a_n\)</span><span>\(=\)</span><span>\(a_1 \cdot q^{\,n-1}\)</span></div>
+      <div class="eq final" data-passo="1"><span>\(a_n\)</span><span>\(=\)</span><span>\(\dfrac{a_1}{q} \cdot q^n\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:900px;right:0;top:360px;padding:18px 30px">
+      <span class="rotulo">PG como função exponencial</span>
+      <div class="texto pequeno">Com \(q > 0\) e \(q \neq 1\): \(f(n) = \tfrac{a_1}{q} \cdot q^n\), de domínio \(\mathbb{N}^*\). Pontos \((n, a_n)\) sobre \(y = \tfrac{a_1}{q} \cdot q^x\).</div>
+    </div>
+    <p class="texto pequeno" data-passo="3" style="position:absolute;left:900px;right:0;top:600px;margin:0">\(q \leq 0\) ou \(q = 1\): fora da curva.</p>
+  </div>
+  <aside class="notas">
+    <p>A figura da apostila: os valores do carro são pontos sobre a curva y = 50 · 0,8ˣ (em milhares de reais). A animação marca os pontos ano a ano e depois traça a curva por eles.</p>
+    <p>Clique 3: na oscilante os pontos pulam de um lado para o outro do eixo x; na constante, ficam sobre uma reta horizontal.</p>
+  </aside>
+</section>
+
+<!-- 12. PA × PG -->
+<section class="slide" data-nome="PA e PG: reta e curva">
+  <div class="conteudo">
+    <p class="olho">Comparando</p>
+    <h2 class="titulo">Somar dá reta; multiplicar dá curva</h2>
+    <div class="caixa" style="position:absolute;left:0;width:860px;top:150px;padding:18px 30px">
+      <div class="texto pequeno"><b>PA:</b> soma sempre o mesmo: função <b>afim</b>, pontos numa reta.</div>
+    </div>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:960px;right:0;top:150px;padding:18px 30px">
+      <div class="texto pequeno"><b>PG:</b> multiplica sempre pelo mesmo: <b>exponencial</b>, curva que dispara ou desaba.</div>
+    </div>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:0;right:0;top:310px;margin:0">1 000 reais a 10% ao mês:</p>
+    <table class="tab-pg" data-passo="1" style="position:absolute;left:0;top:370px">
+      <tr><td>mês</td><td>0</td><td>1</td><td>2</td><td>3</td></tr>
+      <tr><td>simples (PA, +100)</td><td>1 000</td><td>1 100</td><td>1 200</td><td>1 300</td></tr>
+      <tr><td>compostos (PG, ×1,1)</td><td>1 000</td><td>1 100</td><td>1 210</td><td>1 331</td></tr>
+    </table>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:1180px;right:0;top:400px;padding:16px 28px">
+      <div class="texto pequeno">Compostos: \(M = C(1 + i)^t\), uma PG de razão \(1 + i\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A comparação que fecha o capítulo na apostila: PA é afim (reta), PG é exponencial (curva que dispara se q &gt; 1, ou desaba em direção a zero se 0 &lt; q &lt; 1).</p>
+    <p>Clique 1: juros simples, 10% de 1 000 todo mês (PA de razão 100); juros compostos, 10% do montante anterior (PG de razão 1,1). Clique 2: é a fórmula de Juros compostos, que vem logo depois.</p>
+  </aside>
+</section>
+
+<!-- 13. Atenção -->
+<section class="slide" data-nome="Atenção: razão 0,8, não −0,2">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Razão 0,8, não −0,2</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:160px;padding:20px 32px">
+      <div class="texto" style="font-size:34px">Perder 20% dá \(q = 0{,}8\) (<b>o que sobra</b>), e não \(-0{,}2\) (o que se perde).</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:960px;top:330px;padding:20px 32px">
+      <div class="texto pequeno">E o índice: se \(a_1\) é o valor inicial, o valor depois de \(t\) períodos é \(a_{t + 1}\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Atenção "Razão 0,8, não −0,2" da apostila. Frase-armadilha da segunda metade: a razão é o fator que multiplica, e o índice anda um à frente do tempo.</p>
+    <p>A Questão 3 começa no dia 0: a alternativa C usa o expoente errado.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · a planta aquática">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado">A tabela mostra a área coberta por uma planta aquática em um tanque, medida em dias consecutivos a partir do início do experimento (dia 0). Os valores formam uma PG.</p>
+      <table class="tab-q">
+        <tr><td>Dia</td><td>0</td><td>1</td><td>2</td><td>3</td></tr>
+        <tr><td>Área (cm²)</td><td>64</td><td>96</td><td>144</td><td>216</td></tr>
+      </table>
+      <p class="enunciado">Mantido esse padrão, qual será a área coberta no dia 6?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(256\ \text{cm}^2\)</span></li>
+        <li data-em="2:certo"><b>B</b><span>\(729\ \text{cm}^2\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(486\ \text{cm}^2\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(576\ \text{cm}^2\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(1\,093{,}5\ \text{cm}^2\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> dia 0: 64 cm²; vizinhos: \(96 : 64 = 1{,}5\).</p>
+    <ol class="passos">
+      <li>\(q = 1{,}5 = \tfrac32\)</li>
+      <li>\(A(t) = 64 \cdot 1{,}5^t\)</li>
+      <li>\(A(6) = 64 \cdot \tfrac{729}{64}\)</li>
+      <li>\(A(6) = 729\ \text{cm}^2\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 729 cm². <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Começou no dia 0: o expoente é o próprio \(t\).</p>
+    <ul class="erros">
+      <li><b>A</b> Trata como PA de razão 32.</li>
+      <li><b>C</b> Usa o expoente 5: \(64 \cdot 1{,}5^5\).</li>
+      <li><b>D</b> Multiplica a razão por 6.</li>
+      <li><b>E</b> Vai ao dia 7: \(64 \cdot 1{,}5^7\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B. Testa a atenção do índice: com o dia 0, o modelo é A(t) = 64 · 1,5ᵗ, como o V(t) do carro. Para a conta: 1,5⁶ = 3⁶/2⁶ = 729/64.</p>
+    <p>Modelo PISM II, lote pism2-matematica-progressao-geometrica-n2-a, a19, MAT-12966.</p>
+  </aside>
+</section>
+
+<!-- 15. Como a prova cobra -->
+<section class="slide" data-nome="Como a prova cobra">
+  <div class="conteudo">
+    <p class="olho">Dica</p>
+    <h2 class="titulo">Como a prova cobra</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:160px;padding:22px 34px">
+      <div class="texto pequeno">Algo que <b>dobra</b>, <b>triplica</b> ou <b>perde uma porcentagem fixa</b> por período (bactérias, preços, juros, figuras que se repetem), pedindo um <b>termo</b>, a <b>soma acumulada</b> ou o <b>limite da soma</b>.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:860px;top:360px;padding:18px 30px">
+      <div class="texto pequeno"><b>Termo:</b> \(a_n = a_1 q^{\,n-1}\). <b>Acumulado:</b> \(S_n\).</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:960px;right:0;top:360px;padding:18px 30px">
+      <div class="texto pequeno"><b>"Indefinidamente", "até parar":</b> \(S_\infty\), com \(-1 < q < 1\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A dica "Como a prova cobra" da apostila. Clique 1: qual fórmula para cada pedido. A PG é dos assuntos que mais caem no Módulo II (os blocos de Questões do PISM do capítulo trazem várias).</p>
+  </aside>
+</section>
+
+<!-- 16. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial da PG</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:140px;gap:16px 28px">
+      <div style="padding:14px 26px;font-size:28px"><b>PG:</b> \(q = \tfrac{a_2}{a_1}\); \(a_n = a_1 \cdot q^{\,n-1}\) e \(a_n = a_k \cdot q^{\,n-k}\).</div>
+      <div style="padding:14px 26px;font-size:28px"><b>Classificação:</b> por \(q\) e pelo sinal de \(a_1\); \(q < 0\), oscilante.</div>
+      <div style="padding:14px 26px;font-size:28px">\(b^2 = ac\); equidistantes: mesmo produto; \(k\) meios: \(k + 2\) termos.</div>
+      <div style="padding:14px 26px;font-size:28px"><b>Soma finita:</b> \(S_n = \tfrac{a_1 (q^n - 1)}{q - 1}\); se \(q = 1\), \(n \cdot a_1\).</div>
+      <div style="padding:14px 26px;font-size:28px"><b>Infinita:</b> \(-1 < q < 1\): \(S_\infty = \tfrac{a_1}{1 - q}\) (dízimas, bola, áreas).</div>
+      <div style="padding:14px 26px;font-size:28px"><b>Exponencial:</b> \(q > 0\), \(q \neq 1\); taxa \(i\) dá \(q = 1 + i\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O resumo "O essencial" da apostila, completo (as três partes de PG). Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 17. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">A seguir · Juros simples · Parte 1 de 2</p>
+    <h1>Cálculo de juros e montante</h1>
+    <p class="sub">Juros sempre sobre o capital: uma PA</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".6" stroke-width="3">
+      <rect x="90" y="400" width="90" height="140" rx="8"/><rect x="200" y="360" width="90" height="180" rx="8"/>
+      <rect x="310" y="320" width="90" height="220" rx="8"/><rect x="420" y="280" width="90" height="260" rx="8" fill="#FFD10C" fill-opacity=".8"/>
+    </g>
+    <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="34" fill="#fff" text-anchor="middle">
+      <text x="190" y="340">+100</text><text x="300" y="300">+100</text><text x="410" y="260">+100</text>
+    </g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: Juros simples · Parte 1 de 2 (Cálculo de juros e montante; Juros simples, PA e função afim). Os juros compostos, a PG de razão 1 + i vista aqui, vêm depois de Juros simples.</p></aside>
+</section>
