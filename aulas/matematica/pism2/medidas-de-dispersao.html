@@ -1,0 +1,409 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM II", "assunto": "Estatística", "parte": "Parte única", "titulo": "Medidas de dispersão", "scripts": ["animacoes-estatistica.js"]}
+-->
+<!-- Fonte: apostila PISM II, Matemática, cap. 6, 6.3 Medidas de dispersão, blocos "Teoria: Amplitude" (Ana tirou 7 em todas e Bruno 4, 8, 6, 10, 7: mesma média 7; medidas de dispersão; figura estat-dispersao; amplitudes 0 e 6; as listas 1, 5, 5, 5, 9 e 1, 1, 5, 9, 9 com mesma média e mesma amplitude), "Teoria: Variância" (desvio x − x̄; figura estat-desvios; desvios de Bruno −3, 1, −1, 3, 0; a soma dos desvios é sempre zero, com a dedução; elevar ao quadrado; fundamental "Variância"; sigma minúsculo; passo "Variância passo a passo"; exemplo "As notas de Bruno" (σ² = 4; Ana 0); a variância não é a distância média, 1,6) e "Teoria: Desvio padrão" (unidade ao quadrado; fundamental "Desvio padrão"; Bruno σ = 2, Ana 0; menor desvio padrão, mais homogêneo; exemplo "Quem é mais regular" (Carla, σ = 1); exemplo "Dois fundos de investimento" (σ² 2 e 8, σ ≈ 1,4 e 2,8); atenção "Dispersão não é desempenho"; saiba "Dividir por n ou por n − 1"; resumo). Subcapítulo de uma parte só. Questões: Modelo PISM II, lote pism2-matematica-medidas-de-dispersao-n1-a, a04 (MAT-17482, gabarito A), a10 (MAT-17488, B) e a20 (MAT-17498, D); textos iguais aos do banco; contas conferidas em Python. Animações: et-dispersao e et-desvios em animacoes-estatistica.js. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .pequeno { font-size: 30px; line-height: 1.35; }
+  .dois { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .dois > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 22px; padding: 18px 26px; font-size: 29px; line-height: 1.4; }
+  .dois .lista { display: block; font-variant-numeric: tabular-nums; font-size: 40px; font-weight: 800; color: var(--roxo-titulo); margin-bottom: 6px; }
+  .passos-lista { margin: 0; padding-left: 40px; font-size: 31px; line-height: 1.4; }
+  .passos-lista li { margin-bottom: 10px; }
+  .tab-q { border-collapse: collapse; font-size: 21px; line-height: 1.25; background: var(--branco); font-variant-numeric: tabular-nums; }
+  .tab-q th, .tab-q td { border: 2px solid var(--lilas-2); padding: 3px 14px; text-align: center; }
+  .tab-q th { color: var(--roxo-titulo); font-weight: 800; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">Estatística</p>
+    <h1 style="font-size:110px;line-height:1.02">Medidas de dispersão</h1>
+    <p class="sub">Ana, Bruno e Carla: mesma média, regularidades diferentes</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <line x1="80" y1="230" x2="560" y2="230" stroke="#fff" stroke-width="4"/><line x1="80" y1="420" x2="560" y2="420" stroke="#fff" stroke-width="4"/>
+    <line x1="320" y1="120" x2="320" y2="500" stroke="#FFD10C" stroke-width="5" stroke-dasharray="14 10"/>
+    <g fill="#7FB2FF" stroke="#fff" stroke-width="3"><circle cx="320" cy="205" r="20"/><circle cx="320" cy="165" r="20"/><circle cx="320" cy="125" r="20"/><circle cx="160" cy="395" r="20"/><circle cx="270" cy="395" r="20"/><circle cx="370" cy="395" r="20"/><circle cx="480" cy="395" r="20"/><circle cx="320" cy="395" r="20"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Subcapítulo de uma parte só, o último da Estatística: amplitude, variância e desvio padrão. Depois dele vêm os blocos "Questões do PISM" do capítulo.</p>
+    <p>O emblema: notas iguais empilhadas na média (em cima) e notas espalhadas em volta dela (embaixo).</p>
+  </aside>
+</section>
+
+<!-- 2. Ana e Bruno -->
+<section class="slide" data-nome="Ana e Bruno">
+  <div class="conteudo">
+    <p class="olho">Medidas de dispersão</p>
+    <h2 class="titulo">Mesma média, desempenhos diferentes</h2>
+    <div data-anima="et-dispersao" role="img" aria-label="Notas de Ana, 7 em todas as cinco provas, empilhadas sobre o 7; notas de Bruno, 4, 8, 6, 10 e 7, espalhadas de 4 a 10; uma linha tracejada marca a média 7 dos dois; as amplitudes aparecem: A = 0 e A = 10 − 4 = 6" style="position:absolute;left:0;top:130px;width:820px;height:400px"></div>
+    <div class="caixa" style="position:absolute;left:920px;right:0;top:150px;padding:18px 30px">
+      <div class="texto pequeno">Ana: 7, 7, 7, 7, 7. Bruno: 4, 8, 6, 10, 7. Os dois têm <b>média 7</b>, mas Ana é constante e Bruno oscila.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:920px;right:0;top:380px;padding:18px 30px">
+      <div class="texto pequeno">Média, moda e mediana não mostram isso. Para medir o quanto os dados se <b>espalham</b>: as <b>medidas de dispersão</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A abertura da apostila. A animação põe as notas dos dois na mesma régua, com a média 7 marcada, e mostra as amplitudes no fim.</p>
+    <p>Clique 1: o nome. Ninguém diria que o desempenho dos dois foi igual.</p>
+  </aside>
+</section>
+
+<!-- 3. Amplitude -->
+<section class="slide" data-nome="Amplitude">
+  <div class="conteudo">
+    <p class="olho">Amplitude</p>
+    <h2 class="titulo">Maior menos o menor</h2>
+    <div class="contas" style="position:absolute;left:0;top:160px;font-size:42px">
+      <div class="eq" data-passo="1"><span>\(A_{\text{Ana}}\)</span><span>\(=\)</span><span>\(7 - 7 = 0\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(A_{\text{Bruno}}\)</span><span>\(=\)</span><span>\(10 - 4 = 6\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="3" style="position:absolute;left:760px;right:0;top:160px;margin:0">Fácil de calcular, mas só olha os dois <b>extremos</b>. Média 5 e amplitude 8 nas duas:</p>
+    <div class="dois" style="position:absolute;left:760px;right:0;top:280px">
+      <div data-passo="4"><span class="lista">1, 5, 5, 5, 9</span>quase tudo no <b>centro</b></div>
+      <div data-passo="5"><span class="lista">1, 1, 5, 9, 9</span>quase tudo nas <b>pontas</b></div>
+    </div>
+    <p class="texto pequeno" data-passo="6" style="position:absolute;left:760px;right:0;top:500px;margin:0">É preciso olhar a distância de <b>cada</b> dado até a média.</p>
+  </div>
+  <aside class="notas">
+    <p>A apostila: a amplitude você já conhece de Gráficos e tabelas, \(A = x_{\text{máx}} - x_{\text{mín}}\). Cliques 1 e 2: Ana e Bruno.</p>
+    <p>Cliques 3 a 6: as duas listas têm a mesma média (25 : 5 = 5) e a mesma amplitude (9 − 1 = 8), e mesmo assim são bem diferentes.</p>
+  </aside>
+</section>
+
+<!-- 4. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · tempos da corrida">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Em um treino de corrida de rua em Juiz de Fora, seis atletas registraram estes tempos, em minutos, para completar o percurso: 45, 42, 47, 78, 44 e 43. O treinador percebeu que o tempo de 78 minutos foi de um atleta que parou por causa de uma lesão e resolveu analisar os dados com e sem esse valor discrepante.</p>
+      <p class="enunciado">A amplitude dos tempos com todos os seis atletas e a amplitude sem o tempo de 78 minutos são, respectivamente,</p>
+      <ol class="alternativas">
+        <li data-em="2:certo"><b>A</b><span>36 e 5</span></li>
+        <li data-em="2:apaga"><b>B</b><span>36 e 31</span></li>
+        <li data-em="2:apaga"><b>C</b><span>31 e 5</span></li>
+        <li data-em="2:apaga"><b>D</b><span>5 e 36</span></li>
+        <li data-em="2:apaga"><b>E</b><span>78 e 47</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 45, 42, 47, 78, 44, 43.</p>
+    <ol class="passos">
+      <li>Com todos: \(A = 78 - 42 = 36\)</li>
+      <li>Sem o 78: maior 47, menor 42</li>
+      <li>\(A = 47 - 42 = 5\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 36 e 5 minutos. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> um só valor discrepante muda muito a amplitude.</p>
+    <ul class="erros">
+      <li><b>B</b> 31 é quanto a amplitude diminuiu.</li>
+      <li><b>C</b> Troca a primeira amplitude pela diminuição.</li>
+      <li><b>D</b> Ordem invertida.</li>
+      <li><b>E</b> Só os maiores valores.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A.</p>
+    <p>Modelo PISM II, lote pism2-matematica-medidas-de-dispersao-n1-a, a04, MAT-17482.</p>
+  </aside>
+</section>
+
+<!-- 5. Desvio -->
+<section class="slide" data-nome="Desvio e a soma zero">
+  <div class="conteudo">
+    <p class="olho">Variância</p>
+    <h2 class="titulo">Os desvios sempre somam zero</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:760px;top:150px;padding:18px 30px">
+      <span class="rotulo">Desvio</span>
+      <div class="texto pequeno">\(x - \bar{x}\), nessa ordem: positivo acima da média, negativo abaixo. Bruno: −3, 1, −1, 3 e 0.</div>
+    </div>
+    <div class="contas" style="position:absolute;left:860px;top:150px;font-size:36px">
+      <div class="eq" data-passo="1"><span>\(S\)</span><span>\(=\)</span><span>\((x_1 - \bar{x}) + \ldots + (x_n - \bar{x})\)</span></div>
+      <div class="eq" data-passo="2"><span>\(S\)</span><span>\(=\)</span><span>\((x_1 + \ldots + x_n) - n\bar{x}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(S\)</span><span>\(=\)</span><span>\(n\bar{x} - n\bar{x}\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(S\)</span><span>\(=\)</span><span>\(0\)</span></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="5" style="position:absolute;left:0;width:760px;top:400px;padding:18px 30px">
+      <div class="texto pequeno">A média dos desvios é sempre zero. Saída: elevar cada desvio <b>ao quadrado</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A apostila: a ideia natural seria tirar a média dos desvios, mas ela dá sempre zero. A dedução, um clique por linha: na segunda linha, os n termos x̄ foram juntados; na terceira, a soma dos dados virou n·x̄ (Parte 1 de Tendência central).</p>
+    <p>Clique 5: o quadrado deixa todos positivos (ou nulos) e ainda pesa mais os valores muito afastados.</p>
+  </aside>
+</section>
+
+<!-- 6. Variância -->
+<section class="slide" data-nome="Variância: definição e passo a passo">
+  <div class="conteudo">
+    <p class="olho">Variância</p>
+    <h2 class="titulo">A média dos quadrados dos desvios</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:900px;top:150px;padding:18px 30px">
+      <span class="rotulo">Variância</span>
+      <div class="texto" style="font-size:38px;text-align:center">\(\sigma^2 = \dfrac{(x_1 - \bar{x})^2 + \ldots + (x_n - \bar{x})^2}{n}\)</div>
+      <div class="texto pequeno">Quanto maior, mais os dados se afastam da média. (\(\sigma\): sigma minúsculo.)</div>
+    </div>
+    <ol class="passos-lista" style="position:absolute;left:1000px;right:0;top:160px">
+      <li data-passo="1">Calcule a média \(\bar{x}\).</li>
+      <li data-passo="2">Calcule cada desvio \(x - \bar{x}\) (a soma dá zero).</li>
+      <li data-passo="3">Eleve cada desvio ao quadrado.</li>
+      <li data-passo="4">Some os quadrados e divida por \(n\).</li>
+    </ol>
+  </div>
+  <aside class="notas">
+    <p>A definição e o passo "Variância passo a passo" da apostila, um item por clique. O passo 2 já traz a conferência: se a soma dos desvios não deu zero, a média está errada.</p>
+  </aside>
+</section>
+
+<!-- 7. Exemplo: as notas de Bruno -->
+<section class="slide" data-nome="Exemplo: as notas de Bruno">
+  <div class="conteudo">
+    <p class="olho">Exemplo · as notas de Bruno</p>
+    <h2 class="titulo">4, 8, 6, 10 e 7: média 7</h2>
+    <div data-anima="et-desvios" role="img" aria-label="As notas de Bruno com setas até a média 7: desvios −3, 1, −1, 3 e 0; ao lado, quadrados de lado igual ao desvio, com áreas 9, 1, 1, 9 e 0; no fim, sigma ao quadrado = 20 : 5 = 4" style="position:absolute;left:0;top:130px;width:860px;height:470px"></div>
+    <div class="contas" style="position:absolute;left:960px;top:160px;font-size:38px">
+      <div class="eq" data-passo="1"><span>\(\sigma^2\)</span><span>\(=\)</span><span>\(\dfrac{(-3)^2 + 1^2 + (-1)^2 + 3^2 + 0^2}{5}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\sigma^2\)</span><span>\(=\)</span><span>\(\dfrac{9 + 1 + 1 + 9 + 0}{5}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(\sigma^2\)</span><span>\(=\)</span><span>\(\dfrac{20}{5} = 4\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="4" style="position:absolute;left:960px;right:0;top:470px;margin:0">Ana: todos os desvios são zero, e \(\sigma^2 = 0\).</p>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "As notas de Bruno" da apostila. A soma é 35 e a média, 7. A animação desenha cada desvio como seta e cada quadrado do desvio como um quadrado de verdade.</p>
+    <p>Cliques 1 a 3: a conta, um clique por linha. Clique 4: Ana.</p>
+  </aside>
+</section>
+
+<!-- 8. Variância não é distância média -->
+<section class="slide" data-nome="Variância não é a distância média">
+  <div class="conteudo">
+    <p class="olho">Variância</p>
+    <h2 class="titulo">Não é a distância média</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;right:0;top:150px;margin:0">Os desvios de Bruno, sem sinal: 3, 1, 1, 3 e 0.</p>
+    <div class="contas" style="position:absolute;left:0;top:240px;font-size:42px">
+      <div class="eq" data-passo="1"><span>média deles</span><span>\(=\)</span><span>\(\dfrac{3 + 1 + 1 + 3 + 0}{5} = 1{,}6\)</span></div>
+      <div class="eq final" data-passo="2"><span>variância</span><span>\(=\)</span><span>\(4\)</span></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:1000px;right:0;top:250px;padding:18px 30px">
+      <div class="texto pequeno">A variância é a média dos <b>quadrados</b> dos desvios, não a média das distâncias.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A observação da apostila logo depois do exemplo. Um distrator clássico das questões é justamente essa média dos desvios sem sinal (aparece nas questões 2 e 3).</p>
+  </aside>
+</section>
+
+<!-- 9. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · clube de leitura">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Cinco amigos de um clube de leitura de Juiz de Fora contaram quantos livros cada um leu no ano: 6, 2, 10, 4 e 8.</p>
+      <p class="enunciado">A variância desses números de livros é</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>0</span></li>
+        <li data-em="2:certo"><b>B</b><span>8</span></li>
+        <li data-em="2:apaga"><b>C</b><span>2,4</span></li>
+        <li data-em="2:apaga"><b>D</b><span>10</span></li>
+        <li data-em="2:apaga"><b>E</b><span>40</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 6, 2, 10, 4, 8; \(n = 5\).</p>
+    <ol class="passos">
+      <li>\(\bar{x} = 30 : 5 = 6\)</li>
+      <li>Desvios: 0, −4, 4, −2, 2</li>
+      <li>Quadrados: 0, 16, 16, 4, 4</li>
+      <li>\(\sigma^2 = 40 : 5 = 8\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 8. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> confira que os desvios somam zero.</p>
+    <ul class="erros">
+      <li><b>A</b> Média dos desvios com sinal (sempre zero).</li>
+      <li><b>C</b> Média dos desvios sem sinal: 12 : 5.</li>
+      <li><b>D</b> Dividiu por 4 (\(n - 1\)).</li>
+      <li><b>E</b> Esqueceu de dividir por 5.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B.</p>
+    <p>Modelo PISM II, lote pism2-matematica-medidas-de-dispersao-n1-a, a10, MAT-17488.</p>
+  </aside>
+</section>
+
+<!-- 10. Desvio padrão -->
+<section class="slide" data-nome="Desvio padrão">
+  <div class="conteudo">
+    <p class="olho">Desvio padrão</p>
+    <h2 class="titulo">De volta à unidade dos dados</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:860px;top:150px;margin:0">Notas em pontos dão variância em "pontos ao quadrado"; litros, em "litros ao quadrado". A raiz devolve a unidade.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:860px;top:300px;padding:18px 30px">
+      <span class="rotulo">Desvio padrão</span>
+      <div class="texto" style="font-size:46px;text-align:center">\(\sigma = \sqrt{\sigma^2}\)</div>
+      <div class="texto pequeno">Na mesma unidade dos dados: o quanto eles se afastam, em geral, da média.</div>
+    </div>
+    <p class="texto pequeno" data-passo="2" style="position:absolute;left:960px;right:0;top:160px;margin:0">Bruno: \(\sigma = \sqrt{4} = 2\) pontos. Ana: \(\sigma = 0\).</p>
+    <div class="caixa" data-passo="3" style="position:absolute;left:960px;right:0;top:300px;padding:18px 30px">
+      <div class="texto pequeno"><b>Menor</b> desvio padrão: <b>menos dispersa</b>. Dados mais <b>homogêneos</b>, mais regulares.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A apostila: a variância tem um efeito colateral, a unidade ao quadrado, sem sentido prático. Clique 1: a definição.</p>
+    <p>Cliques 2 e 3: os valores de Bruno e Ana, e como comparar duas amostras.</p>
+  </aside>
+</section>
+
+<!-- 11. Exemplo: quem é mais regular -->
+<section class="slide" data-nome="Exemplo: quem é mais regular">
+  <div class="conteudo">
+    <p class="olho">Exemplo · quem é mais regular</p>
+    <h2 class="titulo">Carla: 6, 8, 6 e 8. Mais regular que Bruno?</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;right:0;top:150px;margin:0">Média de Carla: também 7. Desvios: −1, 1, −1 e 1.</p>
+    <div class="contas" style="position:absolute;left:0;top:240px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(\sigma^2\)</span><span>\(=\)</span><span>\(\dfrac{(-1)^2 + 1^2 + (-1)^2 + 1^2}{4}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\sigma^2\)</span><span>\(=\)</span><span>\(\dfrac{4}{4} = 1\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(\sigma\)</span><span>\(=\)</span><span>\(\sqrt{1} = 1\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:960px;right:0;top:270px;padding:18px 30px">
+      <div class="texto pequeno"><b>Sim.</b> Mesma média; Carla tem \(\sigma = 1\) e Bruno, \(\sigma = 2\): as notas de Carla se afastam <b>menos</b> da média.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Quem é mais regular" da apostila. Repare que aqui n = 4: divide por 4. Um clique por linha.</p>
+  </aside>
+</section>
+
+<!-- 12. Exemplo: dois fundos -->
+<section class="slide" data-nome="Exemplo: dois fundos de investimento">
+  <div class="conteudo">
+    <p class="olho">Exemplo · dois fundos de investimento</p>
+    <h2 class="titulo">Qual é o mais regular?</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;right:0;top:150px;margin:0">Rendimento de janeiro a maio (reais a cada 1 000 aplicados). A: 8, 10, 9, 11, 7. B: 5, 13, 9, 11, 7. Os dois: média 9.</p>
+    <div class="contas" style="position:absolute;left:0;top:260px;font-size:38px">
+      <div class="eq" data-passo="1"><span>\(\sigma_A^2\)</span><span>\(=\)</span><span>\(\dfrac{1 + 1 + 0 + 4 + 4}{5} = 2\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(\sigma_A\)</span><span>\(=\)</span><span>\(\sqrt{2} \approx 1{,}4\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:760px;top:260px;font-size:38px">
+      <div class="eq" data-passo="3"><span>\(\sigma_B^2\)</span><span>\(=\)</span><span>\(\dfrac{16 + 16 + 0 + 4 + 4}{5} = 8\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(\sigma_B\)</span><span>\(=\)</span><span>\(\sqrt{8} \approx 2{,}8\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="5" style="position:absolute;left:760px;right:0;top:480px;margin:0">O <b>fundo A</b>. Para comparar, a variância já bastava (2 contra 8): a raiz não muda a ordem.</p>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Dois fundos de investimento" da apostila. Um investidor cauteloso quer o fundo mais regular. Desvios de A: −1, 1, 0, 2, −2; de B: −4, 4, 0, 2, −2 (soma 45 e média 9 nos dois).</p>
+    <p>Cliques 1 a 5: desvio padrão de cerca de 1,4 real no A contra 2,8 no B.</p>
+  </aside>
+</section>
+
+<!-- 13. Atenção e saiba -->
+<section class="slide" data-nome="Dispersão não é desempenho">
+  <div class="conteudo">
+    <p class="olho">Atenção · Saiba mais</p>
+    <h2 class="titulo">Regular não quer dizer bom</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:860px;top:150px;padding:18px 30px">
+      <span class="rotulo">Dispersão não é desempenho</span>
+      <div class="texto pequeno">Desvio padrão menor é dado mais <b>homogêneo</b>, não valor maior. Quem tira 3 em todas tem \(\sigma = 0\). Desempenho: <b>média</b>; regularidade: <b>variância</b> ou <b>desvio padrão</b>.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:960px;right:0;top:150px;padding:18px 30px">
+      <span class="rotulo">Dividir por n ou por n − 1</span>
+      <div class="texto pequeno">Aqui a variância divide por \(n\), como na maioria dos livros do ensino médio. Em pesquisas por amostra, usa-se \(n - 1\); a questão precisa deixar isso claro.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O atenção e o saiba da apostila. A versão com n − 1 é o distrator D da questão 2.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · pacotes de café">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado">Uma fábrica de café da Zona da Mata tem duas máquinas que enchem pacotes de 500 g. O controle de qualidade pesou cinco pacotes de cada máquina.</p>
+      <table class="tab-q">
+        <tr><th>Máquina</th><th>Massas dos pacotes (g)</th></tr>
+        <tr><td>M1</td><td>497, 499, 500, 501, 503</td></tr>
+        <tr><td>M2</td><td>494, 498, 500, 502, 506</td></tr>
+      </table>
+      <p class="enunciado">As duas máquinas têm média de 500 g. Os desvios padrão das massas dos pacotes de M1 e de M2 são, respectivamente,</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>4 g e 16 g</span></li>
+        <li data-em="2:apaga"><b>B</b><span>1,6 g e 3,2 g</span></li>
+        <li data-em="2:apaga"><b>C</b><span>0 g e 0 g</span></li>
+        <li data-em="2:certo"><b>D</b><span>2 g e 4 g</span></li>
+        <li data-em="2:apaga"><b>E</b><span>6 g e 12 g</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> média 500 g nas duas; \(n = 5\).</p>
+    <ol class="passos">
+      <li>M1: desvios −3, −1, 0, 1, 3</li>
+      <li>\(\sigma_1^2 = 20 : 5 = 4\); \(\sigma_1 = 2\)</li>
+      <li>M2: desvios −6, −2, 0, 2, 6</li>
+      <li>\(\sigma_2^2 = 80 : 5 = 16\); \(\sigma_2 = 4\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 2 g e 4 g. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> desvio padrão é a <b>raiz</b> da variância.</p>
+    <ul class="erros">
+      <li><b>A</b> São as variâncias (em g²).</li>
+      <li><b>B</b> Média dos desvios sem sinal.</li>
+      <li><b>C</b> Média dos desvios com sinal.</li>
+      <li><b>E</b> São as amplitudes.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito D. A máquina M1, com menor desvio padrão, é a mais regular.</p>
+    <p>Modelo PISM II, lote pism2-matematica-medidas-de-dispersao-n1-a, a20, MAT-17498.</p>
+  </aside>
+</section>
+
+<!-- 15. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo · Medidas de dispersão</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:140px;gap:18px 28px">
+      <div style="padding:16px 26px;font-size:29px"><b>Dispersão:</b> o quanto os dados se espalham; mesma média pode ter dispersões bem diferentes.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Amplitude:</b> maior menos o menor; só olha os extremos. <b>Desvio:</b> \(x - \bar{x}\); a soma dos desvios é zero.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Variância \(\sigma^2\):</b> média dos quadrados dos desvios. <b>Desvio padrão</b> \(\sigma = \sqrt{\sigma^2}\), na unidade dos dados.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Menor \(\sigma\):</b> dados mais homogêneos (regulares); \(\sigma = 0\): todos iguais.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O resumo do subcapítulo na apostila, completo. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 16. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula" style="font-size:26px">A seguir · Estatística · Questões do PISM · Parte 1 de 2</p>
+    <h1>Questões do PISM</h1>
+    <p class="sub">Gráficos, tabelas e medidas de tendência central nas provas</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="150" y="110" width="340" height="420" rx="26" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-width="4"/>
+    <g fill="#fff" fill-opacity=".85"><rect x="200" y="180" width="240" height="18" rx="9"/><rect x="200" y="225" width="190" height="18" rx="9"/></g>
+    <g fill="#7FB2FF" stroke="#fff" stroke-width="3"><rect x="210" y="380" width="44" height="100" rx="6"/><rect x="270" y="330" width="44" height="150" rx="6"/><rect x="330" y="360" width="44" height="120" rx="6"/></g>
+    <rect x="390" y="300" width="44" height="180" rx="6" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Depois da última parte do capítulo vêm os blocos "Estatística · Questões do PISM" (Parte 1 de 2 e Parte 2 de 2), só com questões oficiais do PISM II, uma por tela.</p></aside>
+</section>

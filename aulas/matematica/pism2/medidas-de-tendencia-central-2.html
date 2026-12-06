@@ -1,0 +1,464 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM II", "assunto": "Medidas de tendência central", "parte": "Parte 2 de 2", "titulo": "Moda e mediana", "scripts": ["animacoes-estatistica.js"]}
+-->
+<!-- Fonte: apostila PISM II, Matemática, cap. 6, 6.2 Medidas de tendência central, blocos "Teoria: Moda" (a sorveteria: coco 12, uva 14, limão 11, manga 12, morango 16; não existe sabor médio; definição "Moda"; a única medida para variável qualitativa; 3, 7, 5, 7, 5, 7, 6 com Mo = 7; bimodal 5 e 8; amodal; moda na tabela, nas colunas e nos setores; simulado Mo = 6; atenção "A moda é o valor, não a frequência") e "Teoria: Mediana" (salários 2, 2, 2, 3, 3, 4, 19, média 5; valor discrepante; definição "Mediana"; Md = 3 e o retrato com média, mediana e moda; passo "Como achar a mediana"; baterias, posição 4, Md = 22; exemplo "Mediana com n par" (Md = 8); mediana da tabela do simulado com n = 80, Md = 6; atenção "Esquecer de ordenar"; dica "Como a prova cobra"; resumo do subcapítulo). Questões: Modelo PISM II, lote pism2-matematica-medidas-de-tendencia-central-n1-a, a28 (MAT-12035, gabarito D); lote pism2-matematica-medidas-de-tendencia-central-n2-a, a06 (MAT-11973, B); oficiais PISM II 2017 q15 (MAT-0246, C) e q13 (MAT-0244, A), sobras fora dos blocos "Questões do PISM"; textos iguais aos do banco; contas conferidas em Python. Animações: et-moda, et-ordena-salarios e et-ordena-par em animacoes-estatistica.js. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .pequeno { font-size: 30px; line-height: 1.35; }
+  .tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .tres > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 22px; padding: 18px 26px; font-size: 29px; line-height: 1.4; }
+  .tres .lista { display: block; font-variant-numeric: tabular-nums; font-size: 32px; color: var(--carvao); margin-bottom: 8px; }
+  .tab-e { border-collapse: separate; border-spacing: 0; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 22px; overflow: hidden; font-size: 34px; font-variant-numeric: tabular-nums; }
+  .tab-e th { background: var(--d-clara); color: var(--d-forte); font-weight: 800; padding: 8px 30px; }
+  .tab-e td { padding: 6px 30px; text-align: center; border-top: 2px solid var(--lilas); }
+  .tab-e tr.real td { background: #FFF6CC; font-weight: 800; }
+  .tab-q { border-collapse: collapse; font-size: 19px; line-height: 1.2; background: var(--branco); font-variant-numeric: tabular-nums; }
+  .tab-q th, .tab-q td { border: 2px solid var(--lilas-2); padding: 2px 14px; text-align: center; }
+  .tab-q th { color: var(--roxo-titulo); font-weight: 800; }
+  .tab-q td.esq { text-align: left; }
+  .passos-lista { margin: 0; padding-left: 40px; font-size: 31px; line-height: 1.4; }
+  .passos-lista li { margin-bottom: 10px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">Medidas de tendência central · Parte 2 de 2</p>
+    <h1 style="font-size:120px;line-height:1.02">Moda e mediana</h1>
+    <p class="sub">O sabor que mais sai e o salário do dono</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="#fff" fill-opacity=".2" stroke="#fff" stroke-width="3"><rect x="90" y="330" width="70" height="170" rx="8"/><rect x="190" y="290" width="70" height="210" rx="8"/><rect x="290" y="350" width="70" height="150" rx="8"/><rect x="390" y="330" width="70" height="170" rx="8"/></g>
+    <rect x="490" y="200" width="70" height="300" rx="8" fill="#FFD10C"/>
+    <line x1="60" y1="500" x2="590" y2="500" stroke="#fff" stroke-width="4"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda e última parte de Medidas de tendência central: moda e mediana. Na Parte 1: média aritmética e média ponderada.</p>
+    <p>O emblema é um gráfico de colunas com a coluna da moda acesa.</p>
+  </aside>
+</section>
+
+<!-- 2. A sorveteria -->
+<section class="slide" data-nome="Moda: a sorveteria">
+  <div class="conteudo">
+    <p class="olho">Moda</p>
+    <h2 class="titulo">Não existe "sabor médio"</h2>
+    <div data-anima="et-moda" role="img" aria-label="Picolés vendidos num dia: coco 12, uva 14, limão 11, manga 12 e morango 16; as colunas sobem e a de morango, a mais alta, acende" style="position:absolute;left:0;top:130px;width:780px;height:440px"></div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:880px;right:0;top:150px;padding:18px 30px">
+      <span class="rotulo">Moda</span>
+      <div class="texto pequeno">Numa amostra em que nem todos os valores têm a mesma frequência, a <b>moda</b> \(Mo\) é o valor de <b>maior frequência</b>.</div>
+    </div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:880px;right:0;top:400px;padding:18px 30px">
+      <div class="texto pequeno">\(Mo\) = morango. É a única das três medidas que serve para variável <b>qualitativa</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A apostila: a sorveteria quer saber qual sabor repor primeiro. Nem sempre a média é a melhor escolha, e às vezes ela nem existe.</p>
+    <p>Clique 1: a definição. Clique 2: na sorveteria, a moda é morango (16 picolés).</p>
+  </aside>
+</section>
+
+<!-- 3. Uma, duas ou nenhuma -->
+<section class="slide" data-nome="Uma moda, duas ou nenhuma">
+  <div class="conteudo">
+    <p class="olho">Moda</p>
+    <h2 class="titulo">Uma moda, duas ou nenhuma</h2>
+    <div class="tres" style="position:absolute;left:0;right:0;top:170px">
+      <div data-passo="1"><span class="lista">3, <b>7</b>, 5, <b>7</b>, 5, <b>7</b>, 6</span>o 7 aparece três vezes: \(Mo = 7\)</div>
+      <div data-passo="2"><span class="lista">2, <b>5</b>, 4, <b>8</b>, 3, <b>8</b>, 9, <b>5</b></span>5 e 8, duas vezes cada: <b>bimodal</b></div>
+      <div data-passo="3"><span class="lista">2, 9, 4, 6, 1, 3, 8, 5</span>todos uma vez: <b>não tem moda</b> (amodal)</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os três casos da apostila, um por clique. Para dados numéricos, a moda é fácil de achar: conte quantas vezes cada valor aparece.</p>
+  </aside>
+</section>
+
+<!-- 4. Moda na tabela -->
+<section class="slide" data-nome="Moda numa tabela">
+  <div class="conteudo">
+    <p class="olho">Moda numa tabela</p>
+    <h2 class="titulo">O valor da maior frequência</h2>
+    <table class="tab-e" style="position:absolute;left:0;top:140px">
+      <tr><th>Nota</th><th>\(f\)</th></tr>
+      <tr><td>4</td><td>8</td></tr>
+      <tr><td>5</td><td>16</td></tr>
+      <tr class="real"><td>6</td><td>24</td></tr>
+      <tr><td>7</td><td>20</td></tr>
+      <tr><td>8</td><td>12</td></tr>
+    </table>
+    <p class="texto pequeno" style="position:absolute;left:540px;right:0;top:150px;margin:0">Na tabela, o valor de maior \(f\); nas colunas, a mais alta; nos setores, o maior. No simulado, \(Mo = 6\).</p>
+    <div class="caixa caixa-atencao" data-passo="1" style="position:absolute;left:540px;right:0;top:300px;padding:18px 30px">
+      <span class="rotulo">A moda é o valor, não a frequência</span>
+      <div class="texto pequeno">A moda é a <b>nota 6</b>, e não 24. O 24 é quantas vezes a moda aparece: alternativa errada clássica.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A tabela do simulado de 80 alunos. A moda é a nota 6, tirada por 24 alunos.</p>
+    <p>Clique 1: o atenção da apostila. A próxima questão traz exatamente essa armadilha.</p>
+  </aside>
+</section>
+
+<!-- 5. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · pessoas por carro">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Em uma pesquisa feita na saída de um estacionamento de Juiz de Fora, foi anotado o número de pessoas em cada um de 100 carros. O resultado está na tabela.</p>
+      <table class="tab-q" style="font-size:21px">
+        <tr><th>Pessoas no carro</th><th>Número de carros</th></tr>
+        <tr><td>1</td><td>28</td></tr>
+        <tr><td>2</td><td>41</td></tr>
+        <tr><td>3</td><td>17</td></tr>
+        <tr><td>4</td><td>9</td></tr>
+        <tr><td>5</td><td>5</td></tr>
+      </table>
+      <p class="enunciado">A moda do número de pessoas por carro é</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>1</span></li>
+        <li data-em="2:apaga"><b>B</b><span>2,22</span></li>
+        <li data-em="2:apaga"><b>C</b><span>5</span></li>
+        <li data-em="2:certo"><b>D</b><span>2</span></li>
+        <li data-em="2:apaga"><b>E</b><span>41</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> valores 1 a 5; frequências 28, 41, 17, 9, 5.</p>
+    <ol class="passos">
+      <li>Maior frequência: 41 carros</li>
+      <li>Linha do 41: 2 pessoas</li>
+      <li>\(Mo = 2\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 2 pessoas por carro. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> a moda é o <b>valor</b> (2), não a frequência (41).</p>
+    <ul class="erros">
+      <li><b>A</b> O valor da primeira linha.</li>
+      <li><b>B</b> A média: 222 : 100 = 2,22.</li>
+      <li><b>C</b> O maior número de pessoas.</li>
+      <li><b>E</b> A maior frequência, não o valor.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito D.</p>
+    <p>Modelo PISM II, lote pism2-matematica-medidas-de-tendencia-central-n1-a, a28, MAT-12035.</p>
+  </aside>
+</section>
+
+<!-- 6. Os salários -->
+<section class="slide" data-nome="Mediana: os salários">
+  <div class="conteudo">
+    <p class="olho">Mediana</p>
+    <h2 class="titulo">O ponto fraco da média</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;right:0;top:150px;margin:0">Salários de uma empresa pequena (mil reais por mês); o 19 é o do dono:</p>
+    <div data-anima="et-ordena-salarios" role="img" aria-label="Os salários 3, 19, 2, 4, 2, 3 e 2 se ordenam: 2, 2, 2, 3, 3, 4, 19; o 4º termo, 3, acende como mediana; a média 35 : 7 = 5 aparece, puxada pelo 19" style="position:absolute;left:0;top:220px;width:780px;height:300px"></div>
+    <div class="caixa caixa-atencao" data-passo="1" style="position:absolute;left:880px;right:0;top:230px;padding:18px 30px">
+      <div class="texto pequeno">Média de 5 mil, mas só <b>uma</b> pessoa ganha isso ou mais. Um <b>valor discrepante</b> puxa a média para o seu lado.</div>
+    </div>
+    <p class="texto pequeno" data-passo="2" style="position:absolute;left:880px;right:0;top:450px;margin:0">Por isso, junto com a média, informe o <b>valor do meio</b> do rol.</p>
+  </div>
+  <aside class="notas">
+    <p>A apostila: a soma é 35 e a média, 5 mil reais. A animação põe os salários em rol e acende o termo do meio, 3.</p>
+    <p>Cliques 1 e 2: com média de 5 mil e mediana de 3 mil, você conclui que pelo menos metade ganha no máximo 3 mil e que há uma grande desigualdade puxando a média para cima. A moda, 2 mil, completa o retrato.</p>
+  </aside>
+</section>
+
+<!-- 7. Definição e passo a passo -->
+<section class="slide" data-nome="Mediana: definição e passo a passo">
+  <div class="conteudo">
+    <p class="olho">Mediana</p>
+    <h2 class="titulo">O termo do meio do rol</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:860px;top:150px;padding:18px 30px">
+      <span class="rotulo">Mediana</span>
+      <div class="texto pequeno">A <b>mediana</b> \(Md\) de \(n\) valores em rol é o termo central (\(n\) ímpar) ou a média dos dois termos centrais (\(n\) par). Metade dos dados fica abaixo dela e metade acima.</div>
+    </div>
+    <ol class="passos-lista" style="position:absolute;left:960px;right:0;top:160px">
+      <li data-passo="1">Ponha os dados em <b>rol</b> (crescente ou decrescente).</li>
+      <li data-passo="2">\(n\) ímpar: o termo de posição \(\dfrac{n + 1}{2}\).</li>
+      <li data-passo="3">\(n\) par: a média dos termos de posições \(\dfrac{n}{2}\) e \(\dfrac{n}{2} + 1\).</li>
+    </ol>
+  </div>
+  <aside class="notas">
+    <p>A definição e o passo "Como achar a mediana" da apostila, um item por clique. Nos salários, a mediana é o 4º dos 7 valores ordenados: 3 mil reais.</p>
+  </aside>
+</section>
+
+<!-- 8. As baterias -->
+<section class="slide" data-nome="Mediana das baterias">
+  <div class="conteudo">
+    <p class="olho">Mediana com n ímpar</p>
+    <h2 class="titulo">As baterias: 20, 20, 20, 22, 24, 25, 30</h2>
+    <div class="contas" style="position:absolute;left:0;top:170px;font-size:44px">
+      <div class="eq" data-passo="1"><span>\(i\)</span><span>\(=\)</span><span>\(\dfrac{n + 1}{2}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(i\)</span><span>\(=\)</span><span>\(\dfrac{7 + 1}{2}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(i\)</span><span>\(=\)</span><span>\(4\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:760px;right:0;top:220px;padding:18px 30px">
+      <div class="texto pequeno">O 4º termo do rol é 22: \(Md = 22\) horas. A posição é 4; a mediana é o <b>valor</b> nessa posição.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As baterias do começo da Parte 1, já em rol; n = 7 é ímpar. Um clique por linha.</p>
+    <p>Clique 4: cuidado com a confusão entre a posição (4) e o valor (22).</p>
+  </aside>
+</section>
+
+<!-- 9. Exemplo: n par -->
+<section class="slide" data-nome="Exemplo: mediana com n par">
+  <div class="conteudo">
+    <p class="olho">Exemplo · mediana com n par</p>
+    <h2 class="titulo">9, 3, 12, 6, 14, 7, 10 e 5</h2>
+    <div data-anima="et-ordena-par" role="img" aria-label="Os 8 valores se ordenam: 3, 5, 6, 7, 9, 10, 12, 14; o 4º e o 5º, 7 e 9, acendem; Md = (7 + 9) : 2 = 8" style="position:absolute;left:0;top:140px;width:860px;height:300px"></div>
+    <div class="contas" style="position:absolute;left:980px;top:170px;font-size:42px">
+      <div class="eq" data-passo="1"><span>\(Md\)</span><span>\(=\)</span><span>\(\dfrac{x_4 + x_5}{2}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(Md\)</span><span>\(=\)</span><span>\(\dfrac{7 + 9}{2}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(Md\)</span><span>\(=\)</span><span>\(8\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="4" style="position:absolute;left:600px;right:0;top:500px;margin:0">\(Md = 8\), um valor que nem está na lista.</p>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Mediana com n par" da apostila. Em rol: 3, 5, 6, 7, 9, 10, 12, 14. Com n = 8, os termos centrais são o 4º e o 5º (posições 8/2 = 4 e 4 + 1 = 5).</p>
+    <p>Cliques 1 a 3: um por linha. Clique 4: com n par, a mediana pode não ser um dos dados.</p>
+  </aside>
+</section>
+
+<!-- 10. Mediana numa tabela -->
+<section class="slide" data-nome="Mediana numa tabela">
+  <div class="conteudo">
+    <p class="olho">Mediana numa tabela</p>
+    <h2 class="titulo">A acumulada mostra as posições</h2>
+    <table class="tab-e" style="position:absolute;left:0;top:140px">
+      <tr><th>Nota</th><th>\(f\)</th><th>\(F\)</th></tr>
+      <tr><td>4</td><td>8</td><td>8</td></tr>
+      <tr><td>5</td><td>16</td><td>24</td></tr>
+      <tr class="real"><td>6</td><td>24</td><td>48</td></tr>
+      <tr><td>7</td><td>20</td><td>68</td></tr>
+      <tr><td>8</td><td>12</td><td>80</td></tr>
+    </table>
+    <ol class="passos-lista" style="position:absolute;left:640px;right:0;top:160px">
+      <li data-passo="1">\(n = 80\): termos centrais, o <b>40º</b> e o <b>41º</b>.</li>
+      <li data-passo="2">\(F = 24\) na nota 5 e \(F = 48\) na nota 6: do 25º ao 48º, todos tiraram 6.</li>
+      <li data-passo="3">Os dois centrais valem 6: \(Md = 6\).</li>
+    </ol>
+  </div>
+  <aside class="notas">
+    <p>A apostila: numa tabela de frequências, a acumulada mostra onde fica cada posição. Um passo por clique.</p>
+    <p>No simulado, média 6,15 (Parte 1), moda 6 e mediana 6: as três bem próximas, porque não há valores discrepantes.</p>
+  </aside>
+</section>
+
+<!-- 11. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · passageiros da van">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Uma empresa que faz o transporte escolar em Juiz de Fora registrou o número de passageiros de uma van em 30 viagens:</p>
+      <table class="tab-q" style="font-size:21px">
+        <tr><th>Passageiros</th><th>Número de viagens</th></tr>
+        <tr><td>5</td><td>3</td></tr>
+        <tr><td>6</td><td>6</td></tr>
+        <tr><td>7</td><td>6</td></tr>
+        <tr><td>8</td><td>7</td></tr>
+        <tr><td>9</td><td>8</td></tr>
+      </table>
+      <p class="enunciado">Qual é a mediana do número de passageiros por viagem?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>15</span></li>
+        <li data-em="2:certo"><b>B</b><span>7,5</span></li>
+        <li data-em="2:apaga"><b>C</b><span>7</span></li>
+        <li data-em="2:apaga"><b>D</b><span>9</span></li>
+        <li data-em="2:apaga"><b>E</b><span>8</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(n = 30\); \(F\): 3, 9, 15, 22, 30.</p>
+    <ol class="passos">
+      <li>\(n\) par: o 15º e o 16º termos</li>
+      <li>15º: último do 7 (\(F = 15\))</li>
+      <li>16º: já é 8</li>
+      <li>\(Md = (7 + 8) : 2 = 7{,}5\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 7,5 passageiros. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> monte a coluna \(F\) para achar as posições.</p>
+    <ul class="erros">
+      <li><b>A</b> A posição (15º), não o valor.</li>
+      <li><b>C</b> Só o 15º termo, como se \(n\) fosse ímpar.</li>
+      <li><b>D</b> A moda (8 viagens).</li>
+      <li><b>E</b> Só o 16º termo.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B.</p>
+    <p>Modelo PISM II, lote pism2-matematica-medidas-de-tendencia-central-n2-a, a06, MAT-11973.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 3 · PISM II 2017 -->
+<section class="slide questao" data-nome="Questão 3 · alturas dos atletas">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 3 · PISM II 2017</p>
+      <p class="enunciado" style="font-size:21px">Observe abaixo as alturas dos dez maiores atletas da delegação brasileira que participaram das olimpíadas no Rio de Janeiro.</p>
+      <table class="tab-q">
+        <tr><th>Atleta</th><th>Esporte</th><th>Altura (m)</th></tr>
+        <tr><td class="esq">Anderson Varejão</td><td class="esq">Basquete</td><td>2,11</td></tr>
+        <tr><td class="esq">Augusto Lima</td><td class="esq">Basquete</td><td>2,08</td></tr>
+        <tr><td class="esq">Éder</td><td class="esq">Vôlei</td><td>2,05</td></tr>
+        <tr><td class="esq">Evandro</td><td class="esq">Vôlei de Praia</td><td>2,10</td></tr>
+        <tr><td class="esq">Evandro</td><td class="esq">Vôlei</td><td>2,07</td></tr>
+        <tr><td class="esq">Lucão</td><td class="esq">Vôlei</td><td>2,10</td></tr>
+        <tr><td class="esq">Marquinho</td><td class="esq">Basquete</td><td>2,07</td></tr>
+        <tr><td class="esq">Maurício Souza</td><td class="esq">Vôlei</td><td>2,06</td></tr>
+        <tr><td class="esq">Nenê</td><td class="esq">Basquete</td><td>2,11</td></tr>
+        <tr><td class="esq">Rafael</td><td class="esq">Basquete</td><td>2,08</td></tr>
+      </table>
+      <p class="fonte">Dados disponíveis em: http://migre.me/uYvbm. Acesso em: 13 set. 2016.</p>
+      <p class="enunciado" style="font-size:21px">A <b>mediana</b> das alturas desses atletas, em metros, é:</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>2,05</span></li>
+        <li data-em="2:apaga"><b>B</b><span>2,07</span></li>
+        <li data-em="2:certo"><b>C</b><span>2,08</span></li>
+        <li data-em="2:apaga"><b>D</b><span>2,10</span></li>
+        <li data-em="2:apaga"><b>E</b><span>2,11</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 10 alturas, em ordem alfabética dos nomes.</p>
+    <ol class="passos">
+      <li>Rol: 2,05; 2,06; 2,07; 2,07; 2,08;</li>
+      <li>2,08; 2,10; 2,10; 2,11; 2,11</li>
+      <li>\(n = 10\): o 5º e o 6º termos</li>
+      <li>\(Md = (2{,}08 + 2{,}08) : 2 = 2{,}08\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 2,08 m. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> a tabela está em ordem de <b>nome</b>; ordene as alturas primeiro.</p>
+    <ul class="erros">
+      <li><b>A</b> A menor altura.</li>
+      <li><b>B</b> O 3º e o 4º termos, abaixo do centro.</li>
+      <li><b>D</b> O 7º e o 8º termos (ou a 4ª linha sem ordenar).</li>
+      <li><b>E</b> A maior altura.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C. A armadilha é o "Esquecer de ordenar" da apostila.</p>
+    <p>Oficial PISM II 2017, q15, MAT-0246 (não está nos blocos "Questões do PISM").</p>
+  </aside>
+</section>
+
+<!-- 13. Atenção e dica -->
+<section class="slide" data-nome="Esquecer de ordenar e como a prova cobra">
+  <div class="conteudo">
+    <p class="olho">Atenção · Como a prova cobra</p>
+    <h2 class="titulo">Primeiro o rol, depois o meio</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:860px;top:150px;padding:18px 30px">
+      <span class="rotulo">Esquecer de ordenar</span>
+      <div class="texto pequeno">A mediana é o termo do meio do <b>rol</b>. Pegar o do meio na ordem em que os dados vieram é o erro mais comum, e a banca dá os dados embaralhados justamente por isso.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:960px;right:0;top:150px;padding:18px 30px">
+      <span class="rotulo">Como a prova cobra</span>
+      <div class="texto pequeno">Duas medidas ao mesmo tempo ("a média supera a mediana em…"): organize em <b>rol</b>. Um valor que falta a partir da média: soma \(= n \cdot \bar{x}\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O atenção "Esquecer de ordenar" e a dica do subcapítulo na apostila.</p>
+    <p>A próxima questão pede três medidas de uma vez, cada uma de um grupo diferente.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 4 · PISM II 2017 -->
+<section class="slide questao" data-nome="Questão 4 · três dietas">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 4 · PISM II 2017</p>
+      <p class="enunciado" style="font-size:20px;line-height:1.3">Um nutricionista indicou três dietas diferentes para grupos de pacientes que gostariam de perder peso (em quilogramas). A tabela a seguir indica a perda de peso (em quilogramas) por paciente de cada grupo.</p>
+      <table class="tab-q" style="font-size:19px;line-height:1.15">
+        <tr><th>Grupo 1</th><th>Grupo 2</th><th>Grupo 3</th></tr>
+        <tr><td>2</td><td>2</td><td>3</td></tr>
+        <tr><td>3</td><td>2</td><td>4</td></tr>
+        <tr><td>4</td><td>2</td><td>4</td></tr>
+        <tr><td>4</td><td>3</td><td>4</td></tr>
+        <tr><td>5</td><td>3</td><td>5</td></tr>
+        <tr><td>6</td><td>5</td><td>6</td></tr>
+        <tr><td>8</td><td>8</td><td>6</td></tr>
+        <tr><td>10</td><td>9</td><td>5</td></tr>
+      </table>
+      <p class="enunciado" style="font-size:20px;line-height:1.3">A partir desses dados, a <b>média</b> de perda de peso do Grupo 1, a <b>mediana</b> de perda de peso do grupo 3 e a <b>moda</b> da perda de peso do grupo 2 é dado, respectivamente, por:</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:certo"><b>A</b><span>5,25 ; 4,5 ; 2,0</span></li>
+        <li data-em="2:apaga"><b>B</b><span>4,25 ; 4,5 ; 3,0</span></li>
+        <li data-em="2:apaga"><b>C</b><span>4,75 ; 2,0 ; 4,0</span></li>
+        <li data-em="2:apaga"><b>D</b><span>5,25 ; 3,0 ; 4,5</span></li>
+        <li data-em="2:apaga"><b>E</b><span>4,75 ; 4,0 ; 4,5</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 8 pacientes por grupo.</p>
+    <ol class="passos">
+      <li>Média G1: \(42 : 8 = 5{,}25\)</li>
+      <li>Rol G3: 3, 4, 4, 4, 5, 5, 6, 6</li>
+      <li>\(Md = (4 + 5) : 2 = 4{,}5\)</li>
+      <li>Moda G2: o 2 (três vezes)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 5,25 ; 4,5 ; 2,0. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> o Grupo 3 termina com 5: não está em ordem.</p>
+    <ul class="erros">
+      <li><b>B</b> Média errada; 3,0 não é a moda do Grupo 2.</li>
+      <li><b>C</b> Põe a moda do G2 no lugar da mediana.</li>
+      <li><b>D</b> Troca a ordem das duas últimas medidas.</li>
+      <li><b>E</b> 4,0 é a moda do G3, não a mediana.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A. Soma do Grupo 1: 2 + 3 + 4 + 4 + 5 + 6 + 8 + 10 = 42. O "é dado" está assim na prova.</p>
+    <p>Oficial PISM II 2017, q13, MAT-0244 (não está nos blocos "Questões do PISM"; precisa de moda e mediana, por isso fica nesta parte).</p>
+  </aside>
+</section>
+
+<!-- 15. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo · Medidas de tendência central</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:140px;gap:18px 28px">
+      <div style="padding:16px 26px;font-size:29px"><b>Média:</b> \(\bar{x} = \frac{x_1 + \ldots + x_n}{n}\); a soma dos dados é \(n \cdot \bar{x}\). <b>Ponderada:</b> valor vezes peso, dividido pela soma dos pesos (tabela: frequências; classes: ponto médio).</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Moda \(Mo\):</b> o valor mais frequente (serve para categorias; pode haver duas ou nenhuma).</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Mediana \(Md\):</b> o termo central do rol, ou a média dos dois centrais se \(n\) é par.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Valores discrepantes</b> puxam a média, mas quase não mexem na mediana.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O resumo do subcapítulo na apostila, completo (as duas partes). Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 16. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">A seguir · Estatística</p>
+    <h1>Medidas de dispersão</h1>
+    <p class="sub">Ana, Bruno e Carla: mesma média, regularidades diferentes</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <line x1="80" y1="230" x2="560" y2="230" stroke="#fff" stroke-width="4"/><line x1="80" y1="420" x2="560" y2="420" stroke="#fff" stroke-width="4"/>
+    <line x1="320" y1="150" x2="320" y2="500" stroke="#FFD10C" stroke-width="5" stroke-dasharray="14 10"/>
+    <g fill="#7FB2FF" stroke="#fff" stroke-width="3"><circle cx="320" cy="200" r="20"/><circle cx="320" cy="160" r="20"/><circle cx="160" cy="390" r="20"/><circle cx="270" cy="390" r="20"/><circle cx="370" cy="390" r="20"/><circle cx="480" cy="390" r="20"/><circle cx="320" cy="390" r="20"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: Medidas de dispersão, parte única do subcapítulo (amplitude, variância e desvio padrão).</p></aside>
+</section>

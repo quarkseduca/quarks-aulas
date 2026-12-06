@@ -1,0 +1,405 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM II", "assunto": "Gráficos e tabelas", "parte": "Parte 2 de 2", "titulo": "Linhas, classes e histograma", "scripts": ["animacoes-estatistica.js"]}
+-->
+<!-- Fonte: apostila PISM II, Matemática, cap. 6, 6.1 Gráficos e tabelas, blocos "Teoria: Gráfico de linhas" (variável no tempo; pontos ligados por segmentos; a inclinação mostra subida ou descida; também serve para uma distribuição de frequências; só os pontos marcados trazem dados; figura estat-linhas com as bicicletas 20, 25, 30, 24, 36, 45; as três perguntas de leitura; exemplo "A loja de bicicletas" (abril para maio, +12, 50%); maio para junho, +9 mas só 25%), "Teoria: Distribuição em classes" (variável contínua; os 20 consumos de água; passo "Como montar as classes"; amplitude 44,6 − 5,4 = 39,2; o intervalo [5, 45] e 5 classes de amplitude 8; a tabela 3, 5, 4, 6, 2 com f_r; o colchete virado para fora; o último intervalo fechado; as escolhas não são únicas) e "Teoria: Histograma" (figura estat-histograma; definição "Histograma"; diferença para o gráfico de colunas; exemplo "As casas que mais gastam" (40%); o histograma não diz quantas gastaram mais de 33; saiba "Classes de amplitudes diferentes"; dica "Como a prova cobra"; resumo do subcapítulo). Questões: Modelo PISM II, lote pism2-matematica-graficos-e-tabelas-n2-a, a08 (MAT-12075, gabarito C, gráfico refeito em SVG); lote pism2-matematica-graficos-e-tabelas, m006 (MAT-1286, C, histograma do Censo 2022 refeito em SVG) e m009 (MAT-1289, discursiva); textos iguais aos do banco; contas conferidas em Python. Animações: et-linhas e et-classes em animacoes-estatistica.js. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .pequeno { font-size: 30px; line-height: 1.35; }
+  .tab-e { border-collapse: separate; border-spacing: 0; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 22px; overflow: hidden; font-size: 34px; font-variant-numeric: tabular-nums; }
+  .tab-e th { background: var(--d-clara); color: var(--d-forte); font-weight: 800; padding: 8px 30px; }
+  .tab-e td { padding: 6px 30px; text-align: center; border-top: 2px solid var(--lilas); }
+  .tab-e tr.tot td { font-weight: 800; color: var(--roxo-titulo); }
+  .tab-q { border-collapse: collapse; font-size: 20px; line-height: 1.25; margin: 2px 0; background: var(--branco); }
+  .tab-q th, .tab-q td { border: 2px solid var(--lilas-2); padding: 3px 14px; text-align: center; }
+  .tab-q th { color: var(--roxo-titulo); font-weight: 800; }
+  .passos-lista { margin: 0; padding-left: 40px; font-size: 29px; line-height: 1.35; }
+  .passos-lista li { margin-bottom: 10px; }
+  .dados-agua { font-size: 27px; line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--carvao); }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">Gráficos e tabelas · Parte 2 de 2</p>
+    <h1 style="font-size:110px;line-height:1.02">Linhas, classes e histograma</h1>
+    <p class="sub">A loja de bicicletas e o consumo de água do bairro</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="#fff" fill-opacity=".16" stroke="#fff" stroke-width="3"><rect x="80" y="380" width="96" height="160"/><rect x="176" y="300" width="96" height="240"/><rect x="272" y="340" width="96" height="200"/><rect x="368" y="260" width="96" height="280" fill="#FFD10C" fill-opacity=".85"/><rect x="464" y="440" width="96" height="100"/></g>
+    <polyline points="80,200 176,170 272,140 368,180 464,100 560,50" fill="none" stroke="#7FB2FF" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda e última parte de Gráficos e tabelas: gráfico de linhas, distribuição em classes e histograma. Na Parte 1: população e amostra, tabela de frequências, colunas, barras e setores.</p>
+    <p>O emblema é um histograma (retângulos encostados) com uma linha de vendas por cima.</p>
+  </aside>
+</section>
+
+<!-- 2. Gráfico de linhas -->
+<section class="slide" data-nome="Gráfico de linhas">
+  <div class="conteudo">
+    <p class="olho">Gráfico de linhas</p>
+    <h2 class="titulo">Para o que muda no tempo</h2>
+    <div data-anima="et-linhas" role="img" aria-label="Bicicletas vendidas por mês: janeiro 20, fevereiro 25, março 30, abril 24, maio 36, junho 45. A linha se desenha ponto a ponto e o trecho de abril a maio acende, com mais 12, ou 50 por cento" style="position:absolute;left:0;top:130px;width:780px;height:440px"></div>
+    <div class="caixa" style="position:absolute;left:880px;right:0;top:150px;padding:18px 30px">
+      <div class="texto pequeno">Cada instante vira um <b>ponto</b>; os vizinhos são ligados por segmentos. A <b>inclinação</b> mostra se subiu ou desceu, e com que força.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="1" style="position:absolute;left:880px;right:0;top:390px;padding:18px 30px">
+      <div class="texto pequeno">Só os <b>pontos</b> trazem dados: ninguém contou as vendas no meio de março.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A apostila: quando a variável muda ao longo do tempo (vendas por mês, temperatura por hora, população por ano), o gráfico certo é o de linhas. A animação desenha as vendas de bicicletas da apostila.</p>
+    <p>Clique 1: o meio de um segmento não é uma medida. O mesmo tipo de gráfico serve para uma distribuição de frequências (pontos classe e frequência ligados em ordem), e ali também não existe nota 6,5.</p>
+  </aside>
+</section>
+
+<!-- 3. Lendo um gráfico de linhas -->
+<section class="slide" data-nome="Três perguntas para ler">
+  <div class="conteudo">
+    <p class="olho">Lendo um gráfico de linhas</p>
+    <h2 class="titulo">Três perguntas resolvem quase tudo</h2>
+    <ol class="passos-lista" style="position:absolute;left:0;right:0;top:170px;font-size:34px">
+      <li data-passo="1">Onde está o <b>maior</b> e o <b>menor</b> valor?</li>
+      <li data-passo="2">Em que trecho houve <b>queda</b>?</li>
+      <li data-passo="3">Em que trecho a subida foi <b>mais forte</b> (o segmento mais inclinado)?</li>
+    </ol>
+    <p class="texto pequeno" data-passo="4" style="position:absolute;left:600px;right:0;top:470px;margin:0">Nas bicicletas: maior em junho (45), menor em janeiro (20), queda de março para abril.</p>
+  </div>
+  <aside class="notas">
+    <p>As três perguntas da apostila, uma por clique.</p>
+    <p>Clique 4: aplicadas ao gráfico das bicicletas. A terceira pergunta é o exemplo da próxima tela.</p>
+  </aside>
+</section>
+
+<!-- 4. Exemplo: a loja de bicicletas -->
+<section class="slide" data-nome="Exemplo: a loja de bicicletas">
+  <div class="conteudo">
+    <p class="olho">Exemplo · a loja de bicicletas</p>
+    <h2 class="titulo">Onde as vendas mais cresceram?</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;right:0;top:150px;margin:0">Diferenças entre meses vizinhos: +5, +5, −6, <b>+12</b> (abril para maio), +9.</p>
+    <div class="contas" style="position:absolute;left:0;top:250px;font-size:42px">
+      <div class="eq" data-passo="1"><span>\(p\)</span><span>\(=\)</span><span>\(\dfrac{V_{\text{final}} - V_{\text{inicial}}}{V_{\text{inicial}}}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(p\)</span><span>\(=\)</span><span>\(\dfrac{36 - 24}{24}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(p\)</span><span>\(=\)</span><span>\(0{,}5 = 50\%\)</span></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="4" style="position:absolute;left:900px;right:0;top:270px;padding:18px 30px">
+      <div class="texto pequeno">Maio para junho: +9, mas só \(\dfrac{9}{36} = 25\%\). Partida maior, porcentagem menor.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "A loja de bicicletas" da apostila. Maior crescimento: compare as diferenças entre meses vizinhos. Variação percentual: a diferença dividida pelo valor de partida, abril. Um clique por linha.</p>
+    <p>Clique 4: a questão pode pedir o aumento em unidades ou em porcentagem; as duas respostas apontam trechos diferentes quando as partidas são diferentes.</p>
+  </aside>
+</section>
+
+<!-- 5. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · preço do quilo">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">O gráfico mostra o preço do quilo de um produto numa feira, ao longo de seis semanas.</p>
+      <svg class="figura" viewBox="0 0 480 270" width="480" height="270" role="img" aria-label="Gráfico de linhas: semana 1, 6,00; semana 2, 7,50; semana 3, 9,00; semana 4, 7,20; semana 5, 6,30; semana 6, 5,40 reais" style="font-family:Figtree,'Segoe UI',sans-serif">
+        <g stroke="#E6E3F2" stroke-width="1.5"><line x1="60" y1="190" x2="470" y2="190"/><line x1="60" y1="152" x2="470" y2="152"/><line x1="60" y1="114" x2="470" y2="114"/><line x1="60" y1="76" x2="470" y2="76"/><line x1="60" y1="38" x2="470" y2="38"/></g>
+        <line x1="60" y1="228" x2="470" y2="228" stroke="#292B2C" stroke-width="2"/><line x1="60" y1="228" x2="60" y2="14" stroke="#292B2C" stroke-width="2"/>
+        <polyline points="90,114 160,85.5 230,57 300,91.2 370,108.3 440,125.4" fill="none" stroke="#2F6BFF" stroke-width="4" stroke-linejoin="round"/>
+        <g fill="#2F6BFF"><circle cx="90" cy="114" r="5"/><circle cx="160" cy="85.5" r="5"/><circle cx="230" cy="57" r="5"/><circle cx="300" cy="91.2" r="5"/><circle cx="370" cy="108.3" r="5"/><circle cx="440" cy="125.4" r="5"/></g>
+        <g font-size="16" font-weight="700" fill="#2F6BFF" text-anchor="middle"><text x="90" y="102">6,00</text><text x="160" y="74">7,50</text><text x="230" y="45">9,00</text><text x="300" y="80">7,20</text><text x="370" y="97">6,30</text><text x="440" y="114">5,40</text></g>
+        <g font-size="16" fill="#292B2C" text-anchor="middle"><text x="90" y="248">1</text><text x="160" y="248">2</text><text x="230" y="248">3</text><text x="300" y="248">4</text><text x="370" y="248">5</text><text x="440" y="248">6</text><text x="265" y="268">Semana</text></g>
+        <g font-size="15" fill="#292B2C" text-anchor="end"><text x="52" y="233">0</text><text x="52" y="195">2</text><text x="52" y="157">4</text><text x="52" y="119">6</text><text x="52" y="81">8</text><text x="52" y="43">10</text></g>
+        <text x="4" y="10" font-size="14" fill="#292B2C">Preço do quilo (R$)</text>
+      </svg>
+      <p class="enunciado">Do maior preço do período até o preço da 6ª semana, o preço do quilo caiu</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>3,6%</span></li>
+        <li data-em="2:apaga"><b>B</b><span>cerca de 14,29%</span></li>
+        <li data-em="2:certo"><b>C</b><span>40%</span></li>
+        <li data-em="2:apaga"><b>D</b><span>60%</span></li>
+        <li data-em="2:apaga"><b>E</b><span>cerca de 66,67%</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> maior preço 9,00 (3ª semana); 6ª semana 5,40.</p>
+    <ol class="passos">
+      <li>Queda: \(9{,}00 - 5{,}40 = 3{,}60\)</li>
+      <li>\(p = 3{,}60 : 9{,}00\)</li>
+      <li>\(p = 0{,}4 = 40\%\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> caiu 40%. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> divida pelo valor de <b>partida</b> (o maior preço).</p>
+    <ul class="erros">
+      <li><b>A</b> Toma a queda em reais (3,60) como porcentagem.</li>
+      <li><b>B</b> Calcula só a queda da 5ª para a 6ª semana.</li>
+      <li><b>D</b> \(5{,}40 : 9{,}00\): é o que restou, não a queda.</li>
+      <li><b>E</b> Divide pela partida errada: \(3{,}60 : 5{,}40\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C. Gráfico refeito em SVG a partir do banco (dados fictícios).</p>
+    <p>Modelo PISM II, lote pism2-matematica-graficos-e-tabelas-n2-a, a08, MAT-12075.</p>
+  </aside>
+</section>
+
+<!-- 6. Distribuição em classes -->
+<section class="slide" data-nome="Distribuição em classes: os dados">
+  <div class="conteudo">
+    <p class="olho">Distribuição em classes</p>
+    <h2 class="titulo">Quando quase nenhum dado se repete</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;right:0;top:150px;margin:0">Consumo de água de 20 casas num mês (m³):</p>
+    <p class="dados-agua" style="position:absolute;left:0;right:0;top:210px;margin:0">5,4; 8,7; 12,1; 13,0; 15,8; 17,2; 19,5; 20,9; 21,0; 24,3; 26,6; 28,4; 29,0; 30,7; 32,2; 33,5; 35,1; 36,8; 40,2; 44,6</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:600px;right:0;top:360px;padding:18px 30px">
+      <div class="texto pequeno">Variável <b>contínua</b>: uma classe por valor deixaria a tabela tão comprida quanto a lista. As classes viram <b>intervalos</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A apostila: com variável contínua, quase nunca dois dados são iguais. Os 20 consumos da apostila, já em rol.</p>
+    <p>Clique 1: a saída é agrupar em classes que são intervalos reais.</p>
+  </aside>
+</section>
+
+<!-- 7. Como montar as classes -->
+<section class="slide" data-nome="Como montar as classes">
+  <div class="conteudo">
+    <p class="olho">Passo a passo</p>
+    <h2 class="titulo">Como montar as classes</h2>
+    <ol class="passos-lista" style="position:absolute;left:0;width:1060px;top:160px">
+      <li data-passo="1">Calcule a amplitude: maior valor menos o menor.</li>
+      <li data-passo="2">Escolha um intervalo fechado com todos os dados e comprimento ≥ amplitude (extremos redondos).</li>
+      <li data-passo="3">Divida em partes iguais, <b>fechadas à esquerda e abertas à direita</b>; só a última é fechada dos dois lados.</li>
+      <li data-passo="4">Conte quantos dados caem em cada classe.</li>
+    </ol>
+    <div class="contas" style="position:absolute;left:1160px;top:180px;font-size:38px">
+      <div class="eq" data-passo="5"><span>\(A\)</span><span>\(=\)</span><span>\(44{,}6 - 5{,}4\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(A\)</span><span>\(=\)</span><span>\(39{,}2\ \text{m}^3\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="7" style="position:absolute;left:1160px;right:0;top:370px;margin:0">\([5, 45]\) tem comprimento 40: <b>5 classes de 8</b>.</p>
+  </div>
+  <aside class="notas">
+    <p>O passo "Como montar as classes" da apostila, um item por clique. Cada subintervalo é uma classe; o comprimento dele é a amplitude da classe.</p>
+    <p>Cliques 5 a 7: no consumo de água, amplitude 39,2; o intervalo [5, 45] tem comprimento 40 (maior que 39,2) e contém todos os dados; dividindo em 5 partes, amplitude 8.</p>
+  </aside>
+</section>
+
+<!-- 8. A tabela em classes -->
+<section class="slide" data-nome="A tabela em classes">
+  <div class="conteudo">
+    <p class="olho">Tabela em classes</p>
+    <h2 class="titulo">5 classes de amplitude 8</h2>
+    <table class="tab-e" style="position:absolute;left:0;top:140px">
+      <tr><th>Consumo (m³)</th><th>\(f\)</th><th>\(f_r\)</th></tr>
+      <tr><td>\([5, 13[\)</td><td>3</td><td>15%</td></tr>
+      <tr><td>\([13, 21[\)</td><td>5</td><td>25%</td></tr>
+      <tr><td>\([21, 29[\)</td><td>4</td><td>20%</td></tr>
+      <tr><td>\([29, 37[\)</td><td>6</td><td>30%</td></tr>
+      <tr><td>\([37, 45]\)</td><td>2</td><td>10%</td></tr>
+      <tr class="tot"><td>total</td><td>20</td><td>100%</td></tr>
+    </table>
+    <div class="caixa caixa-atencao" data-passo="1" style="position:absolute;left:760px;right:0;top:150px;padding:18px 30px">
+      <div class="texto pequeno">O colchete virado para fora <b>exclui</b> o extremo: a casa de 13,0 está em \([13, 21[\). Nenhum dado cai em duas classes.</div>
+    </div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:760px;right:0;top:350px;padding:18px 30px">
+      <div class="texto pequeno">O último, \([37, 45]\), é fechado: um dado igual a 45 ainda teria lugar.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A tabela da apostila. Clique 1: o mesmo vale para 21,0 e 29,0. Clique 2: por isso o último intervalo é fechado.</p>
+    <p>Para falar: as escolhas não são únicas ([4, 46] ou 4 classes de 10 também serviriam). Classes de mesma amplitude não são obrigatórias, mas facilitam o gráfico; o extremo direito de uma classe é o esquerdo da seguinte, para não sobrar buraco.</p>
+  </aside>
+</section>
+
+<!-- 9. Histograma -->
+<section class="slide" data-nome="Histograma">
+  <div class="conteudo">
+    <p class="olho">Histograma</p>
+    <h2 class="titulo">Os dados descem para as classes</h2>
+    <div data-anima="et-classes" role="img" aria-label="Os 20 consumos aparecem como bolinhas sobre a reta de 5 a 45 e descem para as suas classes, empilhando 3, 5, 4, 6 e 2; os retângulos encostados do histograma sobem em volta delas" style="position:absolute;left:0;top:130px;width:900px;height:450px"></div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:980px;right:0;top:150px;padding:18px 30px">
+      <span class="rotulo">Histograma</span>
+      <div class="texto pequeno">Retângulos <b>encostados</b>, um por classe: a base é o intervalo; com classes de mesma amplitude, a altura é a frequência.</div>
+    </div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:980px;right:0;top:420px;padding:18px 30px">
+      <div class="texto pequeno">Nas colunas, cada uma é um <b>valor</b> e elas ficam separadas.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A apostila: o gráfico de uma distribuição em classes que são intervalos é o histograma. A animação mostra de onde vêm as alturas: cada consumo desce para a sua classe.</p>
+    <p>Clique 1: a definição. Clique 2: a diferença para o gráfico de colunas está no eixo horizontal; no histograma as classes se emendam sem buraco, por isso os retângulos ficam encostados.</p>
+  </aside>
+</section>
+
+<!-- 10. Exemplo: as casas que mais gastam -->
+<section class="slide" data-nome="Exemplo: as casas que mais gastam">
+  <div class="conteudo">
+    <p class="olho">Exemplo · as casas que mais gastam</p>
+    <h2 class="titulo">Pelo menos 29 m³?</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;right:0;top:150px;margin:0">"Pelo menos 29" junta as duas últimas classes: o 29 entra em \([29, 37[\).</p>
+    <div class="contas" style="position:absolute;left:0;top:250px;font-size:42px">
+      <div class="eq" data-passo="1"><span>\(f_r\)</span><span>\(=\)</span><span>\(\dfrac{6 + 2}{20}\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(f_r\)</span><span>\(=\)</span><span>\(\dfrac{8}{20} = 40\%\)</span></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:820px;right:0;top:260px;padding:18px 30px">
+      <div class="texto pequeno">Mais de 33 m³? <b>Não dá para saber</b>: dentro de \([29, 37[\), os valores exatos se perderam.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "As casas que mais gastam" da apostila. Resposta: 40% das casas.</p>
+    <p>Clique 3: o histograma não responde a tudo. É o item c da discursiva desta parte.</p>
+  </aside>
+</section>
+
+<!-- 11. Saiba e dica -->
+<section class="slide" data-nome="Amplitudes diferentes e como a prova cobra">
+  <div class="conteudo">
+    <p class="olho">Saiba mais · Como a prova cobra</p>
+    <h2 class="titulo">Classes de larguras diferentes</h2>
+    <div class="caixa" style="position:absolute;left:0;width:1000px;top:160px;padding:18px 30px">
+      <div class="texto pequeno">Com amplitudes diferentes, a <b>área</b> do retângulo é que fica proporcional à frequência: altura \(\dfrac{f}{\ell}\), área \(\ell \cdot \dfrac{f}{\ell} = f\).</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:600px;right:0;top:400px;padding:18px 30px">
+      <span class="rotulo">Como a prova cobra</span>
+      <div class="texto pequeno">Tabela ou gráfico de uma pesquisa, pedindo uma porcentagem, uma comparação ou o gráfico certo. Leia <b>título, eixos e unidades</b> antes dos números.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Saiba "Classes de amplitudes diferentes" da apostila: uma classe larga pareceria importante só por ser larga. Por dar mais trabalho, esse histograma é pouco usado.</p>
+    <p>Clique 1: a dica "Como a prova cobra" do subcapítulo.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · idosos em Juiz de Fora">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:22px">O histograma mostra a população de Juiz de Fora no Censo Demográfico 2022, em milhares de pessoas, agrupada por idade em classes de 20 anos (\([0, 20[\), \([20, 40[\) e assim por diante). A cidade tinha cerca de 540,8 mil habitantes, e as 93 pessoas com 100 anos ou mais foram somadas à última classe.</p>
+      <svg class="figura" viewBox="0 0 480 260" width="480" height="260" role="img" aria-label="Histograma da população de Juiz de Fora por idade, em milhares: 0 a 20, 118,3; 20 a 40, 164,8; 40 a 60, 148,3; 60 a 80, 93,0; 80 a 100, 16,3" style="font-family:Figtree,'Segoe UI',sans-serif">
+        <g fill="#2F6BFF" stroke="#fff" stroke-width="2"><rect x="60" y="138.9" width="80" height="79.1"/><rect x="140" y="107.8" width="80" height="110.2"/><rect x="220" y="118.9" width="80" height="99.1"/><rect x="300" y="155.8" width="80" height="62.2"/><rect x="380" y="207.1" width="80" height="10.9"/></g>
+        <line x1="60" y1="218" x2="465" y2="218" stroke="#292B2C" stroke-width="2"/><line x1="60" y1="218" x2="60" y2="20" stroke="#292B2C" stroke-width="2"/>
+        <g font-size="15" font-weight="700" fill="#292B2C" text-anchor="middle"><text x="100" y="132">118,3</text><text x="180" y="101">164,8</text><text x="260" y="112">148,3</text><text x="340" y="149">93,0</text><text x="420" y="200">16,3</text></g>
+        <g font-size="15" fill="#292B2C" text-anchor="middle"><text x="60" y="238">0</text><text x="140" y="238">20</text><text x="220" y="238">40</text><text x="300" y="238">60</text><text x="380" y="238">80</text><text x="460" y="238">100</text><text x="262" y="258">Idade (anos)</text></g>
+        <g font-size="14" fill="#292B2C" text-anchor="end"><text x="54" y="222">0</text><text x="54" y="189">50</text><text x="54" y="155">100</text><text x="54" y="122">150</text></g>
+        <text x="4" y="12" font-size="14" fill="#292B2C">Pessoas (milhares)</text>
+      </svg>
+      <p class="enunciado" style="font-size:22px">De acordo com esses dados, a porcentagem da população de Juiz de Fora que tinha 60 anos ou mais em 2022 era de, aproximadamente,</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>3%.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>17%.</span></li>
+        <li data-em="2:certo"><b>C</b><span>20%.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>48%.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>80%.</span></li>
+      </ol>
+      <p class="fonte">Fonte: IBGE, SIDRA, tabela 9514 (valores em milhares, arredondados).</p>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \([60, 80[\): 93,0; 80 ou mais: 16,3; total 540,8 (mil).</p>
+    <ol class="passos">
+      <li>60 ou mais: duas classes</li>
+      <li>\(93{,}0 + 16{,}3 = 109{,}3\)</li>
+      <li>\(f_r = 109{,}3 : 540{,}8\)</li>
+      <li>\(f_r \approx 0{,}202 \approx 20\%\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> cerca de 20%. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> "60 ou mais" junta \([60, 80[\) e a última classe.</p>
+    <ul class="erros">
+      <li><b>A</b> Só a última classe: \(16{,}3 : 540{,}8\).</li>
+      <li><b>B</b> Só \([60, 80[\): \(93{,}0 : 540{,}8\).</li>
+      <li><b>D</b> Começa em 40 anos: três classes.</li>
+      <li><b>E</b> É o complemento: menos de 60 anos.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C. Dados reais do Censo 2022 (IBGE); histograma refeito em SVG a partir do banco.</p>
+    <p>Modelo PISM II, lote pism2-matematica-graficos-e-tabelas, m006, MAT-1286.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 3 (discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · espera do ônibus">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 3 · Modelo PISM · Discursiva</p>
+      <p class="enunciado" style="font-size:20px;line-height:1.32">Uma associação de moradores perguntou a 80 pessoas do bairro quanto tempo elas tinham esperado o ônibus naquela manhã. As respostas foram agrupadas em classes de 5 minutos na tabela de frequências abaixo, em que \(f\) é a frequência absoluta, \(F\) é a frequência acumulada e \(f_r\) é a frequência relativa. Alguns valores foram apagados e substituídos por letras.</p>
+      <table class="tab-q">
+        <tr><th>Tempo de espera (min)</th><th>\(f\)</th><th>\(F\)</th><th>\(f_r\)</th></tr>
+        <tr><td>\([0, 5[\)</td><td>12</td><td>12</td><td>15%</td></tr>
+        <tr><td>\([5, 10[\)</td><td>\(x\)</td><td>32</td><td>25%</td></tr>
+        <tr><td>\([10, 15[\)</td><td>24</td><td>\(y\)</td><td>30%</td></tr>
+        <tr><td>\([15, 20[\)</td><td>16</td><td>72</td><td>\(z\)</td></tr>
+        <tr><td>\([20, 25[\)</td><td>8</td><td>80</td><td>10%</td></tr>
+      </table>
+      <p class="enunciado" style="font-size:20px;line-height:1.32">a) Determine os valores de \(x\), \(y\) e \(z\).<br>b) Que porcentagem dos entrevistados esperou pelo menos 15 minutos?<br>c) Com os dados da tabela, é possível saber exatamente quantas pessoas esperaram mais de 12 minutos? Justifique e diga entre que valores esse número está.</p>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) 20, 56 e 20%; b) 30%; c) não: entre 24 e 48</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(n = 80\); \(F\) = o de cima + \(f\); \(f_r = f : n\).</p>
+    <ol class="passos">
+      <li>a) \(x = 32 - 12 = 20\)</li>
+      <li>\(y = 32 + 24 = 56\)</li>
+      <li>\(z = 16 : 80 = 20\%\)</li>
+      <li>b) \((16 + 8) : 80 = 24 : 80\)</li>
+      <li>\(= 30\%\)</li>
+      <li>c) Não: em \([10, 15[\) os valores se perderam</li>
+      <li>No mínimo \(16 + 8 = 24\)</li>
+      <li>No máximo \(24 + 16 + 8 = 48\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) \(x = 20\), \(y = 56\), \(z = 20\%\); b) 30%; c) não; entre 24 e 48 pessoas. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> "pelo menos 15" inclui o 15, que está em \([15, 20[\).</p>
+    <ul class="erros">
+      <li>Erro comum: no item b, pegar só a classe \([20, 25[\) (10%).</li>
+      <li>Erro comum: no item c, dar um número exato.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: as respostas finais. Discursiva no molde do PISM II (itens encadeados): escreva o desenvolvimento. Confira: 20 é 25% de 80, e as relativas somam 100%.</p>
+    <p>Critério sugerido (do banco, 1,2 ponto): a) x = 20 (0,1), y = 56 (0,1), z = 20% (0,2); b) junta as duas classes a partir de 15 min, 24 pessoas (0,2), e conclui 30% (0,2); c) responde que não e justifica pela perda dos valores dentro da classe (0,2) e dá os limites 24 e 48 (0,2).</p>
+    <p>Modelo PISM II, lote pism2-matematica-graficos-e-tabelas, m009, MAT-1289.</p>
+  </aside>
+</section>
+
+<!-- 14. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo · Gráficos e tabelas</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:140px;gap:18px 28px">
+      <div style="padding:16px 26px;font-size:29px"><b>População</b> é o grupo todo; <b>amostra</b>, a parte pesquisada. Variável qualitativa ou quantitativa (discreta ou contínua). <b>Rol</b> e <b>amplitude</b>.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Frequências:</b> absoluta \(f\), relativa \(f_r = \frac{f}{n}\) (soma 100%) e acumulada \(F\).</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Colunas e barras</b> comparam; <b>setores</b>: parte do todo, \(\alpha = f_r \cdot 360^\circ\); <b>linhas</b>: variação no tempo.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Contínua:</b> classes \([a, b[\) (a última fechada), de mesma amplitude; <b>histograma</b> com retângulos encostados.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O resumo do subcapítulo na apostila, completo. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 15. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">A seguir · Medidas de tendência central · Parte 1 de 2</p>
+    <h1>Média aritmética e média ponderada</h1>
+    <p class="sub">A bateria do patinete, a nota que falta e as duas turmas</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="70" y="330" width="500" height="22" rx="11" fill="#fff" fill-opacity=".9"/>
+    <path d="M320 352 L270 470 L370 470 Z" fill="#FFD10C"/>
+    <g fill="#7FB2FF" stroke="#fff" stroke-width="3"><rect x="100" y="280" width="50" height="48" rx="6"/><rect x="200" y="280" width="50" height="48" rx="6"/><rect x="300" y="230" width="50" height="48" rx="6"/><rect x="300" y="280" width="50" height="48" rx="6"/><rect x="400" y="280" width="50" height="48" rx="6"/><rect x="500" y="280" width="50" height="48" rx="6"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: Medidas de tendência central · Parte 1 de 2 (média aritmética, a nota que falta, média ponderada, média de uma tabela e de classes, as duas turmas).</p></aside>
+</section>

@@ -114,5 +114,5 @@ Atualizado em 06/12/2026. Fonte: `estudo-pism2-matematica/estudo-questoes.md` e 
 - MAT-0245 (PISM II 2017, q14) · Geometria de posição (planificação do icosaedro)
 - MAT-0193 (PISM II 2020, q13) · Geometria de posição (relação de Euler)
 - MAT-0077 (PISM II 2025, q11) · Gráficos e tabelas, Parte 1
-- MAT-0244 (PISM II 2017, q13) · Medidas de tendência central, Parte 1 (média)
+- MAT-0244 (PISM II 2017, q13) · Medidas de tendência central, Parte 2 (pede mediana e moda, que só aparecem na Parte 2)
 - MAT-0246 (PISM II 2017, q15) · Medidas de tendência central, Parte 2 (mediana)

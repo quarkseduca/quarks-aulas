@@ -1,0 +1,410 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM II", "assunto": "Medidas de tendência central", "parte": "Parte 1 de 2", "titulo": "Média aritmética e média ponderada", "scripts": ["animacoes-estatistica.js"]}
+-->
+<!-- Fonte: apostila PISM II, Matemática, cap. 6, 6.2 Medidas de tendência central, blocos "Teoria: Média aritmética" (as 7 baterias de patinete 20, 20, 20, 22, 24, 25, 30 e as três escolhas: moda 20, mediana 22, média 23; medidas de tendência central ou de posição; fundamental "Média aritmética"; a média como repartição igual; os gols 3, 1, 0, 2, 4, 2 com média 2; o somatório; a soma é n·x̄; exemplo "A nota que falta" (Lia, 9)) e "Teoria: Média ponderada" (os 10 jogos com 4 de 1 gol, 5 de 3 e 1 de 0: 1,9; fórmula "Média ponderada"; Kauã, prova peso 3 e trabalho peso 2: 7,2; média da tabela do simulado 492/80 = 6,15; exemplo "Juntando duas turmas" (6,6); ponto médio das classes; exemplo "Média do consumo de água" (24,6; exata 24,75)). Moda e mediana ficam para a Parte 2. Questões: Modelo PISM II, lote pism2-matematica-medidas-de-tendencia-central-n1-a, a07 (MAT-12014, gabarito C) e a23 (MAT-12030, A); lote pism2-matematica-medidas-de-tendencia-central, m007 (MAT-0682, B); textos iguais aos do banco; contas conferidas em Python. Animações: et-balanca-gols e et-balanca-turmas em animacoes-estatistica.js. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .pequeno { font-size: 30px; line-height: 1.35; }
+  .tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .tres > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 22px; padding: 18px 26px; font-size: 29px; line-height: 1.35; }
+  .tres b.n { display: block; font-family: var(--fonte-titulo, 'Bricolage Grotesque'), sans-serif; font-size: 64px; color: var(--roxo-titulo); line-height: 1.1; }
+  .tab-e { border-collapse: separate; border-spacing: 0; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 22px; overflow: hidden; font-size: 34px; font-variant-numeric: tabular-nums; }
+  .tab-e th { background: var(--d-clara); color: var(--d-forte); font-weight: 800; padding: 8px 26px; }
+  .tab-e td { padding: 6px 26px; text-align: center; border-top: 2px solid var(--lilas); }
+  .tab-e tr.tot td { font-weight: 800; color: var(--roxo-titulo); }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">Medidas de tendência central · Parte 1 de 2</p>
+    <h1 style="font-size:110px;line-height:1.02">Média aritmética e média ponderada</h1>
+    <p class="sub">A bateria do patinete, a nota que falta e as duas turmas</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="70" y="330" width="500" height="22" rx="11" fill="#fff" fill-opacity=".9"/>
+    <path d="M320 352 L270 470 L370 470 Z" fill="#FFD10C"/>
+    <g fill="#7FB2FF" stroke="#fff" stroke-width="3"><rect x="100" y="280" width="50" height="48" rx="6"/><rect x="200" y="280" width="50" height="48" rx="6"/><rect x="300" y="230" width="50" height="48" rx="6"/><rect x="300" y="280" width="50" height="48" rx="6"/><rect x="400" y="280" width="50" height="48" rx="6"/><rect x="500" y="280" width="50" height="48" rx="6"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira parte de Medidas de tendência central: média aritmética e média ponderada (de pesos, de tabela e de classes). Na Parte 2: moda e mediana.</p>
+    <p>O emblema é a média como ponto de equilíbrio de uma régua.</p>
+  </aside>
+</section>
+
+<!-- 2. As baterias -->
+<section class="slide" data-nome="Que número vai para a embalagem?">
+  <div class="conteudo">
+    <p class="olho">Medidas de tendência central</p>
+    <h2 class="titulo">Que número vai para a embalagem?</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;right:0;top:150px;margin:0">7 baterias de patinete duraram (horas): <b>20, 20, 20, 22, 24, 25 e 30</b>.</p>
+    <div class="tres" style="position:absolute;left:600px;right:0;top:250px">
+      <div data-passo="1"><b class="n">20</b>o valor que mais apareceu: <b>moda</b></div>
+      <div data-passo="2"><b class="n">22</b>o valor do meio da lista: <b>mediana</b></div>
+      <div data-passo="3"><b class="n">23</b>soma \(161\) dividida por 7: <b>média</b></div>
+    </div>
+    <p class="texto pequeno" data-passo="4" style="position:absolute;left:600px;right:0;top:520px;margin:0">Um só número que resume os dados: as <b>medidas de tendência central</b> (ou de posição).</p>
+  </div>
+  <aside class="notas">
+    <p>A abertura da apostila: três engenheiros, três escolhas, todas com lógica. Uma por clique. Num rótulo como esse, o mais comum é usar a média.</p>
+    <p>Conta da média: 20 + 20 + 20 + 22 + 24 + 25 + 30 = 161; 161 : 7 = 23. Nesta parte, a média; moda e mediana na Parte 2.</p>
+  </aside>
+</section>
+
+<!-- 3. Média aritmética -->
+<section class="slide" data-nome="Média aritmética">
+  <div class="conteudo">
+    <p class="olho">Média aritmética</p>
+    <h2 class="titulo">Repartir o total igualmente</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:820px;top:150px;padding:18px 30px">
+      <span class="rotulo">Média aritmética</span>
+      <div class="texto pequeno">A média \(\bar{x}\) de \(n\) valores é a soma deles dividida por \(n\):</div>
+      <div class="texto" style="font-size:42px;text-align:center;margin-top:8px">\(\bar{x} = \dfrac{x_1 + x_2 + \ldots + x_n}{n}\)</div>
+    </div>
+    <div data-anima="et-balanca-gols" data-anima-passo="1" data-passo="1" role="img" aria-label="Os gols de 6 jogos, 3, 1, 0, 2, 4 e 2, viram blocos sobre uma régua de 0 a 4; o apoio desliza até o ponto de equilíbrio, a média 2" style="position:absolute;left:940px;top:130px;width:760px;height:420px"></div>
+  </div>
+  <aside class="notas">
+    <p>A definição da apostila. A média é o valor que cada dado teria se o total fosse repartido igualmente entre todos.</p>
+    <p>Clique 1: a rodada de 6 jogos com 3, 1, 0, 2, 4 e 2 gols. A régua só fica em equilíbrio quando o apoio está na média, 2. A conta vem na próxima tela.</p>
+  </aside>
+</section>
+
+<!-- 4. Os gols da rodada -->
+<section class="slide" data-nome="Os gols da rodada">
+  <div class="conteudo">
+    <p class="olho">Média aritmética</p>
+    <h2 class="titulo">6 jogos: 3, 1, 0, 2, 4 e 2 gols</h2>
+    <div class="contas" style="position:absolute;left:0;top:150px;font-size:42px">
+      <div class="eq" data-passo="1"><span>\(\bar{x}\)</span><span>\(=\)</span><span>\(\dfrac{x_1 + x_2 + x_3 + x_4 + x_5 + x_6}{6}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\bar{x}\)</span><span>\(=\)</span><span>\(\dfrac{3 + 1 + 0 + 2 + 4 + 2}{6}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(\bar{x}\)</span><span>\(=\)</span><span>\(\dfrac{12}{6}\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(\bar{x}\)</span><span>\(=\)</span><span>\(2\)</span></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="5" style="position:absolute;left:1000px;right:0;top:200px;padding:18px 30px">
+      <div class="texto pequeno">Em média, 2 gols por jogo, embora só <b>dois</b> jogos tenham terminado com 2 gols.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A conta da apostila, um clique por linha.</p>
+    <p>Clique 5: a média não precisa ser um dos dados (e às vezes nem pode, como 2,5 gols).</p>
+  </aside>
+</section>
+
+<!-- 5. Somatório e a soma -->
+<section class="slide" data-nome="Somatório e soma = n vezes a média">
+  <div class="conteudo">
+    <p class="olho">Média aritmética</p>
+    <h2 class="titulo">A fórmula anda para trás</h2>
+    <div class="caixa" style="position:absolute;left:0;width:860px;top:150px;padding:18px 30px">
+      <span class="rotulo">Somatório (sigma maiúsculo)</span>
+      <div class="texto pequeno">\(x_1 + \ldots + x_n = \displaystyle\sum_{i=1}^{n} x_i\), então \(\bar{x} = \dfrac{1}{n}\displaystyle\sum_{i=1}^{n} x_i\). Só uma forma curta da mesma soma.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:960px;right:0;top:150px;padding:18px 30px">
+      <span class="rotulo">Soma dos dados</span>
+      <div class="texto" style="font-size:48px;text-align:center">\(S = n \cdot \bar{x}\)</div>
+      <div class="texto pequeno">Sabendo a média e quantos são os valores, você sabe a <b>soma</b>.</div>
+    </div>
+    <p class="texto pequeno" data-passo="2" style="position:absolute;left:960px;right:0;top:470px;margin:0">É o caminho para descobrir um valor que <b>falta</b>.</p>
+  </div>
+  <aside class="notas">
+    <p>A apostila: em livros e provas, a soma às vezes aparece com o sigma maiúsculo. Lê-se "somatório de x i, com i indo de 1 a n".</p>
+    <p>Cliques 1 e 2: se a média é a soma dividida por n, a soma é n vezes a média. Nos gols: 6 · 2 = 12.</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo: a nota que falta -->
+<section class="slide" data-nome="Exemplo: a nota que falta">
+  <div class="conteudo">
+    <p class="olho">Exemplo · a nota que falta</p>
+    <h2 class="titulo">Lia: 4 provas com média 6,5. E a 5ª?</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;right:0;top:150px;margin:0">Quanto ela precisa tirar na 5ª prova para fechar com <b>média 7</b>? Compare a soma que tem com a de que precisa.</p>
+    <div class="contas" style="position:absolute;left:0;top:240px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(S_{\text{atual}}\)</span><span>\(=\)</span><span>\(4 \cdot 6{,}5 = 26\)</span></div>
+      <div class="eq" data-passo="2"><span>\(S_{\text{meta}}\)</span><span>\(=\)</span><span>\(5 \cdot 7 = 35\)</span></div>
+      <div class="eq" data-passo="3"><span>\(x_5\)</span><span>\(=\)</span><span>\(35 - 26\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(x_5\)</span><span>\(=\)</span><span>\(9\)</span></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="5" style="position:absolute;left:900px;right:0;top:280px;padding:18px 30px">
+      <div class="texto pequeno">Ela precisa de <b>9</b>. Não é "7 + 0,5": a falta de 0,5 em 4 provas soma 2 pontos.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "A nota que falta" da apostila. Soma atual: n · média = 26. Soma meta: 5 · 7 = 35. A diferença é a nota da 5ª prova.</p>
+    <p>Clique 5: conferindo, (26 + 9) : 5 = 7. Cada uma das 4 provas ficou 0,5 abaixo de 7 (2 pontos ao todo), e a 5ª precisa cobrir esses 2 além do próprio 7.</p>
+  </aside>
+</section>
+
+<!-- 7. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · o sexto jogo">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Em cinco jogos de um campeonato escolar de basquete, uma jogadora marcou, em média, 18 pontos por jogo. Depois do sexto jogo, a média dela subiu para 20 pontos por jogo.</p>
+      <p class="enunciado">Quantos pontos ela marcou no sexto jogo?</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>2</span></li>
+        <li data-em="2:apaga"><b>B</b><span>10</span></li>
+        <li data-em="2:certo"><b>C</b><span>30</span></li>
+        <li data-em="2:apaga"><b>D</b><span>22</span></li>
+        <li data-em="2:apaga"><b>E</b><span>102</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 5 jogos, média 18; 6 jogos, média 20.</p>
+    <ol class="passos">
+      <li>\(S_5 = 5 \cdot 18 = 90\)</li>
+      <li>\(S_6 = 6 \cdot 20 = 120\)</li>
+      <li>\(x_6 = 120 - 90\)</li>
+      <li>\(x_6 = 30\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 30 pontos. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> soma \(= n \cdot \bar{x}\); a diferença das somas é o valor novo.</p>
+    <ul class="erros">
+      <li><b>A</b> Diferença entre as médias (20 − 18).</li>
+      <li><b>B</b> Só os 2 pontos a mais nos 5 jogos (5 · 2).</li>
+      <li><b>D</b> Nova média mais o aumento (20 + 2).</li>
+      <li><b>E</b> Soma nova menos a média antiga (120 − 18).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C. Mesmo raciocínio da nota que falta.</p>
+    <p>Modelo PISM II, lote pism2-matematica-medidas-de-tendencia-central-n1-a, a07, MAT-12014.</p>
+  </aside>
+</section>
+
+<!-- 8. Média ponderada: os 10 jogos -->
+<section class="slide" data-nome="Média ponderada: os 10 jogos">
+  <div class="conteudo">
+    <p class="olho">Média ponderada</p>
+    <h2 class="titulo">Valores que se repetem</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;right:0;top:150px;margin:0">10 jogos: <b>quatro</b> com 1 gol, <b>cinco</b> com 3 gols e <b>um</b> com 0 gol. Em vez de somar 1 + 1 + 1 + 1 + 3 + …:</p>
+    <div class="contas" style="position:absolute;left:0;top:250px;font-size:42px">
+      <div class="eq" data-passo="1"><span>\(\bar{x}\)</span><span>\(=\)</span><span>\(\dfrac{4 \cdot 1 + 5 \cdot 3 + 1 \cdot 0}{4 + 5 + 1}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\bar{x}\)</span><span>\(=\)</span><span>\(\dfrac{19}{10}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(\bar{x}\)</span><span>\(=\)</span><span>\(1{,}9\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:900px;right:0;top:280px;padding:18px 30px">
+      <div class="texto pequeno">1,9 é a <b>média ponderada</b> de 1, 3 e 0 com <b>pesos</b> 4, 5 e 1 (os fatores de ponderação).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A apostila: cada valor é multiplicado pelo número de vezes que aparece. Um clique por linha (4 + 15 + 0 = 19).</p>
+    <p>Clique 4: o nome.</p>
+  </aside>
+</section>
+
+<!-- 9. Fórmula e Kauã -->
+<section class="slide" data-nome="Fórmula e peso de importância">
+  <div class="conteudo">
+    <p class="olho">Média ponderada</p>
+    <h2 class="titulo">O peso também mede importância</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:860px;top:150px;padding:18px 30px">
+      <span class="rotulo">Média ponderada</span>
+      <div class="texto" style="font-size:42px;text-align:center">\(\bar{x} = \dfrac{p_1 x_1 + p_2 x_2 + \ldots + p_n x_n}{p_1 + p_2 + \ldots + p_n}\)</div>
+      <div class="texto pequeno">\(x_i\): os valores; \(p_i\): os pesos deles.</div>
+    </div>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:960px;right:0;top:150px;margin:0">Kauã: prova (peso 3) nota 8; trabalho (peso 2) nota 6.</p>
+    <div class="contas" style="position:absolute;left:960px;top:250px;font-size:40px">
+      <div class="eq" data-passo="2"><span>\(\bar{x}\)</span><span>\(=\)</span><span>\(\dfrac{3 \cdot 8 + 2 \cdot 6}{3 + 2}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(\bar{x}\)</span><span>\(=\)</span><span>\(\dfrac{24 + 12}{5}\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(\bar{x}\)</span><span>\(=\)</span><span>\(7{,}2\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A fórmula da apostila. Na média simples, todos os pesos valem 1.</p>
+    <p>Cliques 1 a 4: é como se o 8 contasse 3 vezes e o 6, 2 vezes. A média simples daria 7; o peso maior da prova puxa para o 8.</p>
+  </aside>
+</section>
+
+<!-- 10. Média de uma tabela -->
+<section class="slide" data-nome="Média de uma tabela de frequências">
+  <div class="conteudo">
+    <p class="olho">Média de uma tabela</p>
+    <h2 class="titulo">Os pesos são as frequências</h2>
+    <table class="tab-e" style="position:absolute;left:0;top:140px">
+      <tr><th>Nota \(x\)</th><th>\(f\)</th><th>\(f \cdot x\)</th></tr>
+      <tr><td>4</td><td>8</td><td data-passo="1">32</td></tr>
+      <tr><td>5</td><td>16</td><td data-passo="1">80</td></tr>
+      <tr><td>6</td><td>24</td><td data-passo="1">144</td></tr>
+      <tr><td>7</td><td>20</td><td data-passo="1">140</td></tr>
+      <tr><td>8</td><td>12</td><td data-passo="1">96</td></tr>
+      <tr class="tot"><td>total</td><td>80</td><td data-passo="2">492</td></tr>
+    </table>
+    <div class="contas" style="position:absolute;left:760px;top:200px;font-size:44px">
+      <div class="eq" data-passo="3"><span>\(\bar{x}\)</span><span>\(=\)</span><span>\(\dfrac{f_1 x_1 + \ldots + f_5 x_5}{n}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(\bar{x}\)</span><span>\(=\)</span><span>\(\dfrac{492}{80}\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(\bar{x}\)</span><span>\(=\)</span><span>\(6{,}15\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O simulado de 80 alunos da Parte 1 de Gráficos e tabelas. Clique 1: cada nota vezes a sua frequência; clique 2: a soma, 32 + 80 + 144 + 140 + 96 = 492.</p>
+    <p>Cliques 3 a 5: a soma dos pesos é n = 80. Média 6,15.</p>
+  </aside>
+</section>
+
+<!-- 11. Exemplo: juntando duas turmas -->
+<section class="slide" data-nome="Exemplo: juntando duas turmas">
+  <div class="conteudo">
+    <p class="olho">Exemplo · juntando duas turmas</p>
+    <h2 class="titulo">20 alunos com média 6 e 30 com média 7</h2>
+    <div class="contas" style="position:absolute;left:0;top:160px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(\bar{x}\)</span><span>\(=\)</span><span>\(\dfrac{20 \cdot 6 + 30 \cdot 7}{20 + 30}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\bar{x}\)</span><span>\(=\)</span><span>\(\dfrac{120 + 210}{50}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(\bar{x}\)</span><span>\(=\)</span><span>\(\dfrac{330}{50}\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(\bar{x}\)</span><span>\(=\)</span><span>\(6{,}6\)</span></div>
+    </div>
+    <div data-anima="et-balanca-turmas" data-anima-passo="5" data-passo="5" role="img" aria-label="Régua de 5 a 8: um bloco de peso 2 em 6 (a turma de 20) e um de peso 3 em 7 (a turma de 30); o apoio desliza até 6,6, mais perto da turma maior" style="position:absolute;left:940px;top:130px;width:760px;height:420px"></div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Juntando duas turmas" da apostila. A média geral não é (6 + 7) : 2 = 6,5, porque as turmas têm tamanhos diferentes: cada média entra com o peso do número de alunos.</p>
+    <p>Clique 5: resposta 6,6, mais perto de 7, a média da turma maior. A régua mostra isso: o peso maior puxa o ponto de equilíbrio.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · preço médio da gasolina">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Em um mês, o carro de uma família de Juiz de Fora foi abastecido duas vezes: na primeira, 30 litros de gasolina a R$ 6,00 o litro; na segunda, 20 litros a R$ 6,50 o litro.</p>
+      <p class="enunciado">O preço médio pago por litro de gasolina nesse mês foi de</p>
+      <ol class="alternativas">
+        <li data-em="2:certo"><b>A</b><span>R$ 6,20</span></li>
+        <li data-em="2:apaga"><b>B</b><span>R$ 6,25</span></li>
+        <li data-em="2:apaga"><b>C</b><span>R$ 6,30</span></li>
+        <li data-em="2:apaga"><b>D</b><span>R$ 62,00</span></li>
+        <li data-em="2:apaga"><b>E</b><span>R$ 310,00</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 30 L a 6,00; 20 L a 6,50.</p>
+    <ol class="passos">
+      <li>\(\bar{x} = \dfrac{30 \cdot 6{,}00 + 20 \cdot 6{,}50}{30 + 20}\)</li>
+      <li>\(\bar{x} = \dfrac{180 + 130}{50}\)</li>
+      <li>\(\bar{x} = 310 : 50 = 6{,}20\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> R$ 6,20 por litro. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> preço médio = total gasto : total de litros (os litros são os pesos).</p>
+    <ul class="erros">
+      <li><b>B</b> Média simples dos preços, sem pesar os litros.</li>
+      <li><b>C</b> Trocou os pesos: \((20 \cdot 6 + 30 \cdot 6{,}5) : 50\).</li>
+      <li><b>D</b> Dividiu 310 por 5 em vez de 50.</li>
+      <li><b>E</b> É o total gasto, sem dividir.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A.</p>
+    <p>Modelo PISM II, lote pism2-matematica-medidas-de-tendencia-central-n1-a, a23, MAT-12030.</p>
+  </aside>
+</section>
+
+<!-- 13. Média de classes -->
+<section class="slide" data-nome="Média de dados em classes">
+  <div class="conteudo">
+    <p class="olho">Exemplo · média do consumo de água</p>
+    <h2 class="titulo">Em classes, use o ponto médio</h2>
+    <table class="tab-e" style="position:absolute;left:0;top:140px;font-size:32px">
+      <tr><th>Consumo (m³)</th><th>\(f\)</th><th>ponto médio</th></tr>
+      <tr><td>\([5, 13[\)</td><td>3</td><td data-passo="1">9</td></tr>
+      <tr><td>\([13, 21[\)</td><td>5</td><td data-passo="1">17</td></tr>
+      <tr><td>\([21, 29[\)</td><td>4</td><td data-passo="1">25</td></tr>
+      <tr><td>\([29, 37[\)</td><td>6</td><td data-passo="1">33</td></tr>
+      <tr><td>\([37, 45]\)</td><td>2</td><td data-passo="1">41</td></tr>
+    </table>
+    <div class="contas" style="position:absolute;left:780px;top:150px;font-size:36px">
+      <div class="eq" data-passo="2"><span>\(\bar{x}\)</span><span>\(=\)</span><span>\(\dfrac{3 \cdot 9 + 5 \cdot 17 + 4 \cdot 25 + 6 \cdot 33 + 2 \cdot 41}{20}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(\bar{x}\)</span><span>\(=\)</span><span>\(\dfrac{27 + 85 + 100 + 198 + 82}{20}\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(\bar{x}\)</span><span>\(=\)</span><span>\(\dfrac{492}{20} = 24{,}6\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="5" style="position:absolute;left:780px;right:0;top:480px;margin:0">Com os 20 valores exatos: 24,75 m³. A estimativa ficou bem perto.</p>
+  </div>
+  <aside class="notas">
+    <p>A apostila: em classes, os valores exatos se perderam; cada classe é representada pelo ponto médio (a média dos extremos), com o peso da sua frequência.</p>
+    <p>Clique 1: (5 + 13) : 2 = 9, e assim por diante. Cliques 2 a 4: a conta, um clique por linha. Clique 5: a média exata dos 20 consumos é 495 : 20 = 24,75.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · a turma B">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado">Duas turmas do 2º ano de uma escola de Juiz de Fora fizeram o mesmo simulado. A turma A, com 30 alunos, teve média 6,0; a turma B teve média 8,0. Considerando os alunos das duas turmas juntos, a média no simulado foi 6,8.</p>
+      <p class="enunciado">Quantos alunos tem a turma B?</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>12</span></li>
+        <li data-em="2:certo"><b>B</b><span>20</span></li>
+        <li data-em="2:apaga"><b>C</b><span>24</span></li>
+        <li data-em="2:apaga"><b>D</b><span>30</span></li>
+        <li data-em="2:apaga"><b>E</b><span>45</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(n_A = 30\), média 6,0; média B 8,0; geral 6,8; \(n_B = x\).</p>
+    <ol class="passos">
+      <li>\(6{,}8 = \dfrac{30 \cdot 6{,}0 + 8x}{30 + x}\)</li>
+      <li>\(204 + 6{,}8x = 180 + 8x\)</li>
+      <li>\(24 = 1{,}2x\)</li>
+      <li>\(x = 20\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 20 alunos. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> 6,8 ficou mais perto de 6,0, então a turma A é a maior.</p>
+    <ul class="erros">
+      <li><b>A</b> Aplica os 40% sobre 30, e não sobre o total.</li>
+      <li><b>C</b> Para em \(1{,}2x = 24\).</li>
+      <li><b>D</b> Turmas iguais dariam média 7,0.</li>
+      <li><b>E</b> Inverte os pesos.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B. É o exemplo das duas turmas ao contrário: agora a média geral é dada e o tamanho é que falta.</p>
+    <p>Modelo PISM II, lote pism2-matematica-medidas-de-tendencia-central, m007, MAT-0682.</p>
+  </aside>
+</section>
+
+<!-- 15. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo · média aritmética e ponderada</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:140px;gap:18px 28px">
+      <div style="padding:16px 26px;font-size:30px"><b>Média:</b> \(\bar{x} = \dfrac{x_1 + \ldots + x_n}{n}\).</div>
+      <div style="padding:16px 26px;font-size:30px"><b>Soma dos dados:</b> \(S = n \cdot \bar{x}\) (o caminho para o valor que falta).</div>
+      <div style="padding:16px 26px;font-size:30px"><b>Ponderada:</b> cada valor vezes o seu peso, dividido pela soma dos pesos.</div>
+      <div style="padding:16px 26px;font-size:30px"><b>Tabela:</b> os pesos são as frequências; <b>em classes</b>, use o ponto médio de cada classe.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A parte do resumo da apostila que trata da média. Moda, mediana e valores discrepantes vêm na Parte 2. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 16. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">A seguir · Medidas de tendência central · Parte 2 de 2</p>
+    <h1>Moda e mediana</h1>
+    <p class="sub">O sabor que mais sai e o salário do dono</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="#fff" fill-opacity=".2" stroke="#fff" stroke-width="3"><rect x="90" y="330" width="70" height="170" rx="8"/><rect x="190" y="290" width="70" height="210" rx="8"/><rect x="290" y="350" width="70" height="150" rx="8"/><rect x="390" y="330" width="70" height="170" rx="8"/></g>
+    <rect x="490" y="200" width="70" height="300" rx="8" fill="#FFD10C"/>
+    <line x1="60" y1="500" x2="590" y2="500" stroke="#fff" stroke-width="4"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: Medidas de tendência central · Parte 2 de 2 (moda, mediana, n par, mediana de uma tabela).</p></aside>
+</section>
