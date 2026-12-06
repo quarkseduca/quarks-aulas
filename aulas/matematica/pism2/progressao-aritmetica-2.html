@@ -1,0 +1,406 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM II", "assunto": "Progressão aritmética", "parte": "Parte 2 de 3", "titulo": "Propriedades da PA e interpolação", "scripts": ["animacoes-pa.js"]}
+-->
+<!-- Fonte: apostila PISM II, Matemática, cap. 2, 2.1 Progressão aritmética, blocos "Teoria: Propriedades da PA" (a PA (3, 8, 13, 18, 23, 28, 33) e os pares que somam 36; propriedade 1 dos equidistantes, com o ganho e a perda de r; propriedade 2, b = (a + c)/2; termo médio = média dos extremos (18); fórmula "Média aritmética na PA"; (x + 1, 2x, 4x − 3): x = 2; notação simétrica (x − r, x, x + r) e (x − 3r, x − r, x + r, x + 3r); exemplo "Três termos pela soma" (15 e 105: 3, 5 e 7)) e "Teoria: Interpolação aritmética" (a rampa de 4 dm a 22 dm com 5 colunas; k meios dão n = k + 2 termos; exemplo "Cinco meios entre 4 e 22" (r = 3: 7, 10, 13, 16, 19); atenção "Meios não são todos os termos" (n = 5 daria r = 4,5)). Questões: Modelo PISM II, lote pism2-matematica-progressao-aritmetica-n1-a, a09 (MAT-12896, gabarito E) e a29 (MAT-12916, D); lote pism2-matematica-progressao-aritmetica-n1-b, b04 (MAT-12930, C); textos iguais aos do banco; contas conferidas em Python. Animações: pa-pares e pa-rampa em animacoes-pa.js. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .pequeno { font-size: 30px; line-height: 1.35; }
+  .meios { display: flex; gap: 12px; font-size: 36px; font-weight: 800; }
+  .meios span { min-width: 84px; height: 72px; border-radius: 20px; display: grid; place-items: center; background: var(--d-clara); border: 2px solid var(--d); color: var(--d-forte); }
+  .meios span.ext { background: var(--lilas); border-color: var(--roxo); color: var(--roxo-titulo); }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">Progressão aritmética · Parte 2 de 3</p>
+    <h1>Propriedades da PA e interpolação</h1>
+    <p class="sub">Pares que somam igual, a média do meio e os meios aritméticos</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="none" stroke="#FFD10C" stroke-width="5" stroke-linecap="round"><path d="M90 330 Q320 60 550 330"/><path d="M190 330 Q320 160 450 330"/></g>
+    <g fill="#fff" fill-opacity=".14" stroke="#fff" stroke-width="4">
+      <circle cx="90" cy="380" r="44"/><circle cx="190" cy="380" r="44"/><circle cx="320" cy="380" r="44" fill="#FFD10C" fill-opacity=".8"/><circle cx="450" cy="380" r="44"/><circle cx="550" cy="380" r="44"/>
+    </g>
+    <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="34" fill="#fff" text-anchor="middle"><text x="90" y="392">3</text><text x="190" y="392">8</text><text x="320" y="392" fill="#292B2C">13</text><text x="450" y="392">18</text><text x="550" y="392">23</text></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda de três partes de Progressão aritmética: as duas propriedades da PA (pares equidistantes e média aritmética), a escrita simétrica dos termos e a interpolação de meios aritméticos.</p>
+    <p>O emblema mostra os pares equidistantes ligados por arcos: 3 + 23 = 8 + 18 = 26, e o 13 no meio é a metade.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar: some os pares">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Some o primeiro com o último</h2>
+    <div data-anima="pa-pares" role="img" aria-label="PA 3, 8, 13, 18, 23, 28, 33: arcos ligam 3 e 33, 8 e 28, 13 e 23, e cada soma dá 36; o termo médio 18 é 36 dividido por 2" style="position:absolute;left:0;right:0;top:120px;height:330px"></div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:600px;right:0;top:480px;padding:18px 30px">
+      <div class="texto pequeno">\(3 + 33 = 36\), \(8 + 28 = 36\), \(13 + 23 = 36\). <b>Não é coincidência.</b></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A abertura da apostila, animada: na PA (3, 8, 13, 18, 23, 28, 33), o primeiro com o último dá 36, o segundo com o penúltimo também, e o terceiro com o antepenúltimo também. O termo do meio, 18, é a metade de 36.</p>
+    <p>Clique 1: as três somas. Pergunte à turma por que isso acontece antes de passar.</p>
+  </aside>
+</section>
+
+<!-- 3. Propriedade 1 -->
+<section class="slide" data-nome="Propriedade 1: termos equidistantes">
+  <div class="conteudo">
+    <p class="olho">Propriedade 1</p>
+    <h2 class="titulo">Equidistantes dos extremos: a mesma soma</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:150px;padding:20px 32px">
+      <span class="rotulo">Propriedade 1</span>
+      <div class="texto pequeno">Numa PA finita, a soma de dois termos <b>equidistantes dos extremos</b> é igual à soma dos extremos.</div>
+    </div>
+    <svg viewBox="0 0 1000 220" style="position:absolute;left:600px;top:330px;width:1000px;height:220px" aria-label="Um passo para dentro pela esquerda ganha r; um passo para dentro pela direita perde r">
+      <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" text-anchor="middle">
+        <g fill="#E8F0FF" stroke="#2F6BFF" stroke-width="3"><rect x="20" y="120" width="150" height="70" rx="20"/><rect x="220" y="120" width="150" height="70" rx="20"/><rect x="630" y="120" width="150" height="70" rx="20"/><rect x="830" y="120" width="150" height="70" rx="20"/></g>
+        <g font-size="34" fill="#1E4FD8"><text x="95" y="167">a₁</text><text x="295" y="167">a₂</text><text x="705" y="167">aₙ₋₁</text><text x="905" y="167">aₙ</text></g>
+        <text x="500" y="167" font-size="40" fill="#5E5A70">…</text>
+        <path d="M100 112 Q195 40 290 112" fill="none" stroke="#1F9D62" stroke-width="4"/><text x="195" y="52" font-size="30" fill="#1F9D62">+r</text>
+        <path d="M900 112 Q805 40 710 112" fill="none" stroke="#C2384F" stroke-width="4"/><text x="805" y="52" font-size="30" fill="#C2384F">−r</text>
+      </g>
+    </svg>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:540px;top:330px;padding:18px 28px">
+      <div class="texto pequeno">Um passo para dentro pela esquerda <b>ganha r</b>; pela direita, <b>perde r</b>. Ganho e perda se cancelam.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Propriedade 1 da apostila. O motivo: andando um passo para dentro pela esquerda, ganha-se r; pela direita, perde-se r. Então a₂ + aₙ₋₁ = (a₁ + r) + (aₙ − r) = a₁ + aₙ.</p>
+    <p>Clique 1: a explicação. É essa propriedade que dá a fórmula da soma na Parte 3.</p>
+  </aside>
+</section>
+
+<!-- 4. Propriedade 2 -->
+<section class="slide" data-nome="Propriedade 2: a média do meio">
+  <div class="conteudo">
+    <p class="olho">Propriedade 2</p>
+    <h2 class="titulo">O do meio é a média dos vizinhos</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:760px;top:150px;margin:0">\((a, b, c)\) é PA se, e somente se, as duas diferenças são iguais:</p>
+    <div class="contas" style="position:absolute;left:0;top:260px;font-size:42px">
+      <div class="eq" data-passo="1"><span>\(b - a\)</span><span>\(=\)</span><span>\(c - b\)</span></div>
+      <div class="eq" data-passo="2"><span>\(2b\)</span><span>\(=\)</span><span>\(a + c\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(b\)</span><span>\(=\)</span><span>\(\dfrac{a + c}{2}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:820px;right:0;top:150px;padding:20px 30px">
+      <span class="rotulo">Média aritmética na PA</span>
+      <div class="texto pequeno">\((a, b, c)\) é PA \(\iff b = \dfrac{a + c}{2}\). Termos equidistantes dos extremos têm a mesma soma.</div>
+    </div>
+    <div class="caixa" data-passo="5" style="position:absolute;left:820px;right:0;top:400px;padding:20px 30px">
+      <div class="texto pequeno">Número ímpar de termos: o <b>termo médio é a média dos extremos</b>. Em \((3, \ldots, 33)\): \(\dfrac{3 + 33}{2} = 18\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Propriedade 2 da apostila, que sai da definição: numa PA, as duas diferenças são iguais. Cliques 1 a 3: a dedução.</p>
+    <p>Clique 4: o quadro da fórmula. Clique 5: juntando as duas propriedades, o termo médio é a média dos extremos; na PA da abertura, 18.</p>
+  </aside>
+</section>
+
+<!-- 5. Valor de x -->
+<section class="slide" data-nome="Achar x para que seja PA">
+  <div class="conteudo">
+    <p class="olho">Propriedade 2 na prática</p>
+    <h2 class="titulo">Para que \((x + 1,\ 2x,\ 4x - 3)\) seja PA</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:1600px;top:150px;margin:0">O termo do meio tem de ser a média dos outros dois. Sem fórmula nenhuma:</p>
+    <div class="contas" style="position:absolute;left:0;top:240px;font-size:42px">
+      <div class="eq" data-passo="1"><span>\(2x\)</span><span>\(=\)</span><span>\(\dfrac{(x + 1) + (4x - 3)}{2}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(4x\)</span><span>\(=\)</span><span>\(5x - 2\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(x\)</span><span>\(=\)</span><span>\(2\)</span></div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:820px;right:0;top:300px;padding:20px 30px">
+      <div class="texto pequeno">Com \(x = 2\): \((3, 4, 5)\), de fato uma PA de razão 1. Confira sempre trocando o valor de volta.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A aplicação da apostila: a propriedade 2 resolve as questões que pedem "o valor de x para que a sequência seja uma PA". Um clique por linha; no passo 2, multiplica os dois lados por 2.</p>
+    <p>Clique 4: a conferência, (3, 4, 5).</p>
+  </aside>
+</section>
+
+<!-- 6. Termos simétricos -->
+<section class="slide" data-nome="Termos simétricos">
+  <div class="conteudo">
+    <p class="olho">Escrita simétrica</p>
+    <h2 class="titulo">Deu a soma? Escreva os termos em volta de \(x\)</h2>
+    <div class="caixa" style="position:absolute;left:0;width:800px;top:150px;padding:22px 32px">
+      <span class="rotulo">Três termos</span>
+      <div class="texto pequeno" style="font-size:36px;margin:6px 0">\((x - r,\ x,\ x + r)\)</div>
+      <div class="texto pequeno">Na soma, os \(r\) se cancelam e sobra \(3x\): já dá o termo do meio.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:880px;right:0;top:150px;padding:22px 32px">
+      <span class="rotulo">Quatro termos</span>
+      <div class="texto pequeno" style="font-size:36px;margin:6px 0">\((x - 3r,\ x - r,\ x + r,\ x + 3r)\)</div>
+      <div class="texto pequeno">Uma PA de razão \(2r\); a soma também cancela os \(r\) e dá \(4x\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A escrita simétrica da apostila. Com três termos, a razão é r; com quatro, os termos ficam a ±r e ±3r do centro x, e a razão é 2r.</p>
+    <p>Clique 1: o caso de quatro termos. No exemplo seguinte, a soma dá x e o produto dá r.</p>
+  </aside>
+</section>
+
+<!-- 7. Exemplo: três termos pela soma -->
+<section class="slide" data-nome="Exemplo: três termos pela soma">
+  <div class="conteudo">
+    <p class="olho">Exemplo · três termos pela soma</p>
+    <h2 class="titulo">PA crescente: soma 15, produto 105</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:760px;top:150px;margin:0">Escreva \((x - r,\ x,\ x + r)\). Soma:</p>
+    <div class="contas" style="position:absolute;left:0;top:220px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\((x - r) + x + (x + r)\)</span><span>\(=\)</span><span>\(15\)</span></div>
+      <div class="eq" data-passo="2"><span>\(3x\)</span><span>\(=\)</span><span>\(15\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(x\)</span><span>\(=\)</span><span>\(5\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="4" style="position:absolute;left:820px;width:900px;top:150px;margin:0">Produto, com \(x = 5\):</p>
+    <div class="contas" style="position:absolute;left:820px;top:220px;font-size:40px">
+      <div class="eq" data-passo="4"><span>\((5 - r) \cdot 5 \cdot (5 + r)\)</span><span>\(=\)</span><span>\(105\)</span></div>
+      <div class="eq" data-passo="5"><span>\((5 - r)(5 + r)\)</span><span>\(=\)</span><span>\(21\)</span></div>
+      <div class="eq" data-passo="6"><span>\(25 - r^2\)</span><span>\(=\)</span><span>\(21\)</span></div>
+      <div class="eq" data-passo="7"><span>\(r^2\)</span><span>\(=\)</span><span>\(4\)</span></div>
+      <div class="eq final" data-passo="8"><span>\(r\)</span><span>\(=\)</span><span>\(2\)</span></div>
+    </div>
+    <div class="caixa" data-passo="9" style="position:absolute;left:0;width:700px;top:470px;padding:18px 28px">
+      <div class="texto pequeno">Crescente: \(r = 2\) (\(-2\) daria a decrescente). <b>(3, 5, 7).</b></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Três termos pela soma" da apostila, um clique por linha. A soma primeiro (dá x = 5); depois o produto, que vira produto notável (5 − r)(5 + r) = 25 − r².</p>
+    <p>Clique 9: r = ±2, e a palavra "crescente" escolhe r = 2. Confira: 3 + 5 + 7 = 15 e 3 · 5 · 7 = 105.</p>
+  </aside>
+</section>
+
+<!-- 8. Interpolação -->
+<section class="slide" data-nome="Interpolação: a rampa">
+  <div class="conteudo">
+    <p class="olho">Interpolação aritmética</p>
+    <h2 class="titulo">Inserir números entre dois valores</h2>
+    <div data-anima="pa-rampa" role="img" aria-label="Colunas de 4 dm e 22 dm nas pontas; as 5 colunas do meio crescem até 7, 10, 13, 16 e 19 dm e a rampa passa pelo topo de todas" style="position:absolute;left:0;top:120px;width:700px;height:470px"></div>
+    <div class="caixa" style="position:absolute;left:780px;right:0;top:150px;padding:22px 32px">
+      <div class="texto pequeno">Uma rampa sobe de 4 dm a 22 dm, com <b>5 colunas</b> intermediárias de alturas em PA. Achar números entre dois valores, formando PA, é <b>interpolar meios aritméticos</b>.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:780px;right:0;top:380px;padding:20px 32px">
+      <span class="rotulo">Conte os termos</span>
+      <div class="texto pequeno">Os dados são os extremos; os meios ficam entre eles. Com \(k\) meios, a PA tem \(n = k + 2\) termos.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A rampa da apostila, animada: as colunas das pontas já existem (4 e 22 dm) e as cinco do meio crescem em PA.</p>
+    <p>Clique 1: o truque da apostila, contar os termos da PA inteira. Depois o termo geral dá a razão.</p>
+  </aside>
+</section>
+
+<!-- 9. Exemplo: cinco meios -->
+<section class="slide" data-nome="Exemplo: cinco meios entre 4 e 22">
+  <div class="conteudo">
+    <p class="olho">Exemplo · cinco meios entre 4 e 22</p>
+    <h2 class="titulo">5 meios + 2 extremos = 7 termos</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:760px;top:150px;margin:0">\(a_1 = 4\) e \(a_7 = 22\).</p>
+    <div class="contas" style="position:absolute;left:0;top:220px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(a_7\)</span><span>\(=\)</span><span>\(a_1 + 6r\)</span></div>
+      <div class="eq" data-passo="2"><span>\(22\)</span><span>\(=\)</span><span>\(4 + 6r\)</span></div>
+      <div class="eq" data-passo="3"><span>\(6r\)</span><span>\(=\)</span><span>\(18\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(r\)</span><span>\(=\)</span><span>\(3\)</span></div>
+    </div>
+    <div class="meios" data-passo="5" style="position:absolute;left:640px;top:250px">
+      <span class="ext">4</span><span>7</span><span>10</span><span>13</span><span>16</span><span>19</span><span class="ext">22</span>
+    </div>
+    <div class="caixa" data-passo="6" style="position:absolute;left:640px;right:0;top:380px;padding:18px 30px">
+      <div class="texto pequeno">As colunas da rampa medem <b>7, 10, 13, 16 e 19 dm</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Cinco meios entre 4 e 22" da apostila, um clique por linha. Com 7 termos, de a₁ a a₇ são 6 saltos.</p>
+    <p>Clique 5: a PA inteira, com os extremos em lilás e os meios em azul. Clique 6: a resposta da rampa.</p>
+  </aside>
+</section>
+
+<!-- 10. Atenção: meios não são todos os termos -->
+<section class="slide" data-nome="Atenção: meios não são todos os termos">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Meios não são todos os termos</h2>
+    <div class="contas" style="position:absolute;left:0;top:160px;font-size:42px">
+      <div class="eq"><span class="riscado">\(22 = 4 + 4r\)</span><span class="riscado">\(\Rightarrow\)</span><span class="riscado">\(r = 4{,}5\)</span></div>
+    </div>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:1180px;top:270px;padding:20px 32px">
+      <div class="texto pequeno">Com 5 meios entre dois números, a PA tem <b>7 termos</b>, e não 5. Os extremos entram na contagem. Usar \(n = 5\) dá \(r = 4{,}5\) e uma PA que <b>não termina em 22</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Atenção "Meios não são todos os termos" da apostila. Com r = 4,5 a PA seria (4; 8,5; 13; 17,5; 22): só 3 meios, e não 5.</p>
+    <p>Na questão 3, a escada tem 7 degraus, com 5 meios entre o 1º e o 7º.</p>
+  </aside>
+</section>
+
+<!-- 11. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · números de série">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Em uma fábrica, os três primeiros números de série de um lote são \(x + 1\), \(2x + 3\) e \(5x - 1\), nessa ordem, e formam uma progressão aritmética. Os números de série seguintes continuam a mesma PA.</p>
+      <p class="enunciado">Qual é o 10º número de série do lote?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>54</span></li>
+        <li data-em="2:apaga"><b>B</b><span>40</span></li>
+        <li data-em="2:apaga"><b>C</b><span>45</span></li>
+        <li data-em="2:apaga"><b>D</b><span>31</span></li>
+        <li data-em="2:certo"><b>E</b><span>49</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \((x + 1,\ 2x + 3,\ 5x - 1)\) em PA.</p>
+    <ol class="passos">
+      <li>\(2(2x + 3) = (x + 1) + (5x - 1)\)</li>
+      <li>\(4x + 6 = 6x\)</li>
+      <li>\(x = 3\)</li>
+      <li>Termos 4, 9, 14: \(r = 5\)</li>
+      <li>\(a_{10} = 4 + 9 \cdot 5\)</li>
+      <li>\(a_{10} = 49\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 49. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> o do meio é a média: \(2b = a + c\).</p>
+    <ul class="erros">
+      <li><b>A</b> \(a_1 + 10r = 54\): um salto a mais.</li>
+      <li><b>B</b> Multiplica o 1º termo por 10.</li>
+      <li><b>C</b> Só \(9r = 45\), sem o primeiro termo.</li>
+      <li><b>D</b> Usa \(x = 3\) como razão: \(4 + 9 \cdot 3\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito E. A resolução do banco iguala as diferenças, (2x + 3) − (x + 1) = (5x − 1) − (2x + 3); aqui foi pela propriedade 2, que dá a mesma equação.</p>
+    <p>Modelo PISM II, lote pism2-matematica-progressao-aritmetica-n1-a, a09, MAT-12896.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · ângulos do triângulo">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">As medidas dos três ângulos internos de um triângulo, em graus, formam uma progressão aritmética. O maior desses ângulos mede o dobro do menor.</p>
+      <p class="enunciado">A medida do maior ângulo desse triângulo é</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>40°</span></li>
+        <li data-em="2:apaga"><b>B</b><span>60°</span></li>
+        <li data-em="2:certo"><b>C</b><span>80°</span></li>
+        <li data-em="2:apaga"><b>D</b><span>90°</span></li>
+        <li data-em="2:apaga"><b>E</b><span>120°</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> ângulos \(x - r\), \(x\), \(x + r\); soma 180°.</p>
+    <ol class="passos">
+      <li>\(3x = 180\)</li>
+      <li>\(x = 60\)</li>
+      <li>\(x + r = 2(x - r)\)</li>
+      <li>\(60 + r = 120 - 2r\)</li>
+      <li>\(r = 20\)</li>
+      <li>Ângulos 40°, 60°, 80°</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 80°. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> três termos com soma dada: \((x - r,\ x,\ x + r)\).</p>
+    <ul class="erros">
+      <li><b>A</b> Dá o menor ângulo, 40°.</li>
+      <li><b>B</b> Dá o termo do meio, 60°.</li>
+      <li><b>D</b> Supõe triângulo retângulo.</li>
+      <li><b>E</b> Dobra o do meio: \(2 \cdot 60\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito C. É a escrita simétrica: a soma dá x = 60 direto; a outra condição dá r.</p>
+    <p>Modelo PISM II, lote pism2-matematica-progressao-aritmetica-n1-b, b04, MAT-12930.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · degraus da escada">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado">A altura do 1º degrau de uma escada em relação ao piso é 7 cm e a do 7º degrau é 43 cm. As alturas dos 5 degraus intermediários foram escolhidas de modo que as 7 alturas, em ordem, formem uma PA (interpolação de 5 meios aritméticos entre 7 e 43).</p>
+      <p class="enunciado">Qual é a altura do 6º degrau?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(31\ \text{cm}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(43\ \text{cm}\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(42\ \text{cm}\)</span></li>
+        <li data-em="2:certo"><b>D</b><span>\(37\ \text{cm}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(36\ \text{cm}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(a_1 = 7\), \(a_7 = 43\) (5 meios: 7 termos).</p>
+    <ol class="passos">
+      <li>\(43 = 7 + 6r\)</li>
+      <li>\(6r = 36\)</li>
+      <li>\(r = 6\)</li>
+      <li>\(a_6 = 7 + 5 \cdot 6\)</li>
+      <li>\(a_6 = 37\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 37 cm. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> 5 meios + 2 extremos = 7 termos.</p>
+    <ul class="erros">
+      <li><b>A</b> Calcula o 5º degrau: \(7 + 4 \cdot 6\).</li>
+      <li><b>B</b> Dá a altura do 7º degrau.</li>
+      <li><b>C</b> \(7r = 42\), sem partir de \(a_1\).</li>
+      <li><b>E</b> \(6r = 36\), sem somar \(a_1 = 7\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito D. Interpolação: contar os 7 termos, achar r = 6 e andar 5 saltos a partir de a₁ (ou 1 salto para trás a partir de a₇: 43 − 6 = 37).</p>
+    <p>Modelo PISM II, lote pism2-matematica-progressao-aritmetica-n1-a, a29, MAT-12916.</p>
+  </aside>
+</section>
+
+<!-- 14. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:140px;gap:18px 28px">
+      <div style="padding:16px 26px;font-size:29px"><b>Propriedade 1:</b> termos equidistantes dos extremos têm a mesma soma.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Propriedade 2:</b> \((a, b, c)\) é PA se, e só se, \(b = \dfrac{a + c}{2}\).</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Termo médio</b> (número ímpar de termos) = média dos extremos.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Soma dada:</b> \((x - r, x, x + r)\) ou \((x - 3r, x - r, x + r, x + 3r)\).</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Interpolar:</b> com \(k\) meios, a PA tem \(k + 2\) termos.</div>
+      <div style="padding:16px 26px;font-size:29px">Depois de contar os termos, o termo geral dá a razão.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O quarto item do resumo "O essencial" da apostila (propriedades e interpolação), aberto em seis cartões. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 15. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">A seguir · Progressão aritmética · Parte 3 de 3</p>
+    <h1>Soma dos termos e PA como função afim</h1>
+    <p class="sub">O truque de Gauss e os pontos alinhados</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="#fff" fill-opacity=".14" stroke="#fff" stroke-width="4">
+      <rect x="120" y="400" width="80" height="140" rx="6"/><rect x="210" y="360" width="80" height="180" rx="6"/><rect x="300" y="320" width="80" height="220" rx="6"/><rect x="390" y="280" width="80" height="260" rx="6"/>
+    </g>
+    <g fill="#FFD10C" fill-opacity=".75" stroke="#FFD10C" stroke-width="4">
+      <rect x="120" y="140" width="80" height="260" rx="6"/><rect x="210" y="140" width="80" height="220" rx="6"/><rect x="300" y="140" width="80" height="180" rx="6"/><rect x="390" y="140" width="80" height="140" rx="6"/>
+    </g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: Progressão aritmética · Parte 3 de 3 (Soma dos termos da PA; PA e função afim).</p></aside>
+</section>

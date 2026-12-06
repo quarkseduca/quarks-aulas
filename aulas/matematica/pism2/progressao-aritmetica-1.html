@@ -1,0 +1,503 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM II", "assunto": "Progressão aritmética", "parte": "Parte 1 de 3", "titulo": "Sequências e progressão aritmética", "scripts": ["animacoes-pa.js"]}
+-->
+<!-- Fonte: apostila PISM II, Matemática, cap. 2, 2.1 Progressão aritmética, blocos "Teoria: Sequências e lei de formação" (a classificação do campeonato; sequência finita e infinita como função; notação a_n e (7, 3, 8, 10, …); a_n = n² − 1 em flechas; extremos, equidistantes e termo médio com a4, a58 e a31 em 61 termos; lei de formação pelo termo geral, por recorrência (a1 = 3, a_(n+1) = a_n + 4) e por propriedade (primos); Fibonacci; exemplo "Da fórmula ao termo" (a7 = 48; 99 é o 10º; 50 não é termo); atenção "Posição não é valor") e "Teoria: Progressão aritmética" (a estrada de 12 km com 0,5 km por mês; fundamental "Progressão aritmética"; crescente (6, 10, 14, 18), decrescente (13, 8, 3, −2), constante (7, 7, 7); prova de que a_n = 3n + 5 é PA de razão 3; a escada e o termo geral; atalho a_n = a_k + (n − k)r; a20 de (3, 7, 11, …) = 79; exemplo "Dois termos dados" (a4 = 10, a9 = 25: r = 3, a1 = 1); atenção "São n − 1 saltos, não n"). Questões: Modelo PISM II, lote pism2-matematica-progressao-aritmetica-n1-a, a02 (MAT-12889, gabarito A) e a03 (MAT-12890, C); lote pism2-matematica-progressao-aritmetica, m004 (MAT-0924, A); textos iguais aos do banco; contas conferidas em Python. Animações: pa-flechas e pa-escada em animacoes-pa.js. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .pequeno { font-size: 30px; line-height: 1.35; }
+  .cartao3 { position: absolute; top: 150px; width: 540px; padding: 22px 28px; }
+  .cartao3 .rotulo { font-size: 26px; }
+  .fila { display: flex; gap: 10px; align-items: center; font-size: 30px; font-weight: 800; }
+  .fila span { min-width: 74px; height: 64px; border-radius: 18px; display: grid; place-items: center; background: var(--branco); border: 2px solid var(--lilas-2); color: var(--roxo-titulo); padding: 0 8px; }
+  .fila span.ext { background: var(--d-clara); border-color: var(--d); color: var(--d-forte); }
+  .fila span.eq4 { background: #EAF7F0; border-color: #1F9D62; color: #1F7A4D; }
+  .fila span.med { background: #FFF4C2; border-color: #D9B100; color: #8A6500; }
+  .fila span.pt { border: 0; background: none; min-width: 30px; color: var(--cinza); }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">Progressão aritmética · Parte 1 de 3</p>
+    <h1>Sequências e progressão aritmética</h1>
+    <p class="sub">Quando a ordem importa e o salto é sempre o mesmo</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".7" stroke-width="4">
+      <rect x="80" y="440" width="90" height="100" rx="8"/><rect x="180" y="380" width="90" height="160" rx="8"/><rect x="280" y="320" width="90" height="220" rx="8"/><rect x="380" y="260" width="90" height="280" rx="8"/>
+      <rect x="480" y="200" width="90" height="340" rx="8" fill="#FFD10C" fill-opacity=".8"/>
+    </g>
+    <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="34" fill="#FFD10C" text-anchor="middle"><text x="175" y="420">+r</text><text x="275" y="360">+r</text><text x="375" y="300">+r</text><text x="475" y="240">+r</text></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira de três partes de Progressão aritmética: o que é uma sequência, como ela é dada (lei de formação) e a PA, com a razão, a classificação e o termo geral.</p>
+    <p>O emblema são colunas que crescem sempre o mesmo tanto, a razão r.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar: a ordem importa">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Quando a ordem importa</h2>
+    <div class="caixa" style="position:absolute;left:0;width:900px;top:150px;padding:22px 32px">
+      <div class="texto pequeno">A classificação de um campeonato, as páginas de um livro, os meses do ano. Trocar o 1º colocado pelo 2º <b>muda a classificação</b>, mesmo com os mesmos times. Uma lista em que a ordem importa é uma <b>sequência</b>.</div>
+    </div>
+    <svg viewBox="0 0 640 300" style="position:absolute;left:1000px;top:130px;width:640px;height:300px" aria-label="Pódio com 1º, 2º e 3º lugares">
+      <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" text-anchor="middle">
+        <rect x="40" y="150" width="180" height="130" rx="10" fill="#E8F0FF" stroke="#2F6BFF" stroke-width="4"/>
+        <rect x="230" y="70" width="180" height="210" rx="10" fill="#FFF4C2" stroke="#D9B100" stroke-width="4"/>
+        <rect x="420" y="200" width="180" height="80" rx="10" fill="#F1EEFD" stroke="#6551D1" stroke-width="4"/>
+        <text x="130" y="230" font-size="48" fill="#1E4FD8">2º</text><text x="320" y="190" font-size="56" fill="#8A6500">1º</text><text x="510" y="255" font-size="44" fill="#3F2FA0">3º</text>
+      </g>
+    </svg>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;right:0;top:420px;padding:20px 32px">
+      <span class="rotulo">Sequência</span>
+      <div class="texto pequeno">Uma <b>sequência finita</b> é uma função de domínio \(\{1, 2, 3, \ldots, n\}\); uma <b>sequência infinita</b>, de domínio \(\mathbb{N}^* = \{1, 2, 3, \ldots\}\). Cada elemento é um <b>termo</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Abertura da apostila: a lista em que a ordem conta. A ordem é dada pelas posições 1, 2, 3, … e cada posição recebe um único elemento: é uma função, como em Conceito de função (domínio: as posições; imagem: os termos).</p>
+    <p>Clique 1: a definição de sequência finita e infinita.</p>
+  </aside>
+</section>
+
+<!-- 3. Sequência é função -->
+<section class="slide" data-nome="Sequência como função">
+  <div class="conteudo">
+    <p class="olho">Notação</p>
+    <h2 class="titulo">Cada posição leva a um único termo</h2>
+    <div data-anima="pa-flechas" role="img" aria-label="Flechas ligam as posições 1, 2, 3, 4 e 5 aos termos 0, 3, 8, 15 e 24 da sequência a n igual a n ao quadrado menos 1" style="position:absolute;left:0;top:130px;width:560px;height:440px"></div>
+    <div class="caixa" style="position:absolute;left:660px;right:0;top:150px;padding:22px 32px">
+      <div class="texto pequeno">\(a_n\) (lê-se "a índice n") é o termo da <b>posição n</b>: \(a_1\) é o primeiro, \(a_2\) o segundo… A sequência toda: \((a_1, a_2, a_3, \ldots, a_n, \ldots)\), ou só \((a_n)\).</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:660px;right:0;top:350px;padding:22px 32px">
+      <div class="texto pequeno">Em \((7, 3, 8, 10, \ldots)\): \(a_1 = 7\), \(a_2 = 3\), \(a_3 = 8\), \(a_4 = 10\). Os parênteses avisam que a ordem conta: \((3, 7, 8, 10, \ldots)\) é <b>outra</b> sequência.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A figura das flechas da apostila, animada: a sequência aₙ = n² − 1 vista como função; cada posição manda uma flecha para um único termo (0, 3, 8, 15, 24).</p>
+    <p>Clique 1: o exemplo (7, 3, 8, 10, …) da apostila e a troca de ordem, que dá outra sequência.</p>
+  </aside>
+</section>
+
+<!-- 4. Extremos, equidistantes e termo médio -->
+<section class="slide" data-nome="Extremos, equidistantes e termo médio">
+  <div class="conteudo">
+    <p class="olho">Notação</p>
+    <h2 class="titulo">Extremos, equidistantes e termo médio</h2>
+    <div class="fila" style="position:absolute;left:0;top:160px">
+      <span class="ext">\(a_1\)</span><span>\(a_2\)</span><span>\(a_3\)</span><span class="eq4">\(a_4\)</span><span class="pt">…</span><span class="med">\(a_{31}\)</span><span class="pt">…</span><span class="eq4">\(a_{58}\)</span><span>\(a_{59}\)</span><span>\(a_{60}\)</span><span class="ext">\(a_{61}\)</span>
+    </div>
+    <div class="caixa" style="position:absolute;left:0;width:820px;top:280px;padding:20px 30px">
+      <div class="texto pequeno">O primeiro e o último termo são os <b>extremos</b>. Dois termos são <b>equidistantes dos extremos</b> quando há tantos termos antes do primeiro quanto depois do segundo.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:880px;right:0;top:280px;padding:20px 30px">
+      <div class="texto pequeno">\(a_4\) e \(a_{58}\): 3 termos antes de \(a_4\) e 3 depois de \(a_{58}\). Com quantidade <b>ímpar</b> de termos, o do meio é o <b>termo médio</b>: \(a_{31}\), com 30 de cada lado.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Na sequência (a₁, a₂, …, a₆₁) da apostila: extremos em azul, o par equidistante a₄ e a₅₈ em verde e o termo médio a₃₁ em amarelo.</p>
+    <p>Clique 1: a contagem. Esses nomes voltam na Parte 2, nas propriedades da PA, e na Parte 3, na soma.</p>
+  </aside>
+</section>
+
+<!-- 5. Lei de formação -->
+<section class="slide" data-nome="Lei de formação: três jeitos">
+  <div class="conteudo">
+    <p class="olho">Lei de formação</p>
+    <h2 class="titulo">A regra que dá todos os termos</h2>
+    <div class="caixa cartao3" data-passo="1" style="left:0">
+      <span class="rotulo">Pelo termo geral</span>
+      <div class="texto pequeno">Uma fórmula dá \(a_n\) pela posição. Com \(a_n = n^2 - 1\): \((0, 3, 8, 15, \ldots)\).</div>
+    </div>
+    <div class="caixa cartao3" data-passo="2" style="left:610px">
+      <span class="rotulo">Por recorrência</span>
+      <div class="texto pequeno">\(a_1 = 3\) e \(a_{n+1} = a_n + 4\): cada termo é o anterior mais 4. \((3, 7, 11, 15, 19, \ldots)\).</div>
+    </div>
+    <div class="caixa cartao3" data-passo="3" style="left:1220px">
+      <span class="rotulo">Por uma propriedade</span>
+      <div class="texto pequeno">"Os primos positivos, em ordem": \((2, 3, 5, 7, 11, \ldots)\). Sem fórmula simples para \(a_n\).</div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:0;right:0;top:420px;padding:20px 32px">
+      <span class="rotulo">Fibonacci (Liber Abaci, 1202)</span>
+      <div class="texto pequeno">Os dois primeiros valem 1 e cada termo é a soma dos dois anteriores, \(a_{n+2} = a_{n+1} + a_n\): \((1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, \ldots)\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os três jeitos da apostila de dar a lei de formação, um por clique: termo geral, recorrência e propriedade.</p>
+    <p>Clique 4: a recorrência mais famosa, a de Fibonacci, que veio de um problema sobre a reprodução de coelhos no Liber Abaci.</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo: da fórmula ao termo -->
+<section class="slide" data-nome="Exemplo: da fórmula ao termo">
+  <div class="conteudo">
+    <p class="olho">Exemplo · da fórmula ao termo</p>
+    <h2 class="titulo">Na sequência \(a_n = n^2 - 1\)</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:1600px;top:140px;margin:0">Calcule \(a_7\). Depois, diga se 99 e 50 são termos dela e, se forem, em que posição.</p>
+    <div class="contas" style="position:absolute;left:0;top:240px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(a_7\)</span><span>\(=\)</span><span>\(7^2 - 1\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(a_7\)</span><span>\(=\)</span><span>\(48\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:560px;top:240px;font-size:40px">
+      <div class="eq" data-passo="3"><span>\(n^2 - 1\)</span><span>\(=\)</span><span>\(99\)</span></div>
+      <div class="eq" data-passo="4"><span>\(n^2\)</span><span>\(=\)</span><span>\(100\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(n\)</span><span>\(=\)</span><span>\(10\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:1180px;top:240px;font-size:40px">
+      <div class="eq" data-passo="6"><span>\(n^2 - 1\)</span><span>\(=\)</span><span>\(50\)</span></div>
+      <div class="eq" data-passo="7"><span>\(n^2\)</span><span>\(=\)</span><span>\(51\)</span></div>
+    </div>
+    <div class="caixa" data-passo="8" style="position:absolute;left:560px;right:0;top:470px;padding:18px 30px">
+      <div class="texto pequeno">\(n = -10\) não serve: posição é 1, 2, 3, … Nenhum natural tem quadrado 51. <b>\(a_7 = 48\); 99 é o 10º termo; 50 não é termo.</b></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Da fórmula ao termo" da apostila, um clique por linha. Para o termo, troca n pela posição; para saber se um número é termo, iguala e procura n natural não nulo.</p>
+    <p>Clique 8: a resposta, com o descarte de n = −10 e o 50, que não é termo.</p>
+  </aside>
+</section>
+
+<!-- 7. Atenção: posição não é valor -->
+<section class="slide" data-nome="Atenção: posição não é valor">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Posição não é valor</h2>
+    <svg viewBox="0 0 520 260" style="position:absolute;left:0;top:160px;width:520px;height:260px" aria-label="Em a índice 7 igual a 48, o 7 é a posição e o 48 é o valor">
+      <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" text-anchor="middle">
+        <text x="250" y="140" font-size="96" fill="#3F2FA0">a<tspan font-size="56" dy="22" fill="#2F6BFF">7</tspan><tspan dy="-22"> = </tspan><tspan fill="#C2384F">48</tspan></text>
+        <path d="M168 180 V215" stroke="#2F6BFF" stroke-width="4"/><text x="168" y="248" font-size="28" fill="#2F6BFF">posição</text>
+        <path d="M400 160 V215" stroke="#C2384F" stroke-width="4"/><text x="400" y="248" font-size="28" fill="#C2384F">valor</text>
+      </g>
+    </svg>
+    <div class="caixa caixa-atencao" style="position:absolute;left:620px;right:0;top:170px;padding:22px 32px">
+      <div class="texto pequeno">Em \(a_7 = 48\), o 7 é a <b>posição</b> e o 48 é o <b>valor</b> do termo. Confundir os dois é o erro mais comum em sequências. Leia \(a_n\) como "o termo que está no lugar n".</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Atenção "Posição não é valor" da apostila. Nas questões, "o 25º dia" é a posição; "quantos pastéis" é o valor.</p>
+  </aside>
+</section>
+
+<!-- 8. Progressão aritmética -->
+<section class="slide" data-nome="Progressão aritmética: a estrada">
+  <div class="conteudo">
+    <p class="olho">Progressão aritmética</p>
+    <h2 class="titulo">Sempre o mesmo número somado</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:1600px;top:140px;margin:0">Uma estrada tinha 12 km asfaltados no início do ano, e a obra avança 0,5 km por mês.</p>
+    <svg viewBox="0 0 1500 130" style="position:absolute;left:0;top:200px;width:1500px;height:130px" aria-label="12; 12,5; 13; 13,5; 14, com +0,5 entre cada dois termos">
+      <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" text-anchor="middle">
+        <g fill="#E8F0FF" stroke="#2F6BFF" stroke-width="3"><rect x="20" y="60" width="180" height="64" rx="20"/><rect x="320" y="60" width="180" height="64" rx="20"/><rect x="620" y="60" width="180" height="64" rx="20"/><rect x="920" y="60" width="180" height="64" rx="20"/><rect x="1220" y="60" width="180" height="64" rx="20"/></g>
+        <g font-size="36" fill="#1E4FD8"><text x="110" y="105">12</text><text x="410" y="105">12,5</text><text x="710" y="105">13</text><text x="1010" y="105">13,5</text><text x="1310" y="105">14</text></g>
+        <g fill="none" stroke="#C2384F" stroke-width="3"><path d="M150 58 Q260 0 370 58"/><path d="M450 58 Q560 0 670 58"/><path d="M750 58 Q860 0 970 58"/><path d="M1050 58 Q1160 0 1270 58"/></g>
+        <g font-size="26" fill="#C2384F"><text x="260" y="26">+0,5</text><text x="560" y="26">+0,5</text><text x="860" y="26">+0,5</text><text x="1160" y="26">+0,5</text></g>
+        <text x="1460" y="105" font-size="36" fill="#5E5A70">…</text>
+      </g>
+    </svg>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;right:0;top:370px;padding:20px 32px">
+      <span class="rotulo">Progressão aritmética</span>
+      <div class="texto pequeno">Uma <b>PA</b> é uma sequência em que cada termo, a partir do segundo, é o anterior <b>mais</b> uma constante \(r\), a <b>razão</b>. A diferença entre vizinhos é sempre a razão: \(\;r = a_2 - a_1 = a_3 - a_2 = \ldots = a_{n+1} - a_n\)</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A estrada da apostila: mês a mês, o trecho pronto forma (12; 12,5; 13; 13,5; 14; …). De um termo para o seguinte soma-se sempre 0,5: é a sequência mais simples que existe.</p>
+    <p>Clique 1: a definição de PA e da razão. Na estrada, r = 0,5 km.</p>
+  </aside>
+</section>
+
+<!-- 9. Classificação e prova -->
+<section class="slide" data-nome="Crescente, decrescente ou constante">
+  <div class="conteudo">
+    <p class="olho">Classificação</p>
+    <h2 class="titulo">O sinal da razão decide</h2>
+    <div class="caixa cartao3" style="left:0;top:140px">
+      <span class="rotulo">Crescente: \(r > 0\)</span>
+      <div class="texto pequeno">\((6, 10, 14, 18, \ldots)\), razão 4</div>
+    </div>
+    <div class="caixa cartao3" style="left:610px;top:140px">
+      <span class="rotulo">Decrescente: \(r &lt; 0\)</span>
+      <div class="texto pequeno">\((13, 8, 3, -2, \ldots)\), razão \(-5\)</div>
+    </div>
+    <div class="caixa cartao3" style="left:1220px;top:140px">
+      <span class="rotulo">Constante: \(r = 0\)</span>
+      <div class="texto pequeno">\((7, 7, 7, \ldots)\)</div>
+    </div>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:0;width:1700px;top:320px;margin:0">É PA? Calcule \(a_{n+1} - a_n\) em letras. Com \(a_n = 3n + 5\):</p>
+    <div class="contas" style="position:absolute;left:0;top:380px;font-size:38px">
+      <div class="eq" data-passo="2"><span>\(a_{n+1} - a_n\)</span><span>\(=\)</span><span>\([3(n + 1) + 5] - (3n + 5)\)</span></div>
+      <div class="eq" data-passo="3"><span>\(a_{n+1} - a_n\)</span><span>\(=\)</span><span>\(3n + 3 + 5 - 3n - 5\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(a_{n+1} - a_n\)</span><span>\(=\)</span><span>\(3\)</span></div>
+    </div>
+    <div class="caixa" data-passo="5" style="position:absolute;left:1180px;right:0;top:420px;padding:18px 28px">
+      <div class="texto pequeno">Não depende de \(n\): é PA de razão 3, \((8, 11, 14, 17, \ldots)\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A classificação da apostila pela razão, com os três exemplos.</p>
+    <p>Cliques 1 a 5: como provar que uma sequência dada por fórmula é PA. Se a diferença a(n+1) − a(n) não depende de n, é sempre a mesma: é PA.</p>
+  </aside>
+</section>
+
+<!-- 10. A escada e o termo geral -->
+<section class="slide" data-nome="A escada e o termo geral">
+  <div class="conteudo">
+    <p class="olho">Termo geral</p>
+    <h2 class="titulo">Do patamar \(a_1\) ao \(a_n\): \(n - 1\) degraus</h2>
+    <div data-anima="pa-escada" role="img" aria-label="Escada de patamares a1 a a5 com degraus de altura r; uma bolinha sobe de a1 a a5 e o contador chega a 4 degraus" style="position:absolute;left:0;top:120px;width:680px;height:470px"></div>
+    <div class="contas" style="position:absolute;left:760px;top:150px;font-size:38px">
+      <div class="eq" data-passo="1"><span>\(a_2\)</span><span>\(=\)</span><span>\(a_1 + 1r\)</span></div>
+      <div class="eq" data-passo="1"><span>\(a_3\)</span><span>\(=\)</span><span>\(a_1 + 2r\)</span></div>
+      <div class="eq" data-passo="1"><span>\(a_4\)</span><span>\(=\)</span><span>\(a_1 + 3r\)</span></div>
+      <div class="eq" data-passo="2"><span>\(a_n\)</span><span>\(=\)</span><span>\(a_1 + (n - 1)r\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:760px;right:0;top:450px;padding:18px 30px">
+      <span class="rotulo">Termo geral da PA</span>
+      <div class="texto pequeno">\(a_n = a_1 + (n - 1) \cdot r\) · \(a_n\): termo da posição \(n\); \(a_1\): primeiro termo; \(r\): razão.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A escada da apostila: cada degrau tem altura r e os patamares estão nas alturas a₁, a₂, a₃, … Para ir de a₁ a a₅, a bolinha sobe 4 degraus.</p>
+    <p>Clique 1: as três primeiras linhas; o número de degraus é uma unidade menor que o índice. Clique 2: o caso geral. Clique 3: a fórmula que resolve quase tudo em PA.</p>
+  </aside>
+</section>
+
+<!-- 11. Atalho e aplicação -->
+<section class="slide" data-nome="Atalho entre dois termos">
+  <div class="conteudo">
+    <p class="olho">Termo geral</p>
+    <h2 class="titulo">Atalho: de \(a_k\) a \(a_n\) são \(n - k\) degraus</h2>
+    <div class="caixa" style="position:absolute;left:0;width:760px;top:150px;padding:22px 32px">
+      <div class="texto pequeno">\(a_n = a_k + (n - k)r\) vale para quaisquer duas posições: \(a_{30} = a_{10} + 20r\) e \(a_6 = a_8 - 2r\). Com \(k = 1\), volta a fórmula anterior.</div>
+    </div>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:840px;width:900px;top:150px;margin:0">Na PA \((3, 7, 11, \ldots)\), \(r = 7 - 3 = 4\). O 20º termo:</p>
+    <div class="contas" style="position:absolute;left:840px;top:220px;font-size:40px">
+      <div class="eq" data-passo="2"><span>\(a_{20}\)</span><span>\(=\)</span><span>\(3 + (20 - 1) \cdot 4\)</span></div>
+      <div class="eq" data-passo="3"><span>\(a_{20}\)</span><span>\(=\)</span><span>\(3 + 19 \cdot 4\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(a_{20}\)</span><span>\(=\)</span><span>\(79\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O atalho da apostila, que sai da mesma escada: entre os patamares a_k e a_n sobem-se n − k degraus (ou descem, se n &lt; k).</p>
+    <p>Cliques 1 a 4: a aplicação direta da apostila, o 20º termo de (3, 7, 11, …) = 79.</p>
+  </aside>
+</section>
+
+<!-- 12. Exemplo: dois termos dados -->
+<section class="slide" data-nome="Exemplo: dois termos dados">
+  <div class="conteudo">
+    <p class="olho">Exemplo · dois termos dados</p>
+    <h2 class="titulo">\(a_4 = 10\) e \(a_9 = 25\): razão e primeiro termo</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:760px;top:150px;margin:0">De \(a_4\) a \(a_9\): <b>5 saltos</b>.</p>
+    <div class="contas" style="position:absolute;left:0;top:220px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(a_9\)</span><span>\(=\)</span><span>\(a_4 + 5r\)</span></div>
+      <div class="eq" data-passo="2"><span>\(25\)</span><span>\(=\)</span><span>\(10 + 5r\)</span></div>
+      <div class="eq" data-passo="3"><span>\(5r\)</span><span>\(=\)</span><span>\(15\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(r\)</span><span>\(=\)</span><span>\(3\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="5" style="position:absolute;left:700px;width:760px;top:150px;margin:0">De \(a_1\) a \(a_4\): <b>3 saltos</b>.</p>
+    <div class="contas" style="position:absolute;left:700px;top:220px;font-size:40px">
+      <div class="eq" data-passo="5"><span>\(a_4\)</span><span>\(=\)</span><span>\(a_1 + 3r\)</span></div>
+      <div class="eq" data-passo="6"><span>\(10\)</span><span>\(=\)</span><span>\(a_1 + 3 \cdot 3\)</span></div>
+      <div class="eq final" data-passo="7"><span>\(a_1\)</span><span>\(=\)</span><span>\(1\)</span></div>
+    </div>
+    <div class="caixa" data-passo="8" style="position:absolute;left:700px;right:0;top:480px;padding:18px 30px">
+      <div class="texto pequeno"><b>\(r = 3\) e \(a_1 = 1\)</b>: a PA é \((1, 4, 7, 10, 13, \ldots)\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Dois termos dados" da apostila, um clique por linha. Primeiro a razão, contando os saltos entre as posições dadas (9 − 4 = 5); depois o primeiro termo (4 − 1 = 3 saltos).</p>
+    <p>Confira com a PA (1, 4, 7, 10, 13, 16, 19, 22, 25): a₄ = 10 e a₉ = 25.</p>
+  </aside>
+</section>
+
+<!-- 13. Atenção: n − 1 saltos -->
+<section class="slide" data-nome="Atenção: n − 1 saltos">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">São \(n - 1\) saltos, não \(n\)</h2>
+    <svg viewBox="0 0 760 220" style="position:absolute;left:0;top:150px;width:760px;height:220px" aria-label="Cerca com 6 postes e 5 vãos">
+      <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" text-anchor="middle">
+        <g fill="#C9852B" stroke="#7A4E14" stroke-width="3"><rect x="40" y="40" width="26" height="140" rx="4"/><rect x="170" y="40" width="26" height="140" rx="4"/><rect x="300" y="40" width="26" height="140" rx="4"/><rect x="430" y="40" width="26" height="140" rx="4"/><rect x="560" y="40" width="26" height="140" rx="4"/><rect x="690" y="40" width="26" height="140" rx="4"/></g>
+        <g stroke="#7A4E14" stroke-width="5"><line x1="66" y1="80" x2="690" y2="80"/><line x1="66" y1="140" x2="690" y2="140"/></g>
+        <g font-size="24" fill="#C2384F"><text x="118" y="210">1</text><text x="248" y="210">2</text><text x="378" y="210">3</text><text x="508" y="210">4</text><text x="638" y="210">5</text></g>
+        <g font-size="24" fill="#3F2FA0"><text x="53" y="30">1</text><text x="183" y="30">2</text><text x="313" y="30">3</text><text x="443" y="30">4</text><text x="573" y="30">5</text><text x="703" y="30">6</text></g>
+      </g>
+    </svg>
+    <p class="texto pequeno" style="position:absolute;left:0;width:760px;top:390px;margin:0">6 postes, <span style="color:#C2384F;font-weight:800">5 vãos</span>. 20 postes, 19 vãos.</p>
+    <div class="caixa caixa-atencao" style="position:absolute;left:840px;right:0;top:170px;padding:22px 32px">
+      <div class="texto pequeno">Do 1º ao 20º termo, a razão é somada <b>19 vezes</b>, não 20. É como uma cerca: 20 postes têm 19 vãos entre eles. Trocar \(n - 1\) por \(n\) gera a alternativa "quase certa".</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Atenção "São n − 1 saltos, não n" da apostila, com a cerca: os postes são os termos e os vãos são as razões somadas.</p>
+    <p>Nas três questões a seguir, há sempre uma alternativa que soma a razão uma vez a mais.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · banca de pastéis">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Uma banca de pastéis vendeu 6 pastéis no 1º dia de feira, 11 no 2º, 16 no 3º e assim por diante, sempre com o mesmo aumento diário (as vendas formam uma PA).</p>
+      <p class="enunciado">Mantido o padrão, quantos pastéis serão vendidos no 25º dia?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:certo"><b>A</b><span>126</span></li>
+        <li data-em="2:apaga"><b>B</b><span>131</span></li>
+        <li data-em="2:apaga"><b>C</b><span>120</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(-114\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>125</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(a_1 = 6\), \(r = 11 - 6 = 5\), \(n = 25\).</p>
+    <ol class="passos">
+      <li>\(a_n = a_1 + (n - 1)r\)</li>
+      <li>\(a_{25} = 6 + 24 \cdot 5\)</li>
+      <li>\(a_{25} = 6 + 120\)</li>
+      <li>\(a_{25} = 126\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 126 pastéis. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> do 1º ao 25º dia são 24 saltos.</p>
+    <ul class="erros">
+      <li><b>B</b> Soma a razão 25 vezes: \(6 + 25 \cdot 5\).</li>
+      <li><b>C</b> Só \(24 \cdot 5\), sem o primeiro termo.</li>
+      <li><b>D</b> Razão negativa: \(6 - 24 \cdot 5\).</li>
+      <li><b>E</b> \(25 \cdot 5\): sem \(a_1\) e com 25 saltos.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A. A razão é a diferença entre vizinhos; depois, o termo geral.</p>
+    <p>Modelo PISM II, lote pism2-matematica-progressao-aritmetica-n1-a, a02, MAT-12889.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · etiquetas do almoxarifado">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Em um almoxarifado, as peças são etiquetadas com os números 4, 11, 18, 25, …, sempre aumentando da mesma quantidade de uma peça para a seguinte.</p>
+      <p class="enunciado">Qual é a posição, nessa sequência, da peça de etiqueta 193?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>189</span></li>
+        <li data-em="2:apaga"><b>B</b><span>27</span></li>
+        <li data-em="2:certo"><b>C</b><span>28</span></li>
+        <li data-em="2:apaga"><b>D</b><span>29</span></li>
+        <li data-em="2:apaga"><b>E</b><span>26</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(a_1 = 4\), \(r = 11 - 4 = 7\), \(a_n = 193\).</p>
+    <ol class="passos">
+      <li>\(193 = 4 + (n - 1) \cdot 7\)</li>
+      <li>\(189 = (n - 1) \cdot 7\)</li>
+      <li>\(n - 1 = 27\)</li>
+      <li>\(n = 28\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a 28ª peça. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> a pergunta é a posição \(n\), não o valor.</p>
+    <ul class="erros">
+      <li><b>A</b> Para em \(193 - 4 = 189\), sem dividir por 7.</li>
+      <li><b>B</b> Acha \(n - 1 = 27\) e não soma 1.</li>
+      <li><b>D</b> Soma 2 a 27 em vez de 1.</li>
+      <li><b>E</b> Parte do 2º termo: \((193 - 11) : 7 = 26\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito C. É o "posição não é valor": iguala o termo geral a 193 e acha n.</p>
+    <p>Modelo PISM II, lote pism2-matematica-progressao-aritmetica-n1-a, a03, MAT-12890.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · postes da rodovia">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado">Ao longo de um trecho reto de uma rodovia, postes de iluminação foram instalados com a mesma distância entre dois postes vizinhos. Medindo a partir do início do trecho, o 3º poste está a 130 m e o 8º poste está a 380 m.</p>
+      <p class="enunciado">A que distância do início do trecho está o 20º poste?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:certo"><b>A</b><span>\(980\ \text{m}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(1\,000\ \text{m}\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(1\,030\ \text{m}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(1\,130\ \text{m}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(1\,380\ \text{m}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(a_3 = 130\ \text{m}\), \(a_8 = 380\ \text{m}\).</p>
+    <ol class="passos">
+      <li>\(a_8 = a_3 + 5r\)</li>
+      <li>\(380 = 130 + 5r\)</li>
+      <li>\(r = 50\ \text{m}\)</li>
+      <li>\(a_{20} = a_8 + 12r\)</li>
+      <li>\(a_{20} = 380 + 600\)</li>
+      <li>\(a_{20} = 980\ \text{m}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 980 m. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> do 3º ao 8º, 5 saltos; do 8º ao 20º, 12 saltos.</p>
+    <ul class="erros">
+      <li><b>B</b> \(20 \cdot 50\): supõe o 1º poste a 50 m (está a 30 m).</li>
+      <li><b>C</b> \(30 + 20 \cdot 50\): 20 saltos em vez de 19.</li>
+      <li><b>D</b> \(130 + 20 \cdot 50\): do 3º ao 20º são 17 saltos.</li>
+      <li><b>E</b> \(380 + 20 \cdot 50\): do 8º ao 20º são 12 saltos.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito A. É o exemplo "Dois termos dados" com o atalho a_n = a_k + (n − k)r. Para conferir: a₁ = 130 − 2 · 50 = 30 m e a₂₀ = 30 + 19 · 50 = 980 m.</p>
+    <p>Modelo PISM II, lote pism2-matematica-progressao-aritmetica, m004, MAT-0924.</p>
+  </aside>
+</section>
+
+<!-- 17. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:140px;gap:18px 28px">
+      <div style="padding:16px 26px;font-size:29px"><b>Sequência:</b> função de domínio \(\{1, \ldots, n\}\) ou \(\mathbb{N}^*\); \(a_n\) é o termo da posição \(n\).</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Lei de formação:</b> por termo geral, por recorrência ou por uma propriedade.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>PA:</b> cada termo é o anterior mais a razão \(r = a_{n+1} - a_n\).</div>
+      <div style="padding:16px 26px;font-size:29px">Crescente se \(r > 0\), decrescente se \(r &lt; 0\), constante se \(r = 0\).</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Termo geral:</b> \(a_n = a_1 + (n - 1)r\); entre \(a_k\) e \(a_n\), \(n - k\) saltos.</div>
+      <div style="padding:16px 26px;font-size:29px">Do 1º ao \(n\)-ésimo termo são \(n - 1\) saltos, como os vãos da cerca.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os três primeiros itens do resumo "O essencial" da apostila, abertos em seis cartões. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 18. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">A seguir · Progressão aritmética · Parte 2 de 3</p>
+    <h1>Propriedades da PA e interpolação</h1>
+    <p class="sub">Pares que somam igual, a média do meio e os meios aritméticos</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="none" stroke="#FFD10C" stroke-width="5" stroke-linecap="round"><path d="M90 330 Q320 60 550 330"/><path d="M190 330 Q320 160 450 330"/></g>
+    <g fill="#fff" fill-opacity=".14" stroke="#fff" stroke-width="4">
+      <circle cx="90" cy="380" r="44"/><circle cx="190" cy="380" r="44"/><circle cx="320" cy="380" r="44" fill="#FFD10C" fill-opacity=".8"/><circle cx="450" cy="380" r="44"/><circle cx="550" cy="380" r="44"/>
+    </g>
+    <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="34" fill="#fff" text-anchor="middle"><text x="90" y="392">3</text><text x="190" y="392">8</text><text x="320" y="392" fill="#292B2C">13</text><text x="450" y="392">18</text><text x="550" y="392">23</text></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: Progressão aritmética · Parte 2 de 3 (Propriedades da PA; Interpolação aritmética).</p></aside>
+</section>

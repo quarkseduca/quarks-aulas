@@ -952,7 +952,10 @@ Object.defineProperty(e,"__esModule",{value:!0}),e.mhchemParser=void 0;var r=fun
    - md-cubo: o metro cúbico se enche, camada por camada, de 10 camadas de 100 decímetros cúbicos.
    - md-lajotas: as lajotas de 50 cm cobrem o quarto de 4 m por 3 m, uma a uma, até 8 · 6 = 48.
    - md-litro: o cubo de 10 cm de aresta se enche de água até 1000 mL = 1 L.
-   - md-balanca: 1 L de água equilibra 1 kg; 1 L de óleo sobe (menos de 1 kg) e 1 L de mel desce (mais de 1 kg). */
+   - md-balanca: 1 L de água equilibra 1 kg; 1 L de óleo sobe (menos de 1 kg) e 1 L de mel desce (mais de 1 kg).
+   Parte 2 (Conversão de unidades):
+   - md-chuva: chove sobre uma bandeja de 1 m por 1 m; a lâmina sobe até 1 mm (altura exagerada) e o contador chega a 1 L.
+   - md-torneira: a torneira pinga 30 mL por minuto num balde; o relógio corre o dia (1440 min) e o balde junta 43 200 mL = 43,2 L. */
 window.QuarksAnimacoes = window.QuarksAnimacoes || {};
 
 (function () {
@@ -1158,6 +1161,60 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     e.pe.setAttribute("transform", "translate(" + (e.cx - dx).toFixed(1) + "," + (e.cy - dy).toFixed(1) + ")");
     e.pd.setAttribute("transform", "translate(" + (e.cx + dx).toFixed(1) + "," + (e.cy + dy).toFixed(1) + ")");
   }, 4);
+  /* 7. Chuva de 1 mm sobre 1 m²: 1 litro. */
+  laco("md-chuva", function (box) {
+    var svg = tela(box, 560, 470), x0 = 70, y0 = 330, L = 330, k = 120, Hmax = 60;
+    var gotas = [];
+    for (var i = 0; i < 14; i++) gotas.push(el("line", { x1: 0, y1: 0, x2: -8, y2: 26, stroke: COR.agua, "stroke-width": "5", "stroke-linecap": "round" }, svg));
+    el("path", { d: "M" + x0 + " " + y0 + " l" + k + " " + (-k) + " h" + L + " l" + (-k) + " " + k + " Z", fill: COR.clara, stroke: COR.carvao, "stroke-width": "4", "stroke-linejoin": "round" }, svg);
+    var agF = el("path", { fill: "#5E9BF5", opacity: ".85" }, svg);
+    var agT = el("path", { fill: COR.agua, opacity: ".8", stroke: COR.forte, "stroke-width": "2" }, svg);
+    var agL = el("path", { fill: "#4A86E8", opacity: ".85" }, svg);
+    txt(svg, x0 + L / 2, y0 + 40, "1 m", { "text-anchor": "middle", "font-size": "28", fill: COR.forte });
+    txt(svg, x0 + L + k / 2 + 22, y0 - k / 2 + 30, "1 m", { "text-anchor": "middle", "font-size": "28", fill: COR.forte });
+    var cota = txt(svg, x0 - 14, y0, "", { "text-anchor": "end", "font-size": "26", fill: COR.vermelho });
+    var cont = txt(svg, x0 + L / 2 + 40, y0 + 100, "", { "text-anchor": "middle", "font-size": "32", fill: COR.titulo });
+    return { gotas: gotas, agF: agF, agT: agT, agL: agL, cota: cota, cont: cont, x0: x0, y0: y0, L: L, k: k, Hmax: Hmax };
+  }, function (e, t) {
+    var u = t % 11, f = u > 9.5 ? 0 : suave(u / 7), H = e.Hmax * f, x0 = e.x0, y0 = e.y0, L = e.L, k = e.k;
+    var chove = u < 7.5;
+    e.gotas.forEach(function (g, i) {
+      var fase = ((t * 0.9 + i * 0.37) % 1), gx = x0 + 30 + ((i * 97) % (L + k - 40)), gy = 10 + fase * (y0 - 140);
+      g.setAttribute("transform", "translate(" + gx.toFixed(1) + "," + gy.toFixed(1) + ")");
+      g.setAttribute("opacity", chove ? 0.9 : 0);
+    });
+    e.agF.setAttribute("d", H > 0 ? "M" + x0 + " " + y0 + " h" + L + " v" + (-H) + " h" + (-L) + " Z" : "");
+    e.agL.setAttribute("d", H > 0 ? "M" + (x0 + L) + " " + y0 + " l" + k + " " + (-k) + " v" + (-H) + " l" + (-k) + " " + k + " Z" : "");
+    e.agT.setAttribute("d", H > 0 ? "M" + x0 + " " + (y0 - H) + " l" + k + " " + (-k) + " h" + L + " l" + (-k) + " " + k + " Z" : "");
+    var mm = Math.round(f * 10) / 10;
+    e.cota.textContent = H > 0 ? (mm >= 1 ? "1 mm" : String(mm).replace(".", ",") + " mm") : "";
+    e.cota.setAttribute("y", (y0 - H / 2 + 8).toFixed(1));
+    e.cont.textContent = H > 0 ? (f >= 0.999 ? "1 m² · 1 mm = 1 L" : (Math.round(f * 1000) + " mL")) : "";
+  }, 8);
+
+  /* 8. Torneira de 30 mL por minuto, durante um dia. */
+  laco("md-torneira", function (box) {
+    var svg = tela(box, 420, 470), bx = 110, by = 400, bw = 200, bh = 210;
+    el("path", { d: "M60 40 h150 a16 16 0 0 1 16 16 v40 h-36 v-20 h-130 Z", fill: COR.cinza }, svg);
+    el("rect", { x: 40, y: 20, width: 30, height: 70, rx: 6, fill: COR.carvao }, svg);
+    var gota = el("path", { d: "M0 0 C -9 14 -9 22 0 24 C 9 22 9 14 0 0 Z", fill: COR.agua }, svg);
+    var agua = el("rect", { x: bx + 4, width: bw - 8, fill: COR.agua, opacity: ".85" }, svg);
+    el("path", { d: "M" + bx + " " + (by - bh) + " L" + (bx + 10) + " " + by + " H" + (bx + bw - 10) + " L" + (bx + bw) + " " + (by - bh), fill: "none", stroke: COR.forte, "stroke-width": "5", "stroke-linejoin": "round" }, svg);
+    var rel = txt(svg, 380, 150, "", { "text-anchor": "end", "font-size": "28", fill: COR.titulo });
+    var vol = txt(svg, bx + bw / 2, by + 50, "", { "text-anchor": "middle", "font-size": "30", fill: COR.forte });
+    return { gota: gota, agua: agua, rel: rel, vol: vol, bx: bx, by: by, bh: bh };
+  }, function (e, t) {
+    var u = t % 12, f = u > 10.5 ? 0 : suave(u / 8), min = Math.round(f * 1440 / 10) * 10;
+    if (f >= 0.999) min = 1440;
+    var queda = (t * 1.4) % 1;
+    e.gota.setAttribute("transform", "translate(208," + (100 + queda * (e.by - 130 - e.bh * 0.8 * f)).toFixed(1) + ")");
+    e.gota.setAttribute("opacity", u < 8.2 ? 1 : 0);
+    var h = (e.bh - 20) * f;
+    e.agua.setAttribute("y", (e.by - 4 - h).toFixed(1)); e.agua.setAttribute("height", Math.max(0, h).toFixed(1));
+    e.rel.textContent = min + " min";
+    var ml = 30 * min;
+    e.vol.textContent = ml === 0 ? "0 mL" : (min === 1440 ? "43 200 mL = 43,2 L" : ml.toLocaleString("pt-BR").replace(/\./g, " ") + " mL");
+  }, 9);
 })();
 
 </script>

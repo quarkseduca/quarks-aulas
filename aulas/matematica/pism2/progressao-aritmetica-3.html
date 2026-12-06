@@ -1,0 +1,465 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM II", "assunto": "Progressão aritmética", "parte": "Parte 3 de 3", "titulo": "Soma dos termos e PA como função afim", "scripts": ["animacoes-pa.js"]}
+-->
+<!-- Fonte: apostila PISM II, Matemática, cap. 2, 2.1 Progressão aritmética, blocos "Teoria: Soma dos termos da PA" (Gauss e a soma de 1 a 100 = 5050; dedução de S_n escrevendo a soma duas vezes; fundamental "Soma dos n primeiros termos"; o retângulo 5 × 8 da PA (2, 3, 4, 5, 6): 40 : 2 = 20; exemplo "As cadeiras do teatro" (a15 = 48, S15 = 510); exemplo "Quantos termos antes da soma" (múltiplos de 3 entre 1 e 100: n = 33, S = 1683); soma dos ímpares = n² (1 + … + 19 = 100); atenção "Contar os termos" (de 10 a 50 há 41)) e "Teoria: PA e função afim" (a corrida da Bia, a_n = 0,5n + 1,5; definição "PA como função afim", a_n = rn + (a1 − r); pontos isolados sobre a reta; f(x) = 3x − 2 dá (1, 4, 7, 10, …); 7 km na 11ª semana; atenção "Não ligue os pontos"; dica "Como a prova cobra"; resumo "O essencial", últimos itens). Questões: Modelo PISM II, lote pism2-matematica-progressao-aritmetica, m007 (MAT-0927, gabarito B) e m008 (MAT-0928, discursiva); lote pism2-matematica-progressao-aritmetica-n2-a, a06 (MAT-12753, B; o gráfico do banco foi redesenhado em SVG com os mesmos pontos (1, 90) a (5, 114)); textos iguais aos do banco; contas conferidas em Python. Animações: pa-gauss, pa-retangulo e pa-pontos em animacoes-pa.js. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .pequeno { font-size: 30px; line-height: 1.35; }
+  .painel-questao .figura { display: block; margin: 0 auto; flex-shrink: 0; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">Progressão aritmética · Parte 3 de 3</p>
+    <h1>Soma dos termos e PA como função afim</h1>
+    <p class="sub">O truque de Gauss e os pontos alinhados</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="#fff" fill-opacity=".14" stroke="#fff" stroke-width="4">
+      <rect x="120" y="400" width="80" height="140" rx="6"/><rect x="210" y="360" width="80" height="180" rx="6"/><rect x="300" y="320" width="80" height="220" rx="6"/><rect x="390" y="280" width="80" height="260" rx="6"/>
+    </g>
+    <g fill="#FFD10C" fill-opacity=".75" stroke="#FFD10C" stroke-width="4">
+      <rect x="120" y="140" width="80" height="260" rx="6"/><rect x="210" y="140" width="80" height="220" rx="6"/><rect x="300" y="140" width="80" height="180" rx="6"/><rect x="390" y="140" width="80" height="140" rx="6"/>
+    </g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Última parte de Progressão aritmética: a fórmula da soma dos termos (o truque de Gauss) e a PA vista como função afim de domínio discreto.</p>
+    <p>O emblema é a PA em colunas e a cópia invertida por cima: juntas formam um retângulo, e a soma é a metade dele.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar: Gauss -->
+<section class="slide" data-nome="Para começar: o truque de Gauss">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Somar de 1 a 100 em poucos minutos</h2>
+    <div data-anima="pa-gauss" role="img" aria-label="Os números 1, 2, 3, 4, …, 97, 98, 99, 100; arcos ligam 1 e 100, 2 e 99, 3 e 98, 4 e 97, e cada par dá 101; 50 pares de 101 dão 5050" style="position:absolute;left:0;right:0;top:130px;height:300px"></div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:600px;right:0;top:460px;padding:18px 30px">
+      <div class="texto pequeno">Todos os pares dão 101 (propriedade 1). Com 100 números, <b>50 pares</b>: \(S = 50 \cdot 101 = 5050\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A história de Gauss da apostila, animada: em vez de somar um por um, o menino juntou o primeiro com o último, o segundo com o penúltimo e assim por diante. Todos os pares dão 101, pela propriedade 1 da PA (Parte 2).</p>
+    <p>Clique 1: 50 pares de 101, 5050.</p>
+  </aside>
+</section>
+
+<!-- 3. Dedução -->
+<section class="slide" data-nome="A soma escrita duas vezes">
+  <div class="conteudo">
+    <p class="olho">Soma dos termos</p>
+    <h2 class="titulo">Escreva a soma duas vezes</h2>
+    <div class="contas" style="position:absolute;left:0;top:160px;font-size:38px">
+      <div class="eq" data-passo="1"><span>\(S_n\)</span><span>\(=\)</span><span>\(a_1 + a_2 + \ldots + a_{n-1} + a_n\)</span></div>
+      <div class="eq" data-passo="2"><span>\(S_n\)</span><span>\(=\)</span><span>\(a_n + a_{n-1} + \ldots + a_2 + a_1\)</span></div>
+      <div class="eq" data-passo="3"><span>\(2S_n\)</span><span>\(=\)</span><span>\((a_1 + a_n) + (a_2 + a_{n-1}) + \ldots + (a_n + a_1)\)</span></div>
+      <div class="eq" data-passo="5"><span>\(2S_n\)</span><span>\(=\)</span><span>\((a_1 + a_n) \cdot n\)</span></div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:1180px;right:0;top:420px;padding:18px 28px">
+      <div class="texto pequeno">Cada parêntese soma dois equidistantes: todos valem \(a_1 + a_n\). São <b>n</b> parênteses.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A dedução da apostila: a soma na ordem normal e de trás para a frente, somadas termo a termo. Um clique por linha.</p>
+    <p>Clique 4: o motivo de todos os parênteses serem iguais (propriedade 1). Clique 5: são n parênteses. Na próxima tela, divide por 2.</p>
+  </aside>
+</section>
+
+<!-- 4. Fórmula da soma -->
+<section class="slide" data-nome="Soma dos n primeiros termos">
+  <div class="conteudo">
+    <p class="olho">Soma dos termos</p>
+    <h2 class="titulo">A média dos extremos vezes a quantidade</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:900px;top:160px;padding:24px 34px">
+      <span class="rotulo">Soma dos n primeiros termos</span>
+      <div class="texto" style="font-size:52px;margin:10px 0">\(S_n = \dfrac{(a_1 + a_n) \cdot n}{2}\)</div>
+      <div class="texto pequeno">Em palavras: a média entre o primeiro e o último termo, vezes a quantidade de termos.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:980px;right:0;top:160px;padding:22px 30px">
+      <div class="texto pequeno">Gauss: \(S_{100} = \dfrac{(1 + 100) \cdot 100}{2} = 5050\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O quadro fundamental da apostila: de 2Sₙ = (a₁ + aₙ) · n, divide por 2.</p>
+    <p>Clique 1: a fórmula conferida com a soma de Gauss.</p>
+  </aside>
+</section>
+
+<!-- 5. O retângulo -->
+<section class="slide" data-nome="A soma num desenho">
+  <div class="conteudo">
+    <p class="olho">Soma dos termos</p>
+    <h2 class="titulo">Duas escadas formam um retângulo</h2>
+    <div data-anima="pa-retangulo" role="img" aria-label="Colunas da PA 2, 3, 4, 5, 6 e a cópia invertida 6, 5, 4, 3, 2 por cima formam um retângulo de base 5 e altura 8; a soma é 40 dividido por 2, igual a 20" style="position:absolute;left:0;top:120px;width:600px;height:470px"></div>
+    <div class="caixa" style="position:absolute;left:700px;right:0;top:170px;padding:22px 32px">
+      <div class="texto pequeno">Cada termo é uma coluna de base 1. Sobre ela, encaixe a PA de trás para a frente: as duas escadas formam um retângulo de base \(n\) e altura \(a_1 + a_n\).</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:700px;right:0;top:400px;padding:20px 32px">
+      <div class="texto pequeno">A soma é <b>metade da área</b>: \(\dfrac{(2 + 6) \cdot 5}{2} = 20\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A figura da apostila, animada: a PA (2, 3, 4, 5, 6) em colunas azuis e a cópia invertida descendo por cima, em amarelo. O retângulo tem 5 · 8 = 40 quadradinhos, e a soma é a metade: 2 + 3 + 4 + 5 + 6 = 20.</p>
+    <p>Clique 1: a mesma conta com a fórmula.</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo: cadeiras do teatro -->
+<section class="slide" data-nome="Exemplo: as cadeiras do teatro">
+  <div class="conteudo">
+    <p class="olho">Exemplo · as cadeiras do teatro</p>
+    <h2 class="titulo">15 fileiras: 20 cadeiras na 1ª, 2 a mais em cada</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:1600px;top:150px;margin:0">\(a_1 = 20\), \(r = 2\), \(n = 15\). Primeiro o último termo, depois a soma.</p>
+    <div class="contas" style="position:absolute;left:0;top:230px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(a_{15}\)</span><span>\(=\)</span><span>\(20 + 14 \cdot 2\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(a_{15}\)</span><span>\(=\)</span><span>\(48\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:640px;top:230px;font-size:40px">
+      <div class="eq" data-passo="3"><span>\(S_{15}\)</span><span>\(=\)</span><span>\(\dfrac{(20 + 48) \cdot 15}{2}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(S_{15}\)</span><span>\(=\)</span><span>\(34 \cdot 15\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(S_{15}\)</span><span>\(=\)</span><span>\(510\)</span></div>
+    </div>
+    <div class="caixa" data-passo="6" style="position:absolute;left:640px;right:0;top:500px;padding:16px 30px">
+      <div class="texto pequeno"><b>48 cadeiras</b> na última fileira e <b>510</b> no teatro.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "As cadeiras do teatro" da apostila, um clique por linha. A fórmula da soma pede o último termo: primeiro o termo geral (14 saltos), depois a soma.</p>
+  </aside>
+</section>
+
+<!-- 7. Exemplo: múltiplos de 3 -->
+<section class="slide" data-nome="Exemplo: quantos termos antes da soma">
+  <div class="conteudo">
+    <p class="olho">Exemplo · quantos termos antes da soma</p>
+    <h2 class="titulo">A soma dos múltiplos de 3 entre 1 e 100</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:1600px;top:150px;margin:0">A PA \((3, 6, \ldots, 99)\), com \(r = 3\). Falta \(n\): ache pelo termo geral.</p>
+    <div class="contas" style="position:absolute;left:0;top:230px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(99\)</span><span>\(=\)</span><span>\(3 + (n - 1) \cdot 3\)</span></div>
+      <div class="eq" data-passo="2"><span>\(96\)</span><span>\(=\)</span><span>\((n - 1) \cdot 3\)</span></div>
+      <div class="eq" data-passo="3"><span>\(32\)</span><span>\(=\)</span><span>\(n - 1\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(n\)</span><span>\(=\)</span><span>\(33\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:760px;top:230px;font-size:40px">
+      <div class="eq" data-passo="5"><span>\(S_{33}\)</span><span>\(=\)</span><span>\(\dfrac{(3 + 99) \cdot 33}{2}\)</span></div>
+      <div class="eq" data-passo="6"><span>\(S_{33}\)</span><span>\(=\)</span><span>\(51 \cdot 33\)</span></div>
+      <div class="eq final" data-passo="7"><span>\(S_{33}\)</span><span>\(=\)</span><span>\(1683\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Quantos termos antes da soma" da apostila, um clique por linha. O enunciado não dá n: o termo geral dá n = 33, e só depois vem a soma.</p>
+    <p>Resposta: 1683. É o mesmo caminho da questão das mudas de café, mais adiante.</p>
+  </aside>
+</section>
+
+<!-- 8. Soma dos ímpares -->
+<section class="slide" data-nome="A soma dos ímpares">
+  <div class="conteudo">
+    <p class="olho">Soma dos termos</p>
+    <h2 class="titulo">\(1 + 3 + 5 + \ldots + (2n - 1) = n^2\)</h2>
+    <div class="contas" style="position:absolute;left:0;top:160px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(S_n\)</span><span>\(=\)</span><span>\(\dfrac{(1 + 2n - 1) \cdot n}{2}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(S_n\)</span><span>\(=\)</span><span>\(\dfrac{2n \cdot n}{2}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(S_n\)</span><span>\(=\)</span><span>\(n^2\)</span></div>
+    </div>
+    <svg data-passo="4" viewBox="0 0 300 300" style="position:absolute;left:760px;top:150px;width:300px;height:300px" aria-label="Quadrado 4 por 4 formado por camadas em L de 1, 3, 5 e 7 quadradinhos">
+      <g stroke="#fff" stroke-width="4">
+        <rect x="0" y="225" width="75" height="75" fill="#2F6BFF"/>
+        <path d="M0 150 H150 V300 H75 V225 H0 Z" fill="#6551D1"/>
+        <path d="M0 75 H225 V300 H150 V150 H0 Z" fill="#1F9D62"/>
+        <path d="M0 0 H300 V300 H225 V75 H0 Z" fill="#D9B100"/>
+      </g>
+    </svg>
+    <div class="caixa" data-passo="4" style="position:absolute;left:1120px;right:0;top:150px;padding:20px 28px">
+      <div class="texto pequeno">\(1 + 3 + 5 + 7 = 16 = 4^2\): cada camada em L fecha um quadrado maior.</div>
+    </div>
+    <div class="caixa" data-passo="5" style="position:absolute;left:760px;right:0;top:480px;padding:18px 28px">
+      <div class="texto pequeno">\(1 + 3 + 5 + \ldots + 19\), com 10 parcelas: \(10^2 = 100\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O padrão da apostila: os n primeiros ímpares formam uma PA com a₁ = 1 e aₙ = 2n − 1, e a fórmula dá n². Um clique por linha.</p>
+    <p>Clique 4: o quadrado em camadas em L, só para ver o padrão (1 + 3 + 5 + 7 = 16). Clique 5: o exemplo da apostila, 1 + 3 + … + 19 = 100.</p>
+  </aside>
+</section>
+
+<!-- 9. Atenção: contar os termos -->
+<section class="slide" data-nome="Atenção: contar os termos">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Contar os termos</h2>
+    <div class="contas" style="position:absolute;left:0;top:160px;font-size:42px">
+      <div class="eq"><span class="riscado">\(50 - 10\)</span><span class="riscado">\(=\)</span><span class="riscado">\(40\ \text{números}\)</span></div>
+    </div>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:1180px;top:270px;padding:20px 32px">
+      <div class="texto pequeno">De 10 a 50 há <b>41</b> números inteiros, e não 40: a conta \(50 - 10\) conta os <b>vãos</b>, e falta o primeiro termo. Na dúvida, use o termo geral para achar \(n\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Atenção "Contar os termos" da apostila: é a cerca da Parte 1 de novo. Pelo termo geral: 50 = 10 + (n − 1) · 1, n = 41.</p>
+  </aside>
+</section>
+
+<!-- 10. A corrida da Bia -->
+<section class="slide" data-nome="A corrida da Bia">
+  <div class="conteudo">
+    <p class="olho">PA e função afim</p>
+    <h2 class="titulo">2 km por dia, mais 0,5 km a cada semana</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:1600px;top:150px;margin:0">Bia treina corrida no anel viário da UFJF. A distância da semana \(n\):</p>
+    <div class="contas" style="position:absolute;left:0;top:230px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(a_n\)</span><span>\(=\)</span><span>\(2 + (n - 1) \cdot 0{,}5\)</span></div>
+      <div class="eq" data-passo="2"><span>\(a_n\)</span><span>\(=\)</span><span>\(2 + 0{,}5n - 0{,}5\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(a_n\)</span><span>\(=\)</span><span>\(0{,}5n + 1{,}5\)</span></div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:820px;right:0;top:230px;padding:22px 32px">
+      <div class="texto pequeno">Tem a cara de \(f(x) = ax + b\), a <b>função afim</b>. A diferença é o domínio: \(n\) só pode ser 1, 2, 3, …, porque não existe "semana 2,5".</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A corrida da Bia da apostila: o termo geral, aberto e simplificado, um clique por linha.</p>
+    <p>Clique 4: a ligação com Função afim (PISM I). Em geral, aₙ = rn + (a₁ − r).</p>
+  </aside>
+</section>
+
+<!-- 11. Pontos isolados -->
+<section class="slide" data-nome="PA como função afim: pontos isolados">
+  <div class="conteudo">
+    <p class="olho">PA e função afim</p>
+    <h2 class="titulo">O gráfico da PA são pontos alinhados</h2>
+    <div data-anima="pa-pontos" role="img" aria-label="Plano com a semana n de 1 a 12 e a distância em km; os pontos da PA da Bia aparecem um a um sobre a reta tracejada, subindo 0,5 a cada semana; o ponto n = 11 marca 7 km" style="position:absolute;left:0;top:120px;width:720px;height:470px"></div>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:800px;right:0;top:150px;padding:20px 32px">
+      <span class="rotulo">PA como função afim</span>
+      <div class="texto pequeno">Uma PA é a função afim \(f(n) = rn + (a_1 - r)\) com domínio \(\mathbb{N}^*\) (<b>domínio discreto</b>). A razão \(r\) é o coeficiente angular, a taxa de variação. Se \(r = 0\), é constante.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:800px;right:0;top:420px;padding:20px 32px">
+      <div class="texto pequeno">Gráfico: <b>pontos isolados</b> \((n, a_n)\) sobre a reta \(y = rx + (a_1 - r)\). A cada passo para a direita, o ponto sobe \(r\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A definição da apostila e a figura da PA da Bia, animada: os pontos aparecem um a um sobre a reta y = 0,5x + 1,5 (tracejada) e o degrau vermelho mostra a subida de 0,5 por semana. No fim, a semana 11 com 7 km, que vem na próxima tela.</p>
+    <p>Clique 1: por que o gráfico não é a reta.</p>
+  </aside>
+</section>
+
+<!-- 12. De volta e a semana dos 7 km -->
+<section class="slide" data-nome="Da função afim à PA">
+  <div class="conteudo">
+    <p class="olho">PA e função afim</p>
+    <h2 class="titulo">O caminho de volta e a semana dos 7 km</h2>
+    <div class="caixa" style="position:absolute;left:0;width:760px;top:150px;padding:22px 32px">
+      <div class="texto pequeno">Se \(f(x) = ax + b\) é afim, \(f(1), f(2), f(3), \ldots\) é uma PA de razão \(a\). Com \(f(x) = 3x - 2\): \((1, 4, 7, 10, \ldots)\), razão 3.</div>
+    </div>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:840px;width:900px;top:150px;margin:0">Em que semana a Bia corre 7 km?</p>
+    <div class="contas" style="position:absolute;left:840px;top:220px;font-size:40px">
+      <div class="eq" data-passo="2"><span>\(7\)</span><span>\(=\)</span><span>\(0{,}5n + 1{,}5\)</span></div>
+      <div class="eq" data-passo="3"><span>\(5{,}5\)</span><span>\(=\)</span><span>\(0{,}5n\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(n\)</span><span>\(=\)</span><span>\(11\)</span></div>
+    </div>
+    <div class="caixa" data-passo="5" style="position:absolute;left:840px;right:0;top:480px;padding:16px 28px">
+      <div class="texto pequeno">Na <b>11ª semana</b>. Se \(n\) não desse inteiro, nenhum termo valeria 7 km.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O caminho de volta da apostila (função afim dá PA) e a pergunta da Bia: iguala o termo geral a 7 e resolve para n, um clique por linha.</p>
+    <p>Clique 5: o n tem de ser inteiro, porque é posição.</p>
+  </aside>
+</section>
+
+<!-- 13. Atenção: não ligue os pontos -->
+<section class="slide" data-nome="Atenção: não ligue os pontos">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Não ligue os pontos</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:1180px;top:170px;padding:20px 32px">
+      <div class="texto pequeno">Ligar os pontos de uma PA sugere valores como "semana 2,5", que não existem. A reta tracejada do gráfico só mostra que os pontos estão alinhados.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:600px;right:0;top:380px;padding:20px 32px">
+      <span class="rotulo">Como a prova cobra</span>
+      <div class="texto pequeno">Um padrão que cresce sempre pela mesma quantidade (degraus, palitos, parcelas, treinos) e um termo distante ou o total acumulado. Ache \(a_1\), \(r\) e \(n\) antes de qualquer fórmula.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Atenção "Não ligue os pontos" da apostila.</p>
+    <p>Clique 1: a dica "Como a prova cobra" da apostila. As três questões a seguir são exatamente isso: mudas por fileira, cadeiras empilhadas e flexões por dia.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · mudas de café">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Um produtor de café da Zona da Mata mineira plantou mudas em fileiras numa encosta. Na primeira fileira, plantou 12 mudas e, em cada fileira seguinte, 3 mudas a mais que na anterior. A última fileira ficou com 84 mudas.</p>
+      <p class="enunciado">Quantas mudas o produtor plantou ao todo?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(1\,152\)</span></li>
+        <li data-em="2:certo"><b>B</b><span>\(1\,200\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(1\,344\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(2\,100\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(2\,400\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(a_1 = 12\), \(r = 3\), \(a_n = 84\).</p>
+    <ol class="passos">
+      <li>\(84 = 12 + (n - 1) \cdot 3\)</li>
+      <li>\(72 = (n - 1) \cdot 3\)</li>
+      <li>\(n - 1 = 24\), \(n = 25\)</li>
+      <li>\(S_{25} = \dfrac{(12 + 84) \cdot 25}{2}\)</li>
+      <li>\(S_{25} = 48 \cdot 25\)</li>
+      <li>\(S_{25} = 1\,200\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 1 200 mudas. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> sem \(n\)? Termo geral primeiro, soma depois.</p>
+    <ul class="erros">
+      <li><b>A</b> Conta 24 fileiras: \(48 \cdot 24\).</li>
+      <li><b>C</b> \(84 : 3 = 28\) fileiras: \(48 \cdot 28\).</li>
+      <li><b>D</b> \(84 \cdot 25\): todas com 84 mudas.</li>
+      <li><b>E</b> Não divide por 2: \(96 \cdot 25\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B. O mesmo caminho do exemplo dos múltiplos de 3: n pelo termo geral, depois a soma.</p>
+    <p>Modelo PISM II, lote pism2-matematica-progressao-aritmetica, m007, MAT-0927.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · pilha de cadeiras">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Em uma loja de móveis, cadeiras iguais são empilhadas. O gráfico mostra a altura \(h\) da pilha, em centímetros, em função do número \(n\) de cadeiras empilhadas, de 1 a 5.</p>
+      <svg class="figura" viewBox="0 0 380 230" width="380" height="230" role="img" aria-label="Gráfico de pontos: n = 1, 2, 3, 4, 5 com h = 90, 96, 102, 108 e 114 centímetros" style="font-family:Figtree,'Segoe UI',sans-serif">
+        <g stroke="#292B2C" stroke-width="2"><line x1="60" y1="200" x2="360" y2="200"/><line x1="60" y1="200" x2="60" y2="10"/></g>
+        <g fill="none" stroke="#BFB6E6" stroke-width="1.5" stroke-dasharray="5 4">
+          <path d="M60 170 H110 V200"/><path d="M60 140 H165 V200"/><path d="M60 110 H220 V200"/><path d="M60 80 H275 V200"/><path d="M60 50 H330 V200"/>
+        </g>
+        <g fill="#2F6BFF"><circle cx="110" cy="170" r="6"/><circle cx="165" cy="140" r="6"/><circle cx="220" cy="110" r="6"/><circle cx="275" cy="80" r="6"/><circle cx="330" cy="50" r="6"/></g>
+        <g font-size="15" fill="#292B2C" text-anchor="end"><text x="54" y="175">90</text><text x="54" y="145">96</text><text x="54" y="115">102</text><text x="54" y="85">108</text><text x="54" y="55">114</text></g>
+        <g font-size="15" fill="#292B2C" text-anchor="middle"><text x="110" y="218">1</text><text x="165" y="218">2</text><text x="220" y="218">3</text><text x="275" y="218">4</text><text x="330" y="218">5</text></g>
+        <text x="368" y="205" font-size="16" font-style="italic" fill="#292B2C">n</text>
+        <text x="66" y="18" font-size="15" fill="#292B2C">h (cm)</text>
+      </svg>
+      <p class="enunciado">Mantido esse padrão, qual será a altura de uma pilha com 12 cadeiras?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(162\ \text{cm}\)</span></li>
+        <li data-em="2:certo"><b>B</b><span>\(156\ \text{cm}\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(72\ \text{cm}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(150\ \text{cm}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(1080\ \text{cm}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados (gráfico):</b> \(a_1 = 90\), \(a_2 = 96\); \(n = 12\).</p>
+    <ol class="passos">
+      <li>\(r = 96 - 90 = 6\)</li>
+      <li>\(a_{12} = 90 + 11 \cdot 6\)</li>
+      <li>\(a_{12} = 90 + 66\)</li>
+      <li>\(a_{12} = 156\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 156 cm. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> pontos alinhados: PA. Lei \(h = 6n + 84\).</p>
+    <ul class="erros">
+      <li><b>A</b> 12 saltos: \(90 + 12 \cdot 6\).</li>
+      <li><b>C</b> Só \(12 \cdot 6\), sem a 1ª cadeira.</li>
+      <li><b>D</b> 10 saltos: \(90 + 10 \cdot 6\).</li>
+      <li><b>E</b> \(90 \cdot 12\): ignora o encaixe.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito B. Os pontos isolados e alinhados do gráfico são a PA como função afim: r é a subida de um ponto para o seguinte. Pela lei: 6 · 12 + 84 = 156.</p>
+    <p>Modelo PISM II, lote pism2-matematica-progressao-aritmetica-n2-a, a06, MAT-12753. O gráfico do banco (figura a06) foi redesenhado aqui com os mesmos pontos.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 3 · discursiva -->
+<section class="slide questao" data-nome="Questão 3 · flexões de braço">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 3 · Modelo PISM · Discursiva</p>
+      <p class="enunciado" style="font-size:25px">Rafael decidiu fazer flexões de braço todos os dias. No 1º dia, fez 10 flexões e, a partir do 2º dia, fez sempre 2 flexões a mais que no dia anterior.</p>
+      <p class="enunciado" style="font-size:25px">a) Quantas flexões Rafael fez no 30º dia?</p>
+      <p class="enunciado" style="font-size:25px">b) Quantas flexões ele fez, ao todo, nos 30 primeiros dias?</p>
+      <p class="enunciado" style="font-size:25px">c) Em qual dia o total de flexões feitas desde o 1º dia passou de 500 pela primeira vez? Justifique.</p>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) 68; b) 1 170; c) 19º dia (\(S_{18} = 486\), \(S_{19} = 532\))</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(a_1 = 10\), \(r = 2\).</p>
+    <ol class="passos">
+      <li>a) \(a_{30} = 10 + 29 \cdot 2 = 68\)</li>
+      <li>b) \(S_{30} = \dfrac{(10 + 68) \cdot 30}{2}\)</li>
+      <li>\(S_{30} = 78 \cdot 15 = 1\,170\)</li>
+      <li>c) \(a_n = 2n + 8\)</li>
+      <li>\(S_n = \dfrac{(10 + 2n + 8) \cdot n}{2}\)</li>
+      <li>\(S_n = n^2 + 9n\)</li>
+      <li>\(S_{18} = 324 + 162 = 486\)</li>
+      <li>\(S_{19} = 361 + 171 = 532\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) 68 flexões; b) 1 170 flexões; c) no 19º dia, porque \(S_{18} = 486\) ainda não passa de 500 e \(S_{19} = 532\) passa. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> \(S_n\) em função de \(n\) e teste os inteiros vizinhos.</p>
+    <ul class="erros">
+      <li><b>Erro 1</b> \(a_{30} = 10 + 30 \cdot 2 = 70\): um salto a mais.</li>
+      <li><b>Erro 2</b> Responder o dia em que \(a_n\) passa de 500, e não a soma.</li>
+      <li><b>Erro 3</b> Parar em \(n \approx 18{,}3\) e responder 18º dia.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: a resposta final. Discursiva: termo, soma e a justificativa do item c com S₁₈ e S₁₉, porque a resposta sem desenvolvimento não vale. Critério sugerido pelo Quarks (1 ponto): a) 0,15 identificar a PA com a₁ = 10 e r = 2, 0,15 concluir 68; b) 0,15 aplicar a soma com n = 30, 0,15 concluir 1 170; c) 0,2 escrever Sₙ = n² + 9n (ou montar Sₙ &gt; 500), 0,2 conferir S₁₈ = 486 e S₁₉ = 532 e concluir o 19º dia.</p>
+    <p>A equação n² + 9n = 500 dá n ≈ 18,3; como n é inteiro, testa 18 e 19. Modelo PISM II, lote pism2-matematica-progressao-aritmetica, m008, MAT-0928.</p>
+  </aside>
+</section>
+
+<!-- 17. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:140px;gap:18px 28px">
+      <div style="padding:16px 26px;font-size:29px"><b>Soma:</b> \(S_n = \dfrac{(a_1 + a_n) \cdot n}{2}\), a média dos extremos vezes \(n\).</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Faltou \(n\)?</b> Ache pelo termo geral antes da soma.</div>
+      <div style="padding:16px 26px;font-size:29px">Os \(n\) primeiros ímpares somam \(n^2\). De 10 a 50 há 41 números.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>PA = função afim</b> \(f(n) = rn + (a_1 - r)\) de domínio \(\mathbb{N}^*\).</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Gráfico:</b> pontos isolados e alinhados; a razão é a taxa de variação.</div>
+      <div style="padding:16px 26px;font-size:29px">Antes de qualquer fórmula: \(a_1\), \(r\) e \(n\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os dois últimos itens do resumo "O essencial" da apostila (soma e PA como função afim), abertos em seis cartões com a atenção e a dica desta parte. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 18. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">A seguir · Progressão geométrica · Parte 1 de 3</p>
+    <h1>A razão, o termo geral e as propriedades</h1>
+    <p class="sub">Quando cada termo é o anterior vezes o mesmo número</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".7" stroke-width="4">
+      <rect x="100" y="510" width="90" height="30" rx="6"/><rect x="210" y="480" width="90" height="60" rx="6"/><rect x="320" y="420" width="90" height="120" rx="6"/>
+      <rect x="430" y="300" width="90" height="240" rx="6" fill="#FFD10C" fill-opacity=".8"/>
+    </g>
+    <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="34" fill="#FFD10C" text-anchor="middle"><text x="200" y="460">×q</text><text x="310" y="400">×q</text><text x="420" y="280">×q</text></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: Progressão geométrica · Parte 1 de 3 (Progressão geométrica; Propriedades da PG).</p></aside>
+</section>
