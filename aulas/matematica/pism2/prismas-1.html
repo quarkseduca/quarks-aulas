@@ -1,0 +1,466 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM II", "assunto": "Prismas", "parte": "Parte 1 de 3", "titulo": "Elementos, classificação e área do prisma", "scripts": ["animacoes-prismas.js"]}
+-->
+<!-- Fonte: apostila PISM II, Matemática, cap. 5, 5.2 Prismas, blocos "Teoria: Elementos e classificação" (caixa de sapatos, lápis sextavado, prédio, colmeia; poliedro, face, aresta e vértice, como em Geometria de posição; construção arrastando o polígono entre dois planos paralelos; definição de prisma; figura prisma-elementos; arestas da base, arestas laterais, altura h e diagonal; nome pelo polígono da base; secção transversal congruente às bases, o pão de forma; reto e oblíquo, figura prisma-reto-obliquo; definição de prisma regular; contagem n + 2 faces, 3n arestas e 2n vértices, hexagonal 8, 18 e 12; atenção "Altura do prisma e altura da base") e "Teoria: Área do prisma" (embrulho e lona; A_L, A_B e A_T; fórmula A_T = A_L + 2A_B; no prisma reto A_L = P · h; prisma regular com n retângulos de ℓ por h; triângulo equilátero de altura ℓ√3/2 e área ℓ²√3/4; hexágono regular = 6 triângulos equiláteros, figura prisma-hexagono, A = 3ℓ²√3/2; exemplo "Prisma hexagonal regular" (ℓ = 4, h = 10: A_L = 240 cm², A_B = 24√3, A_T ≈ 321,6 cm²); exemplo "A lona da barraca" (base 3 m, lados 2,5 m, comprimento 4 m: t = 2 m, 26 m², sem o piso)). Os blocos "Paralelepípedo e cubo" e "Diagonal do bloco retangular" ficam para a Parte 2; "Volume do bloco retangular" e "Princípio de Cavalieri e volume do prisma", para a Parte 3. Questões: Modelo PISM II, lote pism2-matematica-prismas-n1-a, a05 (MAT-12552, gabarito E), a19 (MAT-12566, D) e a20 (MAT-12567, A); texto igual ao do banco; contas conferidas em Python. Nenhuma oficial: as de Prismas estão reservadas para os blocos "Geometria espacial · Questões do PISM" (planejamento/questoes-pism2-matematica.md). Animações: pr-prisma, pr-reto-obliquo, pr-lateral e pr-hexagono em animacoes-prismas.js. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .pequeno { font-size: 30px; line-height: 1.35; }
+  .tab-n { border-collapse: separate; border-spacing: 0; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 22px; overflow: hidden; font-size: 32px; }
+  .tab-n td, .tab-n th { padding: 8px 30px; border-top: 2px solid var(--lilas); text-align: center; }
+  .tab-n th { border-top: 0; background: var(--d-clara); color: var(--d-forte); font-weight: 800; font-size: 24px; text-transform: uppercase; letter-spacing: .04em; }
+  .tab-n td.n { font-weight: 800; color: var(--roxo-titulo); }
+  .lista-el { margin: 0; padding-left: 30px; font-size: 30px; line-height: 1.5; }
+  .lista-el b { color: var(--roxo-titulo); }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">Prismas · Parte 1 de 3</p>
+    <h1 style="font-size:112px;line-height:1">Elementos, classificação e área do prisma</h1>
+    <p class="sub">Bases, faces laterais e quanto papel embrulha a caixa</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g stroke="#fff" stroke-width="5" stroke-linejoin="round">
+      <path d="M170 470 L320 520 L470 470 L420 410 L220 410 Z" fill="#FFD10C" fill-opacity=".8"/>
+      <path d="M170 170 L320 220 L470 170 L420 110 L220 110 Z" fill="#FFD10C" fill-opacity=".8"/>
+      <path d="M170 170 V470 M320 220 V520 M470 170 V470" fill="none"/>
+      <path d="M220 110 V410 M420 110 V410" fill="none" stroke-dasharray="12 10" stroke-opacity=".6"/>
+      <path d="M170 170 L320 220 V520 L170 470 Z" fill="#fff" fill-opacity=".14"/><path d="M320 220 L470 170 V470 L320 520 Z" fill="#fff" fill-opacity=".1"/>
+    </g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira das três partes de Prismas: elementos e classificação, e a área (lateral e total). Na Parte 2: paralelepípedo, cubo e a diagonal do bloco. Na Parte 3: volume do bloco, princípio de Cavalieri e volume do prisma.</p>
+    <p>O emblema é um prisma pentagonal reto com as duas bases em amarelo.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar: arrastar o polígono">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Caixa, lápis sextavado, colmeia</h2>
+    <div class="caixa" style="position:absolute;left:0;width:860px;top:160px;padding:20px 32px">
+      <div class="texto pequeno">Duas faces iguais e paralelas, uma embaixo e outra em cima, ligadas por faces laterais: são <b>prismas</b>, os sólidos das embalagens e das construções.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:860px;top:370px;padding:20px 32px">
+      <div class="texto pequeno">Construção: um polígono num plano é <b>arrastado</b>, sempre na mesma direção, até um plano paralelo.</div>
+    </div>
+    <svg data-passo="1" viewBox="0 0 640 420" style="position:absolute;left:1000px;top:150px;width:640px;height:420px" aria-label="Dois planos paralelos; um pentágono no de baixo é arrastado, por segmentos paralelos, até o plano de cima">
+      <path d="M20 350 L470 350 L620 270 L170 270 Z" fill="#F1EEFD" stroke="#BFB6E6" stroke-width="3"/>
+      <path d="M20 120 L470 120 L620 40 L170 40 Z" fill="#F1EEFD" fill-opacity=".7" stroke="#BFB6E6" stroke-width="3"/>
+      <path d="M200 330 L330 340 L400 300 L330 280 L230 290 Z" fill="#FFF4C2" stroke="#0A1F52" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M250 100 L380 110 L450 70 L380 50 L280 60 Z" fill="#FFF4C2" stroke="#0A1F52" stroke-width="4" stroke-linejoin="round"/>
+      <g stroke="#2F6BFF" stroke-width="3" stroke-dasharray="8 6"><line x1="200" y1="330" x2="250" y2="100"/><line x1="330" y1="340" x2="380" y2="110"/><line x1="400" y1="300" x2="450" y2="70"/><line x1="330" y1="280" x2="380" y2="50"/><line x1="230" y1="290" x2="280" y2="60"/></g>
+      <text x="580" y="410" text-anchor="end" font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="26" fill="#1E4FD8">mesma direção</text>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila: caixa de sapatos, lápis sextavado, a forma de um prédio, os favos de uma colmeia. Como em Geometria de posição: um poliedro tem faces, arestas e vértices; aqui o foco é o prisma.</p>
+    <p>Clique 1: a construção da apostila. A partir de cada ponto do polígono, trace o segmento numa mesma direção até o outro plano; a reunião desses segmentos é o prisma.</p>
+  </aside>
+</section>
+
+<!-- 3. Definição -->
+<section class="slide" data-nome="O que é um prisma">
+  <div class="conteudo">
+    <p class="olho">Elementos e classificação</p>
+    <h2 class="titulo">Duas bases iguais e paralelas</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:820px;top:160px;padding:20px 32px">
+      <span class="rotulo">Prisma</span>
+      <div class="texto pequeno">Poliedro com duas faces congruentes e paralelas, as <b>bases</b>, ligadas por arestas paralelas entre si. As outras, as <b>faces laterais</b>, são paralelogramos.</div>
+    </div>
+    <ul class="lista-el" data-passo="1" style="position:absolute;left:0;width:820px;top:400px">
+      <li><b>arestas da base</b> e <b>arestas laterais</b> (paralelas e iguais);</li>
+      <li><b>altura</b> \(h\): distância entre os planos das bases;</li>
+      <li><b>diagonal</b>: liga vértices fora de uma mesma face.</li>
+    </ul>
+    <div data-anima="pr-prisma" role="img" aria-label="Prisma pentagonal girando: as duas bases se acendem em amarelo, depois uma aresta lateral em vermelho e por fim a altura h, tracejada, entre os centros das bases" style="position:absolute;left:900px;right:0;top:120px;height:480px"></div>
+  </div>
+  <aside class="notas">
+    <p>Definição da apostila e a figura prisma-elementos, animada: bases, aresta lateral e altura. As arestas da base são os lados das duas bases; as laterais ligam as bases, todas paralelas e de mesma medida.</p>
+    <p>Clique 1: os nomes dos elementos. A diagonal é o segmento que liga dois vértices que não estão numa mesma face.</p>
+  </aside>
+</section>
+
+<!-- 4. Nome e secção -->
+<section class="slide" data-nome="Nome e secção transversal">
+  <div class="conteudo">
+    <p class="olho">Elementos e classificação</p>
+    <h2 class="titulo">O nome vem da base</h2>
+    <div class="caixa" style="position:absolute;left:0;width:820px;top:160px;padding:20px 32px">
+      <div class="texto pequeno">Base triangular, quadrangular, pentagonal, hexagonal: prisma <b>triangular</b>, <b>quadrangular</b>, <b>pentagonal</b>, <b>hexagonal</b>…</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:820px;top:340px;padding:20px 32px">
+      <span class="rotulo">Secção transversal</span>
+      <div class="texto pequeno">Corte paralelo às bases: o polígono é sempre <b>congruente às bases</b>. Como fatias de pão de forma.</div>
+    </div>
+    <svg data-passo="1" viewBox="0 0 600 440" style="position:absolute;left:1020px;top:140px;width:600px;height:440px" aria-label="Prisma hexagonal cortado por um plano paralelo às bases; a secção é um hexágono igual às bases">
+      <g stroke="#0A1F52" stroke-width="4" stroke-linejoin="round">
+        <path d="M160 380 L250 410 L370 410 L440 380 L370 350 L250 350 Z" fill="#E8F0FF"/>
+        <path d="M160 380 V80 M250 410 V110 M370 410 V110 M440 380 V80" fill="none"/>
+        <path d="M250 350 V50 M370 350 V50" fill="none" stroke-dasharray="9 8" stroke-opacity=".5"/>
+        <path d="M160 80 L250 110 L370 110 L440 80 L370 50 L250 50 Z" fill="#E8F0FF"/>
+      </g>
+      <path d="M60 250 L520 250 L560 200 L100 200 Z" fill="#C2384F" fill-opacity=".12" stroke="#C2384F" stroke-width="3" stroke-dasharray="10 8"/>
+      <path d="M160 230 L250 260 L370 260 L440 230 L370 200 L250 200 Z" fill="#FFD10C" fill-opacity=".85" stroke="#0A1F52" stroke-width="4" stroke-linejoin="round"/>
+      <text x="300" y="300" text-anchor="middle" font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="26" fill="#8A6A00" stroke="#fff" stroke-width="7" paint-order="stroke">secção = base</text>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>A apostila: o prisma recebe o nome do polígono da base. Corte o prisma com um plano paralelo às bases: o polígono que aparece é uma secção transversal, sempre congruente às bases.</p>
+    <p>Clique 1: fatiar um prisma assim é como fatiar um pão de forma, todas as fatias têm o mesmo formato. Isso volta no princípio de Cavalieri (Parte 3).</p>
+  </aside>
+</section>
+
+<!-- 5. Reto, oblíquo, regular -->
+<section class="slide" data-nome="Reto, oblíquo e regular">
+  <div class="conteudo">
+    <p class="olho">Elementos e classificação</p>
+    <h2 class="titulo">Reto, oblíquo e regular</h2>
+    <div class="caixa" style="position:absolute;left:0;width:820px;top:160px;padding:18px 30px">
+      <div class="texto pequeno"><b>Reto:</b> arestas laterais perpendiculares às bases; faces laterais retângulos; aresta lateral = altura.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:820px;top:310px;padding:18px 30px">
+      <div class="texto pequeno"><b>Oblíquo:</b> arestas laterais inclinadas; a aresta lateral fica <b>maior</b> que a altura.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:0;width:820px;top:440px;padding:18px 30px">
+      <span class="rotulo">Prisma regular</span>
+      <div class="texto pequeno">Prisma <b>reto</b> de bases <b>regulares</b>: faces laterais retângulos iguais.</div>
+    </div>
+    <div data-anima="pr-reto-obliquo" data-anima-passo="1" data-passo="1" role="img" aria-label="Prisma quadrangular reto; a base de cima desliza para o lado e ele fica oblíquo: a altura h, tracejada, não muda e a aresta lateral, em vermelho, fica maior; depois volta a ser reto" style="position:absolute;left:900px;right:0;top:120px;height:480px"></div>
+  </div>
+  <aside class="notas">
+    <p>A apostila e a figura prisma-reto-obliquo, animada: a base de cima desliza; a altura (distância entre os planos das bases) continua a mesma e a aresta lateral cresce.</p>
+    <p>Clique 2: o prisma regular precisa ser reto. Por isso um prisma oblíquo nunca é regular, mesmo com bases regulares.</p>
+  </aside>
+</section>
+
+<!-- 6. Contagem e atenção -->
+<section class="slide" data-nome="Contando pela base e a atenção das alturas">
+  <div class="conteudo">
+    <p class="olho">Elementos e classificação</p>
+    <h2 class="titulo">Base com n lados</h2>
+    <table class="tab-n" style="position:absolute;left:0;top:170px">
+      <tr><th></th><th>faces</th><th>arestas</th><th>vértices</th></tr>
+      <tr><td class="n">prisma</td><td>\(n + 2\)</td><td>\(3n\)</td><td>\(2n\)</td></tr>
+      <tr data-passo="1"><td class="n">hexagonal</td><td>8</td><td>18</td><td>12</td></tr>
+    </table>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:880px;right:0;top:160px;padding:20px 32px">
+      <span class="rotulo">Altura do prisma e altura da base</span>
+      <div class="texto pequeno">No prisma triangular há duas: a do <b>triângulo</b> (dentro da base) e a do <b>prisma</b> (entre as bases). No oblíquo, a altura não é a aresta lateral.</div>
+    </div>
+    <p class="texto pequeno" data-passo="3" style="position:absolute;left:880px;right:0;top:470px;margin:0">Antes da fórmula: <b>qual altura</b> ela pede?</p>
+  </div>
+  <aside class="notas">
+    <p>A apostila: n faces laterais mais 2 bases; n arestas em cada base e n laterais; n vértices em cada base. Clique 1: o prisma hexagonal da apostila (n = 6).</p>
+    <p>Clique 2: atenção "Altura do prisma e altura da base". Clique 3: a pergunta que evita o erro.</p>
+  </aside>
+</section>
+
+<!-- 7. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · a caixa da designer">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Uma designer de embalagens projetou uma caixa sólida com duas bases quadradas, iguais e paralelas. As quatro faces laterais da caixa são paralelogramos que não são retângulos.</p>
+      <p class="enunciado">Essa caixa tem a forma de um prisma</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>quadrangular reto.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>triangular oblíquo.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>pentagonal reto.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>quadrangular regular.</span></li>
+        <li data-em="2:certo"><b>E</b><span>quadrangular oblíquo.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> bases quadradas; laterais não retangulares.</p>
+    <ol class="passos">
+      <li>Base de 4 lados: quadrangular</li>
+      <li>Laterais não são retângulos: oblíquo</li>
+      <li>Regular exige reto: não serve</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> quadrangular oblíquo. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> nome pela base; reto ou oblíquo pelas faces laterais.</p>
+    <ul class="erros">
+      <li><b>A</b> Laterais não retangulares: não é reto.</li>
+      <li><b>B</b> Base quadrada não é triangular.</li>
+      <li><b>C</b> Quadrado tem 4 lados, e não é reto.</li>
+      <li><b>D</b> Regular precisa ser reto.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito E. Junta as três classificações da tela 5.</p>
+    <p>Modelo PISM II, lote pism2-matematica-prismas-n1-a, a05, MAT-12552.</p>
+  </aside>
+</section>
+
+<!-- 8. Área do prisma -->
+<section class="slide" data-nome="Área lateral e área total">
+  <div class="conteudo">
+    <p class="olho">Área do prisma</p>
+    <h2 class="titulo">Abra e some as faces</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:760px;top:160px;padding:20px 32px">
+      <span class="rotulo">Área do prisma</span>
+      <div style="font-size:52px;text-align:center;margin:6px 0">\(A_T = A_L + 2A_B\)</div>
+      <div class="texto pequeno">\(A_L\): faces laterais; \(A_B\): uma base; \(A_T\): total.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:760px;top:420px;padding:18px 30px">
+      <div class="texto pequeno">No prisma <b>reto</b>, os retângulos têm altura \(h\) e as larguras somam o perímetro: \(A_L = P \cdot h\).</div>
+    </div>
+    <div data-anima="pr-lateral" data-anima-passo="1" data-passo="1" role="img" aria-label="Prisma hexagonal regular que se abre: as seis faces laterais viram uma faixa de retângulos de comprimento 6ℓ, o perímetro da base, com um hexágono em cima e outro embaixo; depois se fecha de novo" style="position:absolute;left:800px;right:0;top:120px;height:480px"></div>
+  </div>
+  <aside class="notas">
+    <p>A apostila: para saber quanto papel embrulha uma caixa, ou quanta lona cobre uma barraca, abra o sólido e some as áreas das faces. A fórmula da área total.</p>
+    <p>Clique 1: no prisma reto, a faixa das faces laterais é um retângulo de comprimento igual ao perímetro da base e altura h. No prisma regular de n lados, são n retângulos iguais de ℓ por h.</p>
+  </aside>
+</section>
+
+<!-- 9. Áreas das bases -->
+<section class="slide" data-nome="Triângulo equilátero e hexágono regular">
+  <div class="conteudo">
+    <p class="olho">Área do prisma · bases</p>
+    <h2 class="titulo">Hexágono = 6 triângulos equiláteros</h2>
+    <div class="caixa" style="position:absolute;left:0;width:880px;top:160px;padding:18px 30px">
+      <div class="texto pequeno">Triângulo equilátero de lado \(\ell\): altura \(\dfrac{\ell\sqrt{3}}{2}\) e área \(\dfrac{\ell^2\sqrt{3}}{4}\).</div>
+    </div>
+    <div class="contas" style="position:absolute;left:0;top:290px;font-size:34px">
+      <div class="eq" data-passo="1"><span>\(A_{\text{hex}}\)</span><span>\(=\)</span><span>\(6 \cdot A_{\text{tri}}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(A_{\text{hex}}\)</span><span>\(=\)</span><span>\(6 \cdot \dfrac{\ell^2\sqrt{3}}{4}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(A_{\text{hex}}\)</span><span>\(=\)</span><span>\(\dfrac{3\ell^2\sqrt{3}}{2}\)</span></div>
+    </div>
+    <div data-anima="pr-hexagono" role="img" aria-label="Hexágono regular de lado ℓ que se divide em 6 triângulos equiláteros de lado ℓ, um de cada vez, todos com vértice no centro" style="position:absolute;left:1100px;right:0;top:130px;height:470px"></div>
+  </div>
+  <aside class="notas">
+    <p>A apostila: as áreas das bases vêm de Áreas, na Geometria plana (slides de Áreas do PISM I). As duas que mais aparecem: o triângulo equilátero e o hexágono regular, que se divide em 6 triângulos equiláteros de lado ℓ que se encontram no centro (figura prisma-hexagono, animada).</p>
+    <p>Um clique por linha da conta.</p>
+  </aside>
+</section>
+
+<!-- 10. Exemplo: prisma hexagonal (lateral) -->
+<section class="slide" data-nome="Exemplo: prisma hexagonal regular (1)">
+  <div class="conteudo">
+    <p class="olho">Exemplo · prisma hexagonal regular</p>
+    <h2 class="titulo">Aresta da base 4 cm, altura 10 cm</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;right:0;top:150px;margin:0">Calcule a área lateral e a área total. Use \(\sqrt{3} \approx 1{,}7\).</p>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:0;width:760px;top:240px;margin:0"><b>Área lateral:</b> 6 retângulos de 4 cm por 10 cm.</p>
+    <div class="contas" style="position:absolute;left:0;top:320px;font-size:40px">
+      <div class="eq" data-passo="2"><span>\(A_L\)</span><span>\(=\)</span><span>\(6 \cdot \ell \cdot h\)</span></div>
+      <div class="eq" data-passo="3"><span>\(A_L\)</span><span>\(=\)</span><span>\(6 \cdot 4 \cdot 10\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(A_L\)</span><span>\(=\)</span><span>\(240\ \text{cm}^2\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="5" style="position:absolute;left:900px;width:760px;top:240px;margin:0"><b>Área da base:</b> 6 triângulos equiláteros de lado 4 cm.</p>
+    <div class="contas" style="position:absolute;left:900px;top:320px;font-size:40px">
+      <div class="eq" data-passo="6"><span>\(A_B\)</span><span>\(=\)</span><span>\(6 \cdot \dfrac{\ell^2\sqrt{3}}{4}\)</span></div>
+      <div class="eq" data-passo="7"><span>\(A_B\)</span><span>\(=\)</span><span>\(6 \cdot \dfrac{16\sqrt{3}}{4}\)</span></div>
+      <div class="eq final" data-passo="8"><span>\(A_B\)</span><span>\(=\)</span><span>\(24\sqrt{3}\ \text{cm}^2\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Prisma hexagonal regular" da apostila, primeira metade: área lateral e área de uma base. Um clique por linha.</p>
+    <p>Na próxima tela: a área total, com as duas bases.</p>
+  </aside>
+</section>
+
+<!-- 11. Exemplo: prisma hexagonal (total) -->
+<section class="slide" data-nome="Exemplo: prisma hexagonal regular (2)">
+  <div class="conteudo">
+    <p class="olho">Exemplo · prisma hexagonal regular</p>
+    <h2 class="titulo">Área total: as duas bases entram</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;right:0;top:150px;margin:0">\(A_L = 240\ \text{cm}^2\) e \(A_B = 24\sqrt{3}\ \text{cm}^2\); \(\sqrt{3} \approx 1{,}7\).</p>
+    <div class="contas" style="position:absolute;left:0;top:250px;font-size:42px">
+      <div class="eq" data-passo="1"><span>\(A_T\)</span><span>\(=\)</span><span>\(A_L + 2A_B\)</span></div>
+      <div class="eq" data-passo="2"><span>\(A_T\)</span><span>\(=\)</span><span>\(240 + 48\sqrt{3}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(A_T\)</span><span>\(\approx\)</span><span>\(240 + 81{,}6\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(A_T\)</span><span>\(\approx\)</span><span>\(321{,}6\ \text{cm}^2\)</span></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="5" style="position:absolute;left:900px;right:0;top:250px;padding:20px 32px">
+      <div class="texto pequeno">Esquecer uma das bases (ou as duas) é o erro que a banca põe nas alternativas.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Segunda metade do exemplo da apostila. Resposta: A_L = 240 cm² e A_T ≈ 321,6 cm² (48 · 1,7 = 81,6).</p>
+    <p>Clique 5: a mesma armadilha das questões 2 e 3 desta parte.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · reservatório de ração">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Um reservatório de ração tem a forma de um prisma reto de 20 cm de altura. A base é um triângulo isósceles de lados 13 cm, 13 cm e 10 cm.</p>
+      <p class="enunciado">Desprezando as emendas, quantos \(\text{cm}^2\) de chapa metálica são necessários para fabricar o reservatório fechado?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>640.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>720.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>780.</span></li>
+        <li data-em="2:certo"><b>D</b><span>840.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>850.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> base 13, 13 e 10 cm; \(h = 20\ \text{cm}\).</p>
+    <ol class="passos">
+      <li>\(t^2 + 5^2 = 13^2\), \(t = 12\)</li>
+      <li>\(A_B = \tfrac{10 \cdot 12}{2} = 60\)</li>
+      <li>\(P = 13 + 13 + 10 = 36\)</li>
+      <li>\(A_L = 36 \cdot 20 = 720\)</li>
+      <li>\(A_T = 720 + 2 \cdot 60 = 840\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(840\ \text{cm}^2\). <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> altura do triângulo por Pitágoras; \(A_L = P \cdot h\).</p>
+    <ul class="erros">
+      <li><b>A</b> Esquece a face do lado de 10 cm.</li>
+      <li><b>B</b> Só a área lateral.</li>
+      <li><b>C</b> Uma base só.</li>
+      <li><b>E</b> Usa 13 como altura do triângulo.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito D. A altura do triângulo divide a base de 10 cm ao meio (triângulo 5, 12, 13); é a "altura da base" da atenção da tela 6.</p>
+    <p>Modelo PISM II, lote pism2-matematica-prismas-n1-a, a19, MAT-12566.</p>
+  </aside>
+</section>
+
+<!-- 13. Exemplo: a lona da barraca (altura) -->
+<section class="slide" data-nome="Exemplo: a lona da barraca (1)">
+  <div class="conteudo">
+    <p class="olho">Exemplo · a lona da barraca</p>
+    <h2 class="titulo">Prisma triangular deitado</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:900px;top:150px;margin:0">Frente: triângulo isósceles de base 3 m e lados de 2,5 m. Comprimento: 4 m. Quanta lona nos dois lados inclinados e nas duas pontas, <b>sem o piso</b>?</p>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:0;width:900px;top:290px;margin:0">A altura \(t\) da frente divide a base ao meio:</p>
+    <div class="contas" style="position:absolute;left:0;top:360px;font-size:38px;row-gap:10px">
+      <div class="eq" data-passo="2"><span>\(t^2 + 1{,}5^2\)</span><span>\(=\)</span><span>\(2{,}5^2\)</span></div>
+      <div class="eq" data-passo="3"><span>\(t^2\)</span><span>\(=\)</span><span>\(6{,}25 - 2{,}25 = 4\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(t\)</span><span>\(=\)</span><span>\(2\ \text{m}\)</span></div>
+    </div>
+    <svg viewBox="0 0 640 420" style="position:absolute;left:1020px;top:150px;width:640px;height:420px" aria-label="Barraca em forma de prisma triangular deitado: frente triangular de base 3 m e lados 2,5 m, altura t, e comprimento 4 m">
+      <g stroke="#0A1F52" stroke-width="4" stroke-linejoin="round">
+        <path d="M60 340 L280 340 L170 180 Z" fill="#FFF4C2"/>
+        <path d="M170 180 L470 80 L580 240 L280 340 Z" fill="#E8F0FF"/>
+        <path d="M60 340 L360 240 L470 80" fill="none" stroke-dasharray="9 8" stroke-opacity=".5"/>
+        <path d="M360 240 L580 240" fill="none" stroke-dasharray="9 8" stroke-opacity=".5"/>
+      </g>
+      <line x1="170" y1="180" x2="170" y2="340" stroke="#C2384F" stroke-width="3" stroke-dasharray="8 6"/>
+      <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="26" fill="#3F2FA0" text-anchor="middle">
+        <text x="170" y="378">3 m</text><text x="92" y="250">2,5 m</text><text x="186" y="275" fill="#C2384F" font-style="italic" text-anchor="start">t</text><text x="460" y="320">4 m</text>
+      </g>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "A lona da barraca" da apostila. A altura t do triângulo da frente forma um triângulo retângulo com metade da base (1,5 m) e o lado de 2,5 m (hipotenusa). Um clique por linha.</p>
+    <p>Atenção ao enunciado: a barraca não tem piso de lona. Ele manda em quais faces entram na conta.</p>
+  </aside>
+</section>
+
+<!-- 14. Exemplo: a lona (área) -->
+<section class="slide" data-nome="Exemplo: a lona da barraca (2)">
+  <div class="conteudo">
+    <p class="olho">Exemplo · a lona da barraca</p>
+    <h2 class="titulo">Dois retângulos e dois triângulos</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;right:0;top:150px;margin:0">Retângulos de 2,5 m por 4 m; triângulos de base 3 m e altura 2 m.</p>
+    <div class="contas" style="position:absolute;left:0;top:250px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(A\)</span><span>\(=\)</span><span>\(2 \cdot A_{\text{ret}} + 2 \cdot A_{\text{tri}}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(A\)</span><span>\(=\)</span><span>\(2 \cdot (2{,}5 \cdot 4) + 2 \cdot \dfrac{3 \cdot 2}{2}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(A\)</span><span>\(=\)</span><span>\(20 + 6\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(A\)</span><span>\(=\)</span><span>\(26\ \text{m}^2\)</span></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="5" style="position:absolute;left:1000px;right:0;top:250px;padding:20px 32px">
+      <div class="texto pequeno">O piso (a terceira face lateral, 3 m × 4 m) <b>ficou de fora</b>: o enunciado manda.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Segunda metade do exemplo da apostila. Resposta: 26 m² de lona. Um clique por linha.</p>
+    <p>Com o piso seriam mais 12 m² (38 m²).</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · a coluna pintada">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado">Uma coluna decorativa de concreto tem a forma de um prisma hexagonal regular reto, com lado da base de 0,5 m e altura de 3 m. Somente as faces laterais serão pintadas, com duas demãos de tinta. Cada litro de tinta cobre \(6\ \text{m}^2\) por demão.</p>
+      <p class="enunciado">Quantos litros de tinta serão necessários?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:certo"><b>A</b><span>3.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>4,5.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>9.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>18.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>54.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(n = 6\), \(\ell = 0{,}5\ \text{m}\), \(h = 3\ \text{m}\); 6 m² por litro.</p>
+    <ol class="passos">
+      <li>\(A_L = 6 \cdot 0{,}5 \cdot 3 = 9\ \text{m}^2\)</li>
+      <li>Duas demãos: \(2 \cdot 9 = 18\ \text{m}^2\)</li>
+      <li>Litros: \(18 : 6 = 3\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 3 litros. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> só as faces laterais: \(A_L = P \cdot h\).</p>
+    <ul class="erros">
+      <li><b>B</b> Divide 9 pelas 2 demãos, sem o rendimento.</li>
+      <li><b>C</b> Dá a área lateral como litros.</li>
+      <li><b>D</b> Para nos 18 m².</li>
+      <li><b>E</b> Multiplica 9 por 6.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A. Aqui as bases não entram: o enunciado manda pintar só as faces laterais.</p>
+    <p>Modelo PISM II, lote pism2-matematica-prismas-n1-a, a20, MAT-12567.</p>
+  </aside>
+</section>
+
+<!-- 16. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:140px;gap:18px 28px">
+      <div style="padding:16px 26px;font-size:29px"><b>Prisma:</b> duas bases congruentes e paralelas; faces laterais paralelogramos; secção transversal congruente à base.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Reto:</b> arestas laterais perpendiculares às bases. <b>Regular:</b> reto de base regular.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Base com \(n\) lados:</b> \(n + 2\) faces, \(3n\) arestas e \(2n\) vértices.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Área:</b> \(A_T = A_L + 2A_B\); no prisma reto, \(A_L = P \cdot h\).</div>
+      <div style="padding:16px 26px;font-size:29px;grid-column:2"><b>Hexágono regular</b> = 6 triângulos equiláteros: \(\dfrac{3\ell^2\sqrt{3}}{2}\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os três primeiros itens do resumo da apostila, mais a área do hexágono. Os do bloco e do volume ficam para as Partes 2 e 3. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 17. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">A seguir · Prismas · Parte 2 de 3</p>
+    <h1 style="font-size:110px">Paralelepípedo, cubo e a diagonal do bloco</h1>
+    <p class="sub">O aquário sem tampa e o lápis que cabe na caixa</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g stroke="#fff" stroke-width="5" stroke-linejoin="round">
+      <path d="M110 230 L430 230 L430 470 L110 470 Z" fill="#fff" fill-opacity=".14"/>
+      <path d="M110 230 L230 140 L550 140 L430 230 Z" fill="#fff" fill-opacity=".1"/>
+      <path d="M430 230 L550 140 L550 380 L430 470 Z" fill="#fff" fill-opacity=".08"/>
+    </g>
+    <line x1="110" y1="470" x2="550" y2="140" stroke="#FFD10C" stroke-width="9" stroke-linecap="round"/>
+    <text x="330" y="580" text-anchor="middle" font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="40" fill="#FFD10C">D² = a² + b² + c²</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: Prismas · Parte 2 de 3 (Paralelepípedo e cubo: bloco retangular, A_T = 2(ab + ac + bc), cubo 6a², o aquário sem tampa; Diagonal do bloco retangular: Pitágoras duas vezes, D = a√3 no cubo, o lápis na caixa e as dimensões proporcionais).</p></aside>
+</section>

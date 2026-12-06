@@ -1,0 +1,554 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM II", "assunto": "Geometria espacial", "parte": "Parte única", "titulo": "Geometria de posição", "scripts": ["animacoes-posicao.js"]}
+-->
+<!-- Fonte: apostila PISM II, Matemática, cap. 5, 5.1 Geometria de posição (primeiro conteúdo da Geometria espacial, decisão do dono de 06/12/2026), blocos "Teoria: Poliedros e planificações de poliedros" (pirita, caixa de leite, dado de 20 faces; definição de poliedro; face, aresta, vértice e superfície; bloco com 6 faces, 12 arestas e 8 vértices; tabela dos nomes de 4 a 20 faces; atenção "O nome conta faces, não dá a forma"; convexo, figura prisma-convexo; ângulos triédrico, tetraédrico e pentaédrico; definição de planificação; reconhecer prisma reto, pirâmide e cubo, figura cap05-planificacoes; a faixa do prisma reto tem o perímetro da base; o cubo tem 11 planificações e o bloco 2 × 2 não fecha; exemplo "O dado aberto", figura cap05-dado; atenção "Faces vizinhas não são opostas"), "Teoria: Planificações de corpos redondos" (geratriz; cilindro: retângulo 2πr × h e dois círculos; cone: setor de raio g e arco 2πr e um círculo; fundamental "Reconhecer a planificação"; arco = θ/360° · 2πg; exemplo "Do setor ao cone" (120°, 9 cm: r = 3 cm); atenção "O raio do setor é a geratriz") e "Teoria: Poliedros e relação de Euler" (contagens do prisma e da pirâmide pelo n; fundamental "Relação de Euler", V − A + F = 2, cubo 8 − 12 + 6; 2A = soma dos lados das faces; exemplos "Quadrados e triângulos" (24 arestas, 12 vértices) e "Faltou uma contagem" (7 faces); atenção "Aresta contada duas vezes"), e o resumo. A relação de Euler está além do programa do PISM II (planejamento/questoes-pism2-matematica.md), mas caiu no PISM II 2020 (MAT-0193): nota nas notas do professor. Questões: Modelo PISM II, lote pism2-matematica-geometria-de-posicao, m004 (MAT-0974, gabarito C); e as duas oficiais que sobram fora dos blocos: MAT-0245 (PISM II 2017 q14, A) e MAT-0193 (PISM II 2020 q13, C); texto igual ao do banco; contas conferidas em Python; figuras redesenhadas em SVG. Animações: gp2-poliedros, gp2-convexo, gp2-cubo, gp2-planificacoes, gp2-dado, gp2-cilindro, gp2-cone e gp2-euler em animacoes-posicao.js. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .pequeno { font-size: 30px; line-height: 1.35; }
+  .tab-n { border-collapse: separate; border-spacing: 0; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 22px; overflow: hidden; font-size: 30px; }
+  .tab-n td, .tab-n th { padding: 8px 26px; border-top: 2px solid var(--lilas); text-align: center; }
+  .tab-n th { border-top: 0; background: var(--d-clara); color: var(--d-forte); font-weight: 800; font-size: 24px; text-transform: uppercase; letter-spacing: .04em; }
+  .tab-n td.n { font-weight: 800; color: var(--roxo-titulo); }
+  .alt-fig { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px 10px !important; }
+  .alt-fig li { align-items: center; padding: 4px 10px !important; }
+  .alt-fig li svg { height: 96px; width: auto; display: block; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">Geometria espacial</p>
+    <h1 style="font-size:124px">Geometria de posição</h1>
+    <p class="sub">Poliedros, planificações e a relação de Euler</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="#fff" fill-opacity=".14" stroke="#fff" stroke-width="5" stroke-linejoin="round">
+      <rect x="250" y="70" width="130" height="130"/><rect x="120" y="200" width="130" height="130"/><rect x="250" y="200" width="130" height="130" fill="#FFD10C" fill-opacity=".8"/>
+      <rect x="380" y="200" width="130" height="130"/><rect x="510" y="200" width="110" height="130"/><rect x="250" y="330" width="130" height="130"/>
+    </g>
+    <g stroke="#fff" stroke-width="5" stroke-linejoin="round" fill="none">
+      <path d="M150 600 L230 500 L330 530 L250 630 Z" fill="#fff" fill-opacity=".14"/>
+      <path d="M150 600 L230 500 L270 420 Z"/><path d="M230 500 L330 530 L270 420"/>
+    </g>
+    <text x="470" y="580" text-anchor="middle" font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="40" fill="#FFD10C">V − A + F = 2</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Abertura da Geometria espacial (decisão do dono, 06/12/2026: Geometria de posição é o primeiro conteúdo). Parte única: poliedros, planificações de poliedros e de corpos redondos, e a relação de Euler. Depois vêm Prismas, Pirâmides, Cilindro, Cone, Esfera e Sólidos inscritos e circunscritos.</p>
+    <p>O emblema é a cruz do cubo (a face amarela é o fundo), uma pirâmide e a relação de Euler.</p>
+  </aside>
+</section>
+
+<!-- 2. Poliedro -->
+<section class="slide" data-nome="Para começar: o que é um poliedro">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Sólidos feitos só de polígonos</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:820px;top:160px;padding:20px 32px">
+      <span class="rotulo">Poliedro</span>
+      <div class="texto pequeno">Sólido limitado por <b>polígonos planos</b>: cada lado de um é lado de exatamente outro, e vizinhos não ficam no mesmo plano.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:820px;top:380px;padding:18px 32px">
+      <div class="texto pequeno">Cada polígono é uma <b>face</b>; cada lado, uma <b>aresta</b>; cada ponta, um <b>vértice</b>. No bloco: 6 faces, 12 arestas, 8 vértices.</div>
+    </div>
+    <div data-anima="gp2-poliedros" role="img" aria-label="Icosaedro (20 faces), octaedro (8 faces) e tetraedro (4 faces) girando devagar; as arestas de trás aparecem tracejadas" style="position:absolute;left:880px;right:0;top:150px;height:440px"></div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila: cristal de pirita, caixa de leite, dado de vinte faces. Todos são poliedros ("muitas faces"). A definição exige polígonos planos encaixados lado a lado, sem duas faces vizinhas no mesmo plano.</p>
+    <p>Clique 1: face, aresta e vértice, e a superfície (reunião das faces). O exemplo do bloco retangular: 6, 12 e 8. As figuras giram: arestas de trás tracejadas.</p>
+  </aside>
+</section>
+
+<!-- 3. Nomes -->
+<section class="slide" data-nome="O nome conta as faces">
+  <div class="conteudo">
+    <p class="olho">Poliedros · nomes</p>
+    <h2 class="titulo">O nome conta faces, não dá a forma</h2>
+    <table class="tab-n" style="position:absolute;left:0;top:160px">
+      <tr><th>faces</th><th>nome</th><th>faces</th><th>nome</th></tr>
+      <tr><td class="n">4</td><td>tetraedro</td><td class="n">9</td><td>eneaedro</td></tr>
+      <tr><td class="n">5</td><td>pentaedro</td><td class="n">10</td><td>decaedro</td></tr>
+      <tr><td class="n">6</td><td>hexaedro</td><td class="n">11</td><td>undecaedro</td></tr>
+      <tr><td class="n">7</td><td>heptaedro</td><td class="n">12</td><td>dodecaedro</td></tr>
+      <tr><td class="n">8</td><td>octaedro</td><td class="n">20</td><td>icosaedro</td></tr>
+    </table>
+    <div class="caixa caixa-atencao" data-passo="1" style="position:absolute;left:900px;right:0;top:160px;padding:20px 32px">
+      <span class="rotulo">Atenção</span>
+      <div class="texto pequeno">Todo cubo é hexaedro, mas nem todo hexaedro é cubo: a pirâmide de base pentagonal tem <b>6 faces</b>. O prisma pentagonal tem 7: <b>heptaedro</b>.</div>
+    </div>
+    <p class="texto pequeno" data-passo="2" style="position:absolute;left:900px;right:0;top:440px;margin:0">Faces todas iguais: <b>hexaedro regular</b> (o cubo), <b>octaedro regular</b>.</p>
+  </div>
+  <aside class="notas">
+    <p>Tabela da apostila. De 13 a 19 faces os nomes seguem o mesmo padrão (tridecaedro, tetradecaedro, …, eneadecaedro); acima de 20, diz-se só o número.</p>
+    <p>Clique 1: a atenção "O nome conta faces, não dá a forma". Clique 2: para falar do sólido de faces iguais, diz-se hexaedro regular (o cubo) ou octaedro regular.</p>
+  </aside>
+</section>
+
+<!-- 4. Convexo -->
+<section class="slide" data-nome="Convexo e não convexo">
+  <div class="conteudo">
+    <p class="olho">Poliedros · convexidade</p>
+    <h2 class="titulo">Convexo: sem dentes nem cavidades</h2>
+    <div class="caixa" style="position:absolute;left:0;width:800px;top:160px;padding:20px 32px">
+      <div class="texto pequeno">O plano de <b>qualquer face</b> deixa todas as outras do mesmo lado. Ou: o segmento entre dois pontos do sólido fica todo dentro dele.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:800px;top:380px;padding:18px 32px">
+      <span class="rotulo">Ângulos poliédricos</span>
+      <div class="texto pequeno">Em cada vértice há pelo menos 3 arestas: <b>triédrico</b> (3), <b>tetraédrico</b> (4), <b>pentaédrico</b> (5).</div>
+    </div>
+    <div data-anima="gp2-convexo" role="img" aria-label="À esquerda, um prisma pentagonal convexo; à direita, um prisma em L, não convexo: o plano de uma face interna aparece e corta o sólido" style="position:absolute;left:880px;right:0;top:130px;height:460px"></div>
+  </div>
+  <aside class="notas">
+    <p>A apostila: um poliedro convexo não tem "dentes" nem cavidades, e todas as faces dele são polígonos convexos. No L, o plano da face de dentro (vermelho) corta o sólido: não é convexo.</p>
+    <p>Clique 1: os oito cantos de uma caixa de sapatos são ângulos triédricos; o topo de uma pirâmide de base quadrada é tetraédrico.</p>
+  </aside>
+</section>
+
+<!-- 5. Planificação -->
+<section class="slide" data-nome="Planificação">
+  <div class="conteudo">
+    <p class="olho">Planificações</p>
+    <h2 class="titulo">A caixa chega aberta</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:800px;top:160px;padding:20px 32px">
+      <span class="rotulo">Planificação</span>
+      <div class="texto pequeno">Figura plana com <b>todas as faces</b> do sólido, cada uma com sua forma e tamanho, que, dobrada pelas arestas, monta o sólido <b>sem sobrepor</b> nem deixar buracos.</div>
+    </div>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:0;width:800px;top:440px;margin:0">A área total do sólido é a <b>área da planificação</b>.</p>
+    <div data-anima="gp2-cubo" data-anima-passo="1" data-passo="1" role="img" aria-label="A planificação em cruz de um cubo, com as faces numeradas, se dobra pelas arestas até fechar o cubo e depois se abre de novo" style="position:absolute;left:880px;right:0;top:120px;height:480px"></div>
+  </div>
+  <aside class="notas">
+    <p>Toda caixa de papelão chega à fábrica aberta, como uma folha recortada: o molde é a planificação. A definição da apostila.</p>
+    <p>Clique 1: a cruz se dobra e fecha o cubo (a face 3 é o fundo). É pela planificação que se calculam as áreas em Prismas e em Pirâmides.</p>
+  </aside>
+</section>
+
+<!-- 6. Reconhecer -->
+<section class="slide" data-nome="Reconhecer o sólido pela planificação">
+  <div class="conteudo">
+    <p class="olho">Planificações</p>
+    <h2 class="titulo">Conte e olhe as faces</h2>
+    <div class="caixa" style="position:absolute;left:0;width:720px;top:160px;padding:18px 30px">
+      <div class="texto pequeno"><b>Prisma reto:</b> duas bases iguais e uma faixa de retângulos.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:720px;top:300px;padding:18px 30px">
+      <div class="texto pequeno"><b>Pirâmide:</b> uma base cercada de triângulos, um em cada lado.</div>
+    </div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:0;width:720px;top:440px;padding:18px 30px">
+      <div class="texto pequeno"><b>Cubo:</b> seis quadrados, se a dobra fechar.</div>
+    </div>
+    <div data-anima="gp2-planificacoes" role="img" aria-label="Planificação de um prisma triangular (três retângulos e dois triângulos) e de uma pirâmide quadrangular (um quadrado e quatro triângulos) se fechando" style="position:absolute;left:780px;right:0;top:140px;height:460px"></div>
+  </div>
+  <aside class="notas">
+    <p>A apostila: para reconhecer um poliedro pela planificação, conte e olhe as faces. A figura é a cap05-planificacoes, animada: o prisma triangular e a pirâmide quadrangular se fecham.</p>
+    <p>A planificação guarda as medidas: no prisma reto, a faixa de retângulos tem comprimento igual ao perímetro da base e largura igual à altura; na pirâmide regular, os triângulos laterais são iguais.</p>
+  </aside>
+</section>
+
+<!-- 7. 11 planificações -->
+<section class="slide" data-nome="Onze planificações do cubo">
+  <div class="conteudo">
+    <p class="olho">Planificações do cubo</p>
+    <h2 class="titulo">O cubo tem 11 planificações</h2>
+    <div class="caixa" style="position:absolute;left:0;width:800px;top:160px;padding:20px 32px">
+      <div class="texto pequeno">Um mesmo sólido pode ter <b>várias</b> planificações. Mas nem todo arranjo de seis quadrados fecha o cubo.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="1" style="position:absolute;left:0;width:800px;top:350px;padding:20px 32px">
+      <div class="texto pequeno">Quatro quadrados num bloco <b>2 × 2</b>: duas faces se sobrepõem na dobra.</div>
+    </div>
+    <svg viewBox="0 0 700 420" style="position:absolute;left:960px;top:150px;width:700px;height:420px" aria-label="À esquerda, a planificação em T que fecha o cubo; à direita, seis quadrados com um bloco 2 por 2, que não fecha">
+      <g fill="#E8F0FF" stroke="#0A1F52" stroke-width="4">
+        <rect x="20" y="40" width="80" height="80"/><rect x="100" y="40" width="80" height="80"/><rect x="180" y="40" width="80" height="80"/>
+        <rect x="100" y="120" width="80" height="80"/><rect x="100" y="200" width="80" height="80"/><rect x="100" y="280" width="80" height="80"/>
+      </g>
+      <g data-passo="1" stroke="#0A1F52" stroke-width="4">
+        <rect x="400" y="40" width="80" height="80" fill="#E8F0FF"/><rect x="480" y="40" width="80" height="80" fill="#E8F0FF"/>
+        <rect x="400" y="120" width="80" height="80" fill="#F9DDE3"/><rect x="480" y="120" width="80" height="80" fill="#F9DDE3"/>
+        <rect x="480" y="200" width="80" height="80" fill="#E8F0FF"/><rect x="560" y="200" width="80" height="80" fill="#E8F0FF"/>
+        <rect x="400" y="40" width="160" height="160" fill="none" stroke="#C2384F" stroke-width="7"/>
+      </g>
+      <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="30" text-anchor="middle">
+        <text x="140" y="405" fill="#1F9D62">fecha</text>
+        <text data-passo="1" x="520" y="330" fill="#C2384F">não fecha</text>
+      </g>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>A apostila: o cubo tem 11 planificações diferentes. A da esquerda (em T) fecha: o quadrado de cima à esquerda e o da direita viram laterais, e a coluna dá fundo, frente, tampa e trás.</p>
+    <p>Clique 1: o bloco 2 × 2 (em vermelho) não fecha: ao dobrar, duas faces caem uma sobre a outra.</p>
+  </aside>
+</section>
+
+<!-- 8. Exemplo: o dado aberto -->
+<section class="slide" data-nome="Exemplo: o dado aberto">
+  <div class="conteudo">
+    <p class="olho">Exemplo · o dado aberto</p>
+    <h2 class="titulo">Opostas somam 7?</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:860px;top:150px;margin:0">Num dado comum, faces <b>opostas</b> somam 7. Este molde forma um dado comum?</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:860px;top:270px;padding:18px 30px">
+      <div class="texto pequeno">Numa fileira reta, faces separadas por <b>exatamente uma</b> ficam opostas.</div>
+    </div>
+    <div class="contas" style="position:absolute;left:0;top:420px;font-size:38px">
+      <div class="eq" data-passo="2"><span>fileira:</span><span></span><span>2 e 5; 3 e 4</span></div>
+      <div class="eq" data-passo="3"><span>coluna:</span><span></span><span>1 e 6</span></div>
+      <div class="eq final" data-passo="4"><span>somas:</span><span></span><span>7, 7 e 7: é um dado comum</span></div>
+    </div>
+    <div data-anima="gp2-dado" data-anima-passo="2" data-passo="2" role="img" aria-label="Planificação em cruz: 1 em cima do 3; fileira 2, 3, 5, 4; 6 embaixo do 3. Os pares 2 e 5, 3 e 4, 1 e 6 se acendem, um de cada vez" style="position:absolute;left:1000px;right:0;top:130px;height:470px"></div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "O dado aberto" da apostila (figura cap05-dado). Na fileira horizontal, 2 é oposta a 5 (separadas pela 3) e 3 é oposta a 4 (separadas pela 5). Na coluna, 1 é oposta a 6 (separadas pela 3).</p>
+    <p>Resposta: 2 + 5, 3 + 4 e 1 + 6 dão 7: é um dado comum. Um clique por linha; a figura acende os pares.</p>
+  </aside>
+</section>
+
+<!-- 9. Atenção: vizinhas -->
+<section class="slide" data-nome="Atenção: faces vizinhas não são opostas">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Faces vizinhas não são opostas</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:860px;top:160px;padding:20px 32px">
+      <div class="texto pequeno">Duas faces que <b>encostam</b> na planificação ficam <b>vizinhas</b> no cubo, nunca opostas.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:860px;top:330px;padding:20px 32px">
+      <div class="texto pequeno">Planificação em <b>Z</b>: as duas faces presas a uma mesma fileira, <b>uma de cada lado</b>, nas pontas do Z, também são opostas.</div>
+    </div>
+    <p class="texto pequeno" data-passo="2" style="position:absolute;left:0;width:860px;top:490px;margin:0">Cada face tem <b>uma só</b> oposta: achados dois pares, o terceiro sai por exclusão.</p>
+    <svg data-passo="1" viewBox="0 0 560 420" style="position:absolute;left:1060px;top:150px;width:560px;height:420px" aria-label="Planificação em Z: face A em cima à esquerda, fileira do meio com três faces, face B embaixo à direita; A e B ficam opostas">
+      <g fill="#E8F0FF" stroke="#0A1F52" stroke-width="4">
+        <rect x="60" y="40" width="110" height="110" fill="#FFF4C2"/>
+        <rect x="60" y="150" width="110" height="110"/><rect x="170" y="150" width="110" height="110"/><rect x="280" y="150" width="110" height="110"/><rect x="390" y="150" width="110" height="110"/>
+        <rect x="390" y="260" width="110" height="110" fill="#FFF4C2"/>
+      </g>
+      <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="44" fill="#0A1F52" text-anchor="middle">
+        <text x="115" y="110">A</text><text x="445" y="330">B</text>
+      </g>
+      <text x="280" y="408" text-anchor="middle" font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="28" fill="#8A6A00">A e B: opostas</text>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>Atenção "Faces vizinhas não são opostas" da apostila. Numa mesma fileira, opostas são as separadas por exatamente uma face.</p>
+    <p>Clique 1: quando a planificação faz curva (em escada ou em Z), há outro jeito: duas faces presas a uma mesma fileira reta, uma de cada lado dela, também são opostas. Na figura, A e B. Clique 2: o terceiro par sai por exclusão.</p>
+  </aside>
+</section>
+
+<!-- 10. Questão 1 (MAT-0245) -->
+<section class="slide questao" data-nome="PISM II 2017 · Questão 14">
+  <div class="conteudo compacta">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · PISM II 2017</p>
+      <p class="enunciado" style="font-size:24px">Observe, abaixo, uma imagem desse vírus que tem a forma de um sólido geométrico.</p>
+      <svg style="align-self:center" viewBox="0 0 199 199" width="150" height="150" role="img" aria-label="Adenovírus: capsídeo em forma de icosaedro, com faces triangulares e fibras saindo dos vértices"><path d="M54.5 178.7 L10.2 94.1 L43.1 120.8 Z" fill="#F2A33A" stroke="#B5651D" stroke-width="2" stroke-linejoin="round"/><path d="M54.5 178.7 L126.2 167.0 L144.7 168.9 Z" fill="#F2A33A" stroke="#B5651D" stroke-width="2" stroke-linejoin="round"/><path d="M54.5 178.7 L126.2 167.0 L43.1 120.8 Z" fill="#F2A33A" stroke="#B5651D" stroke-width="2" stroke-linejoin="round"/><path d="M10.2 94.1 L54.5 30.3 L43.1 120.8 Z" fill="#F2A33A" stroke="#B5651D" stroke-width="2" stroke-linejoin="round"/><path d="M126.2 167.0 L144.7 168.9 L189.0 105.1 Z" fill="#F2A33A" stroke="#B5651D" stroke-width="2" stroke-linejoin="round"/><path d="M126.2 167.0 L43.1 120.8 L126.2 75.3 Z" fill="#F2A33A" stroke="#B5651D" stroke-width="2" stroke-linejoin="round"/><path d="M126.2 167.0 L126.2 75.3 L189.0 105.1 Z" fill="#F2A33A" stroke="#B5651D" stroke-width="2" stroke-linejoin="round"/><path d="M54.5 30.3 L43.1 120.8 L126.2 75.3 Z" fill="#F2A33A" stroke="#B5651D" stroke-width="2" stroke-linejoin="round"/><path d="M54.5 30.3 L126.2 75.3 L144.7 20.5 Z" fill="#F2A33A" stroke="#B5651D" stroke-width="2" stroke-linejoin="round"/><path d="M126.2 75.3 L144.7 20.5 L189.0 105.1 Z" fill="#F2A33A" stroke="#B5651D" stroke-width="2" stroke-linejoin="round"/><line x1="126.2" y1="167.0" x2="135.8" y2="191.2" stroke="#C47A1E" stroke-width="3"/><circle cx="135.8" cy="191.2" r="6" fill="#E8603C"/><line x1="54.5" y1="30.3" x2="40.3" y2="8.5" stroke="#C47A1E" stroke-width="3"/><circle cx="40.3" cy="8.5" r="6" fill="#E8603C"/><line x1="43.1" y1="120.8" x2="18.8" y2="129.9" stroke="#C47A1E" stroke-width="3"/><circle cx="18.8" cy="129.9" r="6" fill="#E8603C"/><line x1="126.2" y1="75.3" x2="145.4" y2="57.8" stroke="#C47A1E" stroke-width="3"/><circle cx="145.4" cy="57.8" r="6" fill="#E8603C"/><line x1="144.7" y1="20.5" x2="157.6" y2="-2.0" stroke="#C47A1E" stroke-width="3"/><circle cx="157.6" cy="-2.0" r="6" fill="#E8603C"/><line x1="189.0" y1="105.1" x2="215.0" y2="106.6" stroke="#C47A1E" stroke-width="3"/><circle cx="215.0" cy="106.6" r="6" fill="#E8603C"/></svg>
+      <p class="enunciado" style="font-size:24px">Qual é a planificação do sólido representado por esse vírus?</p>
+      <ol class="alternativas alt-fig">
+        <li data-em="2:certo"><b>A</b><span><svg viewBox="0 0 206 102" aria-hidden="true"><path d="M4.0 35.2 L40.0 35.2 L22.0 4.0 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M4.0 35.2 L40.0 35.2 L22.0 66.4 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M40.0 35.2 L22.0 66.4 L58.0 66.4 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M22.0 66.4 L58.0 66.4 L40.0 97.5 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M40.0 35.2 L76.0 35.2 L58.0 4.0 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M40.0 35.2 L76.0 35.2 L58.0 66.4 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M76.0 35.2 L58.0 66.4 L94.0 66.4 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M58.0 66.4 L94.0 66.4 L76.0 97.5 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M76.0 35.2 L112.0 35.2 L94.0 4.0 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M76.0 35.2 L112.0 35.2 L94.0 66.4 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M112.0 35.2 L94.0 66.4 L130.0 66.4 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M94.0 66.4 L130.0 66.4 L112.0 97.5 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M112.0 35.2 L148.0 35.2 L130.0 4.0 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M112.0 35.2 L148.0 35.2 L130.0 66.4 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M148.0 35.2 L130.0 66.4 L166.0 66.4 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M130.0 66.4 L166.0 66.4 L148.0 97.5 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M148.0 35.2 L184.0 35.2 L166.0 4.0 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M148.0 35.2 L184.0 35.2 L166.0 66.4 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M184.0 35.2 L166.0 66.4 L202.0 66.4 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M166.0 66.4 L202.0 66.4 L184.0 97.5 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/></svg></span></li>
+        <li data-em="2:apaga"><b>B</b><span><svg viewBox="0 0 131 131" aria-hidden="true"><path d="M43.6 43.6 L87.6 43.6 L87.6 87.6 L43.6 87.6 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M43.6 43.6 L87.6 43.6 L65.6 1.8 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M87.6 43.6 L87.6 87.6 L129.4 65.6 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M87.6 87.6 L43.6 87.6 L65.6 129.4 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M43.6 87.6 L43.6 43.6 L1.8 65.6 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/></svg></span></li>
+        <li data-em="2:apaga"><b>C</b><span><svg viewBox="0 0 148 112" aria-hidden="true"><path d="M4.0 73.3 L44.0 73.3 L24.0 38.6 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M44.0 73.3 L84.0 73.3 L64.0 38.6 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M84.0 73.3 L124.0 73.3 L104.0 38.6 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M24.0 38.6 L64.0 38.6 L44.0 73.3 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M64.0 38.6 L104.0 38.6 L84.0 73.3 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M104.0 38.6 L144.0 38.6 L124.0 73.3 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M64.0 38.6 L104.0 38.6 L84.0 4.0 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M44.0 73.3 L84.0 73.3 L64.0 107.9 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/></svg></span></li>
+        <li data-em="2:apaga"><b>D</b><span><svg viewBox="0 0 120 123" aria-hidden="true"><path d="M62.5 36.5 L87.2 54.5 L77.8 83.5 L47.2 83.5 L37.8 54.5 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M62.5 36.5 L87.2 54.5 L95.5 17.0 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M87.2 54.5 L77.8 83.5 L115.9 79.9 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M77.8 83.5 L47.2 83.5 L62.5 118.7 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M47.2 83.5 L37.8 54.5 L9.1 79.9 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M37.8 54.5 L62.5 36.5 L29.5 17.0 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/></svg></span></li>
+        <li data-em="2:apaga"><b>E</b><span><svg viewBox="0 0 96 84" aria-hidden="true"><path d="M4.0 80.2 L48.0 80.2 L26.0 42.1 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M48.0 80.2 L92.0 80.2 L70.0 42.1 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M26.0 42.1 L70.0 42.1 L48.0 4.0 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/><path d="M48.0 80.2 L70.0 42.1 L26.0 42.1 Z" stroke="#292B2C" stroke-width="2" fill="#fff" stroke-linejoin="round"/></svg></span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> o vírus (adenovírus) tem forma de icosaedro.</p>
+    <ol class="passos">
+      <li>Icosaedro: 20 faces triangulares</li>
+      <li>A: 5 + 10 + 5 = 20 triângulos</li>
+      <li>B: quadrado e 4 triângulos (5 faces)</li>
+      <li>C: 8 triângulos (octaedro)</li>
+      <li>D e E: 6 e 4 faces</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a planificação com 20 triângulos. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> conte as faces da planificação: icosaedro = 20.</p>
+    <ul class="erros">
+      <li><b>B</b> Pirâmide de base quadrada (5 faces).</li>
+      <li><b>C</b> Octaedro (8 triângulos).</li>
+      <li><b>D</b> Pirâmide de base pentagonal.</li>
+      <li><b>E</b> Tetraedro (4 triângulos).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A. O capsídeo do adenovírus é um icosaedro: 20 faces, todas triângulos equiláteros, 5 em cada vértice.</p>
+    <p>"Desse vírus" vem da prova: a imagem tem a legenda "Polyhedral (Adenovirus)". Figuras redesenhadas em SVG: o vírus e as cinco planificações com o mesmo número de faces da prova (20, 5, 8, 6 e 4).</p>
+    <p>Questão oficial do PISM II 2017, questão 14, MAT-0245: sobra da Geometria de posição fora dos blocos "Questões do PISM" (planejamento/questoes-pism2-matematica.md).</p>
+  </aside>
+</section>
+
+<!-- 11. Corpos redondos: cilindro -->
+<section class="slide" data-nome="Planificação do cilindro">
+  <div class="conteudo">
+    <p class="olho">Planificações de corpos redondos</p>
+    <h2 class="titulo">Corte pela geratriz e abra</h2>
+    <div class="caixa" style="position:absolute;left:0;width:760px;top:160px;padding:18px 30px">
+      <div class="texto pequeno"><b>Geratriz</b> do cilindro: segmento da lateral que liga as duas bases. Do cone: do vértice até a borda da base.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:760px;top:360px;padding:18px 30px">
+      <span class="rotulo">Cilindro reto</span>
+      <div class="texto pequeno">Retângulo de lados \(2\pi r\) e \(h\), mais dois círculos de raio \(r\).</div>
+    </div>
+    <div data-anima="gp2-cilindro" data-anima-passo="1" data-passo="1" role="img" aria-label="Cilindro de raio r e altura h; a borda da base, em amarelo, se desenra e vira o lado de comprimento 2πr do retângulo da lateral; depois aparecem os dois círculos" style="position:absolute;left:820px;right:0;top:140px;height:460px"></div>
+  </div>
+  <aside class="notas">
+    <p>A apostila: cilindro e cone também têm planificação, desde que se corte a superfície curva por uma geratriz. Com raio r, altura h e geratriz g.</p>
+    <p>Clique 1: a borda da base (amarela) tem 2πr e vira o lado do retângulo; a outra medida do retângulo é a altura h. Essas planificações voltam em Cilindro e em Cone, para as áreas.</p>
+  </aside>
+</section>
+
+<!-- 12. Cone -->
+<section class="slide" data-nome="Planificação do cone">
+  <div class="conteudo">
+    <p class="olho">Planificações de corpos redondos</p>
+    <h2 class="titulo">O cone abre num setor</h2>
+    <div class="caixa" style="position:absolute;left:0;width:760px;top:160px;padding:18px 30px">
+      <div class="texto pequeno"><b>Cone reto:</b> um setor circular de raio \(g\) e arco \(2\pi r\), mais um círculo de raio \(r\).</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:760px;top:310px;padding:18px 30px">
+      <span class="rotulo">Reconhecer a planificação</span>
+      <div class="texto pequeno">Retângulo com dois círculos é <b>cilindro</b>; setor com um círculo é <b>cone</b>. A borda curva da lateral mede \(2\pi r\).</div>
+    </div>
+    <p class="texto pequeno" data-passo="2" style="position:absolute;left:0;width:760px;top:500px;margin:0">Arco do setor: \(\dfrac{\theta}{360^\circ} \cdot 2\pi g\).</p>
+    <div data-anima="gp2-cone" role="img" aria-label="Cone de raio r e geratriz g; a borda da base, em amarelo, tem o mesmo comprimento do arco do setor de raio g; depois aparece o círculo da base" style="position:absolute;left:820px;right:0;top:140px;height:460px"></div>
+  </div>
+  <aside class="notas">
+    <p>A apostila: no cone, o setor tem raio g (a geratriz) e o arco tem o comprimento da circunferência da base, 2πr. A animação desenha as duas bordas ao mesmo tempo.</p>
+    <p>Clique 1: o fundamental "Reconhecer a planificação". Clique 2: se o setor tem raio g e ângulo θ, o arco é a fração θ/360° da circunferência de raio g; é essa igualdade que leva da planificação ao sólido.</p>
+  </aside>
+</section>
+
+<!-- 13. Exemplo: do setor ao cone -->
+<section class="slide" data-nome="Exemplo: do setor ao cone">
+  <div class="conteudo">
+    <p class="olho">Exemplo · do setor ao cone</p>
+    <h2 class="titulo">Setor de 120° e raio 9 cm</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:880px;top:150px;margin:0">Com ele se monta a lateral de um cone. Qual é o raio da base? O <b>arco</b> do setor vira a <b>circunferência</b> da base.</p>
+    <div class="contas" style="position:absolute;left:0;top:250px;font-size:38px;row-gap:10px">
+      <div class="eq" data-passo="1"><span>\(2\pi r\)</span><span>\(=\)</span><span>\(\dfrac{\theta}{360^\circ} \cdot 2\pi g\)</span></div>
+      <div class="eq" data-passo="2"><span>\(2\pi r\)</span><span>\(=\)</span><span>\(\dfrac{120^\circ}{360^\circ} \cdot 2\pi \cdot 9\)</span></div>
+      <div class="eq" data-passo="3"><span>\(2\pi r\)</span><span>\(=\)</span><span>\(6\pi\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(r\)</span><span>\(=\)</span><span>\(3\ \text{cm}\)</span></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="5" style="position:absolute;left:960px;right:0;top:290px;padding:20px 32px">
+      <span class="rotulo">Atenção</span>
+      <div class="texto pequeno">O raio do setor, 9 cm, é a <b>geratriz</b> \(g\) do cone, não o raio \(r\) da base. É o erro mais comum.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Do setor ao cone" da apostila, um clique por linha. A fração 120°/360° = 1/3 da circunferência de raio 9 (18π) dá 6π.</p>
+    <p>Clique 5: atenção "O raio do setor é a geratriz". Confundir g com r é o erro mais comum nessas questões.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 2 (MAT-0974) -->
+<section class="slide questao" data-nome="Questão 2 · copinho cônico">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:25px">Os copinhos de papel em forma de cone, comuns em bebedouros, são feitos com um setor circular. Para montar a lateral de um copo, recortou-se de um disco de raio 10 cm um setor de 288°, como mostra a figura. As duas bordas retas do setor foram unidas, sem sobreposição.</p>
+      <svg viewBox="0 0 300 260" width="290" height="250" style="align-self:center" role="img" aria-label="Disco de raio 10 cm do qual se recortou um setor de 288 graus; a parte retirada aparece com a borda tracejada">
+        <path d="M150 130 L270 130 A120 120 0 1 0 187.1 244.1 Z" fill="#E8F0FF" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M270 130 A120 120 0 0 1 187.1 244.1" fill="none" stroke="#5E5A70" stroke-width="2.5" stroke-dasharray="7 6"/>
+        <path d="M172 130 A22 22 0 1 0 156.8 150.9" fill="none" stroke="#292B2C" stroke-width="2"/>
+        <g font-family="Figtree,'Segoe UI',sans-serif" font-size="22" fill="#292B2C"><text x="118" y="112">288°</text><text x="205" y="120">10 cm</text></g>
+      </svg>
+      <p class="enunciado" style="font-size:25px">A altura do copo cônico obtido mede</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>8 cm</span></li>
+        <li data-em="2:apaga"><b>B</b><span>10 cm</span></li>
+        <li data-em="2:certo"><b>C</b><span>6 cm</span></li>
+        <li data-em="2:apaga"><b>D</b><span>16 cm</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(2\sqrt{41}\) cm</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(g = 10\ \text{cm}\) (raio do setor); \(\theta = 288^\circ\).</p>
+    <ol class="passos">
+      <li>\(2\pi r = \tfrac{288}{360} \cdot 2\pi \cdot 10\)</li>
+      <li>\(2\pi r = 16\pi\), \(r = 8\ \text{cm}\)</li>
+      <li>\(g^2 = h^2 + r^2\)</li>
+      <li>\(100 = h^2 + 64\)</li>
+      <li>\(h^2 = 36\), \(h = 6\ \text{cm}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 6 cm. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> raio do setor = geratriz; arco do setor = \(2\pi r\).</p>
+    <ul class="erros">
+      <li><b>A</b> Para no raio da base, 8 cm.</li>
+      <li><b>B</b> O raio do setor é a geratriz, não a altura.</li>
+      <li><b>D</b> O diâmetro da base, 16 cm.</li>
+      <li><b>E</b> Soma os quadrados: \(\sqrt{164}\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C. Junta o exemplo do setor ao cone com Pitágoras (h, r e g formam um triângulo retângulo; isso volta em Cone).</p>
+    <p>Modelo PISM II, lote pism2-matematica-geometria-de-posicao, m004, MAT-0974.</p>
+  </aside>
+</section>
+
+<!-- 15. Contagens -->
+<section class="slide" data-nome="Contando faces, arestas e vértices">
+  <div class="conteudo">
+    <p class="olho">Poliedros · contagens</p>
+    <h2 class="titulo">Basta o número de lados da base</h2>
+    <table class="tab-n" style="position:absolute;left:0;top:170px;font-size:34px">
+      <tr><th>base com n lados</th><th>vértices</th><th>arestas</th><th>faces</th></tr>
+      <tr><td class="n">prisma</td><td>\(2n\)</td><td>\(3n\)</td><td>\(n + 2\)</td></tr>
+      <tr data-passo="1"><td class="n">pirâmide</td><td>\(n + 1\)</td><td>\(2n\)</td><td>\(n + 1\)</td></tr>
+    </table>
+    <div class="caixa" data-passo="2" style="position:absolute;left:0;width:900px;top:420px;padding:18px 30px">
+      <div class="texto pequeno">Prisma pentagonal (\(n = 5\)): <b>10</b> vértices, <b>15</b> arestas, <b>7</b> faces.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A apostila: para contar os elementos de prismas e pirâmides, basta o número n de lados da base. No prisma: n vértices em cada base, n arestas em cada base mais n laterais, n faces laterais mais 2 bases. Na pirâmide: a base mais o vértice de cima.</p>
+    <p>Clique 2: o prisma pentagonal, que é o da próxima tela e o do exemplo "Faltou uma contagem".</p>
+  </aside>
+</section>
+
+<!-- 16. Euler -->
+<section class="slide" data-nome="A relação de Euler">
+  <div class="conteudo">
+    <p class="olho">Poliedros · relação de Euler</p>
+    <h2 class="titulo">V − A + F = 2</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:800px;top:160px;padding:20px 32px">
+      <span class="rotulo">Relação de Euler</span><div class="texto pequeno">Em todo poliedro <b>convexo</b>, com \(V\) vértices, \(A\) arestas e \(F\) faces:</div>
+      <div style="font-size:50px;text-align:center;margin-top:8px">\(V - A + F = 2\)</div>
+    </div>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:0;width:800px;top:410px;margin:0">No cubo: \(8 - 12 + 6 = 2\).</p>
+    <div class="caixa" data-passo="2" style="position:absolute;left:0;width:800px;top:466px;padding:16px 30px">
+      <div class="texto pequeno">Some os lados de <b>todas</b> as faces: cada aresta entra <b>duas vezes</b>. Soma = \(2A\).</div>
+    </div>
+    <div data-anima="gp2-euler" role="img" aria-label="Prisma pentagonal girando: os vértices são marcados um a um até 10, depois as arestas até 15, depois as faces até 7; no fim, 10 − 15 + 7 = 2" style="position:absolute;left:880px;right:0;top:130px;height:470px"></div>
+  </div>
+  <aside class="notas">
+    <p>Fundamental "Relação de Euler" da apostila. A animação conta, no prisma pentagonal, os vértices (10), as arestas (15, inclusive as de trás, tracejadas) e as faces (7): 10 − 15 + 7 = 2.</p>
+    <p>Clique 2: quando o poliedro é descrito pelas faces, as arestas saem de uma contagem dupla: cada aresta separa duas faces.</p>
+    <p>Além do programa do PISM II (planejamento/questoes-pism2-matematica.md), mas caiu no PISM II 2020 (MAT-0193, questão desta parte).</p>
+  </aside>
+</section>
+
+<!-- 17. Exemplo: quadrados e triângulos -->
+<section class="slide" data-nome="Exemplo: quadrados e triângulos">
+  <div class="conteudo">
+    <p class="olho">Exemplo · quadrados e triângulos</p>
+    <h2 class="titulo">6 faces quadradas e 8 triangulares</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:860px;top:150px;margin:0">Poliedro convexo. Quantas arestas e quantos vértices?</p>
+    <div class="contas" style="position:absolute;left:0;top:240px;font-size:38px">
+      <div class="eq" data-passo="1"><span>\(2A\)</span><span>\(=\)</span><span>\(6 \cdot 4 + 8 \cdot 3 = 48\)</span></div>
+      <div class="eq" data-passo="2"><span>\(A\)</span><span>\(=\)</span><span>\(24\)</span></div>
+      <div class="eq" data-passo="3"><span>\(V - 24 + 14\)</span><span>\(=\)</span><span>\(2\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(V\)</span><span>\(=\)</span><span>\(12\)</span></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="5" style="position:absolute;left:960px;right:0;top:240px;padding:20px 32px">
+      <span class="rotulo">Atenção</span>
+      <div class="texto pequeno">Somar os lados de todas as faces dá o <b>dobro</b> das arestas. Esquecer de dividir por 2 é o erro mais comum.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Quadrados e triângulos" da apostila: são F = 6 + 8 = 14 faces, e os lados somam 48. Resposta: 24 arestas e 12 vértices.</p>
+    <p>Clique 5: atenção "Aresta contada duas vezes".</p>
+  </aside>
+</section>
+
+<!-- 18. Exemplo: faltou uma contagem -->
+<section class="slide" data-nome="Exemplo: faltou uma contagem">
+  <div class="conteudo">
+    <p class="olho">Exemplo · faltou uma contagem</p>
+    <h2 class="titulo">10 vértices e 15 arestas</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:860px;top:150px;margin:0">Poliedro convexo. Quantas faces ele tem?</p>
+    <div class="contas" style="position:absolute;left:0;top:250px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(V - A + F\)</span><span>\(=\)</span><span>\(2\)</span></div>
+      <div class="eq" data-passo="2"><span>\(10 - 15 + F\)</span><span>\(=\)</span><span>\(2\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(F\)</span><span>\(=\)</span><span>\(7\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="4" style="position:absolute;left:960px;right:0;top:260px;margin:0">Como num <b>prisma pentagonal</b>: \(2 \cdot 5 = 10\) vértices e \(3 \cdot 5 = 15\) arestas.</p>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Faltou uma contagem" da apostila. Resposta: 7 faces. Clique 4: o prisma pentagonal da animação da tela anterior tem exatamente esses números.</p>
+  </aside>
+</section>
+
+<!-- 19. Questão 3 (MAT-0193) -->
+<section class="slide questao" data-nome="PISM II 2020 · Questão 13">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · PISM II 2020</p>
+      <p class="enunciado">Um poliedro convexo tem oito vértices e apenas faces triangulares e quadrangulares. O número de faces triangulares é o quádruplo das quadrangulares. O número de arestas desse poliedro é</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>32</span></li>
+        <li data-em="2:apaga"><b>B</b><span>20</span></li>
+        <li data-em="2:certo"><b>C</b><span>16</span></li>
+        <li data-em="2:apaga"><b>D</b><span>10</span></li>
+        <li data-em="2:apaga"><b>E</b><span>8</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(V = 8\); \(x\) quadrangulares e \(4x\) triangulares.</p>
+    <ol class="passos">
+      <li>\(F = 4x + x = 5x\)</li>
+      <li>\(2A = 3 \cdot 4x + 4 \cdot x = 16x\)</li>
+      <li>\(A = 8x\)</li>
+      <li>\(8 - 8x + 5x = 2\)</li>
+      <li>\(3x = 6\), \(x = 2\)</li>
+      <li>\(A = 8 \cdot 2 = 16\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 16 arestas. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> soma dos lados das faces = \(2A\); depois, Euler.</p>
+    <ul class="erros">
+      <li><b>A</b> Soma dos lados, 32, sem dividir por 2.</li>
+      <li><b>B</b> Sinal errado: \(A = V + F + 2\).</li>
+      <li><b>D</b> É o número de faces, 10.</li>
+      <li><b>E</b> É o número de vértices, 8.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C. Confira no fim: 8 − 16 + 10 = 2 (2 faces quadradas e 8 triangulares).</p>
+    <p>Questão oficial do PISM II 2020, questão 13, MAT-0193: sobra da Geometria de posição fora dos blocos "Questões do PISM" (planejamento/questoes-pism2-matematica.md).</p>
+  </aside>
+</section>
+
+<!-- 20. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:140px;gap:18px 28px">
+      <div style="padding:16px 26px;font-size:29px"><b>Planificação:</b> todas as faces num plano, ligadas pelas arestas; dobrada, monta o sólido.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Prisma:</b> duas bases e uma faixa de retângulos. <b>Pirâmide:</b> base cercada de triângulos.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Cubo:</b> 11 planificações; na mesma fileira, separadas por uma, ficam opostas.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Cilindro:</b> retângulo \(2\pi r \times h\) e dois círculos. <b>Cone:</b> setor de raio \(g\) e arco \(2\pi r\), e um círculo.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Convexo:</b> \(V - A + F = 2\); soma dos lados das faces \(= 2A\).</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Base com \(n\) lados:</b> prisma \(2n\), \(3n\), \(n + 2\); pirâmide \(n + 1\), \(2n\), \(n + 1\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O resumo da apostila (seis itens). Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 21. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">A seguir · Prismas · Parte 1 de 3</p>
+    <h1 style="font-size:110px">Elementos, classificação e área do prisma</h1>
+    <p class="sub">Bases, faces laterais e quanto papel embrulha a caixa</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g stroke="#fff" stroke-width="5" stroke-linejoin="round">
+      <path d="M170 470 L320 520 L470 470 L420 410 L220 410 Z" fill="#FFD10C" fill-opacity=".8"/>
+      <path d="M170 170 L320 220 L470 170 L420 110 L220 110 Z" fill="#fff" fill-opacity=".14"/>
+      <path d="M170 170 V470 M320 220 V520 M470 170 V470" fill="none"/>
+      <path d="M220 110 V410 M420 110 V410" fill="none" stroke-dasharray="12 10" stroke-opacity=".6"/>
+    </g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: Prismas · Parte 1 de 3 (Elementos e classificação; Área do prisma: o prisma pentagonal, reto e oblíquo, prisma regular, contagem pelo n, área lateral e total, o hexágono em 6 triângulos, o prisma hexagonal e a lona da barraca).</p></aside>
+</section>
