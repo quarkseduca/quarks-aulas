@@ -1,0 +1,484 @@
+<!--aula
+{"disciplina": "fisica", "curso": "PISM II", "assunto": "Hidrodinâmica", "parte": "Parte 2 de 2", "titulo": "Equação da continuidade e efeito Bernoulli", "scripts": ["animacoes-hidrodinamica.js"]}
+-->
+<!-- Fonte: apostila PISM I, Física, cap. 6 (6.5 Hidrodinâmica > Equação da continuidade, com os exemplos "Dedo na mangueira" e "Cano que afina", a artéria e o filete da torneira e a atenção "Cano fino não aumenta a vazão"; > Efeito Bernoulli, com os tubinhos, o telhado, a cortina, a bolinha no jato de ar, a atenção "Ar rápido não puxa" e o saiba mais "A equação de Bernoulli"; a teoria de Fluidos do PISM II é a do PISM I) e questões: Modelo PISM II, lote pism2-fisica-hidrodinamica m001 (FIS-1002), m005 (FIS-1006) e m009 (FIS-1010, discursiva); oficial FIS-0296 (PISM II 2025, q12), sobra fora dos blocos. As oficiais de continuidade FIS-0393 (PISM II 2021) e FIS-0316 (PISM II 2024) estão reservadas para o bloco "Fluidos · Questões do PISM · Parte 3 de 3". -->
+<style>
+.mini { font-family: Figtree, 'Segoe UI', sans-serif; }
+.painel-questao .figura { display: block; margin: 2px auto 0; flex-shrink: 0; }
+.questao[data-larga] .painel-questao { left: 900px; }
+.questao[data-larga]:not(.amplia) .area-resolucao { width: 860px; }
+.questao[data-larga]:not(.amplia) .pilula-pausa { left: 430px; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 23px; line-height: 1.35; }
+.slide.ativo .mostra .jato { stroke-dasharray: 16 12; animation: hid-jato 1.2s linear infinite; }
+.slide.ativo .mostra .jato.lento { animation-duration: 2.4s; }
+@keyframes hid-jato { to { stroke-dashoffset: -56; } }
+.slide.ativo .mostra .sopra { animation: hid-sopra 1s linear infinite; }
+@keyframes hid-sopra { to { stroke-dashoffset: -40; } }
+.slide.ativo .mostra .bolinha { animation: hid-bolinha 3s ease-in-out infinite; }
+@keyframes hid-bolinha { 0%, 100% { transform: translate(0, 0); } 30% { transform: translate(5px, -3px); } 70% { transform: translate(-5px, 2px); } }
+.slide.ativo .mostra .cortina { transform-box: fill-box; transform-origin: top left; animation: hid-cortina 4s ease-in-out infinite; }
+@keyframes hid-cortina { 0%, 100% { transform: skewX(-8deg); } 50% { transform: skewX(-14deg); } }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Física · PISM II</span>
+    <p class="aula">Hidrodinâmica · Parte 2 de 2</p>
+    <h1>Equação da continuidade e efeito Bernoulli</h1>
+    <p class="sub">Onde o cano estreita, a água corre mais</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <g class="gira"><ellipse cx="320" cy="320" rx="236" ry="196" fill="none" stroke="#FFD10C" stroke-opacity=".75" stroke-width="2.5" stroke-dasharray="3 14" stroke-linecap="round" transform="rotate(-8 320 320)"/>
+      <circle cx="84" cy="300" r="13" fill="var(--d)" stroke="#fff" stroke-width="3"/></g>
+    <circle cx="320" cy="320" r="132" fill="#FFD10C"/>
+    <image href="{{SYM_ROXO}}" x="238" y="238" width="164" height="164"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Última parte de Fluidos. Hoje: a equação da continuidade (\(A_1\,v_1 = A_2\,v_2\)), que é o assunto de três das cinco oficiais de Hidrodinâmica, e o efeito Bernoulli.</p>
+    <p>O efeito Bernoulli vai <b>além do programa</b> do PISM II (não há descritor para ele e nenhuma oficial o cobra); fica aqui porque está na apostila e explica cenas do dia a dia. A equação de Bernoulli aparece só como "saiba mais".</p>
+  </aside>
+</section>
+
+<!-- 2. Dedo na mangueira -->
+<section class="slide" data-nome="O dedo na mangueira">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">O dedo na mangueira</h2>
+    <p class="texto" style="position:absolute;left:0;width:900px;top:140px;margin:0">Ponha o dedo na ponta da mangueira, tapando parte da saída: a água sai <b>bem mais rápido</b> e vai mais longe.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:900px;top:330px;padding:22px 32px">
+      <div class="texto" style="font-size:31px">Por que <b>tapar o caminho</b> faz a água correr mais?</div>
+    </div>
+    <p class="texto" data-passo="2" style="position:absolute;left:640px;width:1100px;top:580px;margin:0;font-size:30px">Num fluido incompressível, a água <b>não se acumula</b> dentro do cano <b>nem some</b> dele.</p>
+    <svg class="mini" viewBox="0 0 700 420" width="700" height="420" style="position:absolute;left:1040px;top:120px;overflow:visible" aria-hidden="true" data-passo="0">
+      <rect x="0" y="80" width="130" height="40" rx="12" fill="#6551D1"/>
+      <path class="jato lento" d="M130 100 Q 210 100 260 200" fill="none" stroke="#0F8B8D" stroke-width="18" stroke-linecap="round"/>
+      <text x="60" y="60" text-anchor="middle" font-size="26" font-weight="800" fill="#3F2FA0">livre</text>
+      <rect x="0" y="280" width="130" height="40" rx="12" fill="#6551D1"/>
+      <ellipse cx="128" cy="292" rx="18" ry="14" fill="#E8B9A0" stroke="#292B2C" stroke-width="2"/>
+      <path class="jato" d="M134 306 Q 420 300 680 400" fill="none" stroke="#0F8B8D" stroke-width="7" stroke-linecap="round"/>
+      <text x="60" y="260" text-anchor="middle" font-size="26" font-weight="800" fill="#3F2FA0">com o dedo</text>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>Pergunte antes de mostrar: quem já fez isso no jardim? Clique 1: a pergunta da parte. Clique 2: a ideia que responde, e que vira a equação da continuidade no próximo slide.</p>
+  </aside>
+</section>
+
+<!-- 3. Equação da continuidade -->
+<section class="slide" data-nome="Equação da continuidade">
+  <div class="conteudo">
+    <p class="olho">Dedução</p>
+    <h2 class="titulo">Equação da continuidade</h2>
+    <p class="texto" style="position:absolute;left:0;width:880px;top:140px;margin:0;font-size:30px">Num tubo que estreita, todo o volume que entra pela seção 1 num intervalo \(\Delta t\) precisa sair pela seção 2 no <b>mesmo intervalo</b>. A vazão é a mesma nas duas seções:</p>
+    <div class="contas" style="position:absolute;left:0;top:350px;font-size:46px;row-gap:12px">
+      <div class="eq" data-passo="2"><span>\(Q_1\)</span><span>\(=\)</span><span>\(Q_2\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(A_1\,v_1\)</span><span>\(=\)</span><span>\(A_2\,v_2\)</span></div>
+    </div>
+    <div data-anima="flu-hidro-continuidade" data-anima-passo="1" style="position:absolute;left:940px;top:120px;width:800px;height:448px"></div>
+    <span class="pilula pilula-resposta" data-passo="4" style="position:absolute;left:640px;top:660px">Onde a seção é menor, o fluido anda mais rápido</span>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: na animação, as gotas andam devagar no trecho largo e depressa no estreito. O bloco roxo é o volume que passa num certo intervalo: curto e largo antes, comprido e fino depois, sempre com o mesmo tamanho. Cliques 2 e 3: a equação. Clique 4: a leitura.</p>
+  </aside>
+</section>
+
+<!-- 4. Área e velocidade -->
+<section class="slide" data-nome="Área e velocidade">
+  <div class="conteudo">
+    <p class="olho">Fundamental</p>
+    <h2 class="titulo">Área e velocidade</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:1000px;top:140px;padding:22px 32px">
+      <div class="texto" style="font-size:30px">Num fluido incompressível em escoamento estacionário, a vazão é a <b>mesma em todas as seções</b> do tubo:</div>
+      <div style="font-size:58px;text-align:center;margin-top:4px">\(A_1\,v_1 = A_2\,v_2\)</div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:1000px;top:400px;margin:0;font-size:31px">Velocidade e área são <b>inversamente proporcionais</b>: se a área cai pela metade, a velocidade <b>dobra</b>.</p>
+    <div class="caixa" data-passo="2" style="position:absolute;left:640px;width:1100px;top:540px;padding:18px 28px">
+      <span class="rotulo">Canos circulares</span>
+      <div class="texto" style="font-size:29px">\(A = \pi\,r^2\). Se o <b>raio</b> cai pela metade, a área fica <b>4 vezes menor</b>, e a velocidade, <b>4 vezes maior</b>.</div>
+    </div>
+    <svg class="mini" viewBox="0 0 560 380" width="560" height="380" style="position:absolute;left:1180px;top:130px;overflow:visible" aria-hidden="true" data-passo="2">
+      <circle cx="150" cy="170" r="120" fill="#BFE6E6" stroke="#292B2C" stroke-width="5"/>
+      <line x1="150" y1="170" x2="270" y2="170" stroke="#3F2FA0" stroke-width="4"/><text x="210" y="158" text-anchor="middle" font-size="26" font-weight="800" fill="#3F2FA0">r</text>
+      <circle cx="430" cy="170" r="60" fill="#BFE6E6" stroke="#292B2C" stroke-width="5"/>
+      <line x1="430" y1="170" x2="490" y2="170" stroke="#3F2FA0" stroke-width="4"/><text x="460" y="158" text-anchor="middle" font-size="24" font-weight="800" fill="#3F2FA0">r/2</text>
+      <text x="150" y="330" text-anchor="middle" font-size="26" font-weight="800" fill="#0B6B6D">área A, v</text>
+      <text x="430" y="330" text-anchor="middle" font-size="26" font-weight="800" fill="#0B6B6D">área A/4, 4v</text>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a proporção inversa. Clique 2: em cano circular, a área vai com o quadrado do raio (ou do diâmetro). Esse quadrado é a armadilha das questões: quem usa a razão dos diâmetros sem elevar ao quadrado acha 2 vezes, e não 4.</p>
+  </aside>
+</section>
+
+<!-- 5. Exemplo: dedo na mangueira -->
+<section class="slide" data-nome="Exemplo: dedo na mangueira">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Dedo na mangueira</h2>
+    <p class="texto" style="position:absolute;left:0;width:1100px;top:140px;margin:0;font-size:31px">Dentro de uma mangueira, com seção de <b>2 cm²</b>, a água anda a <b>1 m/s</b>. Com o dedo, a saída fica com <b>0,5 cm²</b>. Com que velocidade a água sai?</p>
+    <div class="contas" style="position:absolute;left:0;top:290px;font-size:42px;row-gap:10px">
+      <div class="eq" data-passo="1"><span>\(A_1\,v_1\)</span><span>\(=\)</span><span>\(A_2\,v_2\)</span></div>
+      <div class="eq" data-passo="2"><span>\(2 \cdot 1\)</span><span>\(=\)</span><span>\(0{,}5\,v_2\)</span></div>
+      <div class="eq" data-passo="3"><span>\(v_2\)</span><span>\(=\)</span><span>\(\dfrac{2}{0{,}5}\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(v_2\)</span><span>\(=\)</span><span>\(4\ \text{m/s}\)</span></div>
+    </div>
+    <svg class="mini" viewBox="0 0 560 300" width="560" height="300" style="position:absolute;left:1180px;top:270px;overflow:visible" aria-hidden="true">
+      <path d="M20 70 L330 70 L400 125 L520 125 L520 175 L400 175 L330 230 L20 230 Z" fill="#BFE6E6" stroke="#292B2C" stroke-width="5" stroke-linejoin="round"/>
+      <text x="170" y="160" text-anchor="middle" font-size="28" font-weight="800" fill="#0B6B6D">2 cm² · 1 m/s</text>
+      <text x="470" y="105" text-anchor="middle" font-size="26" font-weight="800" fill="#3F2FA0">0,5 cm²</text>
+      <text x="470" y="215" text-anchor="middle" font-size="28" font-weight="800" fill="#0B6B6D">v₂ = ?</text>
+    </svg>
+    <span class="pilula pilula-resposta" data-passo="5" style="position:absolute;left:640px;top:660px">Áreas na mesma unidade dos dois lados: pode ficar em cm²</span>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 a 4: a continuidade direto. Área 4 vezes menor, velocidade 4 vezes maior. Clique 5: não precisa passar para m², porque a unidade da área se cancela dos dois lados.</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo: cano que afina -->
+<section class="slide" data-nome="Exemplo: cano que afina">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Cano que afina</h2>
+    <p class="texto" style="position:absolute;left:0;width:1700px;top:140px;margin:0;font-size:30px">Um cano de raio <b>2 cm</b> se liga a outro de raio <b>1 cm</b>. No cano largo, a água anda a <b>0,5 m/s</b>. Qual é a velocidade no cano fino? Qual é a vazão? Use \(\pi \approx 3\).</p>
+    <div style="position:absolute;left:0;width:1700px;top:250px;display:grid;grid-template-columns:1fr 1fr;gap:40px">
+      <div>
+        <p class="texto" style="margin:0 0 8px;font-size:28px"><b>Velocidade</b> (o \(\pi\) se cancela; raios em cm):</p>
+        <div class="contas" style="font-size:38px;row-gap:8px">
+          <div class="eq" data-passo="1"><span>\(\pi\,r_1^2\,v_1\)</span><span>\(=\)</span><span>\(\pi\,r_2^2\,v_2\)</span></div>
+          <div class="eq" data-passo="2"><span>\(2^2 \cdot 0{,}5\)</span><span>\(=\)</span><span>\(1^2 \cdot v_2\)</span></div>
+          <div class="eq final" data-passo="3"><span>\(v_2\)</span><span>\(=\)</span><span>\(2\ \text{m/s}\)</span></div>
+        </div>
+      </div>
+      <div>
+        <p class="texto" style="margin:0 0 8px;font-size:28px"><b>Vazão</b>, no cano largo, com \(r_1 = 0{,}02\ \text{m}\):</p>
+        <div class="contas" style="font-size:38px;row-gap:8px">
+          <div class="eq" data-passo="4"><span>\(Q\)</span><span>\(=\)</span><span>\(\pi\,r_1^2\,v_1\)</span></div>
+          <div class="eq" data-passo="5"><span>\(Q\)</span><span>\(=\)</span><span>\(3 \cdot (0{,}02)^2 \cdot 0{,}5\)</span></div>
+          <div class="eq final" data-passo="6"><span>\(Q\)</span><span>\(=\)</span><span>\(6 \cdot 10^{-4}\ \text{m}^3\text{/s}\)</span></div>
+        </div>
+      </div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="7" style="position:absolute;left:640px;top:660px">2 m/s e 6 · 10⁻⁴ m³/s, ou 0,6 L/s</span>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 a 3: raio pela metade, área 4 vezes menor, velocidade 4 vezes maior (0,5 → 2 m/s). Cliques 4 a 6: para a vazão, aí sim o raio precisa estar em metro. Clique 7: × 1000 para L/s. Dá para conferir no cano fino: \(3 \cdot (0{,}01)^2 \cdot 2 = 6 \cdot 10^{-4}\ \text{m}^3\text{/s}\), a mesma vazão.</p>
+  </aside>
+</section>
+
+<!-- 7. Onde aparece -->
+<section class="slide" data-nome="Onde aparece e atenção">
+  <div class="conteudo">
+    <p class="olho">No dia a dia</p>
+    <h2 class="titulo">A mesma ideia em muitos lugares</h2>
+    <div style="position:absolute;left:0;width:1000px;top:140px;display:flex;flex-direction:column;gap:18px">
+      <p class="texto" style="margin:0;font-size:30px">Numa <b>artéria com uma placa de gordura</b>, o sangue passa mais rápido pelo trecho estreitado.</p>
+      <p class="texto" data-passo="1" style="margin:0;font-size:30px">O <b>filete de água</b> que cai da torneira afina ao descer: a água ganha velocidade na queda e, como a vazão é a mesma, a área diminui.</p>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:640px;width:1100px;top:500px;padding:20px 30px">
+      <span class="rotulo">Cano fino não aumenta a vazão</span>
+      <div class="texto" style="font-size:29px">Ao estreitar, a velocidade aumenta, mas a <b>vazão continua a mesma</b>. Não confunda "sai mais rápido" com "sai mais água".</div>
+    </div>
+    <svg class="mini" viewBox="0 0 560 380" width="560" height="380" style="position:absolute;left:1180px;top:110px;overflow:visible" aria-hidden="true" data-passo="1">
+      <path d="M200 10 L360 10 L360 40" fill="none" stroke="#5E5A70" stroke-width="18" stroke-linecap="round"/>
+      <path d="M340 50 C 344 150, 352 250, 354 370 L 366 370 C 368 250, 376 150, 380 50 Z" fill="#9ED5D5" stroke="#0B6B6D" stroke-width="3"/>
+      <text x="410" y="90" font-size="26" font-weight="800" fill="#0B6B6D">mais grosso, lento</text>
+      <text x="400" y="340" font-size="26" font-weight="800" fill="#0B6B6D">fino, rápido</text>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: o filete (é a primeira questão desta parte). Clique 2: a atenção. Abrir pouco ou muito a torneira muda a vazão; o dedo na mangueira muda só a velocidade de saída.</p>
+  </aside>
+</section>
+
+<!-- 8. Efeito Bernoulli -->
+<section class="slide" data-nome="Efeito Bernoulli">
+  <div class="conteudo">
+    <p class="olho">Além do programa</p>
+    <h2 class="titulo">Efeito Bernoulli</h2>
+    <p class="texto" style="position:absolute;left:0;width:880px;top:140px;margin:0;font-size:30px">Num cano horizontal que estreita, a água <b>acelera</b> ao entrar no trecho fino. Alguma força a empurra para a frente: a <b>diferença de pressão</b>. Atrás, no trecho largo, a pressão é maior que na frente, no estreito.</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:880px;top:370px;margin:0;font-size:29px">Dois tubinhos verticais abertos, presos em cima do cano, mostram a pressão em cada ponto, como num manômetro.</p>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:640px;width:1100px;top:590px;padding:18px 28px">
+      <div class="texto" style="font-size:29px">Na mesma altura, onde a <b>velocidade é maior</b>, a <b>pressão é menor</b>: é o <b>efeito Bernoulli</b> (Daniel Bernoulli, século XVIII).</div>
+    </div>
+    <div data-anima="flu-hidro-bernoulli" data-anima-passo="1" style="position:absolute;left:940px;top:110px;width:800px;height:448px"></div>
+  </div>
+  <aside class="notas">
+    <p><b>Além do programa:</b> o efeito Bernoulli não tem descritor no PISM II e nenhuma oficial o cobra; fica aqui porque está na apostila e explica o dia a dia. Não cobre contas.</p>
+    <p>Clique 1: a animação começa com a água parada: os dois níveis ficam iguais (Stevin). Quando a água corre, o nível do tubinho do trecho estreito desce bem mais: lá a velocidade é maior e a pressão, menor. Depois a água para e os níveis voltam. Clique 2: o enunciado do efeito.</p>
+  </aside>
+</section>
+
+<!-- 9. No dia a dia -->
+<section class="slide" data-nome="Bernoulli no dia a dia">
+  <div class="conteudo">
+    <p class="olho">No dia a dia</p>
+    <h2 class="titulo">Ar rápido, pressão menor</h2>
+    <div style="position:absolute;left:0;width:1060px;top:140px;display:flex;flex-direction:column;gap:18px">
+      <p class="texto" style="margin:0;font-size:29px">Numa <b>ventania</b>, o ar passa rápido por cima do telhado, e a pressão ali fica menor que a do ar parado dentro da casa: a diferença pode <b>arrancar telhas</b> mal presas.</p>
+      <p class="texto" data-passo="1" style="margin:0;font-size:29px">O vento que passa rente a uma janela aberta faz a <b>cortina "sair"</b> para fora.</p>
+      <p class="texto" data-passo="2" style="margin:0;font-size:29px">Uma <b>bolinha de pingue-pongue</b> fica presa num jato de ar para cima: se escapa um pouco, a pressão maior do ar parado a empurra de volta para o jato.</p>
+      <p class="texto" data-passo="3" style="margin:0;font-size:29px">O efeito também ajuda a explicar a <b>sustentação das asas</b> de avião e a <b>curva da bola chutada com efeito</b>.</p>
+    </div>
+    <svg class="mini" viewBox="0 0 560 300" width="560" height="300" style="position:absolute;left:1180px;top:130px;overflow:visible" aria-hidden="true" data-passo="0">
+      <path d="M60 150 L280 40 L500 150 Z" fill="#6551D1"/>
+      <rect x="100" y="150" width="360" height="130" fill="#F1EEFD" stroke="#9C93C4" stroke-width="4"/>
+      <g fill="none" stroke="#0F8B8D" stroke-width="5" stroke-linecap="round"><path class="sopra" d="M0 30 Q 280 -40 560 30" stroke-dasharray="20 20"/><path class="sopra" d="M0 70 Q 280 0 560 70" stroke-dasharray="20 20"/></g>
+      <text x="280" y="230" text-anchor="middle" font-size="24" font-weight="800" fill="#3F2FA0">ar parado: pressão maior</text>
+      <text x="470" y="20" font-size="22" font-weight="800" fill="#0B6B6D">vento</text>
+    </svg>
+    <svg class="mini" viewBox="0 0 240 220" width="240" height="220" style="position:absolute;left:1180px;top:430px;overflow:visible" aria-hidden="true" data-passo="1">
+      <rect x="20" y="20" width="150" height="180" fill="#F1EEFD" stroke="#292B2C" stroke-width="5"/>
+      <path class="cortina" d="M170 24 L230 24 L240 196 L178 196 Z" fill="#FFD10C" opacity=".85"/>
+      <g fill="none" stroke="#0F8B8D" stroke-width="4" stroke-linecap="round"><path class="sopra" d="M200 0 L200 220" stroke-dasharray="14 14"/></g>
+    </svg>
+    <svg class="mini" viewBox="0 0 240 220" width="240" height="220" style="position:absolute;left:1480px;top:430px;overflow:visible" aria-hidden="true" data-passo="2">
+      <rect x="95" y="190" width="50" height="30" rx="6" fill="#5E5A70"/>
+      <g fill="none" stroke="#0F8B8D" stroke-width="4" stroke-linecap="round"><path class="sopra" d="M110 190 L105 20" stroke-dasharray="14 12"/><path class="sopra" d="M130 190 L135 20" stroke-dasharray="14 12"/></g>
+      <g class="bolinha"><circle cx="120" cy="70" r="26" fill="#fff" stroke="#292B2C" stroke-width="4"/></g>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a cortina. Clique 2: a bolinha no jato (dá para fazer com um secador de cabelo virado para cima). Clique 3: asas e bola com efeito, só como menção: a explicação completa da sustentação é mais complicada.</p>
+  </aside>
+</section>
+
+<!-- 10. Atenção e saiba mais -->
+<section class="slide" data-nome="Atenção: ar rápido não puxa">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Ar rápido não puxa</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:1060px;top:150px;padding:24px 34px">
+      <div class="texto" style="font-size:32px">Ninguém puxa o telhado para cima. O ar rápido de fora tem <b>pressão menor</b>, e quem <b>empurra</b> o telhado é o ar parado de dentro, com pressão maior. É o mesmo raciocínio do <b>canudinho</b>.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:1060px;top:420px;padding:22px 32px">
+      <span class="rotulo">Saiba mais · A equação de Bernoulli</span>
+      <div class="texto" style="font-size:28px">Para um fluido ideal, \(p + d\,g\,h + \dfrac{d\,v^2}{2}\) é a mesma em todos os pontos de uma linha de corrente. Com o fluido parado, volta ao teorema de Stevin. Num furo a uma profundidade \(h\): \(v = \sqrt{2\,g\,h}\), a mesma de um corpo que cai de \(h\).</div>
+    </div>
+    <svg class="mini" viewBox="0 0 440 440" width="440" height="440" style="position:absolute;left:1260px;top:150px;overflow:visible" aria-hidden="true" data-passo="1">
+      <path d="M40 40 L40 400 L280 400 L280 40" fill="none" stroke="#292B2C" stroke-width="6"/>
+      <rect x="43" y="100" width="234" height="297" fill="#BFE6E6"/>
+      <line x1="300" y1="100" x2="300" y2="320" stroke="#3F2FA0" stroke-width="3"/><text x="312" y="215" font-size="28" font-weight="800" fill="#3F2FA0">h</text>
+      <path class="jato" d="M282 320 Q 360 322 420 420" fill="none" stroke="#0F8B8D" stroke-width="10" stroke-linecap="round"/>
+      <text x="160" y="80" text-anchor="middle" font-size="24" font-weight="800" fill="#0B6B6D">v = √(2gh)</text>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>A atenção corrige a ideia de "sucção": como no canudinho de Pressão atmosférica, quem empurra é o lado de pressão maior. Clique 1: a equação de Bernoulli, <b>além do programa</b>; só para quem quiser ir mais longe (e quem vai fazer vestibulares de Engenharia). O jato do furo sai com a velocidade de uma queda livre de altura \(h\).</p>
+  </aside>
+</section>
+
+<!-- 11. Questão 1 -->
+<section class="slide questao" data-larga data-nome="Questão 1 · filete da torneira">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:24px">Abra pouco uma torneira e observe o filete de água que cai: ele é mais grosso logo na saída da torneira e vai ficando mais fino à medida que desce. Considere a água um líquido incompressível e o escoamento estacionário.</p>
+      <p class="enunciado" style="font-size:24px">O filete afina durante a queda porque</p>
+      <ol class="alternativas" style="font-size:21px">
+        <li data-em="2:apaga"><b>A</b><span>a vazão da água aumenta durante a queda, e por isso ela precisa de uma seção menor para passar.</span></li>
+        <li data-em="2:certo"><b>B</b><span>a velocidade da água aumenta durante a queda e, como a vazão é a mesma em todas as seções do filete, a área da seção diminui.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>a água fica mais densa à medida que cai, e a mesma massa passa a ocupar um volume menor.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>a vazão diminui ao longo da queda, porque parte da água fica para trás, perto da torneira.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>a velocidade da água diminui durante a queda, e uma água mais lenta forma um filete mais fino.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> líquido incompressível, escoamento estacionário.</p>
+    <ol class="passos">
+      <li>vazão igual em todas as seções: \(A\,v\) constante</li>
+      <li>na queda, a gravidade aumenta \(v\)</li>
+      <li>\(v\) maior \(\Rightarrow\) \(A\) menor</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a velocidade aumenta e a vazão se mantém. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> o que muda na queda é a velocidade, e não a vazão.</p>
+    <ul class="erros">
+      <li><b>A</b> Confunde vazão com velocidade.</li>
+      <li><b>C</b> Incompressível: a densidade não muda.</li>
+      <li><b>D</b> A água não se acumula no caminho.</li>
+      <li><b>E</b> A água acelera ao cair; e mais lenta daria filete mais grosso.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B. É o filete do slide anterior, em forma de questão.</p>
+    <p>Modelo PISM II, lote pism2-fisica-hidrodinamica, m001, FIS-1002.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · redução de PVC">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:24px">Na instalação hidráulica de uma casa, um cano de \(50\ \text{mm}\) de diâmetro interno se liga, por uma peça de redução, a um cano de \(25\ \text{mm}\), como mostra a figura. No cano 1, a água escoa com velocidade de \(0{,}8\ \text{m/s}\). Considere a água um líquido incompressível e o escoamento estacionário.</p>
+      <svg viewBox="0 0 440 220" width="400" height="200" class="figura mini" aria-hidden="true">
+        <path d="M20 60 L180 60 L235 92 L420 92 L420 148 L235 148 L180 180 L20 180 Z" fill="#E0F3F3"/>
+        <path d="M20 60 L180 60 L235 92 L420 92 M20 180 L180 180 L235 148 L420 148" fill="none" stroke="#292B2C" stroke-width="5" stroke-linejoin="round"/>
+        <g stroke="#8F8AA6" stroke-width="3"><line x1="100" y1="68" x2="100" y2="172"/><path d="M92 78 L100 66 L108 78 M92 162 L100 174 L108 162" fill="none"/>
+          <line x1="330" y1="98" x2="330" y2="142"/><path d="M323 108 L330 97 L337 108 M323 132 L330 143 L337 132" fill="none"/></g>
+        <g font-size="20" font-weight="700" fill="#292B2C"><text x="112" y="128">50 mm</text><text x="342" y="128">25 mm</text></g>
+        <g font-size="20" font-weight="700" fill="#292B2C" text-anchor="middle"><text x="100" y="210">cano 1</text><text x="330" y="210">cano 2</text></g>
+        <line x1="40" y1="30" x2="130" y2="30" stroke="#0B6B6D" stroke-width="4"/><path d="M126 22 L142 30 L126 38 Z" fill="#0B6B6D"/>
+        <text x="90" y="20" text-anchor="middle" font-size="18" font-weight="700" fill="#0B6B6D">água</text>
+      </svg>
+      <p class="enunciado" style="font-size:24px">A velocidade da água no cano 2 é</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(0{,}2\ \text{m/s}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(0{,}4\ \text{m/s}\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(0{,}8\ \text{m/s}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(1{,}6\ \text{m/s}\)</span></li>
+        <li data-em="2:certo"><b>E</b><span>\(3{,}2\ \text{m/s}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(r_1 = 25\ \text{mm}\); \(r_2 = 12{,}5\ \text{mm}\); \(v_1 = 0{,}8\ \text{m/s}\).</p>
+    <ol class="passos">
+      <li>\(r_1^2\,v_1 = r_2^2\,v_2\) (o \(\pi\) se cancela)</li>
+      <li>\(625 \cdot 0{,}8 = 156{,}25\,v_2\)</li>
+      <li>\(v_2 = \dfrac{500}{156{,}25}\)</li>
+      <li>\(v_2 = 3{,}2\ \text{m/s}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(3{,}2\ \text{m/s}\). <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> diâmetro pela metade: área 4 vezes menor, velocidade 4 vezes maior.</p>
+    <ul class="erros">
+      <li><b>A</b> Inverte: divide a velocidade por 4.</li>
+      <li><b>B</b> Inverte e não eleva ao quadrado: divide por 2.</li>
+      <li><b>C</b> Mantém a velocidade; o que se conserva é a vazão.</li>
+      <li><b>D</b> Razão dos diâmetros sem o quadrado: × 2.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito E. Atalho para o quadro: \(v_2 = v_1 \cdot (d_1/d_2)^2 = 0{,}8 \cdot 2^2 = 3{,}2\ \text{m/s}\).</p>
+    <p>Modelo PISM II, lote pism2-fisica-hidrodinamica, m005, FIS-1006. Figura redesenhada.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 3 (oficial) -->
+<section class="slide questao" data-nome="Questão 3 · PISM II 2025 · orifício">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · PISM II 2025</p>
+      <p class="enunciado" style="font-size:24px"><b>Considere \(g = 10{,}0\ \text{m/s}^2\)</b></p>
+      <p class="enunciado" style="font-size:25px">Considere um dispositivo que consiste em um tubo de maior área e uma parede central contendo um pequeno orifício que deixa a passagem de fluxo de ar para outro lado somente em um sentido. Sabe-se que o fluxo de ar é incompressível, que a velocidade do som no ar é de aproximadamente \(340{,}0\ \text{m/s}\), que o diâmetro do orifício é de \(1{,}0\ \text{mm}^2\) e que a velocidade do fluxo de ar no orifício é o dobro da velocidade do som no ar. O valor da velocidade do fluxo de ar antes do orifício numa área de \(10{,}0\ \text{cm}^2\) é de</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:certo"><b>A</b><span>\(0{,}68\ \text{m/s}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(6{,}80\ \text{m/s}\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(0{,}34\ \text{m/s}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(3{,}40\ \text{m/s}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(0{,}17\ \text{m/s}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(A_2 = 1{,}0\ \text{mm}^2\) (lido como área); \(v_2 = 2 \cdot 340 = 680\ \text{m/s}\); \(A_1 = 10{,}0\ \text{cm}^2\).</p>
+    <ol class="passos">
+      <li>\(1\ \text{cm}^2 = 100\ \text{mm}^2\)</li>
+      <li>\(A_1 = 10{,}0 \cdot 100 = 1000\ \text{mm}^2\)</li>
+      <li>\(v_1 = \dfrac{A_2\,v_2}{A_1}\)</li>
+      <li>\(v_1 = \dfrac{1{,}0 \cdot 680}{1000} = 0{,}68\ \text{m/s}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(0{,}68\ \text{m/s}\). <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> as duas áreas na mesma unidade; \(1\ \text{cm}^2 = 100\ \text{mm}^2\).</p>
+    <ul class="erros">
+      <li><b>B</b> Converte \(1\ \text{cm}^2 = 10\ \text{mm}^2\).</li>
+      <li><b>C</b> Usa 340 m/s no orifício, sem o dobro.</li>
+      <li><b>D</b> Os dois erros: 340 m/s e conversão por 10.</li>
+      <li><b>E</b> Divide por 2 em vez de dobrar: 170 m/s.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito A. O "Considere g" é o cabeçalho de todas as questões da prova; aqui não é usado.</p>
+    <p><b>Atenção:</b> a prova escreveu "diâmetro do orifício é de 1,0 mm²", mas mm² é unidade de área. Leia como a <b>área</b> do orifício: é essa leitura que dá o gabarito oficial (A). Se fosse um diâmetro de 1,0 mm, a área seria cerca de 0,79 mm² e a velocidade sairia perto de 0,53 m/s, que não está nas alternativas. Vale comentar com a turma.</p>
+    <p>Oficial PISM II 2025, questão 12, FIS-0296 (sobra: não está nos blocos "Questões do PISM").</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 4 (discursiva) -->
+<section class="slide questao" data-nome="Questão 4 · artéria com placa">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:14px">
+      <p class="olho">Questão 4 · Modelo PISM · Discursiva</p>
+      <p class="enunciado" style="font-size:24px">Uma placa de gordura presa à parede interna de uma artéria diminui a área por onde o sangue passa. Num modelo simplificado, considere uma artéria com seção de \(0{,}20\ \text{cm}^2\), em que o sangue escoa a \(30\ \text{cm/s}\), e um trecho com placa onde a seção livre é de apenas \(0{,}05\ \text{cm}^2\). Trate o sangue como um líquido incompressível em escoamento estacionário.</p>
+      <ul class="itens" style="font-size:24px">
+        <li><b>a)</b> Qual é a velocidade do sangue no trecho com placa?</li>
+        <li><b>b)</b> Qual é a vazão de sangue nessa artéria, em mililitros por segundo (\(1\ \text{cm}^3 = 1\ \text{mL}\))? Ela é maior, menor ou igual no trecho com placa? Justifique.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) \(120\ \text{cm/s}\) · b) \(6\ \text{mL/s}\), igual nas duas seções</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(A_1 = 0{,}20\ \text{cm}^2\); \(v_1 = 30\ \text{cm/s}\); \(A_2 = 0{,}05\ \text{cm}^2\).</p>
+    <ol class="passos">
+      <li><b>a)</b> \(A_1\,v_1 = A_2\,v_2\)</li>
+      <li>\(0{,}20 \cdot 30 = 0{,}05\,v_2\)</li>
+      <li>\(v_2 = \dfrac{6}{0{,}05} = 120\ \text{cm/s}\)</li>
+      <li><b>b)</b> \(Q = 0{,}20 \cdot 30 = 6\ \text{cm}^3\text{/s} = 6\ \text{mL/s}\)</li>
+      <li>com placa: \(0{,}05 \cdot 120 = 6\ \text{mL/s}\)</li>
+      <li>igual: o sangue não se acumula nem some</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) \(120\ \text{cm/s}\) (ou 1,2 m/s); b) \(6\ \text{mL/s}\), igual no trecho com placa, porque o líquido é incompressível e o volume que passa por segundo é o mesmo em todas as seções. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> o estreitamento muda a velocidade, e não a vazão.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: 7,5 cm/s (inverte a proporção).</li>
+      <li><b>b)</b> Erro comum: dizer que a vazão diminui porque a passagem ficou estreita.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: as respostas. É a artéria do slide "A mesma ideia em muitos lugares", com números.</p>
+    <p>Modelo PISM II, lote pism2-fisica-hidrodinamica, m009, FIS-1010. Critério sugerido pelo Quarks: dois itens de mesmo peso; em a, metade pela continuidade e metade por 120 cm/s; em b, metade por 6 mL/s e metade pela vazão igual com a justificativa.</p>
+  </aside>
+</section>
+
+<!-- 15. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Continuidade:</b> \(A_1\,v_1 = A_2\,v_2\); a vazão é a mesma em todas as seções.</div>
+      <div><b>Tubo estreito:</b> o fluido acelera, mas a vazão não muda.</div>
+      <div><b>Cano circular:</b> \(A = \pi\,r^2\); raio pela metade, velocidade 4 vezes maior.</div>
+      <div><b>Áreas:</b> na mesma unidade dos dois lados; \(1\ \text{cm}^2 = 100\ \text{mm}^2\).</div>
+      <div><b>Efeito Bernoulli:</b> na mesma altura, onde o fluido é mais rápido, a pressão é menor.</div>
+      <div><b>Atenção:</b> ar rápido não puxa; quem empurra é o lado de pressão maior.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Peça para tirarem um print desta tela. Fim da teoria de Fluidos.</p>
+  </aside>
+</section>
+
+<!-- 16. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Física · PISM II</span>
+    <p class="aula">A seguir · Fluidos · Questões do PISM · Parte 1 de 3</p>
+    <h1>Questões do PISM</h1>
+    <p class="sub">As questões oficiais de Fluidos</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="150" y="130" width="340" height="400" rx="34" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".6" stroke-width="5"/>
+    <path d="M210 230 L430 230 M210 300 L430 300 M210 370 L360 370" stroke="#fff" stroke-opacity=".7" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="470" cy="470" r="70" fill="#FFD10C"/>
+    <path d="M440 470 L462 494 L502 448" fill="none" stroke="#292B2C" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Fim da teoria de Fluidos. A seguir, os três blocos com as questões oficiais do PISM de Fluidos: densidade, Stevin, Pascal, empuxo e Hidrodinâmica.</p></aside>
+</section>
