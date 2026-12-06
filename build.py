@@ -158,7 +158,7 @@ def monta(caminho, modo="offline"):
 
 def roteiro(caminho, meta, slides, modo="offline"):
     """Roteiro do professor: cada questão da parte com gabarito e resolução passo a passo (sai de .resolucao)."""
-    questoes = re.findall(r'<section class="slide questao".*?</section>', slides, re.S)
+    questoes = re.findall(r'<section class="slide questao(?: [^"]*)?".*?</section>', slides, re.S)
     if not any('class="resolucao"' in q for q in questoes):
         return None
     cartoes, gabaritos = [], []
