@@ -1,6 +1,6 @@
 # Slides de Física do PISM II · estudo antes de criar (06/12/2026)
 
-Estudo pedido pelo dono em 05/12/2026 ("Faça agora para Física do PISM II"), no molde da Física, da Matemática e da Química do PISM I. Nenhuma parte foi criada e o cronograma não foi mudado. Relatórios completos nesta pasta:
+Estudo pedido pelo dono em 05/12/2026 ("Faça agora para Física do PISM II"), no molde da Física, da Matemática e da Química do PISM I. **Aprovado pelo dono em 06/12/2026 ("Aprovado, pode seguir com todas as recomendações"):** cronograma refeito com 75 partes e 14 blocos (`planejamento/cronograma.json`, `planejamento/questoes-pism2.md`) e primeira parte criada (`aulas/fisica/pism2/densidade-1.html`, molde). Relatórios completos nesta pasta:
 - `estudo-edital.md`: programa do Módulo II (descritores [19] a [60]) × trilha × AE × apostila × cronograma, medida da apostila e lista de partes proposta (sub, t, top);
 - `estudo-questoes.md`: as 99 oficiais do Módulo II (73 da prova do PISM II e 26 da prova do PISM III), raio-x da banca, blocos "Questões do PISM", sobras e Modelo por subcapítulo;
 - `estudo-slides.md`: padrão da Física do PISM I, o que aproveitar da Física do IF, cerca de 80 animações propostas e checklist.
@@ -31,9 +31,10 @@ Estudo pedido pelo dono em 05/12/2026 ("Faça agora para Física do PISM II"), n
 - Banco ("Pode corrigir"): fonte dos 80 Modelo do portal (FIS-12135 a 12214) para "Modelo PISM II"; subtópicos Pressão atmosférica, Manômetros e barômetros, Peso aparente e Transmissão da pressão de volta à lista, com 28 questões religadas.
 - Cérebro: teoria de 7 unidades do AE renumerada; endereço da teoria de Fluidos no `ordem.md` do AE e nos `plano.md` do PISM I e II.
 - Slides: dois "A seguir" da Física do PISM I (`fundamentos-pism`, `cinematica-pism-3`) e os títulos de `circuitos-2` e `consumo-energia-1` (IF) iguais à capa.
-- Falta: Instrumentos ópticos (questões em Visão humana porque a trilha `pism2-fis-15` aponta para lá); falhas de texto do AE ("Dicas da teoria" com nomes de 12/10) e do raio-x do PISM II, que serão acertadas junto com o cronograma.
+- Instrumentos ópticos: feito em 06/12 (banco com 20 questões no subcapítulo próprio; trilha rev 19 com `pism2-fis-15` Instrumentos e o novo `pism2-fis-26` Visão humana, na branch da gestão; Portal dividido no cérebro, regravar na publicação).
+- Falta: falhas de texto do AE ("Dicas da teoria" com nomes de 12/10) e do raio-x do PISM II, que serão acertadas junto com o cronograma.
 
-## 5. Decisões do dono
+## 5. Decisões do dono (todas aprovadas como recomendado, 06/12/2026)
 1. Número de partes: **75** (recomendado) ou 69 na versão enxuta.
 2. Nomes e ordem: os da apostila de 08/11 e do banco (Refração, Lentes, Cor depois de Refração, Instrumentos ópticos como subcapítulo próprio, Bernoulli em Hidrodinâmica); capítulo continua "Ótica" no cronograma (recomendado).
 3. Blocos sem descritor (Bernoulli, Mayer, entropia) e conteúdo mais fundo que o programa: manter, com nota ao professor (recomendado).

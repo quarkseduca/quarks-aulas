@@ -153,6 +153,11 @@ def regras_da_parte(a, plano, cores):
                 for cls, o_que in (("dados", "os dados"), ("passos", "os passos"), ("resposta", "a resposta")):
                     if f'class="{cls}"' not in res.group(1):
                         v.append(("resolucao", f"{onde}: a resolução não tem {o_que} (.{cls})"))
+            # questão Modelo (Modelo PISM, Modelo IF, Modelo Livros…) é texto do Quarks: a palavra "aula" também não entra (06/12/2026)
+            if re.search(r'class="olho"[^>]*>[^<]*\bModelo\b', sec):
+                t = re.search(r".{0,40}\baulas?\b.{0,30}", texto_visivel(sec), re.I | re.S)
+                if t:
+                    v.append(("palavra-aula", f'{onde}: a palavra "aula" aparece numa questão Modelo ("{" ".join(t.group(0).split())}")'))
         else:  # no enunciado de uma questão oficial a palavra pode vir da prova; fora dele, nunca
             t = re.search(r".{0,40}\baulas?\b.{0,30}", texto_visivel(sec), re.I | re.S)
             if t:
