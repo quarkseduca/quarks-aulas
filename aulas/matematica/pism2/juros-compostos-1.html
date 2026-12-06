@@ -1,0 +1,487 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM II", "assunto": "Juros compostos", "parte": "Parte 1 de 2", "titulo": "Montante e taxas variáveis", "scripts": ["animacoes-juros.js"]}
+-->
+<!-- Fonte: apostila PISM II, Matemática, cap. 7, 7.2 Juros compostos, blocos "Teoria: Montante" (poupança, CDB e cartão; juros sobre juros; tabela de 1 000 reais a 10% ao mês: 100, 110, 121; dedução de M(1), M(2) e M(3); fator de Porcentagem; fundamental M = C·(1 + i)ᵗ, J = M − C, PG de razão 1 + i; potências dadas no enunciado; exemplos "Três anos a 10%" (Bia, 2 662 e 662), "Com a potência dada" (Lúcia, 1,01¹² ≈ 1,127, cerca de 9 016) e "Capital e taxa" (4 000 e 20%)) e "Teoria: Taxas variáveis e desvalorização" (fórmula "Taxas diferentes em cada período"; exemplo "Um ano bom, um ruim, um ótimo" (Rafael, 12 540, 25,4%); V = V0(1 − i)ᵗ; exemplo "A moto que perde valor" (21 870, 27,1%); PG de razão 0,9; inflação acumulada 1,02¹² ≈ 1,27; atenção "Desvalorização não zera" (0,9¹⁰ ≈ 0,35)). Questões: Modelo PISM II do lote pism2-matematica-juros-compostos-n1-a, a07 (MAT-12834, A), a08 (MAT-12835, D) e a12 (MAT-12839, C); e a oficial PISM II 2019, discursiva 2 (mat-a2), MAT-0204, a sobra de Juros compostos fora do bloco (planejamento/questoes-pism2-matematica.md), com a nota do quadro errado da prova; texto igual ao do banco; contas conferidas em Python. Animações: jr-compostos e jr-moto em animacoes-juros.js. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .pequeno { font-size: 30px; line-height: 1.35; }
+  .tab-c { border-collapse: collapse; font-size: 30px; background: var(--branco); }
+  .tab-c th, .tab-c td { border: 2px solid var(--lilas-2); padding: 8px 26px; text-align: center; }
+  .tab-c th { color: var(--roxo-titulo); font-weight: 800; font-size: 24px; }
+  .tab-c td.j { color: #B8860B; font-weight: 800; }
+  .tab-q { border-collapse: collapse; font-size: 19px; line-height: 1.2; margin: 4px 0; background: var(--branco); }
+  .tab-q th, .tab-q td { border: 2px solid var(--lilas-2); padding: 3px 14px; text-align: center; }
+  .tab-q th { color: var(--roxo-titulo); font-weight: 800; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">Juros compostos · Parte 1 de 2</p>
+    <h1 style="font-size:100px;line-height:1.02">Montante e taxas variáveis</h1>
+    <p class="sub">Juros sobre juros: M = C(1 + i)ᵗ</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".6" stroke-width="3">
+      <rect x="90" y="400" width="90" height="160" rx="8"/><rect x="210" y="384" width="90" height="176" rx="8"/><rect x="330" y="366" width="90" height="194" rx="8"/><rect x="450" y="347" width="90" height="213" rx="8"/>
+    </g>
+    <g fill="#FFD10C" fill-opacity=".85" stroke="#fff" stroke-width="3">
+      <rect x="210" y="368" width="90" height="16" rx="4"/><rect x="330" y="348" width="90" height="18" rx="4"/><rect x="450" y="327" width="90" height="20" rx="4"/>
+    </g>
+    <path d="M135 390 Q 330 370 495 300" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira das duas partes de Juros compostos: o montante, as taxas variáveis e a desvalorização. Na Parte 2: a comparação com os juros simples e as taxas equivalentes.</p>
+    <p>O emblema: cada barra é a anterior mais uma fatia amarela de juros, e a fatia cresce, porque a base cresce.</p>
+  </aside>
+</section>
+
+<!-- 2. Juros sobre juros -->
+<section class="slide" data-nome="Juros sobre juros">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Juros sobre juros</h2>
+    <div class="caixa" style="position:absolute;left:0;width:880px;top:160px;padding:20px 32px">
+      <div class="texto pequeno">Na poupança, num CDB (aplicação dos bancos) ou na dívida do cartão, os juros de um período <b>entram no saldo</b> e, no período seguinte, rendem juros também.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:880px;top:370px;padding:20px 32px">
+      <span class="rotulo">Juros compostos</span>
+      <div class="texto pequeno">No 1º período a taxa incide sobre o capital; do 2º em diante, sobre o <b>montante do período anterior</b>.</div>
+    </div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:980px;right:0;top:160px;padding:20px 32px">
+      <div class="texto pequeno">É o regime das aplicações e das dívidas que duram <b>vários períodos</b>.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:980px;right:0;top:340px;padding:20px 32px">
+      <div class="texto pequeno">Nos juros simples a base nunca muda; aqui a base <b>cresce</b> a cada período.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila. Pergunte: na poupança, o rendimento deste mês rende no mês que vem? Sim, entra no saldo.</p>
+    <p>Clique 3: a diferença com a parte anterior. Nos juros simples, os juros de cada período são sempre C·i; nos compostos, crescem.</p>
+  </aside>
+</section>
+
+<!-- 3. A tabela -->
+<section class="slide" data-nome="1 000 reais a 10% ao mês">
+  <div class="conteudo">
+    <p class="olho">Mês a mês</p>
+    <h2 class="titulo">1 000 reais a 10% ao mês</h2>
+    <table class="tab-c" style="position:absolute;left:0;top:170px">
+      <tr><th>Mês</th><th>Início</th><th>Juros do mês</th><th>Fim</th></tr>
+      <tr><td>1º</td><td>1 000</td><td class="j">100</td><td>1 100</td></tr>
+      <tr data-passo="1"><td>2º</td><td>1 100</td><td class="j">110</td><td>1 210</td></tr>
+      <tr data-passo="2"><td>3º</td><td>1 210</td><td class="j">121</td><td>1 331</td></tr>
+    </table>
+    <p class="texto pequeno" data-passo="3" style="position:absolute;left:0;width:860px;top:430px;margin:0">Os juros <b>crescem</b> a cada mês, porque a base cresce.</p>
+    <div data-anima="jr-compostos" data-anima-passo="1" data-passo="1" role="img" aria-label="Barras de 1 000, 1 100, 1 210 e 1 331 reais: cada barra é a anterior mais uma fatia amarela de 10% dela, e a fatia cresce" style="position:absolute;left:980px;right:0;top:110px;height:490px"></div>
+  </div>
+  <aside class="notas">
+    <p>A tabela da apostila, uma linha por clique. No 2º mês os 10% incidem sobre 1 100 (110 de juros), no 3º sobre 1 210 (121).</p>
+    <p>A animação mostra a fatia amarela de juros crescendo. A juros simples, seriam 100 por mês (1 300 no 3º mês).</p>
+  </aside>
+</section>
+
+<!-- 4. A dedução -->
+<section class="slide" data-nome="De onde vem a fórmula">
+  <div class="conteudo">
+    <p class="olho">De onde vem a fórmula</p>
+    <h2 class="titulo">Cada período multiplica por \((1 + i)\)</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:820px;top:160px;margin:0">Com letras: capital \(C\) e taxa \(i\) por período. O saldo ganha \(i\) vezes ele mesmo.</p>
+    <div class="contas" style="position:absolute;left:900px;top:140px;font-size:38px">
+      <div class="eq" data-passo="1"><span>\(M(1)\)</span><span>\(=\)</span><span>\(C + i\,C = C(1 + i)\)</span></div>
+      <div class="eq" data-passo="2"><span>\(M(2)\)</span><span>\(=\)</span><span>\(C(1 + i) + i\,C(1 + i)\)</span></div>
+      <div class="eq" data-passo="3"><span>\(M(2)\)</span><span>\(=\)</span><span>\(C(1 + i)^2\)</span></div>
+      <div class="eq" data-passo="4"><span>\(M(3)\)</span><span>\(=\)</span><span>\(C(1 + i)^2 + i\,C(1 + i)^2\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(M(3)\)</span><span>\(=\)</span><span>\(C(1 + i)^3\)</span></div>
+    </div>
+    <div class="caixa" data-passo="6" style="position:absolute;left:0;width:820px;top:300px;padding:20px 32px">
+      <div class="texto pequeno">É o fator de <b>Porcentagem</b>: render 10% é multiplicar por 1,1. Depois de \(t\) períodos, \(t\) vezes.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A dedução da apostila, uma linha por clique. Em cada passo, coloca C(1 + i)ⁿ em evidência.</p>
+    <p>Clique 6: a ligação com o fator multiplicativo da Porcentagem (PISM I). Conferência: 1 000 · 1,1³ = 1 331, o fim do 3º mês da tabela.</p>
+  </aside>
+</section>
+
+<!-- 5. Fundamental -->
+<section class="slide" data-nome="Fundamental: M = C(1 + i)ᵗ">
+  <div class="conteudo">
+    <p class="olho">Fundamental</p>
+    <h2 class="titulo">Montante a juros compostos</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:860px;top:160px;padding:20px 32px">
+      <span class="rotulo">Montante a juros compostos</span>
+      <div style="font-size:56px;margin:8px 0">\(M = C \cdot (1 + i)^t\)</div>
+      <div class="texto pequeno">\(i\) em decimal; \(i\) e \(t\) na mesma unidade.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:960px;right:0;top:160px;padding:20px 32px">
+      <div class="texto pequeno">Juros: \(J = M - C\).</div>
+    </div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:960px;right:0;top:290px;padding:20px 32px">
+      <div class="texto pequeno">Os montantes formam uma <b>PG</b> de razão \(1 + i\).</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:0;width:860px;top:420px;padding:20px 32px">
+      <div class="texto pequeno">Sem calculadora: taxas redondas, poucos períodos ou a <b>potência dada</b> no enunciado.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O quadro fundamental da apostila. Clique 2: a PG (1 000, 1 100, 1 210, 1 331, razão 1,1), como nos juros simples aparecia a PA.</p>
+    <p>Clique 3: o aviso da apostila. A prova usa taxas redondas ou dá a potência numa tabela.</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo: três anos a 10% -->
+<section class="slide" data-nome="Exemplo: três anos a 10%">
+  <div class="conteudo">
+    <p class="olho">Exemplo · três anos a 10%</p>
+    <h2 class="titulo">2 000 reais a 10% ao ano, por 3 anos</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;right:0;top:150px;margin:0">Bia: montante e juros? <b>Dados:</b> \(C = 2000\), \(i = 0{,}1\) ao ano, \(t = 3\).</p>
+    <div class="contas" style="position:absolute;left:0;top:230px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(M\)</span><span>\(=\)</span><span>\(2000 \cdot 1{,}1^3\)</span></div>
+      <div class="eq" data-passo="2"><span>\(M\)</span><span>\(=\)</span><span>\(2000 \cdot 1{,}331\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(M\)</span><span>\(=\)</span><span>\(2662\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:960px;top:230px;font-size:40px">
+      <div class="eq" data-passo="4"><span>\(J\)</span><span>\(=\)</span><span>\(2662 - 2000\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(J\)</span><span>\(=\)</span><span>\(662\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="6" style="position:absolute;left:960px;right:0;top:430px;margin:0">A juros simples seriam \(2000 \cdot 0{,}1 \cdot 3 = 600\).</p>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Três anos a 10%" da apostila. 1,1³ = 1,331 (1,1 · 1,1 = 1,21; 1,21 · 1,1 = 1,331).</p>
+    <p>Clique 6: os 62 reais a mais são os juros sobre juros.</p>
+  </aside>
+</section>
+
+<!-- 7. Exemplo: com a potência dada -->
+<section class="slide" data-nome="Exemplo: com a potência dada">
+  <div class="conteudo">
+    <p class="olho">Exemplo · com a potência dada</p>
+    <h2 class="titulo">8 000 reais a 1% ao mês, por um ano</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;right:0;top:150px;margin:0">Lúcia. Use \(1{,}01^{12} \approx 1{,}127\). <b>Dados:</b> \(C = 8000\), \(i = 0{,}01\) ao mês, \(t = 12\) meses.</p>
+    <div class="contas" style="position:absolute;left:0;top:240px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(M\)</span><span>\(=\)</span><span>\(8000 \cdot 1{,}01^{12}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(M\)</span><span>\(\approx\)</span><span>\(8000 \cdot 1{,}127\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(M\)</span><span>\(\approx\)</span><span>\(9016\)</span></div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:960px;right:0;top:250px;padding:20px 32px">
+      <div class="texto pequeno">Cerca de <b>9 016 reais</b>, com uns <b>1 016</b> de juros. Aproximado, porque a potência dada é aproximada.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Com a potência dada" da apostila: é assim que a prova faz com expoentes grandes.</p>
+    <p>Use o sinal ≈ a partir da troca pela potência aproximada.</p>
+  </aside>
+</section>
+
+<!-- 8. Exemplo: capital e taxa -->
+<section class="slide" data-nome="Exemplo: capital e taxa">
+  <div class="conteudo">
+    <p class="olho">Exemplo · capital e taxa</p>
+    <h2 class="titulo">Voltar no tempo e achar a taxa</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:820px;top:150px;margin:0"><b>a)</b> Kauã tem 4 840 reais após 2 anos a 10% ao ano. Quanto aplicou?</p>
+    <p class="texto pequeno" style="position:absolute;left:960px;right:0;top:150px;margin:0"><b>b)</b> 5 000 viraram 7 200 em 2 anos. Qual a taxa anual?</p>
+    <div class="contas" style="position:absolute;left:0;top:270px;font-size:38px">
+      <div class="eq" data-passo="1"><span>\(4840\)</span><span>\(=\)</span><span>\(C \cdot 1{,}1^2 = C \cdot 1{,}21\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(C\)</span><span>\(=\)</span><span>\(\dfrac{4840}{1{,}21} = 4000\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:960px;top:270px;font-size:38px">
+      <div class="eq" data-passo="3"><span>\(7200\)</span><span>\(=\)</span><span>\(5000\,(1 + i)^2\)</span></div>
+      <div class="eq" data-passo="4"><span>\((1 + i)^2\)</span><span>\(=\)</span><span>\(1{,}44\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(1 + i\)</span><span>\(=\)</span><span>\(1{,}2 \Rightarrow i = 20\%\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="6" style="position:absolute;left:960px;right:0;top:530px;margin:0">Só a raiz positiva serve: \(1 + i\) é um fator de aumento.</p>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Capital e taxa" da apostila. Para voltar no tempo, divide pelo fator; para achar a taxa, isola o fator e tira a raiz.</p>
+    <p>Conferências: 4 000 · 1,21 = 4 840; 5 000 · 1,44 = 7 200.</p>
+  </aside>
+</section>
+
+<!-- 9. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · fatura do cartão">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">A fatura de um cartão de crédito, de R$ 300,00, não foi paga, e a dívida passou a crescer a juros compostos de 20% ao mês. Nenhum pagamento foi feito durante 3 meses. Depois desses 3 meses, o valor da dívida é</p>
+      <ol class="alternativas">
+        <li data-em="2:certo"><b>A</b><span>R$ 518,40</span></li>
+        <li data-em="2:apaga"><b>B</b><span>R$ 480,00</span></li>
+        <li data-em="2:apaga"><b>C</b><span>R$ 360,00</span></li>
+        <li data-em="2:apaga"><b>D</b><span>R$ 432,00</span></li>
+        <li data-em="2:apaga"><b>E</b><span>R$ 218,40</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(C = 300\); \(i = 0{,}2\) ao mês; \(t = 3\).</p>
+    <ol class="passos">
+      <li>\(M = 300 \cdot 1{,}2^3\)</li>
+      <li>\(1{,}2^3 = 1{,}728\)</li>
+      <li>\(M = 300 \cdot 1{,}728 = 518{,}40\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> R$ 518,40. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> 1,2 · 1,2 = 1,44; 1,44 · 1,2 = 1,728.</p>
+    <ul class="erros">
+      <li><b>B</b> Juros simples: 300 + 3 · 60.</li>
+      <li><b>C</b> Só um mês: 300 · 1,2.</li>
+      <li><b>D</b> Só dois meses: 300 · 1,44.</li>
+      <li><b>E</b> Dá só os juros, não a dívida.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A.</p>
+    <p>Modelo PISM II, lote pism2-matematica-juros-compostos-n1-a, a07, MAT-12834.</p>
+  </aside>
+</section>
+
+<!-- 10. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · por quanto tempo">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Um capital de R$ 5.000,00 foi aplicado a juros compostos de 20% ao ano. Ao ser resgatado, o montante era de R$ 8.640,00. O capital ficou aplicado por</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>2 anos</span></li>
+        <li data-em="2:apaga"><b>B</b><span>4 anos</span></li>
+        <li data-em="2:apaga"><b>C</b><span>3,64 anos</span></li>
+        <li data-em="2:certo"><b>D</b><span>3 anos</span></li>
+        <li data-em="2:apaga"><b>E</b><span>1,728 ano</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(C = 5000\); \(M = 8640\); \(i = 0{,}2\) ao ano.</p>
+    <ol class="passos">
+      <li>\(8640 = 5000 \cdot 1{,}2^t\)</li>
+      <li>\(1{,}2^t = \dfrac{8640}{5000} = 1{,}728\)</li>
+      <li>\(1{,}2^2 = 1{,}44\); \(1{,}2^3 = 1{,}728\)</li>
+      <li>\(t = 3\) anos</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 3 anos. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> isole o fator e vá multiplicando 1,2 até chegar nele.</p>
+    <ul class="erros">
+      <li><b>A</b> Para em 1,44: dá só 7 200.</li>
+      <li><b>B</b> Uma potência a mais: 1,2⁴ ≈ 2,07.</li>
+      <li><b>C</b> Juros simples: 3 640 ÷ 1 000.</li>
+      <li><b>E</b> Toma o fator 1,728 como o tempo.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito D. O tempo sai por tentativa, multiplicando o fator: taxa redonda e poucos períodos.</p>
+    <p>Modelo PISM II, lote pism2-matematica-juros-compostos-n1-a, a08, MAT-12835.</p>
+  </aside>
+</section>
+
+<!-- 11. Taxas variáveis -->
+<section class="slide" data-nome="Taxas diferentes em cada período">
+  <div class="conteudo">
+    <p class="olho">Taxas variáveis</p>
+    <h2 class="titulo">Cada período, o seu fator</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:860px;top:150px;padding:20px 32px">
+      <span class="rotulo">Taxas diferentes em cada período</span>
+      <div style="font-size:36px;margin:8px 0">\(M = C(1 + i_1)(1 + i_2)\cdots(1 + i_t)\)</div>
+      <div class="texto pequeno">Perda ou desvalorização entram com taxa <b>negativa</b>.</div>
+    </div>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:0;width:860px;top:400px;margin:0">Rafael: 10 000 num fundo que rendeu 10%, perdeu 5% e rendeu 20%.</p>
+    <div class="contas" style="position:absolute;left:960px;top:150px;font-size:38px">
+      <div class="eq" data-passo="2"><span>\(M\)</span><span>\(=\)</span><span>\(10000 \cdot 1{,}1 \cdot 0{,}95 \cdot 1{,}2\)</span></div>
+      <div class="eq" data-passo="3"><span>\(M\)</span><span>\(=\)</span><span>\(10000 \cdot 1{,}254\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(M\)</span><span>\(=\)</span><span>\(12540\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="5" style="position:absolute;left:960px;right:0;top:420px;margin:0">Ganho de <b>25,4%</b>, e não os 25% da soma das taxas.</p>
+  </div>
+  <aside class="notas">
+    <p>A fórmula e o exemplo "Um ano bom, um ruim, um ótimo" da apostila. É a mesma ideia dos aumentos e descontos sucessivos.</p>
+    <p>1,1 · 0,95 = 1,045; 1,045 · 1,2 = 1,254. Somar as taxas (10 − 5 + 20 = 25%) erra.</p>
+  </aside>
+</section>
+
+<!-- 12. Desvalorização -->
+<section class="slide" data-nome="Desvalorização: a moto">
+  <div class="conteudo">
+    <p class="olho">Desvalorização</p>
+    <h2 class="titulo">A moto que perde 10% ao ano</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:860px;top:150px;padding:18px 32px">
+      <span class="rotulo">Perda fixa</span>
+      <div style="font-size:40px;margin:6px 0">\(V = V_0\,(1 - i)^t\)</div>
+    </div>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:0;width:860px;top:320px;margin:0">Moto de 30 000 reais, 3 anos:</p>
+    <div class="contas" style="position:absolute;left:0;top:380px;font-size:38px">
+      <div class="eq" data-passo="2"><span>\(V\)</span><span>\(=\)</span><span>\(30000 \cdot 0{,}9^3\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(V\)</span><span>\(=\)</span><span>\(30000 \cdot 0{,}729 = 21870\)</span></div>
+    </div>
+    <div data-anima="jr-moto" data-anima-passo="4" data-passo="4" role="img" aria-label="Barras de 30 000, 27 000, 24 300 e 21 870 reais; a perda de cada ano, tracejada em vermelho, diminui" style="position:absolute;left:980px;right:0;top:110px;height:490px"></div>
+  </div>
+  <aside class="notas">
+    <p>A desvalorização (depreciação) e o exemplo "A moto que perde valor" da apostila: é o montante com taxa negativa.</p>
+    <p>Em 3 anos a perda foi de 27,1% (1 − 0,729), e não de 30%. Clique 4: a animação mostra a perda de cada ano em vermelho (3 000, 2 700, 2 430): cada vez menor.</p>
+  </aside>
+</section>
+
+<!-- 13. PG e inflação -->
+<section class="slide" data-nome="PG de razão 0,9 e inflação">
+  <div class="conteudo">
+    <p class="olho">PG e inflação</p>
+    <h2 class="titulo">Perde cada vez menos reais</h2>
+    <div class="seq" style="position:absolute;left:0;top:170px;display:flex;gap:12px;align-items:center;font-size:36px;font-weight:800;color:var(--d-forte)">
+      <span style="background:var(--d-clara);border-radius:16px;padding:8px 18px">30 000</span><span>→</span>
+      <span style="background:var(--d-clara);border-radius:16px;padding:8px 18px">27 000</span><span>→</span>
+      <span style="background:var(--d-clara);border-radius:16px;padding:8px 18px">24 300</span><span>→</span>
+      <span style="background:var(--d-clara);border-radius:16px;padding:8px 18px">21 870</span><span>…</span>
+    </div>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:0;right:0;top:270px;margin:0">Uma <b>PG de razão 0,9</b>: 10% de um valor menor é menos dinheiro.</p>
+    <div class="caixa" data-passo="2" style="position:absolute;left:640px;right:0;top:370px;padding:20px 32px">
+      <div class="texto pequeno"><b>Inflação acumulada</b> (alta geral dos preços): 2% ao mês por um ano, com \(1{,}02^{12} \approx 1{,}27\): os preços sobem cerca de <b>27%</b> no ano.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O fechamento do bloco da apostila. A sequência dos valores da moto é uma PG de razão 0,9 (exponencial decrescente).</p>
+    <p>Clique 2: a mesma conta mede a inflação acumulada; 12 × 2% = 24% subestima.</p>
+  </aside>
+</section>
+
+<!-- 14. Atenção -->
+<section class="slide" data-nome="Atenção: desvalorização não zera">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Desvalorização não zera</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:860px;top:160px;padding:20px 32px">
+      <div class="texto pequeno">Perder 10% ao ano por 10 anos <b>não</b> leva o valor a zero.</div>
+    </div>
+    <div class="contas" style="position:absolute;left:960px;top:160px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(10 \cdot 10\%\)</span><span>\(=\)</span><span>\(100\%\ \text{(errado)}\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(0{,}9^{10}\)</span><span>\(\approx\)</span><span>\(0{,}35\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="3" style="position:absolute;left:0;width:860px;top:330px;margin:0">Cada perda é de 10% do valor <b>daquele</b> ano. Somar as perdas, como juros simples, é o erro mais comum na prova.</p>
+  </div>
+  <aside class="notas">
+    <p>Atenção "Desvalorização não zera" da apostila. Depois de 10 anos, a moto ainda vale cerca de 35% do preço de nova.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · 25% e depois 20%">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado">Um título rende, a juros compostos, 25% no 1º ano e 20% no 2º ano, e os juros de cada ano entram no saldo. Uma pessoa aplicou R$ 6.000,00 nesse título. Ao fim dos 2 anos, o montante será</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>R$ 8.700,00</span></li>
+        <li data-em="2:apaga"><b>B</b><span>R$ 7.500,00</span></li>
+        <li data-em="2:certo"><b>C</b><span>R$ 9.000,00</span></li>
+        <li data-em="2:apaga"><b>D</b><span>R$ 9.375,00</span></li>
+        <li data-em="2:apaga"><b>E</b><span>R$ 8.640,00</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(C = 6000\); \(i_1 = 25\%\); \(i_2 = 20\%\).</p>
+    <ol class="passos">
+      <li>\(M = 6000 \cdot 1{,}25 \cdot 1{,}2\)</li>
+      <li>\(6000 \cdot 1{,}25 = 7500\)</li>
+      <li>\(M = 7500 \cdot 1{,}2 = 9000\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> R$ 9.000,00. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> taxas diferentes: multiplique os fatores, não some as taxas.</p>
+    <ul class="erros">
+      <li><b>A</b> Soma as taxas: 6 000 · 1,45.</li>
+      <li><b>B</b> Só o 1º ano.</li>
+      <li><b>D</b> Usa 25% nos dois anos.</li>
+      <li><b>E</b> Usa 20% nos dois anos.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito C. 1,25 · 1,2 = 1,5: ganho de 50%, não 45%.</p>
+    <p>Modelo PISM II, lote pism2-matematica-juros-compostos-n1-a, a12, MAT-12839.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 4 (oficial, discursiva) -->
+<section class="slide questao" data-nome="PISM II 2019 · Discursiva 2">
+  <div class="conteudo compacta larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 4 · PISM II 2019 · Discursiva</p>
+      <p class="enunciado" style="font-size:20px">Mauro investiu um certo capital por 8 anos em um fundo de investimentos à taxa de 32% ao ano. Já Júlio depositou o triplo do capital investido por Mauro, durante 4 anos, em uma aplicação cuja taxa de juros foi de 20% ao ano e, ao final desse período, reaplicou o montante obtido no primeiro investimento, por mais 4 anos, em um investimento cuja taxa de juros contratada foi de 15% ao ano. Ao final de 8 anos o montante obtido por Júlio foi R$ 6.685,00 maior do que o obtido por Mauro. Em todos os investimentos foram considerados juros compostos, e a expressão que relaciona montante (\(M\)) e capital (\(C\)) nesse regime de juros é dada por: \(M = C \times (1 + i)^n\), sendo \(i\) a taxa de juros e \(n\) o número de períodos que o capital ficou aplicado. Utilize os números dados no quadro abaixo como aproximações para os valores das potências. Exemplos: \(1{,}15^3 = 1{,}52\) e \(1{,}32^4 = 4{,}30\)</p>
+      <table class="tab-q">
+        <tr><th>Base \ Expoente</th><th>3</th><th>4</th><th>8</th></tr>
+        <tr><td>1,15</td><td>1,52</td><td>1,70</td><td>3,06</td></tr>
+        <tr><td>1,20</td><td>1,70</td><td>2,07</td><td>4,30</td></tr>
+        <tr><td>1,32</td><td>2,30</td><td>4,30</td><td>9,22</td></tr>
+      </table>
+      <p class="enunciado" style="font-size:20px;margin-top:4px">Quais foram os capitais aplicados inicialmente por Mauro e Júlio?</p>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>Mauro R$ 5.000,00 · Júlio R$ 15.000,00</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> Mauro \(C\), 32% por 8 anos; Júlio \(3C\), 20% por 4 e 15% por 4.</p>
+    <ol class="passos">
+      <li>\(M_M = C \cdot 1{,}32^8 = 9{,}22\,C\)</li>
+      <li>\(3C \cdot 1{,}20^4 = 6{,}21\,C\)</li>
+      <li>\(M_J = 6{,}21\,C \cdot 1{,}15^4 = 10{,}557\,C\)</li>
+      <li>\(10{,}557\,C = 9{,}22\,C + 6685\)</li>
+      <li>\(1{,}337\,C = 6685\)</li>
+      <li>\(C = 5000\); Júlio: \(15\,000\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> Mauro R$ 5.000,00 e Júlio R$ 15.000,00. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> reaplicar o montante = multiplicar os fatores \(1{,}20^4 \cdot 1{,}15^4\).</p>
+    <ul class="erros">
+      <li>Erro comum: aplicar as taxas de Júlio ao capital \(C\), e não ao triplo.</li>
+      <li>Erro comum: somar os dois montantes de Júlio em vez de reaplicar.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: a resposta final. Discursiva: escreva o desenvolvimento.</p>
+    <p><b>Erro da prova (nota já no banco):</b> o quadro traz valores errados: 1,32⁴ vale cerca de 3,04 (e não 4,30, que é 1,20⁸); 1,15⁴ ≈ 1,75 e 1,20³ ≈ 1,73 (o quadro dá 1,70 para os dois). A questão manda usar o quadro, e a resolução usa os valores dele, como a banca. Com as potências exatas, o capital de Mauro daria cerca de 4 020 reais. Vale comentar com a turma: na prova, use sempre a tabela dada.</p>
+    <p>Questão oficial do PISM II 2019, discursiva 2 (mat-a2), MAT-0204: a sobra de Juros compostos fora do bloco "Questões do PISM" (planejamento/questoes-pism2-matematica.md).</p>
+  </aside>
+</section>
+
+<!-- 17. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:140px;gap:18px 28px">
+      <div style="padding:16px 26px;font-size:29px"><b>Juros compostos:</b> juros sobre juros; a taxa incide sobre o montante anterior.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Montante:</b> \(M = C(1 + i)^t\), \(J = M - C\); montantes em PG de razão \(1 + i\).</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Taxas variáveis:</b> multiplique os fatores \((1 + i_1)(1 + i_2)\cdots\); não some as taxas.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Desvalorização:</b> \(V = V_0(1 - i)^t\), PG de razão \(1 - i\); nunca zera.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os itens do resumo da apostila que cabem nesta parte; a comparação com os simples e as taxas equivalentes ficam para a Parte 2. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 18. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">A seguir · Juros compostos · Parte 2 de 2</p>
+    <h1>Simples × compostos e taxas equivalentes</h1>
+    <p class="sub">A reta, a curva e o 1% que vira 12,7%</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <line x1="90" y1="540" x2="580" y2="540" stroke="#fff" stroke-width="4"/>
+    <line x1="90" y1="540" x2="90" y2="120" stroke="#fff" stroke-width="4"/>
+    <line x1="90" y1="420" x2="560" y2="280" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+    <path d="M90 420 Q 330 330 560 150" fill="none" stroke="#FFD10C" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: Juros compostos · Parte 2 de 2 (comparação entre juros simples e compostos e as taxas equivalentes nos juros compostos).</p></aside>
+</section>

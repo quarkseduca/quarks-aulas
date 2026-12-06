@@ -1,0 +1,473 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM II", "assunto": "Juros simples", "parte": "Parte 1 de 2", "titulo": "Juros, montante e a reta do dinheiro", "scripts": ["animacoes-juros.js"]}
+-->
+<!-- Fonte: apostila PISM II, Matemática, cap. 7, 7.1 Juros simples, blocos "Teoria: Cálculo de juros e montante" (Davi, 1 800 reais a 5% ao mês por 10 meses; definição de capital, juros, montante, taxa e tempo; 90 por mês, 900 de juros, montante 2 700; fundamental J = C·i·t e M = C + J, taxa em decimal, mesma unidade; M = C(1 + i·t); mês e ano comerciais; exemplos "Aplicação de 5 meses" e "Descobrindo a taxa"; o capital que dobra em 20 meses; atenção "Capital não é montante") e "Teoria: Juros simples, PA e função afim" (1 000, 1 050, 1 100…; fundamental "Juros simples são uma PA"; a_{t+1} = C + t·(C·i); pontos ou reta; exemplo "Lendo o gráfico"; atenção "Juros dobram, montante não"). O bloco "Taxas equivalentes" fica para a Parte 2. Questões: o banco não tem Modelo PISM II de Juros simples (estudo-pism2-matematica/estudo-questoes.md); as do portal do AE são gêmeas e não entram. Por isso, Modelo IF do lote if-matematica-juros-simples (regra do dono de 05/12/2026, anotado nas notas): m003 (MAT-3415, gabarito D), m005 (MAT-3417, D) e m006 (MAT-3418, C); texto igual ao do banco; gabaritos conferidos em Python. Animações: jr-simples e jr-reta em animacoes-juros.js. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .pequeno { font-size: 30px; line-height: 1.35; }
+  .termos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
+  .termos div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 22px; padding: 18px 18px; text-align: center; }
+  .termos b { display: block; font-size: 54px; color: var(--d-forte); font-family: 'Bricolage Grotesque', sans-serif; }
+  .termos span { display: block; font-size: 26px; font-weight: 800; color: var(--roxo-titulo); margin-top: 4px; }
+  .termos em { display: block; font-style: normal; font-size: 22px; color: var(--carvao); margin-top: 8px; line-height: 1.3; }
+  .seq { display: flex; gap: 12px; align-items: center; font-size: 34px; font-weight: 800; color: var(--d-forte); }
+  .seq span { background: var(--d-clara); border-radius: 16px; padding: 8px 18px; }
+  .seq i { font-style: normal; font-size: 22px; color: var(--vermelho, #C2384F); }
+  .tab-q { border-collapse: collapse; font-size: 20px; line-height: 1.25; margin: 4px 0; background: var(--branco); }
+  .tab-q th, .tab-q td { border: 2px solid var(--lilas-2); padding: 4px 16px; text-align: center; }
+  .tab-q th { color: var(--roxo-titulo); font-weight: 800; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">Juros simples · Parte 1 de 2</p>
+    <h1 style="font-size:100px;line-height:1.02">Juros, montante e a reta do dinheiro</h1>
+    <p class="sub">J = C · i · t e os montantes em PA</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".6" stroke-width="3">
+      <rect x="90" y="360" width="80" height="200" rx="8"/><rect x="190" y="360" width="80" height="200" rx="8"/><rect x="290" y="360" width="80" height="200" rx="8"/><rect x="390" y="360" width="80" height="200" rx="8"/>
+    </g>
+    <g fill="#FFD10C" fill-opacity=".85" stroke="#fff" stroke-width="3">
+      <rect x="190" y="310" width="80" height="50" rx="6"/>
+      <rect x="290" y="310" width="80" height="50" rx="6"/><rect x="290" y="260" width="80" height="50" rx="6"/>
+      <rect x="390" y="310" width="80" height="50" rx="6"/><rect x="390" y="260" width="80" height="50" rx="6"/><rect x="390" y="210" width="80" height="50" rx="6"/>
+    </g>
+    <line x1="110" y1="350" x2="560" y2="150" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira das duas partes de Juros simples: o cálculo de juros e montante e a ligação com PA e função afim. Na Parte 2: taxas equivalentes (taxa e tempo na mesma unidade).</p>
+    <p>O emblema mostra o capital (barras iguais) ganhando o mesmo bloco amarelo de juros a cada período: por isso os montantes ficam sobre uma reta.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar: o preço do dinheiro">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">O preço de usar o dinheiro dos outros</h2>
+    <div class="caixa" style="position:absolute;left:0;width:860px;top:160px;padding:20px 32px">
+      <div class="texto pequeno">Davi pega <b>1 800 reais</b> emprestados e paga, a cada mês, <b>5% do valor emprestado</b> como acréscimo, durante 10 meses.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="1" style="position:absolute;left:0;width:860px;top:340px;padding:20px 32px">
+      <div class="texto pequeno">Empréstimo, financiamento, compra a prazo: quem pega emprestado paga <b>juros</b>; quem empresta ou aplica recebe.</div>
+    </div>
+    <div data-anima="jr-simples" data-anima-passo="1" data-passo="1" role="img" aria-label="Barras do mês 0 ao mês 10: o capital de 1 800 reais ganha, a cada mês, o mesmo bloco amarelo de 90 reais de juros, até 2 700 reais" style="position:absolute;left:960px;right:0;top:110px;height:500px"></div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila: o acordo de Davi. O acréscimo é o preço de usar um dinheiro que não é seu.</p>
+    <p>Clique 1: a animação mostra o acordo mês a mês. Cada mês acrescenta o mesmo bloco de 5% de 1 800 = 90 reais; no fim, 2 700 reais. As contas vêm nas próximas telas.</p>
+  </aside>
+</section>
+
+<!-- 3. Os termos -->
+<section class="slide" data-nome="Os termos dos juros">
+  <div class="conteudo">
+    <p class="olho">Definição</p>
+    <h2 class="titulo">Os termos dos juros</h2>
+    <div class="termos" style="position:absolute;left:0;right:0;top:160px">
+      <div><b>C</b><span>capital</span><em>o valor emprestado ou aplicado no início</em></div>
+      <div data-passo="1"><b>J</b><span>juros</span><em>o acréscimo, em reais</em></div>
+      <div data-passo="2"><b>M</b><span>montante</span><em>o valor final: \(M = C + J\)</em></div>
+      <div data-passo="3"><b>i</b><span>taxa</span><em>juros de um período ÷ capital, em % (ao mês, ao ano)</em></div>
+      <div data-passo="4"><b>t</b><span>tempo</span><em>o número de períodos</em></div>
+    </div>
+    <p class="texto pequeno" data-passo="5" style="position:absolute;left:0;right:0;top:470px;margin:0">Davi: \(C = 1800\), \(i = 5\%\) ao mês, \(t = 10\) meses.</p>
+  </div>
+  <aside class="notas">
+    <p>A definição da apostila, um termo por clique. O montante é o capital mais os juros.</p>
+    <p>Clique 5: os dados de Davi com os símbolos. Peça que a turma sempre comece listando os dados assim.</p>
+  </aside>
+</section>
+
+<!-- 4. O acordo de Davi -->
+<section class="slide" data-nome="O acordo de Davi">
+  <div class="conteudo">
+    <p class="olho">O acordo de Davi</p>
+    <h2 class="titulo">Todo mês, os mesmos 90 reais</h2>
+    <div class="contas" style="position:absolute;left:0;top:160px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(\text{por mês}\)</span><span>\(=\)</span><span>\(0{,}05 \cdot 1800 = 90\)</span></div>
+      <div class="eq" data-passo="2"><span>\(J\)</span><span>\(=\)</span><span>\(10 \cdot 90 = 900\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(M\)</span><span>\(=\)</span><span>\(1800 + 900 = 2700\)</span></div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:900px;right:0;top:170px;padding:20px 32px">
+      <div class="texto pequeno">A taxa confere: 90 reais por mês sobre 1 800 são <b>5% ao mês</b>.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="5" style="position:absolute;left:900px;right:0;top:340px;padding:20px 32px">
+      <span class="rotulo">Juros simples</span>
+      <div class="texto pequeno">A taxa incide <b>só sobre o capital inicial</b>: os juros de cada período são sempre \(C \cdot i\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As contas do acordo, um clique por linha: 5% de 1 800 = 90 por mês; em 10 meses, 900; montante de 2 700.</p>
+    <p>Clique 5: o nome do regime. Nos juros simples a base do cálculo nunca muda (é sempre o capital), por isso os juros se repetem igualzinhos.</p>
+  </aside>
+</section>
+
+<!-- 5. Fundamental -->
+<section class="slide" data-nome="Fundamental: J = C · i · t">
+  <div class="conteudo">
+    <p class="olho">Fundamental</p>
+    <h2 class="titulo">\(J = C \cdot i \cdot t\)</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:860px;top:160px;padding:20px 32px">
+      <span class="rotulo">Juros simples</span>
+      <div class="texto pequeno">A taxa \(i\) entra em <b>decimal</b> (3% = 0,03), e \(i\) e \(t\) ficam na <b>mesma unidade</b> de tempo.</div>
+    </div>
+    <div class="contas" style="position:absolute;left:960px;top:150px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(M\)</span><span>\(=\)</span><span>\(C + J\)</span></div>
+      <div class="eq" data-passo="2"><span>\(M\)</span><span>\(=\)</span><span>\(C + C \cdot i \cdot t\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(M\)</span><span>\(=\)</span><span>\(C(1 + i \cdot t)\)</span></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="4" style="position:absolute;left:0;width:860px;top:370px;padding:20px 32px">
+      <div class="texto pequeno">Salvo aviso: <b>mês comercial</b> de 30 dias e <b>ano comercial</b> de 360 dias.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O quadro fundamental da apostila. Cliques 1 a 3: juntando as duas fórmulas, o montante também se escreve M = C(1 + i·t), forma útil quando o problema dá o montante e pede o capital.</p>
+    <p>Clique 4: a convenção do mês e do ano comerciais, que volta na Parte 2 (45 dias = 1,5 mês).</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo: aplicação de 5 meses -->
+<section class="slide" data-nome="Exemplo: aplicação de 5 meses">
+  <div class="conteudo">
+    <p class="olho">Exemplo · aplicação de 5 meses</p>
+    <h2 class="titulo">2 000 reais a 3% ao mês, por 5 meses</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;right:0;top:150px;margin:0">Joana: quanto recebe de juros e qual é o montante? <b>Dados:</b> \(C = 2000\), \(i = 0{,}03\) ao mês, \(t = 5\).</p>
+    <div class="contas" style="position:absolute;left:0;top:250px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(J\)</span><span>\(=\)</span><span>\(C \cdot i \cdot t\)</span></div>
+      <div class="eq" data-passo="2"><span>\(J\)</span><span>\(=\)</span><span>\(2000 \cdot 0{,}03 \cdot 5\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(J\)</span><span>\(=\)</span><span>\(300\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:800px;top:250px;font-size:40px">
+      <div class="eq" data-passo="4"><span>\(M\)</span><span>\(=\)</span><span>\(C + J\)</span></div>
+      <div class="eq" data-passo="5"><span>\(M\)</span><span>\(=\)</span><span>\(2000 + 300\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(M\)</span><span>\(=\)</span><span>\(2300\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Aplicação de 5 meses" da apostila, um clique por linha. Resposta: 300 reais de juros e montante de 2 300 reais.</p>
+    <p>Taxa mensal com tempo em meses: as unidades já batem.</p>
+  </aside>
+</section>
+
+<!-- 7. Exemplo: descobrindo a taxa -->
+<section class="slide" data-nome="Exemplo: descobrindo a taxa">
+  <div class="conteudo">
+    <p class="olho">Exemplo · descobrindo a taxa</p>
+    <h2 class="titulo">Aplicou 1 500, resgatou 1 740 em 8 meses</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;right:0;top:150px;margin:0">Qual foi a taxa mensal? Dados três valores, a fórmula dá o quarto.</p>
+    <div class="contas" style="position:absolute;left:0;top:240px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(J\)</span><span>\(=\)</span><span>\(M - C\)</span></div>
+      <div class="eq" data-passo="2"><span>\(J\)</span><span>\(=\)</span><span>\(1740 - 1500\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(J\)</span><span>\(=\)</span><span>\(240\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:760px;top:240px;font-size:40px">
+      <div class="eq" data-passo="4"><span>\(240\)</span><span>\(=\)</span><span>\(1500 \cdot i \cdot 8\)</span></div>
+      <div class="eq" data-passo="5"><span>\(240\)</span><span>\(=\)</span><span>\(12\,000 \cdot i\)</span></div>
+      <div class="eq" data-passo="6"><span>\(i\)</span><span>\(=\)</span><span>\(\dfrac{240}{12\,000}\)</span></div>
+      <div class="eq final" data-passo="7"><span>\(i\)</span><span>\(=\)</span><span>\(0{,}02 = 2\%\ \text{ao mês}\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Descobrindo a taxa" da apostila. Primeiro os juros (o que passou do capital), depois a taxa pela fórmula com t = 8.</p>
+    <p>A conta dá a taxa em decimal; para virar porcentagem, multiplique por 100.</p>
+  </aside>
+</section>
+
+<!-- 8. Em quanto tempo dobra -->
+<section class="slide" data-nome="Em quanto tempo o capital dobra">
+  <div class="conteudo">
+    <p class="olho">Em quanto tempo dobra</p>
+    <h2 class="titulo">A 5% ao mês, o capital dobra em…</h2>
+    <div class="caixa" style="position:absolute;left:0;width:820px;top:160px;padding:20px 32px">
+      <div class="texto pequeno">Dobrar: \(M = 2C\), ou seja, os <b>juros ficam iguais ao capital</b>. O capital não é dado, mas se cancela.</div>
+    </div>
+    <div class="contas" style="position:absolute;left:960px;top:150px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(C\)</span><span>\(=\)</span><span>\(C \cdot 0{,}05 \cdot t\)</span></div>
+      <div class="eq" data-passo="2"><span>\(1\)</span><span>\(=\)</span><span>\(0{,}05 \cdot t\)</span></div>
+      <div class="eq" data-passo="3"><span>\(t\)</span><span>\(=\)</span><span>\(\dfrac{1}{0{,}05}\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(t\)</span><span>\(=\)</span><span>\(20\ \text{meses}\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="5" style="position:absolute;left:0;width:820px;top:380px;margin:0">Vale para <b>qualquer</b> capital: 20 meses × 5% = 100%.</p>
+  </div>
+  <aside class="notas">
+    <p>A pergunta da apostila. J = C·i·t com J = C; divide os dois lados por C.</p>
+    <p>Clique 5: o atalho mental, 20 meses de 5% somam 100% do capital. Esse raciocínio só vale nos juros simples (em Juros compostos o capital dobra antes).</p>
+  </aside>
+</section>
+
+<!-- 9. Atenção: capital não é montante -->
+<section class="slide" data-nome="Atenção: capital não é montante">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Capital não é montante</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:860px;top:160px;padding:20px 32px">
+      <div class="texto pequeno">A 2% ao mês por 10 meses, virou <b>2 760 reais</b>. O capital <b>não é</b> 2 760 menos 20%.</div>
+    </div>
+    <div class="contas" style="position:absolute;left:960px;top:150px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(M\)</span><span>\(=\)</span><span>\(C(1 + 0{,}02 \cdot 10)\)</span></div>
+      <div class="eq" data-passo="2"><span>\(2760\)</span><span>\(=\)</span><span>\(C \cdot 1{,}2\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(C\)</span><span>\(=\)</span><span>\(\dfrac{2760}{1{,}2} = 2300\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="4" style="position:absolute;left:0;width:860px;top:360px;margin:0">Tirar 20% de 2 760 dá 2 208: errado. Volte <b>dividindo</b> pelo fator.</p>
+  </div>
+  <aside class="notas">
+    <p>Atenção "Capital não é montante" da apostila. Quando o problema dá o valor final e pede o inicial, não desconte a taxa do montante: os 20% foram calculados sobre o capital, não sobre o montante.</p>
+    <p>Conferência: 2 300 · 1,2 = 2 760. E 2 760 − 20% = 2 208, que daria só 2 649,60 de volta.</p>
+  </aside>
+</section>
+
+<!-- 10. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · empréstimo de Bia">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo IF</p>
+      <p class="enunciado">Bia fez um empréstimo de R$ 3 500,00 a juros simples de 2% ao mês e pagou toda a dívida de uma vez, 5 meses depois. Qual foi o valor total pago por Bia?</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>R$ 350,00</span></li>
+        <li data-em="2:apaga"><b>B</b><span>R$ 3 535,00</span></li>
+        <li data-em="2:apaga"><b>C</b><span>R$ 3 570,00</span></li>
+        <li data-em="2:certo"><b>D</b><span>R$ 3 850,00</span></li>
+        <li data-em="2:apaga"><b>E</b><span>R$ 17 850,00</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(C = 3500\); \(i = 0{,}02\) ao mês; \(t = 5\).</p>
+    <ol class="passos">
+      <li>\(J = 3500 \cdot 0{,}02 \cdot 5\)</li>
+      <li>\(J = 350\)</li>
+      <li>Pago = montante: \(M = C + J\)</li>
+      <li>\(M = 3500 + 350 = 3850\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> R$ 3 850,00. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> "valor total pago" é o montante, não os juros.</p>
+    <ul class="erros">
+      <li><b>A</b> Para nos juros e esquece o capital.</li>
+      <li><b>B</b> Usa 2% = 0,002: juros de 35.</li>
+      <li><b>C</b> Só um mês de juros: 3 500 + 70.</li>
+      <li><b>E</b> Faz 3 500 · 1,02 e multiplica por 5.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito D.</p>
+    <p>Modelo IF, lote if-matematica-juros-simples, m003, MAT-3415. O banco não tem Modelo PISM II de Juros simples e as do portal do AE são gêmeas; por isso a questão é do Modelo IF (regra do dono de 05/12/2026).</p>
+  </aside>
+</section>
+
+<!-- 11. Juros simples são uma PA -->
+<section class="slide" data-nome="Juros simples são uma PA">
+  <div class="conteudo">
+    <p class="olho">Juros simples, PA e função afim</p>
+    <h2 class="titulo">Somar sempre o mesmo valor</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;right:0;top:150px;margin:0">1 000 reais a 5% ao mês: cada mês soma os mesmos \(C \cdot i = 50\).</p>
+    <div class="seq" style="position:absolute;left:0;top:220px"><span>1 000</span><i>+50</i><span>1 050</span><i>+50</i><span>1 100</span><i>+50</i><span>1 150</span><i>+50</i><span>…</span></div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;right:0;top:330px;padding:18px 32px;display:grid;grid-template-columns:1fr auto;gap:30px;align-items:center">
+      <div><span class="rotulo">Juros simples são uma PA</span><div class="texto pequeno">Os montantes formam uma PA de 1º termo \(C\) e razão \(C \cdot i\); como função do tempo, uma <b>função afim</b>.</div></div>
+      <div style="font-size:48px">\(M(t) = C + (C \cdot i)\,t\)</div>
+    </div>
+    <p class="texto pequeno" data-passo="2" style="position:absolute;left:660px;right:0;top:520px;margin:0">Coeficiente linear: o capital \(C\). Coeficiente angular: o juro de cada período, \(C \cdot i\).</p>
+  </div>
+  <aside class="notas">
+    <p>A ligação da apostila: somar sempre o mesmo valor é a marca da Progressão aritmética. Tudo o que a turma sabe de PA e de função afim vale aqui.</p>
+    <p>Na PA, o montante depois de t períodos é o termo de posição t + 1, porque o 1º termo é o capital, no instante 0: a_(t+1) = C + t·(C·i).</p>
+  </aside>
+</section>
+
+<!-- 12. No gráfico -->
+<section class="slide" data-nome="No gráfico: pontos sobre uma reta">
+  <div class="conteudo">
+    <p class="olho">No gráfico</p>
+    <h2 class="titulo">Os montantes ficam sobre uma reta</h2>
+    <div data-anima="jr-reta" role="img" aria-label="Gráfico do montante de 1 000 reais a 5% ao mês: os pontos 1 000, 1 050, 1 100 aparecem mês a mês e a reta M(t) = 1 000 + 50t passa por todos; cada mês sobe 50" style="position:absolute;left:0;top:100px;width:700px;height:500px"></div>
+    <div class="caixa" style="position:absolute;left:880px;right:0;top:170px;padding:20px 32px">
+      <div class="texto pequeno">Tempo só em meses inteiros: um conjunto de <b>pontos alinhados</b>.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:880px;right:0;top:330px;padding:20px 32px">
+      <div class="texto pequeno">Se o problema aceita frações de mês (45 dias, por exemplo), vale a <b>reta inteira</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A figura da apostila (montante de 1 000 reais a 5% ao mês, sobre a reta M(t) = 1 000 + 50t). A animação marca os pontos mês a mês e depois desenha a reta por eles; o degrau vermelho mostra que cada mês sobe 50.</p>
+    <p>Clique 1: pontos ou reta depende do problema. Se o tempo só pode ser inteiro, o gráfico é de pontos.</p>
+  </aside>
+</section>
+
+<!-- 13. Exemplo: lendo o gráfico -->
+<section class="slide" data-nome="Exemplo: lendo o gráfico">
+  <div class="conteudo">
+    <p class="olho">Exemplo · lendo o gráfico</p>
+    <h2 class="titulo">A reta passa por (0, 1 000) e (10, 1 500)</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;right:0;top:150px;margin:0">Qual é o capital e qual é a taxa mensal? O capital é o montante em \(t = 0\); a inclinação é o juro de cada mês.</p>
+    <div class="contas" style="position:absolute;left:0;top:260px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(C\)</span><span>\(=\)</span><span>\(1000\)</span></div>
+      <div class="eq" data-passo="2"><span>\(C \cdot i\)</span><span>\(=\)</span><span>\(\dfrac{1500 - 1000}{10 - 0}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(C \cdot i\)</span><span>\(=\)</span><span>\(50\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:820px;top:260px;font-size:40px">
+      <div class="eq" data-passo="4"><span>\(1000 \cdot i\)</span><span>\(=\)</span><span>\(50\)</span></div>
+      <div class="eq" data-passo="5"><span>\(i\)</span><span>\(=\)</span><span>\(\dfrac{50}{1000}\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(i\)</span><span>\(=\)</span><span>\(0{,}05 = 5\%\ \text{ao mês}\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Lendo o gráfico" da apostila (o mesmo gráfico da tela anterior). O gráfico corta o eixo vertical em 1 000: é o capital. O juro de cada mês é a taxa de variação entre (0, 1 000) e (10, 1 500).</p>
+    <p>Resposta: capital de 1 000 reais e taxa de 5% ao mês.</p>
+  </aside>
+</section>
+
+<!-- 14. Atenção: juros dobram, montante não -->
+<section class="slide" data-nome="Atenção: juros dobram, montante não">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Juros dobram, montante não</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:860px;top:160px;padding:20px 32px">
+      <div class="texto pequeno">Os <b>juros</b> são proporcionais ao tempo: o dobro do tempo dá o dobro dos juros.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:860px;top:320px;padding:20px 32px">
+      <div class="texto pequeno">O <b>montante</b> não é, porque tem a parte fixa \(C\).</div>
+    </div>
+    <div class="contas" data-passo="2" style="position:absolute;left:960px;top:160px;font-size:40px">
+      <div class="eq"><span>\(M(10)\)</span><span>\(=\)</span><span>\(1500\)</span></div>
+      <div class="eq final"><span>\(M(20)\)</span><span>\(=\)</span><span>\(2000\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="3" style="position:absolute;left:960px;right:0;top:380px;margin:0">E não 3 000. Os juros, sim: 500 → 1 000.</p>
+  </div>
+  <aside class="notas">
+    <p>Atenção "Juros dobram, montante não" da apostila, com o gráfico das telas anteriores: 10 meses dão 1 500 reais, e 20 meses dão 2 000 reais.</p>
+    <p>Frase-armadilha: só os juros são proporcionais ao tempo. A Questão 3 cobra exatamente isso, com a tabela da dívida.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · a taxa de Kauã">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo IF</p>
+      <p class="enunciado">Kauã aplicou R$ 4 000,00 a juros simples. Oito meses depois, ele resgatou R$ 4 480,00, que era todo o dinheiro da aplicação. Qual foi a taxa mensal de juros dessa aplicação?</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>15% ao mês</span></li>
+        <li data-em="2:apaga"><b>B</b><span>14% ao mês</span></li>
+        <li data-em="2:apaga"><b>C</b><span>12% ao mês</span></li>
+        <li data-em="2:certo"><b>D</b><span>1,5% ao mês</span></li>
+        <li data-em="2:apaga"><b>E</b><span>0,15% ao mês</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(C = 4000\); \(M = 4480\); \(t = 8\) meses.</p>
+    <ol class="passos">
+      <li>\(J = 4480 - 4000 = 480\)</li>
+      <li>\(480 = 4000 \cdot i \cdot 8\)</li>
+      <li>\(480 = 32\,000 \cdot i\)</li>
+      <li>\(i = 0{,}015 = 1{,}5\%\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 1,5% ao mês. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> decimal → porcentagem: × 100.</p>
+    <ul class="erros">
+      <li><b>A</b> Acerta 0,015, mas lê como 15%.</li>
+      <li><b>B</b> Usa o montante no lugar dos juros.</li>
+      <li><b>C</b> Esquece o tempo: 480 : 4 000.</li>
+      <li><b>E</b> Erra a vírgula para o outro lado.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito D. É o exemplo "Descobrindo a taxa" com outros números.</p>
+    <p>Modelo IF, lote if-matematica-juros-simples, m005, MAT-3417 (sem Modelo PISM II de Juros simples no banco; regra do dono de 05/12/2026).</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · a dívida de Joana">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo IF</p>
+      <p class="enunciado">Joana fez um empréstimo a juros simples e não pagou nada durante alguns meses. Ela anotou o valor da dívida em três meses seguidos:</p>
+      <table class="tab-q">
+        <tr><th>Mês</th><th>Dívida (em reais)</th></tr>
+        <tr><td>2</td><td>1 680,00</td></tr>
+        <tr><td>3</td><td>1 720,00</td></tr>
+        <tr><td>4</td><td>1 760,00</td></tr>
+      </table>
+      <p class="enunciado">Se nada mudar, qual será o valor da dívida de Joana no mês 10?</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>R$ 400,00</span></li>
+        <li data-em="2:apaga"><b>B</b><span>R$ 1 960,00</span></li>
+        <li data-em="2:certo"><b>C</b><span>R$ 2 000,00</span></li>
+        <li data-em="2:apaga"><b>D</b><span>R$ 2 080,00</span></li>
+        <li data-em="2:apaga"><b>E</b><span>R$ 2 160,00</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> dívida 1 680, 1 720, 1 760 nos meses 2, 3, 4.</p>
+    <ol class="passos">
+      <li>Razão da PA: \(C \cdot i = 40\) por mês</li>
+      <li>Capital: \(1680 - 2 \cdot 40 = 1600\)</li>
+      <li>\(M(10) = 1600 + 10 \cdot 40\)</li>
+      <li>\(M(10) = 2000\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> R$ 2 000,00. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> \(M(t) = C + (C \cdot i)\,t\): ache \(C\) voltando ao mês 0.</p>
+    <ul class="erros">
+      <li><b>A</b> Só os juros dos 10 meses.</li>
+      <li><b>B</b> Soma só 9 meses de juros.</li>
+      <li><b>D</b> Soma 400 à dívida do mês 2.</li>
+      <li><b>E</b> Soma 400 à dívida do mês 4.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito C. Junta as duas metades da parte: a dívida é uma PA de razão C·i = 40 e o montante é função afim do tempo.</p>
+    <p>Modelo IF, lote if-matematica-juros-simples, m006, MAT-3418 (sem Modelo PISM II de Juros simples no banco; regra do dono de 05/12/2026).</p>
+  </aside>
+</section>
+
+<!-- 17. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:140px;gap:18px 28px">
+      <div style="padding:16px 26px;font-size:29px"><b>Termos:</b> capital \(C\), taxa \(i\) (em decimal), tempo \(t\), juros \(J\) e montante \(M = C + J\).</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Juros simples:</b> a taxa incide só sobre o capital; \(J = C \cdot i \cdot t\) e \(M = C(1 + i \cdot t)\).</div>
+      <div style="padding:16px 26px;font-size:29px"><b>PA e função afim:</b> montantes em PA de razão \(C \cdot i\); gráfico sobre uma reta.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Do montante ao capital:</b> divida pelo fator \(1 + i \cdot t\); não desconte a taxa do montante.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os três primeiros itens do resumo da apostila e a atenção "Capital não é montante". O item das taxas equivalentes fica para a Parte 2. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 18. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">A seguir · Juros simples · Parte 2 de 2</p>
+    <h1>Taxas equivalentes</h1>
+    <p class="sub">Taxa ao ano, prazo em meses: tudo na mesma unidade</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="80" y="220" width="480" height="90" rx="16" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-width="4"/>
+    <text x="320" y="280" text-anchor="middle" font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="44" fill="#fff">36% ao ano</text>
+    <g fill="#FFD10C" fill-opacity=".85" stroke="#fff" stroke-width="2">
+      <rect x="80" y="350" width="36" height="60" rx="6"/><rect x="120" y="350" width="36" height="60" rx="6"/><rect x="160" y="350" width="36" height="60" rx="6"/><rect x="200" y="350" width="36" height="60" rx="6"/><rect x="240" y="350" width="36" height="60" rx="6"/><rect x="280" y="350" width="36" height="60" rx="6"/>
+      <rect x="320" y="350" width="36" height="60" rx="6"/><rect x="360" y="350" width="36" height="60" rx="6"/><rect x="400" y="350" width="36" height="60" rx="6"/><rect x="440" y="350" width="36" height="60" rx="6"/><rect x="480" y="350" width="36" height="60" rx="6"/><rect x="520" y="350" width="36" height="60" rx="6"/>
+    </g>
+    <text x="320" y="470" text-anchor="middle" font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="36" fill="#FFD10C">12 × 3% ao mês</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: Juros simples · Parte 2 de 2 (Taxas equivalentes: taxas proporcionais, a taxa anual com prazo em meses, o atraso de 45 dias e a atenção "Taxa e tempo na mesma unidade").</p></aside>
+</section>

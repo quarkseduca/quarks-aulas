@@ -1,0 +1,429 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM II", "assunto": "Juros compostos", "parte": "Parte 2 de 2", "titulo": "Simples × compostos e taxas equivalentes", "scripts": ["animacoes-juros.js"]}
+-->
+<!-- Fonte: apostila PISM II, Matemática, cap. 7, 7.2 Juros compostos, blocos "Teoria: Comparação simples e compostos" (1 000 reais a 10% ao mês nos dois regimes, figura fin-comparacao refeita na animação; definição "Os dois regimes": PA e função afim, PG e função exponencial; empate em 0 e no 1º período; exemplo "Dois anos nos dois regimes" (12 000 e 12 100); o tempo para dobrar com a tabela 1,1⁶ ≈ 1,77, 1,1⁷ ≈ 1,95, 1,1⁸ ≈ 2,14: entre 7 e 8 anos, contra 10 nos simples; atenção "Taxa composta não se soma" (21%); saiba "Prazo menor que um período") e "Teoria: Taxas equivalentes" (20% ao semestre; fórmula "Equivalência a juros compostos"; exemplos "De semestral para anual" (44%) e "De bimestral para mensal" (10%); 1% ao mês ≈ 12,7% ao ano; dica "Como a prova cobra"; resumo do subcapítulo). A frase da apostila sobre o tempo exato pedir logaritmo ficou de fora (o logaritmo não está na apostila do PISM II): a tela diz só que a prova dá a tabela ou a potência. Questões: Modelo PISM II do lote pism2-matematica-juros-compostos-n1-a, a28 (MAT-12855, A), a35 (MAT-12862, C), a16 (MAT-12843, A) e a17 (MAT-12844, C); texto igual ao do banco; contas conferidas em Python. Animações: jr-compara e jr-equiv em animacoes-juros.js. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .pequeno { font-size: 30px; line-height: 1.35; }
+  .tab-c { border-collapse: collapse; font-size: 32px; background: var(--branco); }
+  .tab-c th, .tab-c td { border: 2px solid var(--lilas-2); padding: 8px 30px; text-align: center; }
+  .tab-c th { color: var(--roxo-titulo); font-weight: 800; font-size: 26px; }
+  .tab-c tr.passa td { background: var(--d-clara); font-weight: 800; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">Juros compostos · Parte 2 de 2</p>
+    <h1 style="font-size:96px;line-height:1.02">Simples × compostos e taxas equivalentes</h1>
+    <p class="sub">A reta, a curva e o 1% que vira 12,7%</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <line x1="90" y1="540" x2="580" y2="540" stroke="#fff" stroke-width="4"/>
+    <line x1="90" y1="540" x2="90" y2="120" stroke="#fff" stroke-width="4"/>
+    <line x1="90" y1="420" x2="560" y2="280" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+    <path d="M90 420 Q 330 330 560 150" fill="none" stroke="#FFD10C" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda e última parte de Juros compostos: a comparação entre os dois regimes e as taxas equivalentes nos juros compostos. Fecha o capítulo de Matemática financeira.</p>
+    <p>O emblema: a reta dos juros simples e a curva dos compostos, que sai junto e depois dispara.</p>
+  </aside>
+</section>
+
+<!-- 2. Comparação -->
+<section class="slide" data-nome="Os dois regimes lado a lado">
+  <div class="conteudo">
+    <p class="olho">Comparação</p>
+    <h2 class="titulo">1 000 reais a 10% ao mês</h2>
+    <div class="caixa" style="position:absolute;left:0;width:820px;top:160px;padding:20px 32px">
+      <div class="texto pequeno"><b>Simples:</b> sempre 100 por mês.</div>
+      <div class="texto pequeno" style="margin-top:8px"><b>Compostos:</b> 100, 110, 121, …</div>
+    </div>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:0;width:820px;top:340px;margin:0">Os pontos simples ficam sobre uma <b>reta</b>; os compostos, sobre uma <b>curva</b> que se afasta.</p>
+    <div data-anima="jr-compara" data-anima-passo="1" data-passo="1" role="img" aria-label="Montantes de 1 000 reais a 10% ao mês de 0 a 8 meses: os pontos simples sobre a reta 1 000 + 100t e os compostos sobre a curva 1 000 · 1,1 elevado a t; no mês 8, a distância entre eles em vermelho" style="position:absolute;left:900px;right:0;top:100px;height:500px"></div>
+  </div>
+  <aside class="notas">
+    <p>A comparação da apostila (a figura fin-comparacao vira a animação). Clique 1: a reta se desenha, depois a curva; no mês 8, simples 1 800 e compostos cerca de 2 144.</p>
+  </aside>
+</section>
+
+<!-- 3. Definição -->
+<section class="slide" data-nome="Definição: os dois regimes">
+  <div class="conteudo">
+    <p class="olho">Definição</p>
+    <h2 class="titulo">Os dois regimes</h2>
+    <div style="position:absolute;left:0;right:0;top:160px;display:grid;grid-template-columns:1fr 1fr;gap:28px">
+      <div class="caixa caixa-fundamental" style="padding:20px 30px">
+        <span class="rotulo">Juros simples</span>
+        <div class="texto pequeno">Soma-se o mesmo \(C \cdot i\) a cada período.</div>
+        <div style="font-size:38px;margin:10px 0">\(M = C + (C \cdot i)\,t\)</div>
+        <div class="texto pequeno"><b>PA</b> · <b>função afim</b></div>
+      </div>
+      <div class="caixa caixa-fundamental" data-passo="1" style="padding:20px 30px">
+        <span class="rotulo">Juros compostos</span>
+        <div class="texto pequeno">Multiplica-se pelo mesmo \(1 + i\) a cada período.</div>
+        <div style="font-size:38px;margin:10px 0">\(M = C \cdot (1 + i)^t\)</div>
+        <div class="texto pequeno"><b>PG</b> · <b>função exponencial</b> de base \(1 + i\)</div>
+      </div>
+    </div>
+    <p class="texto pequeno" data-passo="2" style="position:absolute;left:660px;right:0;top:470px;margin:0">Como \(1 + i > 1\), a exponencial cresce, e o crescimento <b>acelera</b>.</p>
+  </div>
+  <aside class="notas">
+    <p>A definição "Os dois regimes" da apostila: somar sempre o mesmo valor contra multiplicar sempre pelo mesmo fator.</p>
+    <p>Clique 2: por que a curva dispara. A ligação com PA, PG e as funções afim e exponencial já foi vista no capítulo.</p>
+  </aside>
+</section>
+
+<!-- 4. Empate e ultrapassagem -->
+<section class="slide" data-nome="Empatam no 1º período">
+  <div class="conteudo">
+    <p class="olho">Comparação</p>
+    <h2 class="titulo">Empatam no 1º período, depois…</h2>
+    <div class="caixa" style="position:absolute;left:0;width:860px;top:160px;padding:20px 32px">
+      <div class="texto pequeno">No instante 0 e no fim do <b>1º período</b>, os dois regimes empatam: até ali, os juros são calculados sobre o mesmo capital.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:860px;top:360px;padding:20px 32px">
+      <div class="texto pequeno">Do 2º período em diante, os compostos passam à frente, e a distância cresce <b>cada vez mais depressa</b>.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:960px;right:0;top:160px;padding:20px 32px">
+      <span class="rotulo">Saiba · prazo menor que um período</span>
+      <div class="texto pequeno">Entre 0 e 1 (meio mês com taxa mensal), os <b>simples</b> ficam um pouco maiores: a reta passa por cima da curva. As questões quase sempre usam períodos inteiros.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O texto da apostila sobre o empate e o quadro "Prazo menor que um período" (saiba). No gráfico da tela 2, os pontos de 0 e 1 coincidem.</p>
+    <p>Exemplo para o saiba, se perguntarem: 1 000 a 10% em meio mês dá 1 050 nos simples e 1 000 · √1,1 ≈ 1 048,81 nos compostos.</p>
+  </aside>
+</section>
+
+<!-- 5. Exemplo: dois anos -->
+<section class="slide" data-nome="Exemplo: dois anos nos dois regimes">
+  <div class="conteudo">
+    <p class="olho">Exemplo · dois anos nos dois regimes</p>
+    <h2 class="titulo">10 000 reais a 10% ao ano, por 2 anos</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;right:0;top:150px;margin:0">Lúcia compara os dois regimes.</p>
+    <div class="contas" style="position:absolute;left:0;top:230px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(M_s\)</span><span>\(=\)</span><span>\(10000\,(1 + 0{,}1 \cdot 2)\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(M_s\)</span><span>\(=\)</span><span>\(10000 \cdot 1{,}2 = 12000\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:960px;top:230px;font-size:40px">
+      <div class="eq" data-passo="3"><span>\(M_c\)</span><span>\(=\)</span><span>\(10000 \cdot 1{,}1^2\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(M_c\)</span><span>\(=\)</span><span>\(10000 \cdot 1{,}21 = 12100\)</span></div>
+    </div>
+    <div class="caixa" data-passo="5" style="position:absolute;left:660px;right:0;top:430px;padding:18px 30px">
+      <div class="texto pequeno">Os 100 reais de diferença são os juros, no 2º ano, sobre os 1 000 de juros do 1º ano.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Dois anos nos dois regimes" da apostila. Simples à esquerda, compostos à direita.</p>
+    <p>Clique 5: 10% de 1 000 = 100, os juros sobre juros.</p>
+  </aside>
+</section>
+
+<!-- 6. Em quanto tempo dobra -->
+<section class="slide" data-nome="Em quanto tempo dobra">
+  <div class="conteudo">
+    <p class="olho">Em quanto tempo dobra</p>
+    <h2 class="titulo">A 10% ao ano, o dinheiro dobra em…</h2>
+    <div class="caixa" style="position:absolute;left:0;width:820px;top:160px;padding:20px 32px">
+      <div class="texto pequeno"><b>Simples:</b> 10 anos (os juros precisam somar 100%).</div>
+    </div>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:0;width:820px;top:290px;margin:0"><b>Compostos:</b> procure o primeiro \(1{,}1^t\) que passa de 2.</p>
+    <table class="tab-c" data-passo="1" style="position:absolute;left:960px;top:160px">
+      <tr><th>\(t\) (anos)</th><th>\(1{,}1^t\) (aprox.)</th></tr>
+      <tr><td>6</td><td>1,77</td></tr>
+      <tr><td>7</td><td>1,95</td></tr>
+      <tr class="passa"><td>8</td><td>2,14</td></tr>
+    </table>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:0;width:820px;top:380px;padding:20px 32px">
+      <div class="texto pequeno">Dobra <b>entre 7 e 8 anos</b>, bem antes dos 10 dos simples.</div>
+    </div>
+    <p class="texto pequeno" data-passo="3" style="position:absolute;left:960px;right:0;top:470px;margin:0">O tempo exato não se calcula aqui: a prova dá a tabela ou a potência.</p>
+  </div>
+  <aside class="notas">
+    <p>A pergunta típica da apostila. Com 7 anos o fator ainda não chegou a 2; com 8, já passou.</p>
+    <p>Clique 3: o tempo exato pede uma ferramenta que não faz parte deste curso; na prova, os enunciados dão a tabela ou o valor da potência.</p>
+  </aside>
+</section>
+
+<!-- 7. Atenção -->
+<section class="slide" data-nome="Atenção: taxa composta não se soma">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Taxa composta não se soma</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:860px;top:160px;padding:20px 32px">
+      <div class="texto pequeno">A 10% ao mês em juros compostos, 2 meses <b>não</b> rendem 20%.</div>
+    </div>
+    <div class="contas" style="position:absolute;left:960px;top:160px;font-size:42px">
+      <div class="eq" data-passo="1"><span>\(1{,}1^2\)</span><span>\(=\)</span><span>\(1{,}21\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(\text{rendimento}\)</span><span>\(=\)</span><span>\(21\%\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="3" style="position:absolute;left:0;width:860px;top:330px;margin:0">Somar as taxas é tratar juros compostos como se fossem simples.</p>
+  </div>
+  <aside class="notas">
+    <p>Atenção "Taxa composta não se soma" da apostila. Prepara as taxas equivalentes, que vêm depois das duas questões.</p>
+  </aside>
+</section>
+
+<!-- 8. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · simples contra compostos">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Duas pessoas aplicaram R$ 4.000,00 cada uma, à taxa de 5% ao mês, por 2 meses: uma a juros simples e a outra a juros compostos. Ao fim dos 2 meses, o montante da aplicação a juros compostos supera o da aplicação a juros simples em</p>
+      <ol class="alternativas">
+        <li data-em="2:certo"><b>A</b><span>R$ 10,00</span></li>
+        <li data-em="2:apaga"><b>B</b><span>R$ 0,00</span></li>
+        <li data-em="2:apaga"><b>C</b><span>R$ 200,00</span></li>
+        <li data-em="2:apaga"><b>D</b><span>R$ 400,00</span></li>
+        <li data-em="2:apaga"><b>E</b><span>R$ 410,00</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(C = 4000\); \(i = 0{,}05\) ao mês; \(t = 2\).</p>
+    <ol class="passos">
+      <li>\(M_s = 4000 \cdot 1{,}1 = 4400\)</li>
+      <li>\(M_c = 4000 \cdot 1{,}05^2\)</li>
+      <li>\(M_c = 4000 \cdot 1{,}1025 = 4410\)</li>
+      <li>\(4410 - 4400 = 10\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> R$ 10,00. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> a diferença são os juros do 2º mês sobre os 200 do 1º: 5% de 200.</p>
+    <ul class="erros">
+      <li><b>B</b> Iguais só no 1º mês.</li>
+      <li><b>C</b> Juros de um mês.</li>
+      <li><b>D</b> Juros simples dos 2 meses.</li>
+      <li><b>E</b> Juros compostos dos 2 meses.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A. Mesmo raciocínio do exemplo de Lúcia.</p>
+    <p>Modelo PISM II, lote pism2-matematica-juros-compostos-n1-a, a28, MAT-12855.</p>
+  </aside>
+</section>
+
+<!-- 9. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · quando passa de 100">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Duas aplicações de R$ 5.000,00 rendem 10% ao mês: uma a juros simples e a outra a juros compostos. O menor número inteiro de meses para que o montante composto supere o simples em mais de R$ 100,00 é</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>1 mês</span></li>
+        <li data-em="2:apaga"><b>B</b><span>2 meses</span></li>
+        <li data-em="2:certo"><b>C</b><span>3 meses</span></li>
+        <li data-em="2:apaga"><b>D</b><span>4 meses</span></li>
+        <li data-em="2:apaga"><b>E</b><span>5 meses</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(C = 5000\); \(i = 0{,}1\) ao mês; diferença \(> 100\).</p>
+    <ol class="passos">
+      <li>\(t = 1\): \(5500 - 5500 = 0\)</li>
+      <li>\(t = 2\): \(6050 - 6000 = 50\)</li>
+      <li>\(t = 3\): \(6655 - 6500 = 155\)</li>
+      <li>Passa de 100 em \(t = 3\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 3 meses. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> a diferença só cresce: o primeiro mês que passa é o menor.</p>
+    <ul class="erros">
+      <li><b>A</b> Em 1 mês a diferença é zero.</li>
+      <li><b>B</b> Em 2 meses é só 50.</li>
+      <li><b>D</b> Erra 1,1³ como 1,3.</li>
+      <li><b>E</b> Compara com 500, não com 100.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito C. A tabela mês a mês mostra a distância entre a reta e a curva crescendo.</p>
+    <p>Modelo PISM II, lote pism2-matematica-juros-compostos-n1-a, a35, MAT-12862.</p>
+  </aside>
+</section>
+
+<!-- 10. Equivalência composta -->
+<section class="slide" data-nome="Fundamental: equivalência a juros compostos">
+  <div class="conteudo">
+    <p class="olho">Taxas equivalentes</p>
+    <h2 class="titulo">Nos compostos, compor, não somar</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:860px;top:150px;margin:0">Equivalentes: mesmo capital, mesmo prazo, <b>mesmo montante</b>. Um ano tem 2 semestres: aplicar a taxa semestral 2 vezes = aplicar a anual 1 vez.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:860px;top:310px;padding:20px 32px">
+      <span class="rotulo">Equivalência a juros compostos</span>
+      <div style="font-size:44px;margin:8px 0">\(1 + i_{\text{maior}} = (1 + i_{\text{menor}})^n\)</div>
+      <div class="texto pequeno">\(n\): quantos períodos menores cabem no maior.</div>
+    </div>
+    <div data-anima="jr-equiv" data-anima-passo="2" data-passo="2" role="img" aria-label="100 reais vão a 120 e depois a 144 com o fator 1,2 em cada semestre; a linha tracejada mostra que 140, a soma das taxas, fica abaixo" style="position:absolute;left:960px;right:0;top:130px;height:420px"></div>
+  </div>
+  <aside class="notas">
+    <p>A ideia e a fórmula "Equivalência a juros compostos" da apostila: 12 meses num ano, 2 semestres num ano, 2 meses num bimestre.</p>
+    <p>Clique 2: a animação com 100 reais a 20% ao semestre: 120 e depois 144; os 140 da soma (tracejado) ficam abaixo.</p>
+  </aside>
+</section>
+
+<!-- 11. Exemplos semestral e bimestral -->
+<section class="slide" data-nome="Exemplos: semestral e bimestral">
+  <div class="conteudo">
+    <p class="olho">Exemplos · de semestral para anual e de bimestral para mensal</p>
+    <h2 class="titulo">Elevar ou tirar a raiz</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:820px;top:150px;margin:0"><b>a)</b> Taxa anual equivalente a 20% ao semestre?</p>
+    <p class="texto pequeno" style="position:absolute;left:960px;right:0;top:150px;margin:0"><b>b)</b> Taxa mensal equivalente a 21% ao bimestre?</p>
+    <div class="contas" style="position:absolute;left:0;top:240px;font-size:38px">
+      <div class="eq" data-passo="1"><span>\(1 + i_a\)</span><span>\(=\)</span><span>\((1 + 0{,}2)^2\)</span></div>
+      <div class="eq" data-passo="2"><span>\(1 + i_a\)</span><span>\(=\)</span><span>\(1{,}44\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(i_a\)</span><span>\(=\)</span><span>\(44\%\ \text{ao ano}\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:960px;top:240px;font-size:38px">
+      <div class="eq" data-passo="4"><span>\((1 + i_m)^2\)</span><span>\(=\)</span><span>\(1{,}21\)</span></div>
+      <div class="eq" data-passo="5"><span>\(1 + i_m\)</span><span>\(=\)</span><span>\(\sqrt{1{,}21} = 1{,}1\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(i_m\)</span><span>\(=\)</span><span>\(10\%\ \text{ao mês}\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="7" style="position:absolute;left:660px;right:0;top:500px;margin:0">a) 44%, e não 40%. b) 10%, e não 10,5%.</p>
+  </div>
+  <aside class="notas">
+    <p>Os exemplos "De semestral para anual" e "De bimestral para mensal" da apostila. Do menor para o maior, eleva; do maior para o menor, tira a raiz.</p>
+    <p>Clique 7: o que daria a conta dos juros simples (somar ou dividir), que está errada aqui.</p>
+  </aside>
+</section>
+
+<!-- 12. 1% ao mês -->
+<section class="slide" data-nome="1% ao mês e como a prova cobra">
+  <div class="conteudo">
+    <p class="olho">Taxas pequenas</p>
+    <h2 class="titulo">1% ao mês não é 12% ao ano</h2>
+    <div class="contas" style="position:absolute;left:0;top:160px;font-size:40px">
+      <div class="eq"><span>\(1 + i_a\)</span><span>\(=\)</span><span>\(1{,}01^{12} \approx 1{,}127\)</span></div>
+      <div class="eq final" data-passo="1"><span>\(i_a\)</span><span>\(\approx\)</span><span>\(12{,}7\%\ \text{ao ano}\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="2" style="position:absolute;left:0;width:860px;top:340px;margin:0">A diferença parece pouca, mas em dívidas grandes ou prazos longos <b>pesa</b>.</p>
+    <div class="caixa" data-passo="3" style="position:absolute;left:960px;right:0;top:160px;padding:20px 32px">
+      <span class="rotulo">Como a prova cobra</span>
+      <div class="texto pequeno">Duas propostas (à vista com desconto ou a prazo; taxa mensal ou anual) e a mais vantajosa, ou uma tabela e um gráfico de crescimento. Leve tudo ao <b>mesmo prazo</b> pelos fatores e use as potências dadas.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O fechamento do bloco da apostila (1% ao mês ≈ 12,7% ao ano, com a potência do exemplo de Lúcia da Parte 1) e a dica "Como a prova cobra".</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · 44% ao bimestre">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado">Uma dívida cresce a juros compostos, com taxa constante, e a cada bimestre aumenta 44%. A taxa mensal equivalente a esse crescimento é</p>
+      <ol class="alternativas">
+        <li data-em="2:certo"><b>A</b><span>20%</span></li>
+        <li data-em="2:apaga"><b>B</b><span>22%</span></li>
+        <li data-em="2:apaga"><b>C</b><span>120%</span></li>
+        <li data-em="2:apaga"><b>D</b><span>88%</span></li>
+        <li data-em="2:apaga"><b>E</b><span>1,2%</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(i_b = 44\%\) ao bimestre; \(n = 2\) meses.</p>
+    <ol class="passos">
+      <li>\((1 + i_m)^2 = 1{,}44\)</li>
+      <li>\(1 + i_m = \sqrt{1{,}44} = 1{,}2\)</li>
+      <li>\(i_m = 0{,}2 = 20\%\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 20% ao mês. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> do maior para o menor: raiz do fator, menos 1.</p>
+    <ul class="erros">
+      <li><b>B</b> Divide 44% por 2, como nos simples.</li>
+      <li><b>C</b> Dá o fator 1,2 como 120%.</li>
+      <li><b>D</b> Multiplica 44% por 2.</li>
+      <li><b>E</b> Lê o fator 1,2 como 1,2%.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito A. Conferência: 1,2² = 1,44.</p>
+    <p>Modelo PISM II, lote pism2-matematica-juros-compostos-n1-a, a16, MAT-12843.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 4 -->
+<section class="slide questao" data-nome="Questão 4 · 2% ao mês em um ano">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 4 · Modelo PISM</p>
+      <p class="enunciado">Uma aplicação paga juros compostos de 2% ao mês. Use a aproximação \(1{,}02^{12} \approx 1{,}27\). A taxa anual equivalente a essa taxa mensal é aproximadamente</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>24%</span></li>
+        <li data-em="2:apaga"><b>B</b><span>127%</span></li>
+        <li data-em="2:certo"><b>C</b><span>27%</span></li>
+        <li data-em="2:apaga"><b>D</b><span>13%</span></li>
+        <li data-em="2:apaga"><b>E</b><span>2%</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(i_m = 2\%\); \(n = 12\); \(1{,}02^{12} \approx 1{,}27\).</p>
+    <ol class="passos">
+      <li>\(1 + i_a = 1{,}02^{12}\)</li>
+      <li>\(1 + i_a \approx 1{,}27\)</li>
+      <li>\(i_a \approx 0{,}27 = 27\%\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> cerca de 27% ao ano. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> do menor para o maior: eleva o fator a \(n\), menos 1.</p>
+    <ul class="erros">
+      <li><b>A</b> 2% · 12, como nos simples.</li>
+      <li><b>B</b> Dá o fator sem tirar o 1.</li>
+      <li><b>D</b> Toma a metade, como num semestre.</li>
+      <li><b>E</b> Não compõe os 12 meses.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito C. É a inflação acumulada da Parte 1 (2% ao mês ≈ 27% ao ano).</p>
+    <p>Modelo PISM II, lote pism2-matematica-juros-compostos-n1-a, a17, MAT-12844.</p>
+  </aside>
+</section>
+
+<!-- 15. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial de Juros compostos</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:140px;gap:18px 28px">
+      <div style="padding:16px 26px;font-size:29px"><b>Montante:</b> \(M = C(1 + i)^t\), \(J = M - C\); taxas diferentes: multiplique os fatores.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>PG × PA:</b> compostos em PG (exponencial); simples em PA (função afim).</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Empate:</b> no 1º período; depois, os compostos rendem mais, cada vez mais.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Não se somam:</b> \(1 + i_{\text{maior}} = (1 + i_{\text{menor}})^n\); 20% ao semestre = 44% ao ano.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O resumo da apostila do subcapítulo inteiro (as duas partes). Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 16. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM II</span>
+    <p class="aula">A seguir · Números e álgebra · Questões do PISM · Parte 1 de 3</p>
+    <h1>Questões do PISM</h1>
+    <p class="sub">As questões oficiais de Números e álgebra</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="150" y="130" width="340" height="420" rx="26" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-width="4"/>
+    <g stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".8">
+      <line x1="200" y1="210" x2="440" y2="210"/><line x1="200" y1="270" x2="400" y2="270"/><line x1="200" y1="330" x2="420" y2="330"/>
+    </g>
+    <circle cx="230" cy="440" r="34" fill="#FFD10C"/>
+    <path d="M214 440 l12 12 l22 -24" fill="none" stroke="#4B39B3" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Fim do capítulo Números e álgebra. A seguir, o bloco "Números e álgebra · Questões do PISM" (Parte 1 de 3), só com as questões oficiais do capítulo, uma por tela.</p></aside>
+</section>

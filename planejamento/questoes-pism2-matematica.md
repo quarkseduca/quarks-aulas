@@ -3,7 +3,7 @@
 Atualizado em 06/12/2026. Fonte: `estudo-pism2-matematica/estudo-questoes.md` e decisões do dono de 06/12/2026 ("aprovado, mas geometria de posição deve ser o primeiro conteúdo de geometria espacial").
 
 **Regras:**
-- As questões dos blocos estão no campo `questoes` de cada capítulo em `cronograma.json` (11 blocos, 64 oficiais) e ficam **reservadas** para os blocos. As partes usam as sobras abaixo e as Modelo PISM II do banco (`apostilas/questoes/modelos/pism2/matematica/` e `modelos/ae-portal/pism2/matematica/`). Nunca gêmeas. Questões não precisam estar na apostila.
+- As questões dos blocos estão no campo `questoes` de cada capítulo em `cronograma.json` (11 blocos, 64 oficiais) e ficam **reservadas** para os blocos. As partes usam as sobras abaixo e as Modelo PISM II do banco (`apostilas/questoes/modelos/pism2/matematica/`; nunca `modelos/ae-portal`, que são gêmeas). Nunca gêmeas. Questões não precisam estar na apostila.
 - **Duas oficiais vêm da prova do PISM I** (Módulo II cobrado lá, campo `"prova": "PISM I"`): MAT-0060 (bloco; no slide, "PISM I 2021") e MAT-0045 (sobra). A prova do PISM III não traz Módulo II de Matemática.
 - Fora dos slides: MAT-0174 (PISM II 2021 q11, anulada; a conta dá √6/3, sem alternativa), MAT-0251 (PISM II 2016 q08, arco duplo) e MAT-0247 (PISM II 2017, discursiva; item c pede seno da soma): arco duplo e soma de arcos não estão na apostila nem no programa. MAT-0177 é do Módulo I (estudo do PISM I).
 - **MAT-0098** (PISM II 2024 q11): gabarito D, a UFJF aceitou C; duplo gabarito explicado na resolução.
@@ -12,7 +12,7 @@ Atualizado em 06/12/2026. Fonte: `estudo-pism2-matematica/estudo-questoes.md` e 
 - **MAT-0231** (PISM II 2018, discursiva): a resposta oficial usa a₅ no lugar de a₆; resolução com a conta certa e nota.
 - **MAT-0192** (PISM II 2020 q12, secções do octaedro): entra no bloco com nota (raciocínio de contagem, sem fórmula nova).
 - **MAT-0250** (PG com esfera) fica na Geometria espacial; **MAT-0068** (PA com sen a₆₆) é sobra do Ciclo trigonométrico.
-- Subcapítulos com poucas Modelo PISM II (Geometria de posição, Juros simples, Ciclo trigonométrico, Medidas de dispersão): completar com o portal, os exercícios em sala (`sala-*`) e Modelo IF, anotado nas notas. Não usar Modelo de Tempo, Sistema monetário, Função tangente, Arco duplo, Adição de arcos nem as 140 de Áreas planas.
+- Subcapítulos com poucas Modelo PISM II (Geometria de posição, Juros simples, Ciclo trigonométrico, Medidas de dispersão): completar com os exercícios em sala (`sala-*`) e Modelo IF, anotado nas notas. **Os lotes `ae-portal` são gêmeas do portal do AE e nunca entram nos slides** (a coluna "Portal" do estudo não conta). Não usar Modelo de Tempo, Sistema monetário, Função tangente, Arco duplo, Adição de arcos nem as 140 de Áreas planas.
 - Conteúdo além do programa (tangente do arco e equações em tangente, interpolação, Cavalieri, diagonal do bloco, secção da esfera, taxas variáveis) fica nos slides com a nota "além do programa" nas notas do professor. Áreas de figuras planas (descritor .09): sem parte; os slides de Áreas do PISM I cobrem.
 
 ## Blocos
