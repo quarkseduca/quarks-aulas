@@ -35,7 +35,7 @@ Atualizado em 06/12/2026. Fonte: `estudo-pism2-fisica/estudo-questoes.md` e deci
 - FIS-0408 (PISM II 2020, q11) · Empuxo
 - FIS-0286 (PISM II 2026, f-a1) · Empuxo
 - FIS-0463 (PISM II 2017, q15) · Hidrodinâmica
-- FIS-0442 (PISM II 2018, q12) · Hidrodinâmica
+- FIS-0442 (PISM II 2018, q11) · Hidrodinâmica
 - FIS-0393 (PISM II 2021, q13) · Hidrodinâmica
 - FIS-0316 (PISM II 2024, q11) · Hidrodinâmica
 

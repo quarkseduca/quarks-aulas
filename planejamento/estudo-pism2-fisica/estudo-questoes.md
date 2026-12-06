@@ -54,7 +54,7 @@ Legenda: d = discursiva; obj = objetiva; Fig. = figura, gráfico ou tabela. Cap�
 | 2017 | q15 | FIS-0463 | Hidrodinâmica › Vazão | A | obj | 2 | – | |
 | 2017 | f-a1 | FIS-0464 | Termodinâmica › 1ª lei | – | d | 3 | – | c_p = 1007 kJ/kg·K no quadro (erro de digitação: 1,007); a UFJF aceitou os modelos mono e diatômico (6 kJ ou 10 kJ) |
 | 2017 | f-a2 | FIS-0465 | Empuxo › Flutuação (densímetro) | – | d | 3 | fig | |
-| 2018 | q12 | FIS-0442 | Hidrodinâmica › Vazão | B | obj | 2 | – | |
+| 2018 | q11 | FIS-0442 | Hidrodinâmica › Vazão | B | obj | 2 | – | |
 | 2018 | q13 | FIS-0444 | Visão humana › Defeitos | A | obj | 3 | – | |
 | 2018 | q14 | FIS-0445 | Refração › Reflexão total | C | obj | 3 | fig, tab | Ângulo de 42°, não notável (a prova dá sen e cos); n = 1/0,67 ≈ 1,5 |
 | 2018 | q15 | FIS-0446 | Calorimetria › Trocas de calor | D | obj | 3 | tab | Calor específico em J/g·K |
