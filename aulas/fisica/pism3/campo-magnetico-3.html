@@ -1,0 +1,461 @@
+<!--aula
+{"disciplina": "fisica", "curso": "PISM III", "assunto": "Campo magnético", "parte": "Parte 3 de 4", "titulo": "Campo de um fio retilíneo", "scripts": ["animacoes-magnetismo.js"]}
+-->
+<!-- Fonte: apostila PISM III, Física, cap. 10 (10.1 Campo magnético > Campo de fio retilíneo: a limalha em circunferências, a definição "Linhas do campo de um fio", a regra da mão direita envolvente, os símbolos ⊙ e ⊗, a figura do fio em perspectiva e visto de cima, o campo que cresce com a corrente e cai com a distância, a caixa "Campo de fio retilíneo" (B = μ0 i/2πd), o gráfico B × d com 10 A, os exemplos "Fio da extensão", "Bússola perto de um fio" (com a figura) e "Dois fios, sentidos opostos" (com a figura) e a soma vetorial dos campos; Leis de Biot-Savart e de Ampère: o uso qualitativo pedido pelo programa, o pedacinho ΔL e a figura, direção, sentido e intensidade de ΔB, a fórmula de ΔB, as conclusões, a circulação e a definição "Lei de Ampère", a dedução do campo do fio e a dica "Como redigir com essas leis") e questões: Modelo PISM III, lote pism3-fisica-campo-magnetico m003 (FIS-1054), m005 (FIS-1056, figura redesenhada) e m007 (FIS-1058, discursiva, figura redesenhada). As fórmulas de Biot-Savart (ΔB) e a dedução pela lei de Ampère vão além do programa (o edital pede as duas leis de forma qualitativa): ficam como apoio, com nota. Contas conferidas em Python (10⁻⁴ T; 10 A; 2·10⁻⁵ T e 4·10⁻⁵ T; 1,5 m; 8,0, 4,0 e 4,0 μT; 20 cm). Animações: animacoes-magnetismo.js (mg-fio, com a mão direita envolvente). -->
+<style>
+.mini { font-family: Figtree, 'Segoe UI', sans-serif; }
+.questao[data-larga] .painel-questao { left: 900px; }
+.questao[data-larga]:not(.amplia) .area-resolucao { width: 860px; }
+.questao[data-larga]:not(.amplia) .pilula-pausa { left: 430px; }
+.painel-questao .figura { display: block; margin: 2px auto 0; flex-shrink: 0; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 23px; line-height: 1.35; }
+.painel-questao .alternativas.longas { gap: 8px; }
+.painel-questao .alternativas.longas li { font-size: 22px; padding: 6px 14px; line-height: 1.25; grid-template-columns: 40px 1fr; column-gap: 12px; }
+.painel-questao .alternativas.longas li > b { width: 40px; height: 40px; font-size: 23px; }
+.painel-questao .alternativas.longas li > span { padding-top: 4px; }
+.slide.ativo .mostra .gira-anel { animation: mg-gira 24s linear infinite; transform-box: view-box; }
+@keyframes mg-gira { to { transform: rotate(-360deg); } }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Física · PISM III</span>
+    <p class="aula">Campo magnético · Parte 3 de 4</p>
+    <h1>Campo de um fio retilíneo</h1>
+    <p class="sub">Linhas em círculos, a mão direita e quanto vale o campo</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="none" stroke="#fff" stroke-width="6"><circle cx="320" cy="320" r="90"/><circle cx="320" cy="320" r="170" stroke-opacity=".7"/><circle cx="320" cy="320" r="250" stroke-opacity=".4"/></g>
+    <circle cx="320" cy="320" r="34" fill="#FFD10C"/><circle cx="320" cy="320" r="12" fill="#292B2C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Parte 3 de Campo magnético (apostila do PISM III, cap. 10, seção 10.1). O campo em volta de um fio reto: a forma das linhas, o sentido pela mão direita e a fórmula. Depois, as leis de Biot-Savart e de Ampère, que o programa pede de forma qualitativa.</p>
+  </aside>
+</section>
+
+<!-- 2. As linhas do fio -->
+<section class="slide" data-nome="Linhas do campo de um fio">
+  <div class="conteudo">
+    <p class="olho">Fio retilíneo</p>
+    <h2 class="titulo">Círculos em volta do fio</h2>
+    <p class="texto" style="position:absolute;left:0;width:760px;top:150px;margin:0;font-size:28px">Um fio longo e reto, com corrente, atravessa uma cartolina. A limalha forma <b>circunferências concêntricas</b> ao fio, e bússolas apontam ao longo delas, nunca na direção do fio.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:760px;top:360px;padding:18px 28px">
+      <span class="rotulo">Linhas do campo de um fio</span>
+      <div class="texto" style="font-size:26px">Circunferências com centro no fio, em planos perpendiculares a ele. Em cada ponto, \(\vec B\) é <b>tangente</b> à circunferência que passa por ali.</div>
+    </div>
+    <div data-anima="mg-fio" style="position:absolute;left:820px;top:110px;width:940px;height:451px"></div>
+  </div>
+  <aside class="notas">
+    <p>A figura da apostila em movimento: à esquerda, o fio em perspectiva com a corrente subindo (bolinhas amarelas) e as setas de B girando nos círculos; à direita, a vista de cima (corrente saindo do papel): anti-horário, com círculos mais finos quanto mais longe (campo mais fraco). Depois de 2 s aparece a mão direita envolvente. Clique 1: a definição.</p>
+  </aside>
+</section>
+
+<!-- 3. Mão direita e símbolos -->
+<section class="slide" data-nome="Mão direita envolvente">
+  <div class="conteudo">
+    <p class="olho">O sentido</p>
+    <h2 class="titulo">A mão direita envolvente</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:900px;top:160px;padding:20px 30px">
+      <div class="texto" style="font-size:29px">Segure o fio com a mão direita, com o <b>polegar no sentido da corrente</b> \(i\). Os outros dedos, dobrados em volta do fio, dão o <b>sentido das linhas</b> de campo.</div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:900px;top:380px;margin:0;font-size:28px">O papel é plano. Para vetores perpendiculares a ele, dois símbolos:</p>
+    <div data-passo="1" style="position:absolute;left:0;top:450px;width:900px;display:flex;gap:40px">
+      <div class="caixa" style="flex:1;padding:16px 22px;display:flex;gap:18px;align-items:center">
+        <svg class="mini" viewBox="0 0 80 80" width="80" height="80" aria-label="Símbolo de vetor saindo do papel: círculo com um ponto"><circle cx="40" cy="40" r="32" fill="#fff" stroke="#292B2C" stroke-width="6"/><circle cx="40" cy="40" r="11" fill="#292B2C"/></svg>
+        <div class="texto" style="font-size:25px"><b>Saindo</b> do papel: você vê a ponta da flecha vindo.</div>
+      </div>
+      <div class="caixa" style="flex:1;padding:16px 22px;display:flex;gap:18px;align-items:center">
+        <svg class="mini" viewBox="0 0 80 80" width="80" height="80" aria-label="Símbolo de vetor entrando no papel: círculo com um X"><circle cx="40" cy="40" r="32" fill="#fff" stroke="#292B2C" stroke-width="6"/><line x1="22" y1="22" x2="58" y2="58" stroke="#292B2C" stroke-width="6"/><line x1="22" y1="58" x2="58" y2="22" stroke="#292B2C" stroke-width="6"/></svg>
+        <div class="texto" style="font-size:25px"><b>Entrando</b> no papel: você vê a cauda da flecha indo.</div>
+      </div>
+    </div>
+    <svg data-passo="2" class="mini" viewBox="0 0 700 460" style="position:absolute;left:1040px;top:140px;width:700px;height:460px" aria-label="Dois fios vistos de cima: com corrente saindo, as linhas giram no sentido anti-horário; com corrente entrando, no sentido horário">
+      <g class="gira-anel" style="transform-origin:170px 230px"><circle cx="170" cy="230" r="110" fill="none" stroke="#0F8B8D" stroke-width="5" stroke-dasharray="40 20"/><path d="M170 120 l20 -11 v22 z" fill="#0F8B8D"/></g>
+      <circle cx="170" cy="230" r="30" fill="#fff" stroke="#292B2C" stroke-width="5"/><circle cx="170" cy="230" r="10" fill="#292B2C"/>
+      <text x="170" y="400" text-anchor="middle" font-size="26" font-weight="800" fill="#292B2C">corrente saindo</text>
+      <text x="170" y="436" text-anchor="middle" font-size="24" font-weight="700" fill="#0B6B6D">anti-horário</text>
+      <circle cx="530" cy="230" r="110" fill="none" stroke="#0F8B8D" stroke-width="5"/><path d="M530 120 l-20 -11 v22 z" fill="#0F8B8D"/><path d="M530 340 l20 -11 v22 z" fill="#0F8B8D"/>
+      <circle cx="530" cy="230" r="30" fill="#fff" stroke="#292B2C" stroke-width="5"/><line x1="512" y1="212" x2="548" y2="248" stroke="#292B2C" stroke-width="5"/><line x1="512" y1="248" x2="548" y2="212" stroke="#292B2C" stroke-width="5"/>
+      <text x="530" y="400" text-anchor="middle" font-size="26" font-weight="800" fill="#292B2C">corrente entrando</text>
+      <text x="530" y="436" text-anchor="middle" font-size="24" font-weight="700" fill="#0B6B6D">horário</text>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>A regra da apostila (a mão aparece na animação da tela anterior). Clique 1: ⊙ e ⊗, que vão aparecer em todo o Magnetismo. Clique 2: visto de cima, corrente saindo dá linhas anti-horárias (o anel da esquerda gira devagar nesse sentido); entrando, horárias. Peça para a turma testar com a própria mão.</p>
+  </aside>
+</section>
+
+<!-- 4. Quanto vale -->
+<section class="slide" data-nome="Campo de fio retilíneo">
+  <div class="conteudo">
+    <p class="olho">Intensidade</p>
+    <h2 class="titulo">Quanto vale o campo</h2>
+    <p class="texto" style="position:absolute;left:0;width:880px;top:150px;margin:0;font-size:28px">O campo é igual em todos os pontos de uma mesma circunferência, cresce na mesma proporção que a corrente e diminui com a distância: na metade da distância, o dobro do campo.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:880px;top:330px;padding:18px 30px">
+      <span class="rotulo">Campo de fio retilíneo longo</span>
+      <div style="font-size:60px;text-align:center">\(B = \dfrac{\mu_0\, i}{2\pi\, d}\)</div>
+      <div class="texto" style="font-size:24px">\(i\) em A; \(d\), distância ao fio, em m; \(\mu_0 = 4\pi \cdot 10^{-7}\ \text{T·m/A}\). \(B\) em tesla.</div>
+    </div>
+    <svg data-passo="2" class="mini" viewBox="0 0 640 440" style="position:absolute;left:1000px;top:140px;width:640px;height:440px" aria-label="Gráfico do campo B, em microtesla, em função da distância d, em centímetros, para 10 A: 200 a 1 cm, 100 a 2 cm, 50 a 4 cm; um ramo de hipérbole">
+      <line x1="80" y1="380" x2="620" y2="380" stroke="#292B2C" stroke-width="3"/>
+      <line x1="80" y1="380" x2="80" y2="20" stroke="#292B2C" stroke-width="3"/>
+      <path d="M140 56 C 200 210, 260 260, 380 296 S 560 338, 620 345" fill="none" stroke="#0F8B8D" stroke-width="5"/>
+      <g fill="#FFD10C" stroke="#292B2C" stroke-width="2.5"><circle cx="140" cy="56" r="7"/><circle cx="200" cy="218" r="7"/><circle cx="320" cy="299" r="7"/></g>
+      <g stroke="#9C93C4" stroke-width="2" stroke-dasharray="6 6"><line x1="80" y1="56" x2="140" y2="56"/><line x1="140" y1="56" x2="140" y2="380"/><line x1="80" y1="218" x2="200" y2="218"/><line x1="200" y1="218" x2="200" y2="380"/><line x1="80" y1="299" x2="320" y2="299"/><line x1="320" y1="299" x2="320" y2="380"/></g>
+      <g font-size="20" font-weight="700" fill="#5E5A70" text-anchor="middle"><text x="140" y="406">1</text><text x="200" y="406">2</text><text x="320" y="406">4</text></g>
+      <g font-size="20" font-weight="700" fill="#5E5A70" text-anchor="end"><text x="72" y="62">200</text><text x="72" y="224">100</text><text x="72" y="305">50</text></g>
+      <text x="620" y="430" text-anchor="end" font-size="22" font-weight="800" fill="#5E5A70">d (cm)</text>
+      <text x="90" y="24" font-size="22" font-weight="800" fill="#5E5A70">B (μT)</text>
+      <text x="420" y="160" font-size="22" font-weight="800" fill="#0B6B6D">i = 10 A</text>
+    </svg>
+    <p class="texto" data-passo="2" style="position:absolute;left:1000px;width:760px;top:600px;margin:0;font-size:25px">\(B\) e \(d\) são inversamente proporcionais: o gráfico é um ramo de hipérbole.</p>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a caixa da apostila. Clique 2: o gráfico da apostila (10 A): 1 cm → 200 μT, 2 cm → 100 μT, 4 cm → 50 μT. Atenção ao erro clássico: o campo do fio cai com 1/d, não com 1/d².</p>
+  </aside>
+</section>
+
+<!-- 5. Exemplo: fio da extensão -->
+<section class="slide" data-nome="Exemplo: fio da extensão">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Fio da extensão</h2>
+    <p class="texto" style="position:absolute;left:0;width:1700px;top:150px;margin:0;font-size:28px">Um fio longo conduz <b>10 A</b>. Qual é o campo magnético a <b>2 cm</b> dele?</p>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:700px;top:240px;padding:14px 24px">
+      <div class="texto" style="font-size:27px"><b>Dados:</b> \(i = 10\ \text{A}\), \(d = 0{,}02\ \text{m}\).</div>
+    </div>
+    <div class="contas" style="position:absolute;left:760px;top:230px;font-size:36px;row-gap:14px">
+      <div class="eq" data-passo="2"><span>\(B\)</span><span>\(=\)</span><span>\(\dfrac{\mu_0\, i}{2\pi\, d}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(B\)</span><span>\(=\)</span><span>\(\dfrac{4\pi \cdot 10^{-7} \cdot 10}{2\pi \cdot 0{,}02}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(B\)</span><span>\(=\)</span><span>\(\dfrac{2 \cdot 10^{-6}}{0{,}02}\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(B\)</span><span>\(=\)</span><span>\(10^{-4}\ \text{T}\)</span></div>
+    </div>
+    <div class="caixa" data-passo="6" style="position:absolute;left:0;width:700px;top:380px;padding:18px 26px">
+      <span class="rotulo">Repare</span>
+      <div class="texto" style="font-size:27px">É algumas vezes maior que o campo da Terra: por isso uma bússola encostada num fio com corrente forte se desvia tanto.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Fio da extensão" da apostila. Atalho: μ0/2π = 2 · 10⁻⁷ (o π corta). Clique 6: compare com 10⁻⁵ T da Terra (10 vezes maior).</p>
+  </aside>
+</section>
+
+<!-- 6. Bússola perto de um fio -->
+<section class="slide" data-nome="Exemplo: bússola perto de um fio">
+  <div class="conteudo">
+    <p class="olho">Exemplo · soma de campos</p>
+    <h2 class="titulo">Bússola perto de um fio</h2>
+    <p class="texto" style="position:absolute;left:0;width:1000px;top:150px;margin:0;font-size:26px">Com mais de uma fonte, o campo num ponto é a <b>soma vetorial</b>. Na bússola, uma das fontes é sempre a Terra. Um fio vertical, com corrente <b>para cima</b>, está <b>10 cm ao sul</b> de uma bússola. Ali, \(B_h = 2 \cdot 10^{-5}\ \text{T}\), para o norte. Qual corrente faz a agulha girar <b>45°</b>? Para que lado?</p>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:1000px;top:330px;padding:14px 24px">
+      <div class="texto" style="font-size:25px"><b>Raciocínio:</b> de cima, a corrente sai do papel e o campo do fio é anti-horário. Ao norte do fio, ele aponta para o <b>oeste</b>, perpendicular a \(\vec B_h\). Para 45°, os dois têm o mesmo módulo.</div>
+    </div>
+    <div class="contas" style="position:absolute;left:560px;top:470px;font-size:31px;row-gap:10px">
+      <div class="eq" data-passo="2"><span>\(\dfrac{\mu_0\, i}{2\pi\, d}\)</span><span>\(=\)</span><span>\(B_h\)</span></div>
+      <div class="eq" data-passo="3"><span>\(\dfrac{2 \cdot 10^{-7} \cdot i}{0{,}1}\)</span><span>\(=\)</span><span>\(2 \cdot 10^{-5}\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:1080px;top:470px;font-size:31px;row-gap:10px">
+      <div class="eq" data-passo="4"><span>\(2 \cdot 10^{-6} \cdot i\)</span><span>\(=\)</span><span>\(2 \cdot 10^{-5}\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(i\)</span><span>\(=\)</span><span>\(10\ \text{A}\)</span></div>
+    </div>
+    <svg data-passo="1" class="mini" viewBox="0 0 560 420" style="position:absolute;left:1180px;top:20px;width:560px;height:420px" aria-label="Vista de cima: o fio com corrente saindo do papel, a bússola 10 cm ao norte; o campo do fio aponta para oeste e o da Terra para o norte; a resultante aponta para noroeste">
+      <circle cx="320" cy="350" r="24" fill="#fff" stroke="#292B2C" stroke-width="5"/><circle cx="320" cy="350" r="8" fill="#292B2C"/>
+      <text x="356" y="360" font-size="22" font-weight="800" fill="#292B2C">fio</text>
+      <line x1="320" y1="326" x2="320" y2="190" stroke="#9C93C4" stroke-width="2" stroke-dasharray="6 6"/>
+      <text x="332" y="270" font-size="22" font-weight="700" fill="#5E5A70">10 cm</text>
+      <circle cx="320" cy="170" r="16" fill="#fff" stroke="#5E5A70" stroke-width="4"/>
+      <line x1="320" y1="170" x2="320" y2="40" stroke="#0F8B8D" stroke-width="6"/><path d="M320 22 l-12 22 h24 z" fill="#0F8B8D"/>
+      <text x="336" y="56" font-size="24" font-weight="800" font-style="italic" fill="#0B6B6D">Bh (Terra)</text>
+      <line x1="320" y1="170" x2="190" y2="170" stroke="#6551D1" stroke-width="6"/><path d="M172 170 l22 -12 v24 z" fill="#6551D1"/>
+      <text x="40" y="200" font-size="24" font-weight="800" font-style="italic" fill="#6551D1">B do fio</text>
+      <line x1="320" y1="170" x2="200" y2="50" stroke="#E4572E" stroke-width="5" stroke-dasharray="12 8"/><path d="M188 38 l25 7 l-18 18 z" fill="#E4572E"/>
+      <text x="120" y="36" font-size="22" font-weight="800" fill="#E4572E">45°</text>
+      <text x="320" y="410" text-anchor="middle" font-size="20" font-weight="700" fill="#5E5A70">oeste ← → leste</text>
+    </svg>
+    <span class="pilula pilula-resposta" data-passo="6" style="position:absolute;left:1080px;top:640px">10 A; a agulha vai para noroeste</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Bússola perto de um fio" da apostila, com a figura (vista de cima). Clique 1: o raciocínio dos sentidos. Cliques 2 a 5: igualar os módulos (μ0/2π = 2 · 10⁻⁷). Clique 6: a agulha gira 45° do norte para o oeste.</p>
+  </aside>
+</section>
+
+<!-- 7. Dois fios -->
+<section class="slide" data-nome="Exemplo: dois fios">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Dois fios, sentidos opostos</h2>
+    <p class="texto" style="position:absolute;left:0;width:1000px;top:150px;margin:0;font-size:27px">Dois fios longos e paralelos, A e B, a <b>12 cm</b> um do outro, conduzem <b>6 A</b> cada. Em A, a corrente sai do papel (⊙); em B, entra (⊗). Qual é o campo no ponto médio M?</p>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:1000px;top:290px;padding:14px 24px">
+      <div class="texto" style="font-size:25px">M está a 6 cm de cada fio, com correntes iguais: módulos iguais. O de A gira anti-horário, o de B horário: em M, os dois apontam <b>para cima</b> e se somam.</div>
+    </div>
+    <div class="contas" style="position:absolute;left:0;top:430px;font-size:31px;row-gap:10px">
+      <div class="eq" data-passo="2"><span>\(B_A\)</span><span>\(=\)</span><span>\(\dfrac{4\pi \cdot 10^{-7} \cdot 6}{2\pi \cdot 0{,}06}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(B_A\)</span><span>\(=\)</span><span>\(2 \cdot 10^{-5}\ \text{T}\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:600px;top:430px;font-size:31px;row-gap:10px">
+      <div class="eq" data-passo="4"><span>\(B\)</span><span>\(=\)</span><span>\(B_A + B_B\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(B\)</span><span>\(=\)</span><span>\(4 \cdot 10^{-5}\ \text{T}\)</span></div>
+    </div>
+    <svg data-passo="1" class="mini" viewBox="0 0 640 360" style="position:absolute;left:1100px;top:120px;width:640px;height:360px" aria-label="Fio A com corrente saindo à esquerda, fio B com corrente entrando à direita e o ponto médio M; os campos dos dois fios em M apontam para cima">
+      <circle cx="120" cy="230" r="80" fill="none" stroke="#BFE5E5" stroke-width="4"/><circle cx="520" cy="230" r="80" fill="none" stroke="#BFE5E5" stroke-width="4"/>
+      <circle cx="120" cy="230" r="24" fill="#fff" stroke="#292B2C" stroke-width="5"/><circle cx="120" cy="230" r="8" fill="#292B2C"/>
+      <circle cx="520" cy="230" r="24" fill="#fff" stroke="#292B2C" stroke-width="5"/><line x1="505" y1="215" x2="535" y2="245" stroke="#292B2C" stroke-width="5"/><line x1="505" y1="245" x2="535" y2="215" stroke="#292B2C" stroke-width="5"/>
+      <text x="120" y="290" text-anchor="middle" font-size="26" font-weight="800" fill="#292B2C">A</text><text x="520" y="290" text-anchor="middle" font-size="26" font-weight="800" fill="#292B2C">B</text>
+      <line x1="146" y1="230" x2="494" y2="230" stroke="#9C93C4" stroke-width="2" stroke-dasharray="6 6"/>
+      <circle cx="320" cy="230" r="7" fill="#292B2C"/><text x="330" y="262" font-size="26" font-weight="800" fill="#292B2C">M</text>
+      <line x1="300" y1="230" x2="300" y2="120" stroke="#0F8B8D" stroke-width="6"/><path d="M300 100 l-12 22 h24 z" fill="#0F8B8D"/>
+      <line x1="340" y1="230" x2="340" y2="120" stroke="#6551D1" stroke-width="6"/><path d="M340 100 l-12 22 h24 z" fill="#6551D1"/>
+      <text x="230" y="110" font-size="22" font-weight="800" font-style="italic" fill="#0B6B6D">B_A</text><text x="356" y="110" font-size="22" font-weight="800" font-style="italic" fill="#6551D1">B_B</text>
+      <text x="320" y="340" text-anchor="middle" font-size="22" font-weight="700" fill="#5E5A70">12 cm</text>
+    </svg>
+    <div class="caixa" data-passo="6" style="position:absolute;left:1100px;right:0;top:500px;padding:16px 24px">
+      <span class="rotulo">Repare</span>
+      <div class="texto" style="font-size:25px">Com as duas correntes no mesmo sentido, os campos em M seriam opostos e se anulariam.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Dois fios, sentidos opostos" da apostila, com a figura. Clique 1: os sentidos em M (anti-horário em A, horário em B: ambos para cima). Cliques 2 e 3: B_A (o de B é igual). Cliques 4 e 5: somam. Clique 6: o caso das correntes no mesmo sentido (a Questão 3 é desse tipo, com correntes diferentes).</p>
+  </aside>
+</section>
+
+<!-- 8. Biot-Savart -->
+<section class="slide" data-nome="Lei de Biot-Savart">
+  <div class="conteudo">
+    <p class="olho">De onde sai a fórmula</p>
+    <h2 class="titulo">A lei de Biot-Savart</h2>
+    <p class="texto" style="position:absolute;left:0;width:960px;top:150px;margin:0;font-size:27px">O programa pede a lei de forma <b>qualitativa</b>: saber o que ela diz e o que se conclui. Divida o condutor em pedacinhos \(\Delta L\). Cada um, com corrente \(i\), cria em P, à distância \(r\), um campo pequeno \(\Delta\vec B\). O campo total é a soma vetorial.</p>
+    <ul class="texto" data-passo="1" style="position:absolute;left:0;width:960px;top:330px;margin:0;padding-left:34px;font-size:26px;display:flex;flex-direction:column;gap:12px">
+      <li><b>Direção:</b> perpendicular ao plano de \(\Delta L\) e da reta até P.</li>
+      <li><b>Sentido:</b> mão direita (polegar na corrente).</li>
+      <li><b>Intensidade:</b> proporcional a \(i\), a \(\Delta L\) e a \(\operatorname{sen}\alpha\); inversamente proporcional a \(r^2\).</li>
+    </ul>
+    <div class="caixa" data-passo="2" style="position:absolute;left:1040px;right:0;top:150px;padding:16px 24px;text-align:center">
+      <div style="font-size:44px">\(\Delta B = \dfrac{\mu_0}{4\pi} \cdot \dfrac{i\, \Delta L\, \operatorname{sen}\alpha}{r^2}\)</div>
+      <div class="texto" style="font-size:22px;color:#5E5A70">fórmula de apoio: o programa não cobra a conta</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:1040px;right:0;top:360px;padding:16px 24px">
+      <span class="rotulo">Conclusões que caem</span>
+      <div class="texto" style="font-size:25px">Mais corrente, mais campo. Mais longe, menos campo. Um ponto alinhado com o pedaço de fio (\(\alpha = 0°\)) não recebe campo daquele pedaço.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A lei de Biot-Savart como a apostila apresenta (figura do pedaço ΔL omitida; desenhe no quadro: ΔL, a reta r até P e ΔB saindo do plano). Clique 2: a fórmula, que fica como apoio: além do programa, que pede a lei de forma qualitativa. Clique 3: as conclusões, que é o que a prova cobra.</p>
+  </aside>
+</section>
+
+<!-- 9. Ampère -->
+<section class="slide" data-nome="Lei de Ampère">
+  <div class="conteudo">
+    <p class="olho">Outro jeito</p>
+    <h2 class="titulo">A lei de Ampère</h2>
+    <p class="texto" style="position:absolute;left:0;width:880px;top:150px;margin:0;font-size:27px">Escolha um caminho fechado em volta das correntes. Some, em cada trecho \(\Delta L\), o campo ao longo do caminho vezes \(\Delta L\): é a <b>circulação</b> de \(\vec B\).</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:880px;top:300px;padding:18px 28px">
+      <span class="rotulo">Lei de Ampère</span>
+      <div class="texto" style="font-size:27px">A circulação de \(\vec B\) num caminho fechado é igual a \(\mu_0\) vezes a soma algébrica das correntes que <b>atravessam</b> o caminho. As que não atravessam não entram.</div>
+    </div>
+    <p class="texto" data-passo="2" style="position:absolute;left:980px;width:780px;top:150px;margin:0;font-size:26px">No fio, o caminho é a própria linha de campo, um círculo de raio \(d\): \(B\) tem o mesmo módulo e acompanha o caminho.</p>
+    <div class="contas" style="position:absolute;left:980px;top:300px;font-size:36px;row-gap:14px">
+      <div class="eq" data-passo="3"><span>\(B \cdot 2\pi d\)</span><span>\(=\)</span><span>\(\mu_0\, i\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(B\)</span><span>\(=\)</span><span>\(\dfrac{\mu_0\, i}{2\pi\, d}\)</span></div>
+    </div>
+    <p class="texto" data-passo="4" style="position:absolute;left:980px;width:780px;top:510px;margin:0;font-size:25px">É a fórmula do fio. Com Biot-Savart chega-se ao mesmo resultado, com mais conta.</p>
+  </div>
+  <aside class="notas">
+    <p>A lei de Ampère da apostila. Útil quando há simetria. Cliques 2 a 4: a dedução do campo do fio (além do programa, que pede a lei de forma qualitativa: fica como apoio, para mostrar de onde vem a fórmula).</p>
+  </aside>
+</section>
+
+<!-- 10. Dica -->
+<section class="slide" data-nome="Dica: como redigir">
+  <div class="conteudo">
+    <p class="olho">Dica</p>
+    <h2 class="titulo">Como redigir com essas leis</h2>
+    <div class="caixa" style="position:absolute;left:0;width:1300px;top:170px;padding:22px 32px">
+      <div class="texto" style="font-size:29px">Numa discursiva qualitativa, cite a lei e a conclusão.</div>
+      <div class="texto" data-passo="1" style="font-size:29px;margin-top:16px"><b>Biot-Savart:</b> cada trecho de fio contribui com um campo proporcional à corrente e que diminui com a distância; por isso, dobrando a corrente, o campo dobra.</div>
+      <div class="texto" data-passo="2" style="font-size:29px;margin-top:16px"><b>Ampère:</b> só a corrente que atravessa o caminho conta; por isso, fora de um cabo com ida e volta de correntes iguais, o campo é praticamente nulo.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A dica da apostila, em dois cliques. O cabo de extensão (ida e volta no mesmo cabo) quase não desvia a bússola: as duas correntes atravessam o caminho com sinais opostos.</p>
+  </aside>
+</section>
+
+<!-- 11. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · cabo do painel solar">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:24px">Numa instalação de energia solar, um cabo longo e retilíneo leva corrente contínua de \(15\ \text{A}\) dos painéis até o inversor. O técnico precisa fixar perto do cabo uma bússola eletrônica, e ela só funciona bem se o campo magnético criado pelo cabo no local for, no máximo, 10% do campo magnético terrestre, que ali vale \(2{,}0 \cdot 10^{-5}\ \text{T}\).</p>
+      <p class="enunciado" style="font-size:24px">Considere \(\mu_0 = 4\pi \cdot 10^{-7}\ \text{T·m/A}\) e \(\pi = 3\). A menor distância entre o cabo e a bússola deve ser de</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>0,15 m.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>1,2 m.</span></li>
+        <li data-em="2:certo"><b>C</b><span>1,5 m.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>4,5 m.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>9,0 m.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(i = 15\ \text{A}\); \(B_T = 2{,}0 \cdot 10^{-5}\ \text{T}\); limite 10%.</p>
+    <ol class="passos">
+      <li>\(B_{máx} = 0{,}10 \cdot 2{,}0 \cdot 10^{-5}\)</li>
+      <li>\(B_{máx} = 2{,}0 \cdot 10^{-6}\ \text{T}\)</li>
+      <li>\(d = \mu_0 i/(2\pi B)\)</li>
+      <li>\(d = 2 \cdot 10^{-7} \cdot 15/(2{,}0 \cdot 10^{-6})\)</li>
+      <li>\(d = 1{,}5\ \text{m}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(1{,}5\ \text{m}\). <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> mais perto que isso, o campo do cabo passa do limite.</p>
+    <ul class="erros">
+      <li><b>A</b> Usa o campo da Terra inteiro, sem os 10%.</li>
+      <li><b>B</b> Trata B como 1/d² e tira a raiz de 1,5.</li>
+      <li><b>D</b> Usa a fórmula da espira, μ0 i/2d.</li>
+      <li><b>E</b> Esquece o 2π do denominador.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito C. Com π = 3, μ0/2π = 12 · 10⁻⁷/6 = 2 · 10⁻⁷, igual ao valor exato.</p>
+    <p>Modelo PISM III, lote pism3-fisica-campo-magnetico, m003, FIS-1054.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · bússolas em P e Q">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:22px">A figura representa o tampo horizontal de uma mesa, visto de cima. Um fio longo e vertical atravessa o tampo, e a corrente elétrica no fio sobe, saindo do papel. Duas bússolas pequenas são colocadas nos pontos P e Q, à mesma distância do fio. A corrente é intensa, de modo que o campo magnético terrestre pode ser desprezado.</p>
+      <svg class="figura mini" viewBox="0 0 400 260" width="300" aria-label="Fio com corrente saindo do papel; P à direita do fio e Q acima dele, à mesma distância">
+        <line x1="120" y1="200" x2="320" y2="200" stroke="#9C93C4" stroke-width="3" stroke-dasharray="8 7"/>
+        <line x1="120" y1="200" x2="120" y2="30" stroke="#9C93C4" stroke-width="3" stroke-dasharray="8 7"/>
+        <circle cx="120" cy="200" r="22" fill="#fff" stroke="#292B2C" stroke-width="5"/><circle cx="120" cy="200" r="8" fill="#292B2C"/>
+        <text x="60" y="250" font-size="24" font-weight="700" fill="#292B2C">fio</text>
+        <circle cx="320" cy="200" r="9" fill="#292B2C"/><text x="336" y="190" font-size="28" font-weight="800" fill="#292B2C">P</text>
+        <circle cx="120" cy="30" r="9" fill="#292B2C"/><text x="140" y="38" font-size="28" font-weight="800" fill="#292B2C">Q</text>
+      </svg>
+      <p class="enunciado" style="font-size:22px">Na figura, a ponta norte da agulha de cada bússola aponta:</p>
+      <ol class="alternativas longas">
+        <li data-em="2:apaga"><b>A</b><span>em P, para baixo; em Q, para a direita.</span></li>
+        <li data-em="2:certo"><b>B</b><span>em P, para cima; em Q, para a esquerda.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>em P, para a direita; em Q, para cima.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>em P, para a esquerda; em Q, para baixo.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>em P e em Q, para fora do papel, ao longo do fio.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> corrente saindo do papel; P à direita, Q acima.</p>
+    <ol class="passos">
+      <li>Linhas: círculos em volta do fio</li>
+      <li>Polegar saindo: giro anti-horário</li>
+      <li>Em P (direita): para cima</li>
+      <li>Em Q (acima): para a esquerda</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> P para cima; Q para a esquerda. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> B tangente ao círculo, nunca para o fio nem para fora.</p>
+    <ul class="erros">
+      <li><b>A</b> Giro horário: corrente entrando.</li>
+      <li><b>C</b> Campo "saindo" do fio, como o de carga positiva.</li>
+      <li><b>D</b> Campo apontando para o fio.</li>
+      <li><b>E</b> O campo do fio nunca é paralelo ao fio.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito B. É o anel anti-horário da tela 3. Figura redesenhada da do banco (o símbolo ⊙ no fio).</p>
+    <p>Modelo PISM III, lote pism3-fisica-campo-magnetico, m005, FIS-1056.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 3 (discursiva) -->
+<section class="slide questao" data-larga data-nome="Questão 3 · dois fios e o ponto nulo">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 3 · Modelo PISM · Discursiva</p>
+      <p class="enunciado" style="font-size:22px">Considere, quando necessário: \(\mu_0 = 4\pi \cdot 10^{-7}\ \text{T·m/A}\). Dois fios retilíneos, longos e paralelos, A e B, são perpendiculares ao plano do papel e estão a \(30\ \text{cm}\) um do outro. As correntes nos dois fios saem do papel: \(i_A = 6{,}0\ \text{A}\) e \(i_B = 3{,}0\ \text{A}\). O ponto M é o ponto médio entre os fios, como mostra a figura.</p>
+      <svg class="figura mini" viewBox="0 0 560 120" width="460" aria-label="Fios A e B com correntes saindo do papel, a 30 cm um do outro, e o ponto médio M">
+        <line x1="70" y1="60" x2="490" y2="60" stroke="#9C93C4" stroke-width="3" stroke-dasharray="8 7"/>
+        <circle cx="70" cy="60" r="22" fill="#fff" stroke="#292B2C" stroke-width="5"/><circle cx="70" cy="60" r="8" fill="#292B2C"/>
+        <circle cx="490" cy="60" r="22" fill="#fff" stroke="#292B2C" stroke-width="5"/><circle cx="490" cy="60" r="8" fill="#292B2C"/>
+        <circle cx="280" cy="60" r="8" fill="#292B2C"/>
+        <text x="70" y="112" text-anchor="middle" font-size="24" font-weight="800" fill="#292B2C">A</text><text x="280" y="100" text-anchor="middle" font-size="24" font-weight="800" fill="#292B2C">M</text><text x="490" y="112" text-anchor="middle" font-size="24" font-weight="800" fill="#292B2C">B</text>
+        <text x="280" y="30" text-anchor="middle" font-size="22" font-weight="700" fill="#5E5A70">30 cm</text>
+      </svg>
+      <ul class="itens" style="font-size:22px">
+        <li><b>a)</b> Calcule o módulo do campo magnético criado por cada fio no ponto M e indique, na figura, a direção e o sentido de cada um.</li>
+        <li><b>b)</b> Calcule o módulo do campo magnético resultante em M e diga o seu sentido.</li>
+        <li><b>c)</b> Existe, no segmento entre os fios, um ponto em que o campo magnético resultante é nulo. Determine a distância desse ponto ao fio A.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) \(8{,}0\) μT (cima) e \(4{,}0\) μT (baixo) · b) \(4{,}0\) μT, para cima · c) 20 cm</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(i_A = 6{,}0\ \text{A}\); \(i_B = 3{,}0\ \text{A}\); \(d = 0{,}15\ \text{m}\) até M; \(\mu_0/2\pi = 2 \cdot 10^{-7}\).</p>
+    <ol class="passos">
+      <li><b>a)</b> \(B_A = 2 \cdot 10^{-7} \cdot 6{,}0/0{,}15\)</li>
+      <li>\(B_A = 8{,}0 \cdot 10^{-6}\ \text{T}\), para cima</li>
+      <li>\(B_B = 4{,}0 \cdot 10^{-6}\ \text{T}\), para baixo</li>
+      <li><b>b)</b> \(B_M = 8{,}0 - 4{,}0 = 4{,}0\ \mu\text{T}\), para cima</li>
+      <li><b>c)</b> \(6{,}0/x = 3{,}0/(0{,}30 - x)\)</li>
+      <li>\(1{,}8 - 6{,}0x = 3{,}0x\)</li>
+      <li>\(x = 0{,}20\ \text{m}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) \(B_A = 8{,}0 \cdot 10^{-6}\ \text{T}\), para cima; \(B_B = 4{,}0 \cdot 10^{-6}\ \text{T}\), para baixo; b) \(4{,}0 \cdot 10^{-6}\ \text{T}\), para cima; c) 20 cm de A. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> o ponto nulo fica mais perto do fio de corrente menor.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: usar d = 0,30 m.</li>
+      <li><b>b)</b> Erro comum: somar (12 μT): correntes iguais em sentido dão campos opostos entre os fios.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: as respostas. Compare com o exemplo da tela 7, em que as correntes eram opostas e os campos se somavam.</p>
+    <p>Modelo PISM III, lote pism3-fisica-campo-magnetico, m007, FIS-1058 (figura redesenhada). Critério sugerido pelo Quarks (do banco): três partes iguais, cada uma em duas metades (módulos e sentidos; subtrair e o valor; igualar os módulos e 20 cm).</p>
+  </aside>
+</section>
+
+<!-- 14. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">Campo de um fio retilíneo</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Linhas:</b> círculos centrados no fio; \(\vec B\) tangente.</div>
+      <div><b>Sentido:</b> mão direita envolvente, polegar na corrente.</div>
+      <div><b>Valor:</b> \(B = \dfrac{\mu_0\, i}{2\pi\, d}\); cresce com \(i\), cai com \(1/d\).</div>
+      <div><b>Vários campos:</b> soma vetorial (a Terra conta na bússola).</div>
+      <div><b>Biot-Savart:</b> cada trecho contribui; mais \(i\), mais \(B\); mais longe, menos.</div>
+      <div><b>Ampère:</b> só a corrente que atravessa o caminho conta.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Resumo desta parte (quarto item do "O essencial" de 10.1). Peça para tirarem um print desta tela.</p>
+  </aside>
+</section>
+
+<!-- 15. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Física · PISM III</span>
+    <p class="aula">A seguir · Campo magnético · Parte 4 de 4</p>
+    <h1>Campo de espira e de solenoide</h1>
+    <p class="sub">O fio enrolado vira um ímã: faces, polos e o eletroímã</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="none" stroke="#FFD10C" stroke-width="10"><ellipse cx="200" cy="320" rx="40" ry="130"/><ellipse cx="280" cy="320" rx="40" ry="130"/><ellipse cx="360" cy="320" rx="40" ry="130"/><ellipse cx="440" cy="320" rx="40" ry="130"/></g>
+    <g stroke="#fff" stroke-width="6"><line x1="120" y1="290" x2="540" y2="290"/><line x1="120" y1="350" x2="540" y2="350"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: o campo no centro da espira e da bobina chata, a regra do relógio e o solenoide (campo uniforme dentro e o eletroímã).</p></aside>
+</section>

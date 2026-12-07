@@ -373,7 +373,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     e.f1.set(x1 - 34, 200, x1 - 34 - L, 200);
     e.f2.set(x2 + 34, 200, x2 + 34 + L, 200);
     e.cota.setAttribute("x1", x1); e.cota.setAttribute("x2", x2); e.cota.setAttribute("y1", 255); e.cota.setAttribute("y2", 255);
-    e.dt.setAttribute("x", meio); e.dt.textContent = "d = " + fmt(d, 1) + " · d₀";
+    e.dt.setAttribute("x", meio); e.dt.textContent = "d = " + fmt(d, 2) + " · d₀";
     e.ft.textContent = "F = F₀ / " + fmt(d * d, 2);
   }, 6, 0);
 

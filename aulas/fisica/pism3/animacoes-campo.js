@@ -473,8 +473,8 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     });
     e.p = el("g", {}, svg); carga(e.p, 0, 0, 1, 20);
     e.n = el("g", {}, svg); carga(e.n, 0, 0, -1, 20);
-    e.lp = txt(svg, 410, 165, "", { "font-size": 22, fill: POS });
-    e.ln = txt(svg, 410, 340, "", { "font-size": 22, fill: NEG });
+    e.lp = txt(svg, 410, 120, "", { "font-size": 24, fill: POS, stroke: "#fff", "stroke-width": 6, "paint-order": "stroke" });
+    e.ln = txt(svg, 410, 366, "", { "font-size": 24, fill: NEG, stroke: "#fff", "stroke-width": 6, "paint-order": "stroke" });
     return e;
   }, function (e, t) {
     var T = 7, c = t % T, u = suave(Math.min(c, 4) / 4), op = c > T - 0.8 ? (T - c) / 0.8 : Math.min(1, c / 0.4 + 0.2);
