@@ -1,0 +1,433 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM II", "assunto": "Lei de Hess", "parte": "Parte 2 de 2", "titulo": "Somando equações termoquímicas", "scripts": ["animacoes-entalpia.js"]}
+-->
+<!-- Fonte: apostila PISM II, Química, cap. 7 Termoquímica, 7.2 Lei de Hess (cap07-termoquimica.md, teoria de 09/11/2026): bloco "Teoria: Soma de equações termoquímicas" (equação-alvo; passo "Montando a soma"; caso do monóxido de carbono, −110 kJ; exemplos "Grafite e diamante", +2 kJ, "Formação do metano", −75 kJ, e "Dados em dobro", −283 kJ; atenção "Mexeu na equação, mexa no ΔH"; dica "Como cai"; resumo "O essencial").
+     Questões: Modelo PISM II, lote pism2-quimica-lei-de-hess: m004 (QUI-0973, gabarito D), m006 (QUI-0975, gabarito B) e m008 (QUI-0977, discursiva). Contas conferidas em Python.
+     Animações (animacoes-entalpia.js): en-cancela e en-hess (caso metano). -->
+<style>
+.en-cartoes { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.en-cartoes.tres { grid-template-columns: 1fr 1fr 1fr; }
+.en-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px; font-size: 28px; line-height: 1.32; }
+.en-cartoes h3 { margin: 0 0 6px; font: 800 34px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.en-cartoes b { color: var(--roxo-titulo); }
+.en-cartoes p { margin: 0; }
+.en-soma { display: flex; flex-direction: column; gap: 12px; font-size: 32px; color: var(--carvao); }
+.en-soma > div { display: flex; align-items: baseline; gap: 26px; }
+.en-soma .eqx { min-width: 640px; }
+.en-soma .rot { font-family: var(--fonte-titulo); font-weight: 800; font-size: 26px; color: var(--roxo-titulo); min-width: 70px; }
+.en-soma .dh { font-family: var(--fonte-titulo); font-weight: 800; font-size: 30px; color: #C2412C; white-space: nowrap; }
+.en-soma .en-res { border-top: 3px solid var(--roxo); padding-top: 10px; }
+.en-soma sub { font-size: .62em; }
+.en-passos { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; counter-reset: p; }
+.en-passos li { counter-increment: p; display: flex; gap: 18px; align-items: flex-start; font-size: 28px; line-height: 1.32; }
+.en-passos li::before { content: counter(p); flex: 0 0 46px; height: 46px; border-radius: 50%; background: var(--roxo); color: #fff; font: 800 26px/46px var(--fonte-titulo); text-align: center; }
+.texto sub, .caixa sub, .enunciado sub, .alternativas sub, .en-cartoes sub, .resumo sub, .pilula sub, .itens sub, .en-passos sub { font-size: .62em; }
+.compacta .painel-questao { gap: 10px; }
+.compacta .painel-questao .alternativas { gap: 6px; }
+.compacta .painel-questao .alternativas li { font-size: 21px; line-height: 1.25; padding: 6px 14px; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 21px; line-height: 1.35; }
+.painel-questao .itens b { color: var(--roxo-titulo); }
+.questao .conteudo.larga .painel-questao { left: 900px; }
+.questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+.questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">Lei de Hess · Parte 2 de 2</p>
+    <h1>Somando equações termoquímicas</h1>
+    <p class="sub">Um método que funciona sempre para chegar à equação-alvo</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <path d="M110 200 H530 M110 320 H530" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+    <path d="M90 400 H550" stroke="#FFD10C" stroke-width="8" stroke-linecap="round"/>
+    <path d="M110 480 H530" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+    <path d="M250 180 L330 220 M250 340 L330 300" stroke="#E2553D" stroke-width="8" stroke-linecap="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda e última parte da Lei de Hess: o método para montar a soma, o caso do CO feito por inteiro e três exemplos (diamante, metano, dados em dobro).</p>
+  </aside>
+</section>
+
+<!-- 2. A equação-alvo -->
+<section class="slide" data-nome="A equação-alvo">
+  <div class="conteudo">
+    <p class="olho">Soma de equações</p>
+    <h2 class="titulo">Chegar exatamente na alvo</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:150px;margin:0;font-size:30px">Nas questões de Hess, você recebe algumas equações com o ΔH conhecido e uma equação que precisa montar: a <b>equação-alvo</b>.</p>
+    <div class="en-cartoes" style="position:absolute;left:0;right:0;top:300px">
+      <div data-passo="1"><h3>Dadas</h3><p>Duas a quatro equações, cada uma com o seu ΔH medido.</p></div>
+      <div data-passo="2"><h3>O trabalho</h3><p>Descobrir como <b>combinar</b> as dadas (somar, inverter, multiplicar) para chegar exatamente na alvo.</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A apresentação do problema, como na apostila. Na próxima tela, o método que funciona sempre.</p>
+  </aside>
+</section>
+
+<!-- 3. Método -->
+<section class="slide" data-nome="Montando a soma">
+  <div class="conteudo">
+    <p class="olho">Passo a passo</p>
+    <h2 class="titulo">Montando a soma</h2>
+    <ol class="en-passos" style="position:absolute;left:0;right:0;top:150px">
+      <li>Escreva a equação-alvo e olhe cada substância dela: de que lado está e com que coeficiente.</li>
+      <li data-passo="1">Para cada substância da alvo, ache uma equação dada em que ela apareça <b>só uma vez</b>.</li>
+      <li data-passo="2">Ajuste essa equação: <b>inverta</b> se a substância estiver do lado errado (troque o sinal do ΔH); <b>multiplique ou divida</b> se o coeficiente for outro (o mesmo com o ΔH).</li>
+      <li data-passo="3">Some as equações ajustadas, cancele o que se repete dos dois lados e confira se sobrou a alvo. <b>Some os ΔH.</b></li>
+    </ol>
+  </div>
+  <aside class="notas">
+    <p>O passo "Montando a soma" da apostila, um item por clique. É o roteiro de todos os exemplos e questões desta parte.</p>
+  </aside>
+</section>
+
+<!-- 4. O caso do CO: decidir -->
+<section class="slide" data-nome="O monóxido de carbono">
+  <div class="conteudo">
+    <p class="olho">O método no CO</p>
+    <h2 class="titulo">A formação do CO</h2>
+    <div class="en-soma" style="position:absolute;left:0;right:0;top:150px">
+      <div><span class="rot">alvo</span><span class="eqx">C(grafite) + ½ O<sub>2</sub>(g) → CO(g)</span><span class="dh">ΔH = ?</span></div>
+      <div data-passo="1"><span class="rot">I</span><span class="eqx">C(grafite) + O<sub>2</sub>(g) → CO<sub>2</sub>(g)</span><span class="dh">−393 kJ</span></div>
+      <div data-passo="1"><span class="rot">II</span><span class="eqx">CO(g) + ½ O<sub>2</sub>(g) → CO<sub>2</sub>(g)</span><span class="dh">−283 kJ</span></div>
+    </div>
+    <div class="en-cartoes" style="position:absolute;left:600px;right:0;top:400px">
+      <div data-passo="2"><h3>C(grafite)</h3><p>À esquerda na alvo e em I: <b>I fica como está</b>.</p></div>
+      <div data-passo="3"><h3>CO</h3><p>À direita na alvo, à esquerda em II: <b>II é invertida</b>, +283 kJ.</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O caso da apostila: a alvo é a formação do CO (que não se mede). Clique 1: as dadas, as queimas do carbono e do monóxido. Cliques 2 e 3: a decisão para cada substância (passos 1 a 3 do método).</p>
+  </aside>
+</section>
+
+<!-- 5. O caso do CO: somar -->
+<section class="slide" data-nome="Somando e cancelando">
+  <div class="conteudo">
+    <p class="olho">O método no CO</p>
+    <h2 class="titulo">Somar e cancelar</h2>
+    <div class="en-soma" data-anima="en-cancela" data-anima-passo="1" style="position:absolute;left:0;width:1000px;top:160px">
+      <div><span class="rot">I</span><span class="eqx">C(grafite) + O<sub>2</sub>(g) → <span class="en-c">CO<sub>2</sub>(g)</span></span><span class="dh">−393 kJ</span></div>
+      <div><span class="rot">II inv.</span><span class="eqx"><span class="en-c">CO<sub>2</sub>(g)</span> → CO(g) + ½ O<sub>2</sub>(g)</span><span class="dh">+283 kJ</span></div>
+      <div class="en-res"><span class="rot">soma</span><span class="eqx">C(grafite) + ½ O<sub>2</sub>(g) → CO(g)</span><span class="dh">−110 kJ</span></div>
+    </div>
+    <p class="texto" data-passo="2" style="position:absolute;left:0;width:900px;top:470px;margin:0;font-size:27px">Do O<sub>2</sub>: 1 mol à esquerda menos ½ à direita deixa <b>½ mol à esquerda</b>. Sobra exatamente a alvo.</p>
+    <div class="contas" style="position:absolute;left:1100px;top:170px;font-size:38px;row-gap:14px">
+      <div class="eq" data-passo="3"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(\Delta H_{\text{I}} + (-\Delta H_{\text{II}})\)</span></div>
+      <div class="eq" data-passo="4"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(-393 + 283\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(-110\ \text{kJ}\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Passo 4 do método. Clique 1 (animação): o CO₂ aparece dos dois lados e é riscado; a linha da soma aparece. Clique 2: o balanço do O₂. Cliques 3 a 5: a conta, uma linha por clique.</p>
+    <p>É o mesmo −110 kJ da Parte 1, agora montado pelo método.</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo grafite e diamante -->
+<section class="slide" data-nome="Exemplo: grafite e diamante">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Grafite e diamante</h2>
+    <p class="texto" style="position:absolute;left:0;width:880px;top:140px;margin:0;font-size:27px">As entalpias de combustão do grafite e do diamante valem −393 kJ/mol e −395 kJ/mol. Qual é o ΔH de C(grafite) → C(diamante)?</p>
+    <div class="en-soma" style="position:absolute;left:0;width:900px;top:290px;font-size:28px">
+      <div><span class="rot">I</span><span class="eqx" style="min-width:540px">C(grafite) + O<sub>2</sub>(g) → CO<sub>2</sub>(g)</span><span class="dh">−393 kJ</span></div>
+      <div><span class="rot">II</span><span class="eqx" style="min-width:540px">C(diamante) + O<sub>2</sub>(g) → CO<sub>2</sub>(g)</span><span class="dh">−395 kJ</span></div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:880px;top:450px;margin:0;font-size:26px"><b>Raciocínio:</b> traduza o enunciado em equações; o grafite fica à esquerda (I como está) e o diamante à direita (II invertida).</p>
+    <div class="contas" style="position:absolute;left:1000px;top:150px;font-size:40px;row-gap:14px">
+      <div class="eq" data-passo="2"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(\Delta H_{\text{I}} - \Delta H_{\text{II}}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(-393 - (-395)\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(+2\ \text{kJ}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="5" style="position:absolute;left:1000px;right:0;top:450px;padding:16px 26px">
+      <div class="texto" style="font-size:26px">Endotérmica: o diamante tem mais entalpia que o grafite, que por isso é a referência, com ΔH<sub>f</sub> = 0.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Grafite e diamante" da apostila (−393 + 395 = +2, conferido). Os dados vêm em frase: primeiro escreva as equações. Liga com o nível zero da Parte 3 de Entalpia (diamante +1,9 kJ/mol na tabela; o +2 vem dos valores arredondados).</p>
+  </aside>
+</section>
+
+<!-- 7. Exemplo metano: montar -->
+<section class="slide" data-nome="Exemplo: formação do metano">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Formação do metano</h2>
+    <div class="en-soma" style="position:absolute;left:0;right:0;top:140px;font-size:27px;gap:8px">
+      <div><span class="rot">alvo</span><span class="eqx" style="min-width:700px">C(grafite) + 2 H<sub>2</sub>(g) → CH<sub>4</sub>(g)</span><span class="dh">ΔH = ?</span></div>
+      <div><span class="rot">I</span><span class="eqx" style="min-width:700px">C(grafite) + O<sub>2</sub>(g) → CO<sub>2</sub>(g)</span><span class="dh">−393 kJ</span></div>
+      <div><span class="rot">II</span><span class="eqx" style="min-width:700px">H<sub>2</sub>(g) + ½ O<sub>2</sub>(g) → H<sub>2</sub>O(l)</span><span class="dh">−286 kJ</span></div>
+      <div><span class="rot">III</span><span class="eqx" style="min-width:700px">CH<sub>4</sub>(g) + 2 O<sub>2</sub>(g) → CO<sub>2</sub>(g) + 2 H<sub>2</sub>O(l)</span><span class="dh">−890 kJ</span></div>
+    </div>
+    <div class="en-cartoes tres" style="position:absolute;left:600px;right:0;top:390px">
+      <div data-passo="1" style="font-size:25px"><h3>I igual</h3><p>C à esquerda.</p></div>
+      <div data-passo="2" style="font-size:25px"><h3>II × 2</h3><p>2 H<sub>2</sub> à esquerda.</p></div>
+      <div data-passo="3" style="font-size:25px"><h3>III invertida</h3><p>CH<sub>4</sub> à direita.</p></div>
+    </div>
+    <p class="texto" data-passo="4" style="position:absolute;left:600px;right:0;top:560px;margin:0;font-size:26px">Somando, CO<sub>2</sub>, H<sub>2</sub>O e O<sub>2</sub> se cancelam.</p>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Formação do metano" da apostila. Um clique por decisão; clique 4: o que se cancela (2 O₂ de I e II×2 com os 2 O₂ de III invertida).</p>
+  </aside>
+</section>
+
+<!-- 8. Exemplo metano: conta -->
+<section class="slide" data-nome="Metano: a conta">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">O ΔH que não se mede</h2>
+    <div class="contas" style="position:absolute;left:0;top:150px;font-size:36px;row-gap:12px">
+      <div class="eq"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(\Delta H_{\text{I}} + 2\,\Delta H_{\text{II}} - \Delta H_{\text{III}}\)</span></div>
+      <div class="eq" data-passo="1"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(-393 + 2(-286) - (-890)\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(-393 - 572 + 890\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(-75\ \text{kJ}\)</span></div>
+    </div>
+    <p class="texto" data-passo="4" style="position:absolute;left:0;width:680px;top:440px;margin:0;font-size:26px">É a entalpia de formação do metano. Não dá para medir direto: carbono e hidrogênio quase não reagem no laboratório.</p>
+    <div data-anima="en-hess" data-caso="metano" data-anima-passo="5" style="position:absolute;left:760px;top:140px;width:1000px;height:510px;max-width:1000px"></div>
+  </div>
+  <aside class="notas">
+    <p>A conta da apostila (−965 + 890 = −75, conferido), uma linha por clique. Clique 4: por que esse valor só é conhecido pela lei de Hess.</p>
+    <p>Clique 5 (animação): o diagrama dos dois caminhos das substâncias simples até CO₂ + 2 H₂O (−965 kJ): direto, ou formando o metano (ΔH = ?) e depois queimando (−890 kJ). A diferença dá −75 kJ. Escala aproximada.</p>
+  </aside>
+</section>
+
+<!-- 9. Dados em dobro -->
+<section class="slide" data-nome="Exemplo: dados em dobro">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Dados em dobro</h2>
+    <div class="en-soma" style="position:absolute;left:0;width:960px;top:140px;font-size:27px;gap:8px">
+      <div><span class="rot">alvo</span><span class="eqx" style="min-width:560px">CO(g) + ½ O<sub>2</sub>(g) → CO<sub>2</sub>(g)</span><span class="dh">ΔH = ?</span></div>
+      <div><span class="rot">I</span><span class="eqx" style="min-width:560px">2 C(grafite) + 2 O<sub>2</sub>(g) → 2 CO<sub>2</sub>(g)</span><span class="dh">−786 kJ</span></div>
+      <div><span class="rot">II</span><span class="eqx" style="min-width:560px">2 C(grafite) + O<sub>2</sub>(g) → 2 CO(g)</span><span class="dh">−220 kJ</span></div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:880px;top:360px;margin:0;font-size:26px"><b>Raciocínio:</b> invertendo II e somando com I, o carbono se cancela e sobra 2 CO + O<sub>2</sub> → 2 CO<sub>2</sub>, o <b>dobro</b> da alvo. No fim, divida por 2.</p>
+    <div class="contas" style="position:absolute;left:1060px;top:140px;font-size:34px;row-gap:10px">
+      <div class="eq" data-passo="2"><span>\(\Delta H_{\text{dobro}}\)</span><span>\(=\)</span><span>\(\Delta H_{\text{I}} - \Delta H_{\text{II}}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(\Delta H_{\text{dobro}}\)</span><span>\(=\)</span><span>\(-786 - (-220)\)</span></div>
+      <div class="eq" data-passo="4"><span>\(\Delta H_{\text{dobro}}\)</span><span>\(=\)</span><span>\(-566\ \text{kJ}\)</span></div>
+      <div class="eq" data-passo="5"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(-566 / 2\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(-283\ \text{kJ}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="7" style="position:absolute;right:0;top:580px">O mesmo valor da queima do CO</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Dados em dobro" da apostila (−786 + 220 = −566; −566/2 = −283, conferido). Uma linha por clique. Clique 7: confere com a etapa 2 do carbono.</p>
+  </aside>
+</section>
+
+<!-- 10. Atenção -->
+<section class="slide" data-nome="Mexeu na equação, mexa no ΔH">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Mexeu na equação, mexa no ΔH</h2>
+    <div class="en-cartoes" style="position:absolute;left:0;right:0;top:160px">
+      <div><h3>Inverteu?</h3><p>Troque o <b>sinal</b> do ΔH.</p></div>
+      <div data-passo="1"><h3>Multiplicou ou dividiu?</h3><p>Faça <b>o mesmo</b> com o ΔH.</p></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:600px;right:0;top:400px;padding:18px 30px">
+      <div class="texto" style="font-size:29px">Esquecer um desses ajustes, ou aplicá-lo só na equação, é o <b>erro mais comum</b> nas questões de Hess.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila. As Questões 1 e 2 desta parte têm uma alternativa para cada esquecimento.</p>
+  </aside>
+</section>
+
+<!-- 11. Como cai -->
+<section class="slide" data-nome="Como cai">
+  <div class="conteudo">
+    <p class="olho">Na prova</p>
+    <h2 class="titulo">Como cai</h2>
+    <div class="en-cartoes tres" style="position:absolute;left:0;right:0;top:160px">
+      <div><h3>O formato</h3><p>De duas a quatro equações com ΔH, e o ΔH de uma reação que "não pode ser medida".</p></div>
+      <div data-passo="1"><h3>Dados em frase</h3><p>"A entalpia de combustão do etanol é…": <b>escreva as equações</b> antes de começar.</p></div>
+      <div data-passo="2"><h3>Confira</h3><p>Sempre veja se a soma dá <b>exatamente</b> a equação-alvo.</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A dica "Como cai" da apostila, um cartão por clique.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 1 -->
+<section class="slide questao compacta" data-nome="Questão 1 · hidrogenação do eteno">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:9px">
+      <p class="olho">Questão 1 · Modelo PISM II</p>
+      <p class="enunciado" style="font-size:20px">A hidrogenação, a adição de H<sub>2</sub> a uma ligação dupla entre carbonos, é a reação usada na indústria para transformar óleos vegetais em gorduras sólidas. O exemplo mais simples é a hidrogenação do eteno a etano:</p>
+      <p class="enunciado" style="font-size:20px;text-align:center">C<sub>2</sub>H<sub>4</sub>(g) + H<sub>2</sub>(g) → C<sub>2</sub>H<sub>6</sub>(g)</p>
+      <p class="enunciado" style="font-size:20px">São conhecidas as equações de combustão:<br>I. C<sub>2</sub>H<sub>4</sub>(g) + 3 O<sub>2</sub>(g) → 2 CO<sub>2</sub>(g) + 2 H<sub>2</sub>O(l) &nbsp; ΔH<sub>I</sub> = −1411 kJ<br>II. H<sub>2</sub>(g) + ½ O<sub>2</sub>(g) → H<sub>2</sub>O(l) &nbsp; ΔH<sub>II</sub> = −286 kJ<br>III. 2 C<sub>2</sub>H<sub>6</sub>(g) + 7 O<sub>2</sub>(g) → 4 CO<sub>2</sub>(g) + 6 H<sub>2</sub>O(l) &nbsp; ΔH<sub>III</sub> = −3120 kJ</p>
+      <p class="enunciado" style="font-size:20px">O ΔH da hidrogenação de 1 mol de eteno é:</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>+137 kJ</span></li>
+        <li data-em="2:apaga"><b>B</b><span>−3257 kJ</span></li>
+        <li data-em="2:apaga"><b>C</b><span>+1423 kJ</span></li>
+        <li data-em="2:certo"><b>D</b><span>−137 kJ</span></li>
+        <li data-em="2:apaga"><b>E</b><span>+149 kJ</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> ΔH<sub>I</sub> = −1411; ΔH<sub>II</sub> = −286; ΔH<sub>III</sub> = −3120 kJ.</p>
+    <ol class="passos">
+      <li>Eteno à esquerda: I igual</li>
+      <li>H₂ à esquerda, coef. 1: II igual</li>
+      <li>Etano à direita, coef. 1: III invertida e ÷ 2</li>
+      <li>\(\Delta H = -1411 - 286 - \dfrac{-3120}{2}\)</li>
+      <li>\(\Delta H = -1411 - 286 + 1560\)</li>
+      <li>\(\Delta H = -137\ \text{kJ}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> ΔH = −137 kJ. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> III invertida <b>e</b> dividida: +1560 kJ.</p>
+    <ul class="erros">
+      <li><b>A</b> Conta certa, sinal trocado no fim.</li>
+      <li><b>B</b> Não inverteu a III (−1411 − 286 − 1560).</li>
+      <li><b>C</b> Inverteu a III, mas não dividiu por 2.</li>
+      <li><b>E</b> Esqueceu a equação II (−1411 + 1560).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito D. Cancelam-se 2 CO₂, 3 H₂O e 7/2 O₂. Cada distrator é um ajuste esquecido (atenção desta parte). Conta conferida.</p>
+    <p>Modelo PISM II, lote pism2-quimica-lei-de-hess, m004.</p>
+    <p>No banco: código QUI-0973.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 2 -->
+<section class="slide questao compacta" data-nome="Questão 2 · metanol">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 2 · Modelo PISM II</p>
+      <p class="enunciado" style="font-size:21px">O metanol (CH<sub>3</sub>OH) é um dos reagentes usados na produção de biodiesel a partir de óleos vegetais. A sua entalpia de formação pode ser calculada a partir de três combustões:</p>
+      <p class="enunciado" style="font-size:21px">I. C(grafite) + O<sub>2</sub>(g) → CO<sub>2</sub>(g) &nbsp; ΔH<sub>I</sub> = −394 kJ<br>II. H<sub>2</sub>(g) + ½ O<sub>2</sub>(g) → H<sub>2</sub>O(l) &nbsp; ΔH<sub>II</sub> = −286 kJ<br>III. CH<sub>3</sub>OH(l) + 3/2 O<sub>2</sub>(g) → CO<sub>2</sub>(g) + 2 H<sub>2</sub>O(l) &nbsp; ΔH<sub>III</sub> = −726 kJ</p>
+      <p class="enunciado" style="font-size:21px">O ΔH da reação C(grafite) + 2 H<sub>2</sub>(g) + ½ O<sub>2</sub>(g) → CH<sub>3</sub>OH(l) é:</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>+240 kJ</span></li>
+        <li data-em="2:certo"><b>B</b><span>−240 kJ</span></li>
+        <li data-em="2:apaga"><b>C</b><span>+46 kJ</span></li>
+        <li data-em="2:apaga"><b>D</b><span>−1692 kJ</span></li>
+        <li data-em="2:apaga"><b>E</b><span>−1406 kJ</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> ΔH<sub>I</sub> = −394; ΔH<sub>II</sub> = −286; ΔH<sub>III</sub> = −726 kJ.</p>
+    <ol class="passos">
+      <li>Grafite à esquerda: I igual</li>
+      <li>2 H₂ à esquerda: II × 2</li>
+      <li>Metanol à direita: III invertida</li>
+      <li>\(\Delta H = -394 + 2(-286) - (-726)\)</li>
+      <li>\(\Delta H = -394 - 572 + 726\)</li>
+      <li>\(\Delta H = -240\ \text{kJ}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> ΔH = −240 kJ. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> O₂: 2 à esquerda − 3/2 à direita = ½ à esquerda.</p>
+    <ul class="erros">
+      <li><b>A</b> Conta certa, sinal trocado.</li>
+      <li><b>C</b> Não multiplicou a II por 2.</li>
+      <li><b>D</b> Não inverteu a III.</li>
+      <li><b>E</b> Não inverteu a III nem multiplicou a II.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito B. Mesmo esquema do metano (I igual, II × 2, III invertida). Conta conferida.</p>
+    <p>Modelo PISM II, lote pism2-quimica-lei-de-hess, m006.</p>
+    <p>No banco: código QUI-0975.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 3 (discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · o alto-forno">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:9px">
+      <p class="olho">Questão 3 · Modelo PISM II · discursiva</p>
+      <p class="enunciado" style="font-size:21px">Minas Gerais é um dos maiores produtores de aço do Brasil. Nos altos-fornos das siderúrgicas, o minério de ferro (hematita, Fe<sub>2</sub>O<sub>3</sub>) é transformado em ferro metálico pelo monóxido de carbono:</p>
+      <p class="enunciado" style="font-size:21px;text-align:center">Fe<sub>2</sub>O<sub>3</sub>(s) + 3 CO(g) → 2 Fe(s) + 3 CO<sub>2</sub>(g)</p>
+      <p class="enunciado" style="font-size:21px">São conhecidas as equações termoquímicas:<br>I. 2 Fe(s) + 3/2 O<sub>2</sub>(g) → Fe<sub>2</sub>O<sub>3</sub>(s) &nbsp; ΔH<sub>I</sub> = −824 kJ<br>II. CO(g) + ½ O<sub>2</sub>(g) → CO<sub>2</sub>(g) &nbsp; ΔH<sub>II</sub> = −283 kJ</p>
+      <ul class="itens">
+        <li><b>a)</b> Diga o que deve ser feito com cada equação (I e II) para que a soma delas dê a reação do alto-forno.</li>
+        <li><b>b)</b> Calcule o ΔH da reação do alto-forno e classifique-a em endotérmica ou exotérmica.</li>
+        <li><b>c)</b> Calcule o calor envolvido na produção de 1,12 kg de ferro por essa reação. (<b>Dado:</b> massa molar do Fe = 56 g/mol)</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) I invertida (+824 kJ); II × 3 (−849 kJ) · b) ΔH = −25 kJ, exotérmica · c) 250 kJ liberados</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> ΔH<sub>I</sub> = −824; ΔH<sub>II</sub> = −283 kJ; m = 1120 g; Fe = 56 g/mol.</p>
+    <ol class="passos">
+      <li><b>a)</b> Fe₂O₃ reagente: I invertida, +824 kJ</li>
+      <li>3 CO e 3 CO₂: II × 3, −849 kJ</li>
+      <li>3/2 O₂ se cancelam</li>
+      <li><b>b)</b> \(\Delta H = +824 + 3(-283)\)</li>
+      <li>\(\Delta H = 824 - 849 = -25\ \text{kJ}\): exotérmica</li>
+      <li><b>c)</b> \(n = 1120/56 = 20\ \text{mol}\)</li>
+      <li>2 mol de Fe ↔ 25 kJ; 20 mol: 10 vezes</li>
+      <li>\(Q = 10 \cdot 25 = 250\ \text{kJ}\) liberados</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) a I é invertida (ΔH = +824 kJ) e a II é multiplicada por 3 (ΔH = −849 kJ); b) ΔH = −25 kJ, exotérmica; c) 250 kJ liberados (ΔH = −250 kJ). <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> O ΔH da equação vale para 2 mol de Fe.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: inverter a I sem trocar o sinal, ou multiplicar a II sem multiplicar o ΔH.</li>
+      <li><b>b)</b> Erro comum: −1107 kJ (sem inverter a I) ou +541 kJ (sem multiplicar a II).</li>
+      <li><b>c)</b> Erro comum: 500 kJ, usando 25 kJ por mol de Fe em vez de por 2 mol.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os três itens na área. Clique 2: as respostas. Contas conferidas (824 − 849 = −25; 1120/56 = 20; 10·25 = 250).</p>
+    <p>Critério sugerido pelo Quarks (do banco): cada item vale um terço. a) metade por inverter a I com o sinal trocado, metade por multiplicar a II por 3 com o ΔH; b) metade por −25 kJ com o sinal, metade por exotérmica pelo ΔH &lt; 0; c) metade por 20 mol de Fe (10 vezes a equação), metade por 250 kJ liberados.</p>
+    <p>Modelo PISM II, lote pism2-quimica-lei-de-hess, m008 (discursiva). No banco: código QUI-0977.</p>
+  </aside>
+</section>
+
+<!-- 15. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Caminho:</b> o ΔH depende só dos estados inicial e final; a entalpia é função de estado.</div>
+      <div><b>Operações:</b> somar soma os ΔH; inverter troca o sinal; multiplicar ou dividir faz o mesmo com o ΔH.</div>
+      <div><b>Método:</b> escreva a alvo e ajuste cada dada pela substância que só ela tem.</div>
+      <div><b>Cancelar:</b> só o que aparece igual, no mesmo estado físico, dos dois lados.</div>
+    </div>
+    <p class="texto" style="position:absolute;left:600px;right:0;top:530px;margin:0;font-size:28px">A lei serve para achar o ΔH de reações difíceis ou impossíveis de medir.</p>
+  </div>
+  <aside class="notas">
+    <p>O "O essencial" de 7.2, os cinco itens. Fim da Lei de Hess.</p>
+  </aside>
+</section>
+
+<!-- 16. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">A seguir · Termoquímica</p>
+    <h1>Energia de ligação</h1>
+    <p class="sub">Quebrar ligações absorve energia; formar ligações libera</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="220" cy="320" r="80" fill="#fff" fill-opacity=".9"/>
+    <circle cx="420" cy="320" r="80" fill="#FFD10C"/>
+    <path d="M300 300 H340 M300 340 H340" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+    <path d="M320 180 V250 M300 230 L320 252 L340 230" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próximo subcapítulo de Termoquímica: energia de ligação, outro jeito de calcular o ΔH.</p></aside>
+</section>
