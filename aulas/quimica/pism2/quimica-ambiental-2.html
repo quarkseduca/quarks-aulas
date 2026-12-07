@@ -1,0 +1,440 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM II", "assunto": "Química ambiental", "parte": "Parte 2 de 2", "titulo": "Concentração, poluição e fontes de energia", "scripts": ["animacoes-ambiental.js"]}
+-->
+<!-- Fonte: apostila PISM II, Química, cap. 13 Química ambiental, 13.1, blocos "Teoria: Concentração e poluição" (sal no prato e Paracelso; fundamental "Poluição e concentração"; ppm e ppb, 1 ppm = 1 mg/L e 1 ppb = 1 µg/L; exemplo "Benzeno na água do poço"; ppm em volume no ar; exemplo "Carro ligado na garagem"; oxigênio do rio, 9 mg/L e 5 mg/L; biomagnificação e figura cap13-biomagnificacao.png refeita como animação; exemplo "Quantas vezes mais"; atenção "Pouco na água não é pouco no peixe") e "Teoria: Fontes de energia" (celular; renovável e não renovável; o Sol por trás das fontes; quadro das cinco fontes; fundamental "Toda fonte tem custo ambiental"; hidrelétricas no Brasil, alagamento e metano; exemplo "Usina a carvão"; "Como cai"). Itens 4 e 5 do "O essencial" de 13.1.
+     Questões: Modelo PISM II, lote pism2-quimica-quimica-ambiental-n1-a, a29 (QUI-6389, gabarito A); lote n1-b, b20 (QUI-6419, gabarito C); lote n2-a, a04 (QUI-7684, gabarito E). Nada além do programa.
+     Contas conferidas em Python: 0,03/2 = 0,015 mg/L = 15 µg/L (15/5 = 3); 3 · 10⁶/10⁵ = 30 ppm (30/9 ≈ 3,3); 25/0,00005 = 5 · 10⁵; 44/12 · 1,2 = 4,4 t; 12/1000 = 0,012 ppm > 0,01; 4 · 1,5 = 6 mg e 6/0,00004 = 150 000 L.
+     Animações (animacoes-ambiental.js): am-oxigenio com a escala em mg/L (o oxigênio do rio cai de 9 para abaixo de 5 mg/L), am-biomag (a concentração cresce a cada nível da cadeia alimentar) e am-sol (o Sol por trás do vento, dos rios, da biomassa e dos fósseis). -->
+<style>
+.am-cartoes { display: grid; gap: 24px; }
+.am-cartoes > div { box-sizing: border-box; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 14px 22px 18px; font-size: 28px; line-height: 1.3; }
+.am-cartoes h3 { margin: 0 0 4px; font: 800 34px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.am-cartoes p { margin: 0; }
+.am-cartoes b { color: var(--roxo-titulo); }
+.am-f { font-weight: 700; color: var(--carvao); white-space: nowrap; }
+.texto sub, .caixa sub, .enunciado sub, .alternativas sub, .am-cartoes sub, .resumo sub, .am-f sub, .tabela sub { font-size: .62em; }
+.tabela.am-tab { font-size: 25px; }
+.tabela.am-tab th, .tabela.am-tab td { padding: 8px 16px; }
+.qa-resumo > div { font-size: 28px; padding: 16px 26px; line-height: 1.3; }
+@keyframes amPulsa { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.capa .am-pulsa { animation: amPulsa 6s ease-in-out infinite; }
+.questao .conteudo.larga .painel-questao { left: 900px; }
+.questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+.questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">Química ambiental · Parte 2 de 2</p>
+    <h1 style="font-size:108px;line-height:.98">Concentração, poluição e fontes de energia</h1>
+    <p class="sub">ppm e ppb, biomagnificação e o custo de cada fonte</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <circle class="am-pulsa" cx="320" cy="200" r="100" fill="none" stroke="#FFD10C" stroke-width="6"/>
+    <circle cx="320" cy="200" r="80" fill="#FFD10C"/>
+    <g stroke="#fff" stroke-width="10" stroke-linecap="round"><path d="M320 300 V520"/><path d="M320 330 L230 300"/><path d="M320 330 L410 300"/><path d="M320 330 L320 250"/></g>
+    <rect x="160" y="520" width="320" height="24" rx="12" fill="#fff" fill-opacity=".7"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda e última parte de Química ambiental: quando uma substância passa a ser poluente (concentração e limites), a biomagnificação e as fontes de energia. Fecha o capítulo; depois vêm as questões do PISM de Química orgânica e ambiente.</p>
+    <p>As contas usam o que a turma viu em Concentração (ppm, mg/L) e em Estequiometria.</p>
+  </aside>
+</section>
+
+<!-- 2. A dose faz o veneno -->
+<section class="slide" data-nome="A dose faz o veneno">
+  <div class="conteudo">
+    <p class="olho">Concentração e poluição</p>
+    <h2 class="titulo">A dose faz o veneno</h2>
+    <p class="texto" style="position:absolute;left:0;width:1600px;top:140px;margin:0;font-size:30px">Uma pitada de sal é tempero; um prato cheio de sal faz mal. A frase "a dose faz o veneno", atribuída ao médico <b>Paracelso</b>, do século XVI, resume a ideia: o que define se uma substância polui não é só <b>qual</b> ela é, mas <b>quanto</b> dela há.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:1600px;top:330px;padding:20px 32px">
+      <span class="rotulo">Poluição e concentração</span>
+      <div class="texto" style="font-size:29px">Uma substância é poluente quando a sua <b>concentração</b> no ar, na água ou no solo passa do nível que causa dano aos seres vivos. Por isso a legislação fixa <b>limites máximos</b>, e uma análise só diz se há poluição quando <b>compara a medida com o limite</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Gancho e fundamental da apostila. O verbo que mais cai: "compara". Alternativa que conclui "há poluição" só porque a substância foi detectada está errada; é preciso o limite.</p>
+  </aside>
+</section>
+
+<!-- 3. ppm e ppb -->
+<section class="slide" data-nome="ppm e ppb">
+  <div class="conteudo">
+    <p class="olho">Concentração e poluição</p>
+    <h2 class="titulo">Quantidades muito pequenas</h2>
+    <p class="texto" style="position:absolute;left:0;width:1600px;top:140px;margin:0;font-size:30px">Os poluentes costumam aparecer em quantidades muito pequenas. Além do <b>ppm</b>, que você viu em Concentração, usa-se o <b>ppb</b>.</p>
+    <div class="am-cartoes" style="position:absolute;left:0;right:0;top:250px;grid-template-columns:1fr 1fr">
+      <div data-passo="1"><h3>ppm</h3><p>1 parte em 10<sup>6</sup>. Em água muito diluída: <b>1 ppm = 1 mg/L</b>.</p></div>
+      <div data-passo="2"><h3>ppb</h3><p>1 parte em 10<sup>9</sup> (partes por bilhão). Em água muito diluída: <b>1 ppb = 1 µg/L</b>.</p></div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:640px;right:0;top:480px;padding:16px 28px">
+      <div class="texto" style="font-size:28px">1 µg é um <b>milésimo de miligrama</b>: 1 mg = 1000 µg, e 1 ppm = 1000 ppb.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As unidades da apostila. Clique 3: a conversão que mais erra. De ppb para ppm divide por 1000; a primeira questão desta parte cobra isso.</p>
+  </aside>
+</section>
+
+<!-- 4. Exemplo: benzeno no poço -->
+<section class="slide" data-nome="Exemplo: benzeno na água do poço">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Benzeno na água do poço</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:140px;margin:0;font-size:28px">A análise de 2 L de água de um poço perto de um posto encontrou 0,03 mg de benzeno. Considere que o limite para a água de beber seja de <b>5 µg/L</b>. A água pode ser bebida?</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:860px;top:310px;margin:0;font-size:26px"><b>Dados:</b> \(m_1 = 0{,}03\) mg; \(V = 2\) L; 1 mg = 1000 µg.</p>
+    <div class="contas" style="position:absolute;left:1000px;top:150px;font-size:40px;row-gap:12px">
+      <div class="eq" data-passo="2"><span>\(C\)</span><span>\(=\)</span><span>\(\dfrac{m_1}{V} = \dfrac{0{,}03\ \text{mg}}{2\ \text{L}}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(C\)</span><span>\(=\)</span><span>\(0{,}015\ \text{mg/L}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(C\)</span><span>\(=\)</span><span>\(0{,}015 \cdot 1000\ \mu\text{g/L}\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(C\)</span><span>\(=\)</span><span>\(15\ \mu\text{g/L}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="6" style="position:absolute;left:1000px;top:600px">15 µg/L é o triplo do limite: não pode ser bebida</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo da apostila, um clique por linha. O cuidado é passar mg/L para µg/L antes de comparar com o limite, que está em µg/L.</p>
+    <p>Liga com o vazamento do posto da Parte 1: o benzeno é cancerígeno mesmo em µg/L.</p>
+  </aside>
+</section>
+
+<!-- 5. ppm no ar: carro na garagem -->
+<section class="slide" data-nome="Exemplo: carro ligado na garagem">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Carro ligado na garagem</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:140px;margin:0;font-size:27px">No ar, o ppm é <b>em volume</b>: litros de poluente em cada milhão de litros de ar. Um carro fica ligado numa garagem fechada de <b>100 m³</b> e lança <b>3 L</b> de CO. Compare com um limite de referência de <b>9 ppm</b>.</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:860px;top:340px;margin:0;font-size:26px"><b>Dados:</b> 100 m³ = 100 000 L (1 m³ = 1000 L). <b>Raciocínio:</b> quanto CO haveria em 10<sup>6</sup> L de ar, na mesma proporção?</p>
+    <div class="contas" style="position:absolute;left:1000px;top:150px;font-size:40px;row-gap:12px">
+      <div class="eq" data-passo="2"><span>\(\dfrac{x}{10^6}\)</span><span>\(=\)</span><span>\(\dfrac{3}{10^5}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(x\)</span><span>\(=\)</span><span>\(\dfrac{3 \cdot 10^6}{10^5}\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(x\)</span><span>\(=\)</span><span>\(30\ \text{L}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="5" style="position:absolute;left:1000px;top:560px">30 ppm: mais de três vezes o limite</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo da apostila. Clique 1: a conversão de m³ para L é onde mais se erra. Cliques 2 a 4: regra de três, um clique por linha.</p>
+    <p>Clique 5: 30 L de CO por milhão de litros de ar são 30 ppm. Motor ligado em lugar fechado é perigoso: o CO é tóxico.</p>
+  </aside>
+</section>
+
+<!-- 6. O oxigênio do rio -->
+<section class="slide" data-nome="O oxigênio do rio">
+  <div class="conteudo">
+    <p class="olho">Concentração e poluição</p>
+    <h2 class="titulo">No rio, conta o que falta</h2>
+    <div data-anima="am-oxigenio" data-mgl="1" data-anima-passo="1" style="position:absolute;left:880px;top:120px;width:840px;height:353px" role="img" aria-label="O esgoto entra no rio e o medidor de oxigênio dissolvido cai de 9 mg/L para abaixo da linha de 5 mg/L; o peixe afunda"></div>
+    <div class="am-cartoes" style="position:absolute;left:0;width:820px;top:150px;grid-template-columns:1fr">
+      <div><h3>Água limpa</h3><p>A 20 °C, dissolve no máximo cerca de <b>9 mg/L</b> de oxigênio.</p></div>
+      <div data-passo="2"><h3>Com esgoto</h3><p>Esse valor cai; abaixo de uns <b>5 mg/L</b>, muitas espécies de peixe já sofrem.</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1 (animação): a mesma do esgoto da Parte 1, agora com os números. O medidor começa em 9 mg/L e fica vermelho quando passa da linha dos 5 mg/L.</p>
+    <p>Aqui o problema é a concentração baixa de uma substância boa (o O₂), e não a alta de um poluente.</p>
+  </aside>
+</section>
+
+<!-- 7. Biomagnificação -->
+<section class="slide" data-nome="Biomagnificação">
+  <div class="conteudo">
+    <p class="olho">Concentração e poluição</p>
+    <h2 class="titulo">Cada nível acumula mais</h2>
+    <p class="texto" style="position:absolute;left:0;width:1600px;top:140px;margin:0;font-size:28px">Com os poluentes persistentes, cada peixe come muito plâncton e guarda na gordura o poluente de todos eles; a ave come muitos peixes. Esse aumento a cada nível da cadeia é a <b>biomagnificação</b>.</p>
+    <div data-anima="am-biomag" data-anima-passo="1" style="position:absolute;left:600px;top:250px;width:1100px;height:420px" role="img" aria-label="Cadeia alimentar: água 0,00005 ppm, plâncton 0,04 ppm, peixe pequeno 0,5 ppm, peixe grande 2 ppm e ave 25 ppm; os pontos vermelhos do poluente aumentam a cada nível"></div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1 (animação): a figura da apostila, com os valores ilustrativos dela. Os pontos vermelhos (o poluente) aumentam a cada nível.</p>
+    <p>Lembre o DDT da Parte 1: apolar, não sai com a água e fica na gordura. É isso que faz a concentração subir.</p>
+  </aside>
+</section>
+
+<!-- 8. Exemplo: quantas vezes mais -->
+<section class="slide" data-nome="Exemplo: quantas vezes mais">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Quantas vezes mais?</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:140px;margin:0;font-size:28px">Com os valores da figura, quantas vezes a concentração do poluente na ave é maior que na água?</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:860px;top:260px;margin:0;font-size:27px"><b>Dados:</b> \(C_{\text{ave}} = 25\) ppm; \(C_{\text{água}} = 0{,}00005\) ppm.</p>
+    <div class="contas" style="position:absolute;left:1000px;top:150px;font-size:40px;row-gap:12px">
+      <div class="eq" data-passo="2"><span>\(f\)</span><span>\(=\)</span><span>\(\dfrac{C_{\text{ave}}}{C_{\text{água}}} = \dfrac{25}{0{,}00005}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(f\)</span><span>\(=\)</span><span>\(\dfrac{25}{5 \cdot 10^{-5}}\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(f\)</span><span>\(=\)</span><span>\(5 \cdot 10^{5}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="5" style="position:absolute;left:1000px;top:470px">500 mil vezes maior que na água</span>
+    <div class="caixa caixa-atencao" data-passo="6" style="position:absolute;left:640px;right:0;top:560px;padding:14px 26px">
+      <span class="rotulo">Pouco na água não é pouco no peixe</span>
+      <div class="texto" style="font-size:26px">Poluente persistente e solúvel em gordura se acumula, e o topo da cadeia, inclusive o ser humano, recebe a <b>maior dose</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo da apostila. Clique 3: escrever 0,00005 como 5 · 10⁻⁵ facilita a divisão: 25 ÷ 5 = 5 e o expoente troca de sinal.</p>
+    <p>Clique 6: o atenção. A água parecia quase limpa, e a ave tem 500 mil vezes mais.</p>
+  </aside>
+</section>
+
+<!-- 9. Renováveis e não renováveis -->
+<section class="slide" data-nome="Fontes renováveis e não renováveis">
+  <div class="conteudo">
+    <p class="olho">Fontes de energia</p>
+    <h2 class="titulo">De onde vem a energia</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:140px;margin:0;font-size:27px">A energia do celular pode vir de uma represa, do vento, de painéis solares ou de uma usina a gás. Para o celular tanto faz; para o ambiente, não.</p>
+    <div class="am-cartoes" style="position:absolute;left:0;width:860px;top:290px;grid-template-columns:1fr 1fr">
+      <div data-passo="1"><h3>Renovável</h3><p>Se repõe em pouco tempo: Sol, vento, água dos rios, biomassa.</p></div>
+      <div data-passo="2"><h3>Não renovável</h3><p>Leva <b>milhões de anos</b> para se formar: os combustíveis fósseis.</p></div>
+    </div>
+    <div data-anima="am-sol" data-anima-passo="3" style="position:absolute;left:940px;top:130px;width:780px;height:381px" role="img" aria-label="O Sol no centro, ligado ao vento, à chuva e aos rios, à fotossíntese e aos fósseis"></div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:940px;right:0;top:540px;padding:14px 26px">
+      <div class="texto" style="font-size:26px">O <b>Sol</b> está por trás de quase todas: cria os ventos, move o ciclo da água e alimenta a fotossíntese (a biomassa de hoje e os fósseis de ontem).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Gancho e definições da apostila. "Pouco tempo" é na escala da vida humana.</p>
+    <p>Clique 3 (animação): o Sol ligado a cada fonte. Ele aquece o ar de forma desigual (vento), evapora a água que enche as represas e faz a fotossíntese que formou a biomassa e, há milhões de anos, os fósseis.</p>
+  </aside>
+</section>
+
+<!-- 10. Tabela das fontes -->
+<section class="slide" data-nome="Comparação das fontes">
+  <div class="conteudo">
+    <p class="olho">Fontes de energia</p>
+    <h2 class="titulo">Vantagens e desvantagens</h2>
+    <table class="tabela am-tab" style="position:absolute;left:0;right:0;top:140px">
+      <tr><th>Fonte</th><th>De onde vem a energia</th><th>Vantagem</th><th>Desvantagem</th></tr>
+      <tr data-passo="1"><td><b>solar</b></td><td>luz do Sol, em painéis</td><td>não emite gases ao gerar</td><td>só de dia; depende do tempo</td></tr>
+      <tr data-passo="2"><td><b>eólica</b></td><td>vento movendo turbinas</td><td>não emite gases ao gerar</td><td>vento irregular; ruído e risco para aves</td></tr>
+      <tr data-passo="3"><td><b>biomassa</b></td><td>queima de lenha, bagaço, etanol, biogás</td><td>renovável; usa resíduos</td><td>emite fumaça; exige área de plantio</td></tr>
+      <tr data-passo="4"><td><b>fóssil</b></td><td>queima de petróleo, carvão, gás natural</td><td>muita energia, a qualquer hora</td><td>não renovável; CO<sub>2</sub> e chuva ácida</td></tr>
+      <tr data-passo="5"><td><b>hidrelétrica</b></td><td>água represada movendo turbinas</td><td>renovável; não queima nada</td><td>alaga grandes áreas; depende da chuva</td></tr>
+    </table>
+  </div>
+  <aside class="notas">
+    <p>O quadro da apostila, uma linha por clique. A tabela começa no alto e termina antes da zona da câmera.</p>
+    <p>Na biomassa: o etanol é renovável, mas queimar emite fumaça (e etanal, Parte 1). No fóssil: CO₂ do efeito estufa e os óxidos da chuva ácida (Óxidos).</p>
+  </aside>
+</section>
+
+<!-- 11. Toda fonte tem custo -->
+<section class="slide" data-nome="Toda fonte tem custo ambiental">
+  <div class="conteudo">
+    <p class="olho">Fontes de energia</p>
+    <h2 class="titulo">Impacto zero não existe</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:1600px;top:140px;padding:20px 32px">
+      <span class="rotulo">Toda fonte tem custo ambiental</span>
+      <div class="texto" style="font-size:29px">Nenhuma fonte tem impacto zero. Comparar é pesar, para cada uma, se ela é <b>renovável</b>, se <b>emite gases</b> ao gerar, se gera <b>o tempo todo</b> ou depende do clima, e que <b>área</b> e que <b>ambiente</b> ela ocupa.</div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:1600px;top:350px;margin:0;font-size:29px">A maior parte da eletricidade do Brasil vem de <b>hidrelétricas</b>, e a participação do vento e do Sol cresce a cada ano.</p>
+    <div class="am-cartoes" data-passo="2" style="position:absolute;left:640px;right:0;top:450px;grid-template-columns:repeat(3,1fr)">
+      <div><h3>Alaga</h3><p>florestas e desloca comunidades</p></div>
+      <div><h3>Bloqueia</h3><p>a subida dos peixes</p></div>
+      <div><h3>Metano</h3><p>da vegetação que apodrece no fundo</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Fundamental e parágrafo do Brasil, da apostila. As quatro perguntas (renovável? emite? o tempo todo? que área?) servem de roteiro para qualquer questão de fontes.</p>
+    <p>Clique 2: a hidrelétrica não queima nada, mas tem custos. A terceira questão desta parte cobra exatamente isso.</p>
+  </aside>
+</section>
+
+<!-- 12. Exemplo: usina a carvão -->
+<section class="slide" data-nome="Exemplo: usina a carvão">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Usina a carvão</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:140px;margin:0;font-size:28px">Uma termelétrica queima <b>1,2 t</b> de carvão. Considere o carvão como carbono puro e a queima completa. Que massa de gás carbônico vai para o ar?</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:860px;top:300px;margin:0;font-size:26px"><b>Dados:</b> C + O<sub>2</sub> → CO<sub>2</sub>; M(C) = 12 g/mol; M(CO<sub>2</sub>) = 44 g/mol. <b>Raciocínio:</b> 12 g de C formam 44 g de CO<sub>2</sub>; a proporção vale em toneladas.</p>
+    <div class="contas" style="position:absolute;left:1000px;top:150px;font-size:40px;row-gap:12px">
+      <div class="eq" data-passo="2"><span>\(m_{\mathrm{CO_2}}\)</span><span>\(=\)</span><span>\(\dfrac{M_{\mathrm{CO_2}}}{M_{\mathrm{C}}} \cdot m_{\mathrm{C}}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(m_{\mathrm{CO_2}}\)</span><span>\(=\)</span><span>\(\dfrac{44}{12} \cdot 1{,}2\ \text{t}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(m_{\mathrm{CO_2}}\)</span><span>\(=\)</span><span>\(44 \cdot 0{,}1\ \text{t}\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(m_{\mathrm{CO_2}}\)</span><span>\(=\)</span><span>\(4{,}4\ \text{t}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="6" style="position:absolute;left:1000px;top:600px">4,4 t de CO<sub>2</sub>: quase 4 vezes a massa de carvão</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo da apostila (Estequiometria). Clique 4: 1,2 ÷ 12 = 0,1. Clique 6: a massa quase quadruplica porque cada carbono ganha dois oxigênios do ar.</p>
+  </aside>
+</section>
+
+<!-- 13. Como cai -->
+<section class="slide" data-nome="Dica: como cai">
+  <div class="conteudo">
+    <p class="olho">Dica</p>
+    <h2 class="titulo">Como cai na prova</h2>
+    <div class="caixa" style="position:absolute;left:0;width:1500px;top:150px;padding:22px 34px">
+      <div class="texto" style="font-size:31px">As questões costumam descrever uma usina ou um projeto e pedir a <b>vantagem</b> ou a <b>desvantagem</b> ambiental correta.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="1" style="position:absolute;left:0;width:1500px;top:330px;padding:22px 34px">
+      <div class="texto" style="font-size:31px">Desconfie das alternativas <b>absolutas</b>, como "energia totalmente limpa" ou "sem nenhum impacto".</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O "Como cai" da apostila. Liga com o fundamental "Toda fonte tem custo ambiental": impacto zero não existe.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · chumbo no poço">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM II</p>
+      <p class="enunciado" style="font-size:25px">O laudo da água de um poço informou 12 ppb de chumbo. Um limite para água de beber é de 0,01 ppm. Considere a água uma solução aquosa muito diluída, em que 1 ppm equivale a 1 mg/L e 1 ppb equivale a 1 µg/L (1 mg = 1000 µg).</p>
+      <p class="enunciado" style="font-size:25px">A concentração em ppm e a comparação com o limite são:</p>
+      <ol class="alternativas">
+        <li data-em="2:certo"><b>A</b><span>0,012 ppm, acima do limite.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>12 ppm, acima do limite.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>0,012 ppm, abaixo do limite.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>0,0012 ppm, abaixo do limite.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>12 000 ppm, acima do limite.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 12 ppb; limite 0,01 ppm.</p>
+    <ol class="passos">
+      <li>12 ppb = 12 µg/L</li>
+      <li>12 µg/L = 12 ÷ 1000 mg/L</li>
+      <li>= 0,012 mg/L = 0,012 ppm</li>
+      <li>0,012 &gt; 0,010 → acima</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 0,012 ppm, acima do limite. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> De ppb para ppm, divide por 1000.</p>
+    <ul class="erros">
+      <li><b>B</b> Não converteu: 12 ppb não são 12 ppm.</li>
+      <li><b>C</b> Converteu certo, mas 0,012 é maior que 0,01.</li>
+      <li><b>D</b> Dividiu por 10 000 em vez de 1000.</li>
+      <li><b>E</b> Multiplicou por 1000 em vez de dividir.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito A. Para comparar, escreva o limite com três casas: 0,010.</p>
+    <p>Modelo PISM II, lote pism2-quimica-quimica-ambiental-n1-a, a29.</p>
+    <p>No banco: código QUI-6389.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · DDT no peixe">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM II</p>
+      <p class="enunciado" style="font-size:25px">Num lago contaminado por DDT, a água tem 0,00004 ppm desse inseticida, e um peixe de 1,5 kg apresentou 4 ppm de DDT no corpo. Considere que, na água, 1 ppm equivale a 1 mg/L e que, no peixe, 1 ppm equivale a 1 mg por quilograma de peixe.</p>
+      <p class="enunciado" style="font-size:25px">O volume de água desse lago que contém a mesma massa de DDT acumulada no peixe é de:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>150 L</span></li>
+        <li data-em="2:apaga"><b>B</b><span>100 000 L</span></li>
+        <li data-em="2:certo"><b>C</b><span>150 000 L</span></li>
+        <li data-em="2:apaga"><b>D</b><span>150 000 000 L</span></li>
+        <li data-em="2:apaga"><b>E</b><span>37 500 L</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> água 0,00004 mg/L; peixe 4 mg/kg; 1,5 kg.</p>
+    <ol class="passos">
+      <li>m = 4 mg/kg · 1,5 kg = 6 mg</li>
+      <li>V = m ÷ C = 6 ÷ 0,00004</li>
+      <li>V = 6 ÷ (4 · 10⁻⁵) = 1,5 · 10⁵ L</li>
+      <li>V = 150 000 L</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 150 000 L. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Um peixe guarda o DDT de 150 mil litros de água.</p>
+    <ul class="erros">
+      <li><b>A</b> Errou as casas: 6 ÷ 0,04 = 150.</li>
+      <li><b>B</b> Não multiplicou pelos 1,5 kg: 4 ÷ 0,00004.</li>
+      <li><b>D</b> Tomou 6 mg como 6 g.</li>
+      <li><b>E</b> Usou 1,5 mg no lugar de 6 mg.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito C. É a biomagnificação em números, como no exemplo "Quantas vezes mais".</p>
+    <p>Modelo PISM II, lote pism2-quimica-quimica-ambiental-n1-b, b20.</p>
+    <p>No banco: código QUI-6419.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · impacto da hidrelétrica">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM II</p>
+      <p class="enunciado" style="font-size:24px">Uma hidrelétrica será construída em um rio de região florestada. Moradores e biólogos discutem os impactos ambientais dessa fonte de energia, que usa a água represada para mover turbinas.</p>
+      <p class="enunciado" style="font-size:24px">Qual das alternativas apresenta um impacto ambiental <b>real</b> da hidrelétrica?</p>
+      <ol class="alternativas" style="font-size:21px">
+        <li data-em="2:apaga"><b>A</b><span>A queima da água represada libera grande quantidade de CO<sub>2</sub> durante a geração de energia.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>A represa torna a fonte não renovável, porque a água se esgota ao passar pelas turbinas.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>A usina só gera energia à noite, quando a água do rio está mais fria.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>A geração de energia produz fumaça e chuva ácida, como a queima de carvão.</span></li>
+        <li data-em="2:certo"><b>E</b><span>A represa alaga florestas e desloca comunidades, e a vegetação que apodrece no fundo libera metano.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> hidrelétrica: água represada move turbinas.</p>
+    <ol class="passos">
+      <li>Não queima nada: sem CO₂ de combustão</li>
+      <li>A água segue o rio: renovável</li>
+      <li>Depende da quantidade de água</li>
+      <li>Custo real: represa alaga grandes áreas</li>
+      <li>Vegetação apodrece → metano</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> alagamento, deslocamento e metano. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Não queima ≠ sem impacto.</p>
+    <ul class="erros">
+      <li><b>A</b> A hidrelétrica não queima a água.</li>
+      <li><b>B</b> A água não se esgota; a fonte é renovável.</li>
+      <li><b>C</b> A geração depende da água, não da noite.</li>
+      <li><b>D</b> Fumaça e chuva ácida vêm de queima.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito E. É o "Como cai" na prática: descrever uma usina e pedir o impacto real.</p>
+    <p>Modelo PISM II, lote pism2-quimica-quimica-ambiental-n2-a, a04.</p>
+    <p>No banco: código QUI-7684.</p>
+  </aside>
+</section>
+
+<!-- 17. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo qa-resumo" style="position:absolute;left:0;right:0;top:140px">
+      <div>Poluição depende da <b>concentração</b> (ppm, ppb, mg/L), comparada com o <b>limite</b>.</div>
+      <div>Em água muito diluída: <b>1 ppm = 1 mg/L</b> e <b>1 ppb = 1 µg/L</b>; no ar, o ppm é em volume.</div>
+      <div>Poluentes persistentes sofrem <b>biomagnificação</b>: o topo da cadeia recebe a maior dose.</div>
+      <div><b>Renováveis</b> (solar, eólica, biomassa, hidrelétrica) e <b>não renováveis</b> (fósseis): todas têm vantagens e custos ambientais.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os dois últimos itens do "O essencial" de 13.1, desdobrados; os três primeiros ficaram na Parte 1. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 18. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">A seguir · Química orgânica e ambiente · Questões do PISM · Parte 1 de 4</p>
+    <h1>Questões do PISM</h1>
+    <p class="sub">As questões oficiais de Química orgânica e Química ambiental</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="170" y="140" width="300" height="380" rx="30" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-width="8"/>
+    <g stroke="#fff" stroke-width="10" stroke-linecap="round"><path d="M230 240 h180"/><path d="M230 310 h180"/><path d="M230 380 h120"/></g>
+    <circle cx="450" cy="470" r="60" fill="#FFD10C"/>
+    <path d="M422 470 l20 20 l36 -40" fill="none" stroke="#292B2C" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>A seguir, o bloco com as questões oficiais do PISM do capítulo de Química orgânica e de Química ambiental, em quatro partes.</p></aside>
+</section>
