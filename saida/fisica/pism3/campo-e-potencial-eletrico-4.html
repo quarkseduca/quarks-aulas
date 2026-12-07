@@ -911,7 +911,8 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     r = r || 24;
     var c = el("g", { transform: "translate(" + x + " " + y + ")" }, g);
     el("circle", { r: r, fill: sinal > 0 ? POS : NEG, stroke: CAR, "stroke-width": 2.5 }, c);
-    el("path", { d: sinal > 0 ? "M-11 0 H11 M0 -11 V11" : "M-11 0 H11", stroke: "#fff", "stroke-width": 4.5, "stroke-linecap": "round" }, c);
+    var k = Math.min(11, r * 0.5), w = r < 14 ? 3 : 4.5;
+    el("path", { d: sinal > 0 ? "M" + -k + " 0 H" + k + " M0 " + -k + " V" + k : "M" + -k + " 0 H" + k, stroke: "#fff", "stroke-width": w, "stroke-linecap": "round" }, c);
     return c;
   }
   function ponto(g, x, y, nome, dx, dy) {
@@ -1391,13 +1392,13 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     for (var y2 = 130; y2 <= 290; y2 += 80) { var s2 = seta(svg, CAMPOF, 4); poeSeta(s2, 330, y2, 530, y2); e.dentro.push(s2); }
     var sem = 5;
     function r() { sem = (sem * 16807) % 2147483647; return (sem % 1000) / 1000; }
-    for (var i = 0; i < 16; i++) {
-      var x0 = 290 + r() * 280, y0 = 115 + r() * 190, yf = 115 + (i % 8) * 27;
-      var g = el("g", {}, svg); carga(g, 0, 0, -1, 11);
-      e.el.push({ g: g, x0: x0, y0: y0, xf: 272, yf: yf, fase: r() * 6 });
+    for (var i = 0; i < 12; i++) {
+      var x0 = 290 + r() * 280, y0 = 115 + r() * 190, yf = 120 + Math.floor(i / 2) * 36;
+      var g = el("g", {}, svg); carga(g, 0, 0, -1, 10);
+      e.el.push({ g: g, x0: x0, y0: y0, xf: 268 + (i % 2) * 24, yf: yf, fase: r() * 6 });
     }
     e.mais = el("g", { opacity: 0 }, svg);
-    for (var j = 0; j < 8; j++) carga(e.mais, 588, 115 + j * 27, 1, 11);
+    for (var j = 0; j < 12; j++) carga(e.mais, 592 - (j % 2) * 24, 120 + Math.floor(j / 2) * 36, 1, 10);
     e.zero = txt(svg, 430, 220, "E = 0 dentro", { "font-size": 30, fill: CAR, opacity: 0 });
     e.continua = true;
     return e;
@@ -1443,13 +1444,14 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     };
     var pts = []; for (var k = 0; k <= 120; k++) pts.push(forma(k / 120 * 2 * Math.PI));
     el("path", { d: dPath(pts) + " Z", fill: METAL, stroke: CAR, "stroke-width": 3 }, svg);
-    for (var i = 0; i < 26; i++) {
-      var a = (i / 26 - 0.5) * 2 * Math.PI * 0.98 + Math.PI;
-      var w = Math.pow(Math.cos((a - Math.PI) / 2), 6);
-      var p = forma(a);
-      carga(svg, p[0], p[1], 1, 9);
-    }
-    for (var j = 0; j < 7; j++) { var a2 = (j - 3) * 0.06; var p2 = forma(a2); carga(svg, p2[0] - 10 - j % 2 * 6, p2[1] + (j - 3) * 2, 1, 9); }
+    /* cargas: espaçadas na parte redonda e juntas na ponta */
+    var angs = [];
+    for (var i = 0; i < 9; i++) angs.push(1.0 + i * (2 * Math.PI - 2.0) / 8);
+    [-0.72, -0.5, -0.27, 0, 0.27, 0.5, 0.72].forEach(function (a) { angs.push(a); });
+    angs.forEach(function (a) {
+      var p = forma(a), dx = 300 - p[0], dy = 200 - p[1], n = Math.hypot(dx, dy) || 1, k = a === 0 ? 22 : 13;
+      carga(svg, p[0] + dx / n * k, p[1] + dy / n * k, 1, 10);
+    });
     [[0, 150], [0.5, 70], [-0.5, 70], [1.6, 45], [-1.6, 45], [Math.PI, 38], [2.4, 40], [-2.4, 40]].forEach(function (c) {
       var p = forma(c[0]), nx = Math.cos(c[0]), ny = Math.sin(c[0]);
       if (c[0] === 0) { nx = 1; ny = 0; }
@@ -1478,7 +1480,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     el("line", { x1: 575, y1: 190, x2: 575, y2: 120, stroke: CAR, "stroke-width": 6 }, svg);
     el("path", { d: "M563 128 L575 104 L587 128", fill: "none", stroke: CAR, "stroke-width": 5 }, svg);
     e.cabo = el("path", { d: "M575 190 L700 190 L700 440 L700 462", fill: "none", stroke: CAR, "stroke-width": 4 }, svg);
-    for (var j = 0; j < 3; j++) carga(svg, 562 + j * 13 - 13 + 13, 140 + j * 16, 1, 8);
+    carga(svg, 597, 122, 1, 10); carga(svg, 597, 152, 1, 10);
     e.mais = [];
     for (var k = 0; k < 6; k++) carga(svg, 90 + k * 60, 455, 1, 9);
     e.raio = [[330, 125], [380, 150], [360, 165], [430, 182], [415, 196], [500, 160], [490, 140], [575, 108]];
