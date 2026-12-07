@@ -580,13 +580,14 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     };
     var pts = []; for (var k = 0; k <= 120; k++) pts.push(forma(k / 120 * 2 * Math.PI));
     el("path", { d: dPath(pts) + " Z", fill: METAL, stroke: CAR, "stroke-width": 3 }, svg);
-    for (var i = 0; i < 26; i++) {
-      var a = (i / 26 - 0.5) * 2 * Math.PI * 0.98 + Math.PI;
-      var w = Math.pow(Math.cos((a - Math.PI) / 2), 6);
-      var p = forma(a);
-      carga(svg, p[0], p[1], 1, 9);
-    }
-    for (var j = 0; j < 7; j++) { var a2 = (j - 3) * 0.06; var p2 = forma(a2); carga(svg, p2[0] - 10 - j % 2 * 6, p2[1] + (j - 3) * 2, 1, 9); }
+    /* cargas: espaçadas na parte redonda e juntas na ponta */
+    var angs = [];
+    for (var i = 0; i < 9; i++) angs.push(1.0 + i * (2 * Math.PI - 2.0) / 8);
+    [-0.72, -0.5, -0.27, 0, 0.27, 0.5, 0.72].forEach(function (a) { angs.push(a); });
+    angs.forEach(function (a) {
+      var p = forma(a), dx = 300 - p[0], dy = 200 - p[1], n = Math.hypot(dx, dy) || 1, k = a === 0 ? 22 : 13;
+      carga(svg, p[0] + dx / n * k, p[1] + dy / n * k, 1, 10);
+    });
     [[0, 150], [0.5, 70], [-0.5, 70], [1.6, 45], [-1.6, 45], [Math.PI, 38], [2.4, 40], [-2.4, 40]].forEach(function (c) {
       var p = forma(c[0]), nx = Math.cos(c[0]), ny = Math.sin(c[0]);
       if (c[0] === 0) { nx = 1; ny = 0; }
@@ -615,7 +616,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     el("line", { x1: 575, y1: 190, x2: 575, y2: 120, stroke: CAR, "stroke-width": 6 }, svg);
     el("path", { d: "M563 128 L575 104 L587 128", fill: "none", stroke: CAR, "stroke-width": 5 }, svg);
     e.cabo = el("path", { d: "M575 190 L700 190 L700 440 L700 462", fill: "none", stroke: CAR, "stroke-width": 4 }, svg);
-    for (var j = 0; j < 3; j++) carga(svg, 562 + j * 13 - 13 + 13, 140 + j * 16, 1, 8);
+    carga(svg, 597, 122, 1, 10); carga(svg, 597, 152, 1, 10);
     e.mais = [];
     for (var k = 0; k < 6; k++) carga(svg, 90 + k * 60, 455, 1, 9);
     e.raio = [[330, 125], [380, 150], [360, 165], [430, 182], [415, 196], [500, 160], [490, 140], [575, 108]];

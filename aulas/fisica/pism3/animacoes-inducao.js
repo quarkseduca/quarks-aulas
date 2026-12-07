@@ -327,7 +327,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     /* região do ímã (vista de frente: o campo atravessa a placa), embaixo do pêndulo da direita */
     el("rect", { x: 470, y: 300, width: 160, height: 140, rx: 18, fill: CBC, stroke: CB, "stroke-width": 3 }, s);
     for (var i = 0; i < 3; i++) for (var j = 0; j < 2; j++) simbolo(s, 9, CB, false, 510 + i * 40, 345 + j * 50);
-    txt(s, 550, 470, "ímã", { "text-anchor": "middle", fill: CB, "font-size": 22 });
+    txt(s, 640, 330, "ímã", { fill: CB, "font-size": 22 });
     function pend(ox) {
       var g = el("g", {}, s);
       el("line", { x1: 0, y1: 0, x2: 0, y2: 290, stroke: CAR, "stroke-width": 4 }, g);

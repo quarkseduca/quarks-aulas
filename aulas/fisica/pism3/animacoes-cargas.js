@@ -430,7 +430,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     e.f1.set(qx, qy, qx + 0.3 * k * a, qy);
     e.f2.set(qx, qy, qx, qy - 0.4 * k * b);
     e.l1.setAttribute("x", qx + 0.3 * k * a / 2 - 30); e.l1.setAttribute("y", qy + 40); e.l1.setAttribute("opacity", a);
-    e.l2.setAttribute("x", qx + 14); e.l2.setAttribute("y", qy - 0.4 * k * b / 2); e.l2.setAttribute("opacity", b);
+    e.l2.setAttribute("x", qx - 82); e.l2.setAttribute("y", qy - 0.4 * k * b / 2); e.l2.setAttribute("opacity", b);
     var X = qx + 0.3 * k, Y = qy - 0.4 * k;
     e.tr1.setAttribute("x1", X); e.tr1.setAttribute("y1", qy); e.tr1.setAttribute("x2", X); e.tr1.setAttribute("y2", lerp(qy, Y, c));
     e.tr2.setAttribute("x1", qx); e.tr2.setAttribute("y1", Y); e.tr2.setAttribute("x2", lerp(qx, X, c)); e.tr2.setAttribute("y2", Y);
