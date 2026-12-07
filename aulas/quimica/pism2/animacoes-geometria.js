@@ -1,7 +1,7 @@
 /* Animações de Geometria molecular, Química do PISM II. Nomes com o prefixo "gm-".
    Regra: só se movem na tela aberta e depois que a figura aparece (data-anima-passo); respeitam prefers-reduced-motion
    (com o movimento reduzido, a figura fica parada num ângulo que mostra a forma).
-   - gm-3d: a molécula em 3D girando devagar em volta do eixo vertical (uma volta em ~26 s), com o átomo central (amarelo),
+   - gm-3d: a molécula em 3D girando devagar em volta do eixo vertical (uma volta em ~26 s; as formas planas balançam de frente), com o átomo central (amarelo),
      os ligantes, as ligações e os pares não ligantes (lobos amarelos claros). data-geo = linear, trigonal, angular3,
      tetra, piramidal, angular4, bipiramide, octaedro; balao2, balao3 e balao4 desenham só os balões (as regiões);
      data-central, data-lig (símbolo dos ligantes; lista separada por vírgula para ligantes diferentes), data-r (tamanho),
@@ -51,6 +51,9 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     balao4: TET.map(function (v) { return [v, "B"]; })
   };
 
+  // as formas planas balançam de frente (±40°, ciclo de 7 s) em vez de girar: girando, ficariam de perfil
+  var PLANAS = { linear: 1, trigonal: 1, angular3: 1, balao2: 1, balao3: 1 };
+
   window.QuarksAnimacoes["gm-3d"] = (function () {
     function monta(box) {
       var d = box.dataset, W = +d.w || 520, H = +d.h || 480, R = +(d.r || 150), geo = GEO[d.geo] || GEO.tetra;
@@ -85,11 +88,12 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       var cy = (H - rotY) / 2;
       if (d.nome) txt(s, W / 2, H - (d.ang ? 40 : 8), d.nome, { "text-anchor": "middle", "font-size": 30, "font-weight": 800, fill: "#3F2FA0", "font-family": "Bricolage Grotesque,Figtree,sans-serif" });
       if (d.ang) txt(s, W / 2, H - 6, d.ang, { "text-anchor": "middle", "font-size": 24, "font-weight": 700, fill: "#5E5A70" });
-      box._e = { itens: itens, centro: centro, cena: cena, R: R, cx: W / 2, cy: cy, a0: +(d.a0 || .45) };
+      box._e = { itens: itens, centro: centro, cena: cena, R: R, cx: W / 2, cy: cy, a0: d.a0 !== undefined ? +d.a0 : (PLANAS[d.geo] ? 0 : .45), plana: !!PLANAS[d.geo] };
       desenha(box, 0);
     }
     function desenha(box, t) {
-      var o = box._e, th = o.a0 + t * 2 * Math.PI / 26, ct = Math.cos(th), st = Math.sin(th), inc = .3, ci = Math.cos(inc), si = Math.sin(inc);
+      var o = box._e, th = o.plana ? o.a0 + .7 * Math.sin(t * 2 * Math.PI / 7) : o.a0 + t * 2 * Math.PI / 26;
+      var ct = Math.cos(th), st = Math.sin(th), inc = o.plana ? -.2 : -.45, ci = Math.cos(inc), si = Math.sin(inc);
       var lista = [];
       o.itens.forEach(function (it) {
         var v = it.v, x = v[0] * ct + v[2] * st, z = -v[0] * st + v[2] * ct, y = v[1];
@@ -98,7 +102,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
         if (it.tipo === "L") {
           it.lin.setAttribute("x1", o.cx); it.lin.setAttribute("y1", o.cy); it.lin.setAttribute("x2", X.toFixed(1)); it.lin.setAttribute("y2", Y.toFixed(1));
           it.bola.setAttribute("transform", "translate(" + X.toFixed(1) + " " + Y.toFixed(1) + ") scale(" + esc.toFixed(3) + ")");
-          lista.push([z2 - .01, it.lin]); lista.push([z2, it.bola]);
+          lista.push([Math.min(z2, 0) - .01, it.lin]); lista.push([z2, it.bola]);
         } else {
           var f = it.tipo === "B" ? .62 : .5, LX = o.cx + x * o.R * f * esc, LY = o.cy - y2 * o.R * f * esc;
           var ang = Math.atan2(-y2, x) * 180 / Math.PI, comp = Math.hypot(x, y2);
@@ -111,7 +115,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
             it.p2.setAttribute("cx", (-px).toFixed(1)); it.p2.setAttribute("cy", (-py).toFixed(1));
           }
           it.bola.setAttribute("transform", "translate(" + LX.toFixed(1) + " " + LY.toFixed(1) + ")");
-          lista.push([z2 * f, it.bola]);
+          lista.push([Math.min(z2 * f, 0) - .005, it.bola]); // o lobo sai do central: fica sempre atrás dele, para não cobrir a letra
         }
       });
       o.centro.setAttribute("transform", "translate(" + o.cx + " " + o.cy + ")");

@@ -337,8 +337,8 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
   var CASOS = {
     carbono: { niveis: [["C(grafite) + O_2(g)", 0], ["CO(g) + ½ O_2(g)", -110], ["CO_2(g)", -393]],
                direto: [0, 2, "−393 kJ"], etapas: [[0, 1, "−110 kJ"], [1, 2, "−283 kJ"]], soma: "−110 + (−283) = −393 kJ", escala: .8 },
-    metano: { niveis: [["C(grafite) + 2 H_2(g) + 2 O_2(g)", 0], ["CH_4(g) + 2 O_2(g)", -75], ["CO_2(g) + 2 H_2O(l)", -965]],
-              direto: [0, 2, "−393 + 2(−286) = −965 kJ"], etapas: [[0, 1, "ΔH = ?"], [1, 2, "−890 kJ"]], soma: "ΔH − 890 = −965  →  ΔH = −75 kJ", escala: .33 }
+    metano: { niveis: [["C(grafite) + 2 H_2(g) + 2 O_2(g)", 0], ["CH_4(g) + 2 O_2(g)", -250], ["CO_2(g) + 2 H_2O(l)", -965]],
+              direto: [0, 2, "−393 + 2(−286) = −965 kJ"], etapas: [[0, 1, "ΔH = ?"], [1, 2, "−890 kJ"]], soma: "ΔH − 890 = −965  →  ΔH = −75 kJ", escala: .33 } // o nível do CH4 (−75) fica fora de escala, mais baixo, para caber o rótulo
   };
   cria("en-hess", function (box) {
     var K = CASOS[box.dataset.caso || "carbono"], svg = svgBase(box, 980, 500), yT = 60;

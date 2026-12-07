@@ -1,0 +1,405 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM II", "assunto": "Cálculo estequiométrico", "parte": "Parte 2 de 2", "titulo": "Partículas e volume de gases", "scripts": ["animacoes-mol.js"]}
+-->
+<!-- Fonte: apostila PISM II, Química, cap. 5 Estequiometria, 5.3 Cálculo estequiométrico (cap05-estequiometria.md, teoria de 09/11/2026): bloco "Teoria: Relações com partículas e volume de gases" (a proporção em mol vira massa, partículas ou volume; blenda: 0,50 mol de SO2 = 3 · 10^23 moléculas = 11,2 L; regra de três: só muda a coluna da pergunta; calcário 50 g → 11,2 L de CO2; caminho inverso, volume ÷ 22,4; exemplo "O gás do air bag": 130 g de NaN3, 2 mol, 3 mol de N2, 67,2 L; proporção em volume entre gases nas mesmas condições, lei volumétrica de Gay-Lussac; 30 L de O2 → 20 L de SO2; o volume molar se cancela; amônia 10 L + 30 L → 20 L; atenção "Litro com litro, só entre gases"; dica "Como cai"). Resumo: "O essencial" de 5.3.
+     Questões: Modelo PISM II do banco, lote pism2-quimica-calculo-estequiometrico: m003 (QUI-0912, gabarito A, lanterna de carbureto), m005 (QUI-0914, gabarito B, fermentação da cachaça) e m009 (QUI-0918, discursiva, fotossíntese). Contas conferidas em Python.
+     Animações (animacoes-mol.js): ml-airbag (a bolsa enche de N2) e ml-reacao com data-reacao="amonia" (10 L + 30 L → 20 L). -->
+<style>
+.texto sub, .caixa sub, .enunciado sub, .alternativas sub, .ml-cartoes sub, .resumo sub, .pilula sub, .ml-eq sub, .itens sub, .ml-tab sub { font-size: .62em; }
+.ml-cartoes { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.ml-cartoes.tres { grid-template-columns: 1fr 1fr 1fr; }
+.ml-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px; font-size: 28px; line-height: 1.32; }
+.ml-cartoes h3 { margin: 0 0 6px; font: 800 34px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.ml-cartoes b { color: var(--roxo-titulo); }
+.ml-eq { font: 800 46px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; white-space: nowrap; margin: 0; }
+.ml-tab { font-size: 28px; }
+.ml-tab th { padding: 10px 26px; }
+.ml-tab td { padding: 8px 26px; }
+.ml-tab td.ml-x { color: #D9402B; font-weight: 800; }
+.ml-tab td.ml-r { text-align: left; color: var(--roxo-titulo); font-weight: 700; }
+.painel-questao .ml-eq { font-size: 27px; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 23px; line-height: 1.32; }
+.painel-questao .itens b { color: var(--roxo-titulo); }
+.questao .conteudo.larga .painel-questao { left: 900px; }
+.questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+.questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">Cálculo estequiométrico · Parte 2 de 2</p>
+    <h1>Partículas e volume de gases</h1>
+    <p class="sub">O mesmo caminho, saindo em moléculas e em litros</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <circle cx="320" cy="300" r="190" fill="#fff" fill-opacity=".9"/>
+    <path d="M320 490 q-10 50 8 100" stroke="#fff" stroke-width="5" fill="none"/>
+    <g fill="#6551D1"><circle cx="250" cy="240" r="22"/><circle cx="380" cy="220" r="22"/><circle cx="300" cy="330" r="22"/><circle cx="410" cy="350" r="22"/><circle cx="230" cy="380" r="22"/></g>
+    <g fill="#FFD10C"><circle cx="330" cy="160" r="18"/><circle cx="440" cy="270" r="18"/><circle cx="200" cy="300" r="18"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda parte de Cálculo estequiométrico (5.3 da apostila): a proporção em mol virando número de partículas e volume de gás nas CNTP, e a proporção em volume entre gases (Gay-Lussac).</p>
+    <p>Na Parte 1: coeficientes, massa-massa, regra de três. O volume molar de Mol e massa molar volta aqui; o próximo assunto é Gases.</p>
+  </aside>
+</section>
+
+<!-- 2. Saindo do mol -->
+<section class="slide" data-nome="Do mol para qualquer grandeza">
+  <div class="conteudo">
+    <p class="olho">Partículas e volume</p>
+    <h2 class="titulo">Chegue ao mol, saia para o que pedirem</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:29px">A proporção em mol da equação vira qualquer grandeza que você já liga ao mol. O caminho é sempre o mesmo: <b>dado → mol → coeficientes → mol do pedido → unidade pedida</b>.</p>
+    <div class="ml-cartoes tres" style="position:absolute;left:0;right:0;top:270px">
+      <div data-passo="1">
+        <h3>Massa</h3>
+        <p style="margin:0">× \(M\) (g/mol)</p>
+      </div>
+      <div data-passo="2">
+        <h3>Partículas</h3>
+        <p style="margin:0">× \(6 \cdot 10^{23}\)</p>
+      </div>
+      <div data-passo="3">
+        <h3>Volume de gás</h3>
+        <p style="margin:0">× 22,4 L, <b>só gás, só nas CNTP</b></p>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Da apostila: o mapa do mol de Mol e massa molar aplicado às reações. Cliques 1 a 3: as três saídas. O volume molar de 22,4 L/mol vale só para gases e só nas CNTP (0 °C e 1 atm).</p>
+  </aside>
+</section>
+
+<!-- 3. A blenda em moléculas e litros -->
+<section class="slide" data-nome="A blenda em moléculas e litros">
+  <div class="conteudo">
+    <p class="olho">Partículas e volume</p>
+    <h2 class="titulo">Os 0,50 mol de SO<sub>2</sub>, contados de outro jeito</h2>
+    <p class="ml-eq" style="position:absolute;left:0;top:150px;font-size:40px">2 ZnS + 3 O<sub>2</sub> → 2 ZnO + 2 SO<sub>2</sub></p>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:240px;margin:0;font-size:29px">Na Parte 1, 24 g de oxigênio formaram <b>0,50 mol</b> de SO<sub>2</sub>, um gás. Quantas moléculas são, e que volume ocupam nas CNTP?</p>
+    <div class="contas" style="position:absolute;left:1000px;top:150px;font-size:40px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(P\)</span><span>\(=\)</span><span>\(n \cdot N_A = 0{,}5 \cdot 6 \cdot 10^{23}\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(P\)</span><span>\(=\)</span><span>\(3 \cdot 10^{23}\ \text{moléculas}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(V\)</span><span>\(=\)</span><span>\(n \cdot V_m = 0{,}5 \cdot 22{,}4\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(V\)</span><span>\(=\)</span><span>\(11{,}2\ \text{L}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="5" style="position:absolute;left:600px;right:0;top:540px;padding:18px 30px">
+      <div class="texto" style="font-size:28px">O ZnS e o ZnO são <b>sólidos</b>: para eles, só massa ou mol. O 22,4 L vale para o SO<sub>2</sub> e o O<sub>2</sub>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A continuação da blenda na apostila. Cliques 1 e 2: partículas. Cliques 3 e 4: volume nas CNTP. Clique 5: o aviso, que antecipa a atenção "Litro com litro, só entre gases".</p>
+  </aside>
+</section>
+
+<!-- 4. Regra de três -->
+<section class="slide" data-nome="Regra de três: muda só a coluna da pergunta">
+  <div class="conteudo">
+    <p class="olho">Partículas e volume</p>
+    <h2 class="titulo">Na regra de três, muda só a coluna da pergunta</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:28px">No lugar de 2 · 64 g, escreva 2 · 22,4 L (volume) ou \(2 \cdot 6 \cdot 10^{23}\) moléculas (partículas). A coluna do dado continua em gramas.</p>
+    <table class="tabela ml-tab" style="position:absolute;left:0;top:250px">
+      <tr><th></th><th>O<sub>2</sub> (dado)</th><th>SO<sub>2</sub> em massa</th><th data-passo="1">SO<sub>2</sub> em volume</th><th data-passo="2">SO<sub>2</sub> em moléculas</th></tr>
+      <tr><td class="ml-r">Equação</td><td>3 · 32 g</td><td>2 · 64 g</td><td data-passo="1">2 · 22,4 L</td><td data-passo="2">\(2 \cdot 6 \cdot 10^{23}\)</td></tr>
+      <tr><td class="ml-r">Problema</td><td>24 g</td><td>32 g</td><td class="ml-x" data-passo="1">11,2 L</td><td class="ml-x" data-passo="2">\(3 \cdot 10^{23}\)</td></tr>
+    </table>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:600px;right:0;top:520px;padding:18px 30px">
+      <div class="texto" style="font-size:28px">Conta do volume: \(x = \dfrac{24 \cdot 2 \cdot 22{,}4}{3 \cdot 32} = \dfrac{1075{,}2}{96} = 11{,}2\ \text{L}\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Da apostila: na regra de três, só a coluna da pergunta muda de unidade. Clique 1: a coluna em litros. Clique 2: a coluna em moléculas. Clique 3: a multiplicação em cruz para o volume (24 · 44,8 = 1075,2; 1075,2 ÷ 96 = 11,2). Os resultados batem com a tela anterior.</p>
+  </aside>
+</section>
+
+<!-- 5. Calcário -->
+<section class="slide" data-nome="O calcário e o caminho inverso">
+  <div class="conteudo">
+    <p class="olho">Partículas e volume</p>
+    <h2 class="titulo">O calcário e o caminho de volta</h2>
+    <p class="ml-eq" style="position:absolute;left:0;top:150px;font-size:40px">CaCO<sub>3</sub> → CaO + CO<sub>2</sub></p>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:240px;margin:0;font-size:29px">Decompondo 50 g de carbonato de cálcio (100 g/mol), que volume de CO<sub>2</sub> se forma nas CNTP?</p>
+    <div class="contas" style="position:absolute;left:1000px;top:150px;font-size:40px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(n_{\text{CaCO}_3}\)</span><span>\(=\)</span><span>\(\dfrac{50}{100} = 0{,}5\ \text{mol}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(n_{\text{CO}_2}\)</span><span>\(=\)</span><span>\(0{,}5\ \text{mol}\ \ (1 : 1)\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(V\)</span><span>\(=\)</span><span>\(0{,}5 \cdot 22{,}4 = 11{,}2\ \text{L}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:600px;right:0;top:500px;padding:18px 30px">
+      <span class="rotulo">O gás é o dado?</span>
+      <div class="texto" style="font-size:28px">O caminho se inverte: o volume nas CNTP <b>dividido por 22,4</b> dá a quantidade de matéria.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O calcário da apostila. Cliques 1 a 3: 50 g são meio mol; proporção 1 : 1; meio mol de gás ocupa metade de 22,4 L. Clique 4: quando o dado é o volume de um gás, divide-se por 22,4 para chegar ao mol (como em 44,8 L de CO₂ = 2 mol).</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo: air bag -->
+<section class="slide" data-nome="Exemplo: o gás do air bag">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">O gás do air bag</h2>
+    <p class="texto" style="position:absolute;left:0;width:880px;top:140px;margin:0;font-size:27px">O air bag infla com o nitrogênio da decomposição da azida de sódio. Que volume de N<sub>2</sub>, nas CNTP, se forma a partir de <b>130 g</b> de NaN<sub>3</sub>? (NaN<sub>3</sub> = 65 g/mol)</p>
+    <p class="ml-eq" style="position:absolute;left:0;top:250px;font-size:38px">2 NaN<sub>3</sub> → 2 Na + 3 N<sub>2</sub></p>
+    <div data-anima="ml-airbag" data-anima-passo="1" style="position:absolute;left:0;top:330px;width:600px;height:270px"></div>
+    <div class="contas" style="position:absolute;left:1000px;top:140px;font-size:38px;row-gap:10px">
+      <div class="eq" data-passo="2"><span>\(n_{\text{NaN}_3}\)</span><span>\(=\)</span><span>\(\dfrac{130}{65} = 2\ \text{mol}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(n_{\text{N}_2}\)</span><span>\(=\)</span><span>\(\dfrac{3}{2} \cdot 2 = 3\ \text{mol}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(V_{\text{N}_2}\)</span><span>\(=\)</span><span>\(3 \cdot 22{,}4\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(V_{\text{N}_2}\)</span><span>\(=\)</span><span>\(67{,}2\ \text{L}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="6" style="position:absolute;right:0;top:620px">67,2 L de nitrogênio</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "O gás do air bag" da apostila (NaN₃: 23 + 3 · 14 = 65 g/mol). Clique 1 (animação): as duas "pastilhas" de azida se desfazem e a bolsa enche de moléculas de N₂, 3 para cada 2 de azida. Cliques 2 a 5: massa → mol → proporção 2 : 3 → volume. Clique 6: a resposta, mais de 67 litros de gás de 130 g de sólido.</p>
+  </aside>
+</section>
+
+<!-- 7. Volume com volume -->
+<section class="slide" data-nome="Entre gases: proporção em volume">
+  <div class="conteudo">
+    <p class="olho">Volume de gases</p>
+    <h2 class="titulo">Entre gases, litro com litro</h2>
+    <p class="texto" style="position:absolute;left:0;width:880px;top:140px;margin:0;font-size:28px">Dado e pergunta são volumes de gases, <b>na mesma temperatura e na mesma pressão</b>. Volumes iguais têm o mesmo número de moléculas: a proporção em volume é a própria proporção dos coeficientes.</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:880px;top:330px;margin:0;font-size:28px">Na ustulação, 30 L de O<sub>2</sub> formam quantos litros de SO<sub>2</sub>, nas mesmas condições? A equação dá 3 volumes de O<sub>2</sub> para 2 de SO<sub>2</sub>.</p>
+    <div class="contas" style="position:absolute;left:1000px;top:150px;font-size:40px;row-gap:12px">
+      <div class="eq" data-passo="2"><span>\(\dfrac{V_{\text{SO}_2}}{V_{\text{O}_2}}\)</span><span>\(=\)</span><span>\(\dfrac{2}{3}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(V_{\text{SO}_2}\)</span><span>\(=\)</span><span>\(\dfrac{2}{3} \cdot 30\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(V_{\text{SO}_2}\)</span><span>\(=\)</span><span>\(20\ \text{L}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="5" style="position:absolute;left:600px;right:0;top:530px;padding:16px 30px">
+      <span class="rotulo">Lei volumétrica de Gay-Lussac</span>
+      <div class="texto" style="font-size:27px">Os volumes de gases que reagem e se formam ficam numa razão de inteiros pequenos. O volume molar se cancela: nem aparece.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Da apostila: o caso mais rápido de todos. Cliques 2 a 4: 30 L de O₂ → 20 L de SO₂, sem passar por mol. Clique 5: a lei volumétrica de Gay-Lussac, que a apostila cita de passagem; o 22,4 seria o mesmo dos dois lados e se cancela (e as condições nem precisam ser as CNTP, só iguais).</p>
+  </aside>
+</section>
+
+<!-- 8. Amônia -->
+<section class="slide" data-nome="A síntese da amônia">
+  <div class="conteudo">
+    <p class="olho">Volume de gases</p>
+    <h2 class="titulo">10 L + 30 L dão 20 L</h2>
+    <div data-anima="ml-reacao" data-reacao="amonia" data-anima-passo="1" style="position:absolute;left:0;top:150px;width:880px;height:361px"></div>
+    <div style="position:absolute;left:980px;right:0;top:160px;display:flex;flex-direction:column;gap:22px">
+      <p class="ml-eq" style="font-size:40px">N<sub>2</sub> + 3 H<sub>2</sub> → 2 NH<sub>3</sub></p>
+      <p class="texto" style="margin:0;font-size:28px">Na síntese da amônia, todos são gases: <b>10 L</b> de nitrogênio reagem com <b>30 L</b> de hidrogênio e formam <b>20 L</b> de amônia, nas mesmas condições.</p>
+      <p class="texto" data-passo="2" style="margin:0;font-size:28px">40 L viram 20 L: o volume <b>não</b> se conserva. A massa e os átomos, sim.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A amônia da apostila. Clique 1 (animação): 1 N₂ e 3 H₂ trocam de parceiro e formam 2 NH₃; os rótulos mostram 10 L, 30 L e 20 L (proporção 1 : 3 : 2). Clique 2: volume não é massa; a lei de Lavoisier fala de massa.</p>
+  </aside>
+</section>
+
+<!-- 9. Atenção -->
+<section class="slide" data-nome="Litro com litro, só entre gases">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Litro com litro, só entre gases</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:150px;padding:22px 34px">
+      <div class="texto" style="font-size:31px">A proporção em volume vale só para <b>gases</b> e nas <b>mesmas condições</b>. Na ustulação, o ZnS e o ZnO são sólidos: 2 mol de ZnS <b>não</b> ocupam 2 · 22,4 L.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="1" style="position:absolute;left:0;right:0;top:360px;padding:22px 34px">
+      <div class="texto" style="font-size:31px">E 22,4 L/mol só vale nas <b>CNTP</b> (0&nbsp;°C e 1&nbsp;atm).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila, em duas partes. É a alternativa C da Questão 2 (contar o etanol como gás) e o item c da Questão 3 (a água líquida, que vai em massa).</p>
+  </aside>
+</section>
+
+<!-- 10. Como cai -->
+<section class="slide" data-nome="Como cai">
+  <div class="conteudo">
+    <p class="olho">Dica</p>
+    <h2 class="titulo">Como cai na prova</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:150px;padding:22px 34px">
+      <span class="rotulo">Como cai</span>
+      <div class="texto" style="font-size:31px">A questão dá a equação (ou o nome dos participantes), um dado em massa, mol ou litros e pede outro participante em outra unidade.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="1" style="position:absolute;left:0;right:0;top:380px;padding:22px 34px">
+      <div class="texto" style="font-size:31px">Antes de calcular, <b>confira o balanceamento</b>: muitas questões trazem a equação sem os coeficientes.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A dica "Como cai" da apostila. Clique 1: o cuidado com a equação sem coeficientes, primeiro passo do passo a passo da Parte 1.</p>
+  </aside>
+</section>
+
+<!-- 11. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · a lanterna de carbureto">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:23px">As antigas lanternas de carbureto, usadas por mineiros e ainda hoje por alguns exploradores de cavernas, produzem uma chama a partir do gás acetileno (C<sub>2</sub>H<sub>2</sub>). O gás se forma quando a água goteja sobre o carbureto de cálcio (CaC<sub>2</sub>):</p>
+      <p class="ml-eq">CaC<sub>2</sub>(s) + 2 H<sub>2</sub>O(ℓ) → C<sub>2</sub>H<sub>2</sub>(g) + Ca(OH)<sub>2</sub>(aq)</p>
+      <p class="enunciado" style="font-size:23px">Dados: massas molares CaC<sub>2</sub> = 64 g/mol e C<sub>2</sub>H<sub>2</sub> = 26 g/mol; 1 mol de gás nas CNTP ocupa 22,4 L.</p>
+      <p class="enunciado" style="font-size:23px">O volume de acetileno, nas CNTP, produzido pela reação completa de 32 g de carbureto de cálcio é:</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:certo"><b>A</b><span>11,2 L</span></li>
+        <li data-em="2:apaga"><b>B</b><span>22,4 L</span></li>
+        <li data-em="2:apaga"><b>C</b><span>27,6 L</span></li>
+        <li data-em="2:apaga"><b>D</b><span>44,8 L</span></li>
+        <li data-em="2:apaga"><b>E</b><span>716,8 L</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 32 g de CaC₂ (64 g/mol); proporção 1 : 1; V_m = 22,4 L/mol.</p>
+    <ol class="passos">
+      <li>\(n_{\text{CaC}_2} = 32 / 64 = 0{,}5\ \text{mol}\)</li>
+      <li>1 : 1 → \(n_{\text{C}_2\text{H}_2} = 0{,}5\ \text{mol}\)</li>
+      <li>\(V = 0{,}5 \cdot 22{,}4\)</li>
+      <li>\(V = 11{,}2\ \text{L}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 11,2 L de acetileno. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> a massa molar do C₂H₂ não é usada.</p>
+    <ul class="erros">
+      <li><b>B</b> Lê o coeficiente 1 e não passa 32 g para mol.</li>
+      <li><b>C</b> Divide 32 pela massa molar do acetileno (26).</li>
+      <li><b>D</b> Inverte: 64 ÷ 32 = 2 mol.</li>
+      <li><b>E</b> Faz 32 · 22,4, sem passar para mol.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A. Mesmo caminho do calcário: meio mol de sólido, meio mol de gás, 11,2 L.</p>
+    <p>Modelo PISM II, lote pism2-quimica-calculo-estequiometrico, m003.</p>
+    <p>No banco: código QUI-0912.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · a fermentação da cachaça">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:23px">Nos alambiques de Minas Gerais, a cachaça é produzida pela fermentação do caldo de cana. Na fermentação alcoólica, os açúcares, aqui representados pela glicose, são transformados em etanol e gás carbônico:</p>
+      <p class="ml-eq">C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>(aq) → 2 C<sub>2</sub>H<sub>5</sub>OH(aq) + 2 CO<sub>2</sub>(g)</p>
+      <p class="enunciado" style="font-size:23px">Dados: massas molares glicose = 180 g/mol e CO<sub>2</sub> = 44 g/mol; volume molar nas CNTP = 22,4 L/mol; 1 m³ = 1000 L.</p>
+      <p class="enunciado" style="font-size:23px">O volume de gás carbônico, medido nas CNTP, liberado na fermentação completa de 360 kg de glicose é:</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>44,8 m³</span></li>
+        <li data-em="2:certo"><b>B</b><span>89,6 m³</span></li>
+        <li data-em="2:apaga"><b>C</b><span>179,2 m³</span></li>
+        <li data-em="2:apaga"><b>D</b><span>183,3 m³</span></li>
+        <li data-em="2:apaga"><b>E</b><span>896 m³</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 360 kg = 360 000 g de glicose (180 g/mol); proporção 1 : 2; 22,4 L/mol.</p>
+    <ol class="passos">
+      <li>\(n = 360\,000 / 180 = 2000\ \text{mol}\)</li>
+      <li>\(n_{\text{CO}_2} = 2 \cdot 2000 = 4000\ \text{mol}\)</li>
+      <li>\(V = 4000 \cdot 22{,}4 = 89\,600\ \text{L}\)</li>
+      <li>\(V = 89{,}6\ \text{m}^3\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 89,6 m³ de CO₂. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> kg → g no começo; L → m³ no fim.</p>
+    <ul class="erros">
+      <li><b>A</b> Ignora o coeficiente 2 do CO₂.</li>
+      <li><b>C</b> Conta o etanol como gás; ele fica dissolvido.</li>
+      <li><b>D</b> Divide pela massa molar do CO₂ (44).</li>
+      <li><b>E</b> Divide 89 600 por 100, e não por 1000.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito B. Duas conversões de unidade (kg e m³) e a atenção "só gás": o etanol, em solução, não entra no volume.</p>
+    <p>Modelo PISM II, lote pism2-quimica-calculo-estequiometrico, m005.</p>
+    <p>No banco: código QUI-0914.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 3 (discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · a fotossíntese">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 3 · Modelo PISM · discursiva</p>
+      <p class="enunciado" style="font-size:23px">Na fotossíntese, as plantas usam a energia da luz para transformar gás carbônico e água em glicose, liberando gás oxigênio. A equação global do processo é:</p>
+      <p class="ml-eq">6 CO<sub>2</sub>(g) + 6 H<sub>2</sub>O(ℓ) → C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>(aq) + 6 O<sub>2</sub>(g)</p>
+      <p class="enunciado" style="font-size:23px">(<b>Dados:</b> H = 1 g/mol; C = 12 g/mol; O = 16 g/mol; volume molar nas CNTP = 22,4 L/mol)</p>
+      <ul class="itens">
+        <li><b>a)</b> Calcule o volume de gás carbônico, medido nas CNTP, que uma planta precisa absorver para produzir 45 g de glicose.</li>
+        <li><b>b)</b> Sem fazer novas contas com massa ou mol, diga qual é o volume de oxigênio liberado, nas mesmas condições, na produção dessa glicose. Justifique.</li>
+        <li><b>c)</b> Calcule a massa de água consumida na produção dos 45 g de glicose.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span style="font-size:22px">a) 33,6 L de CO<sub>2</sub> · b) 33,6 L de O<sub>2</sub> (coeficientes iguais, 6 : 6) · c) 27 g de água</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 45 g de glicose; C 12, H 1, O 16; 22,4 L/mol.</p>
+    <ol class="passos">
+      <li>\(M = 72 + 12 + 96 = 180\ \text{g/mol}\)</li>
+      <li>\(n = 45 / 180 = 0{,}25\ \text{mol}\)</li>
+      <li><b>a)</b> \(n_{\text{CO}_2} = 6 \cdot 0{,}25 = 1{,}5\ \text{mol}\)</li>
+      <li>\(V = 1{,}5 \cdot 22{,}4 = 33{,}6\ \text{L}\)</li>
+      <li><b>b)</b> CO₂ e O₂: gases, coeficiente 6 e 6 → 33,6 L</li>
+      <li><b>c)</b> \(n_{\text{H}_2\text{O}} = 6 \cdot 0{,}25 = 1{,}5\ \text{mol}\)</li>
+      <li>\(m = 1{,}5 \cdot 18 = 27\ \text{g}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) 33,6 L de CO₂. b) 33,6 L de O₂: gases nas mesmas condições têm proporção em volume igual à dos coeficientes, e os dois têm coeficiente 6. c) 27 g de água. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> a água é líquida: vai em massa, nunca em 22,4 L.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: esquecer o coeficiente 6 e achar 5,6 L.</li>
+      <li><b>b)</b> Erro comum: refazer a conta sem justificar pela proporção em volume.</li>
+      <li><b>c)</b> Erro comum: dar a água em litros (33,6 L), como se fosse gás.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os três itens na área. Clique 2: as respostas. Junta as três saídas do mol: volume (a), proporção entre gases (b) e massa (c).</p>
+    <p>Critério sugerido pelo Quarks (do banco): cada item vale um terço. a) metade pela massa molar 180 g/mol e 0,25 mol de glicose; metade por 1,5 mol de CO₂ e 33,6 L. b) metade pelo valor 33,6 L; metade pela justificativa da proporção em volume entre gases nas mesmas condições (coeficientes iguais). c) metade por 1,5 mol de água; metade pela massa molar 18 g/mol e 27 g.</p>
+    <p>Modelo PISM II, lote pism2-quimica-calculo-estequiometrico, m009 (discursiva).</p>
+    <p>No banco: código QUI-0918.</p>
+  </aside>
+</section>
+
+<!-- 14. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Coeficientes:</b> na equação balanceada, dão a proporção em mol, nunca em massa.</div>
+      <div><b>Caminho:</b> dado → mol → proporção dos coeficientes → mol do pedido → unidade pedida.</div>
+      <div><b>Regra de três sob a equação:</b> uma coluna para o dado e outra para a pergunta, cada uma com uma unidade só.</div>
+      <div><b>Saídas do mol:</b> massa, \(n = m/M\); partículas, × \(6 \cdot 10^{23}\); gás nas CNTP, 1 mol ocupa 22,4 L.</div>
+      <div><b>Entre gases nas mesmas condições:</b> a proporção em volume é a dos coeficientes.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O "O essencial" de 5.3 da apostila, completo. Fecha o subcapítulo Cálculo estequiométrico.</p>
+  </aside>
+</section>
+
+<!-- 15. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">A seguir · Gases · Parte 1 de 4</p>
+    <h1>O estado de um gás e as transformações</h1>
+    <p class="sub">Pressão, volume e temperatura</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="200" y="140" width="240" height="360" rx="40" fill="#fff" fill-opacity=".9"/>
+    <rect x="200" y="140" width="240" height="70" rx="30" fill="#FFD10C"/>
+    <g fill="#6551D1"><circle cx="260" cy="290" r="18"/><circle cx="370" cy="270" r="18"/><circle cx="310" cy="360" r="18"/><circle cx="390" cy="420" r="18"/><circle cx="250" cy="440" r="18"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próximo arquivo: as variáveis de estado de um gás (pressão, volume e temperatura) e as transformações isotérmica, isobárica e isovolumétrica. O volume molar das CNTP volta como caso particular.</p></aside>
+</section>
