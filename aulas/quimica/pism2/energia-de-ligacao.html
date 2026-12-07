@@ -1,0 +1,522 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM II", "assunto": "Termoquímica", "parte": "Parte única", "titulo": "Energia de ligação", "scripts": ["animacoes-combustiveis.js"]}
+-->
+<!-- Fonte: apostila PISM II, Química, cap. 7 Termoquímica, 7.3 Energia de ligação (cap07-termoquimica.md, teoria de 09/11/2026): bloco "Teoria: Energia de ligação" (ímãs grudados; definição: energia absorvida para quebrar 1 mol de ligações, no estado gasoso, 25 °C e 1 atm, sempre positiva; H2 +436, Cl2 +243, O2 +498, N2 +944 kJ; a tripla do N2 e o ar que quase não reage; O–O 157 kJ/mol na água oxigenada; CH4 -> C + 4 H, +1648 kJ, C–H = 412 kJ/mol em média; tabela de valores médios; fundamental "Quebrar absorve, formar libera"; conservação da energia; atenção "Ligação não guarda energia"), bloco "Teoria: Cálculo do ΔH por energia de ligação" (reação em duas etapas, pela lei de Hess; fórmula ΔH = E quebradas − E formadas; H2 + Cl2 -> 2 HCl: 679 − 864 = −185 kJ, figura cap07-ligacoes refeita como a animação cb-escada; exemplos "Água a partir de hidrogênio" (−482 kJ), "Queima do metano" (−806 kJ) e "A ligação que falta" (H–Cl = 432 kJ/mol); figuras u-hess-agua e u-hess-metano refeitas como a animação cb-reacao; atenção "Conte ligações, não moléculas") e bloco "Teoria: Três caminhos para o ΔH" (tabela dos três caminhos; sinais invertidos das duas fórmulas; cálculo aproximado: −482 × −484 e −806 × −802 kJ; vale para gás: 890 × 802 kJ e os 88 kJ da condensação; atenção "Ligação é para gás"); resumo "O essencial".
+     Questões: Modelo PISM II, lote pism2-quimica-energia-de-ligacao: m002 (QUI-0941, D, HBr), m005 (QUI-0944, E, hidrogenação do eteno) e m007 (QUI-0946, B, energia N–H no Haber-Bosch); textos iguais aos do banco; contas conferidas em Python. As oficiais de Energia de ligação (QUI-0226, 0082, 0047) ficam reservadas para o bloco Termoquímica · Questões do PISM · Parte 2 de 2.
+     Animações (animacoes-combustiveis.js): cb-quebra, cb-escada e cb-reacao (agua e metano). -->
+<style>
+.fq { white-space: nowrap; }
+.fq sub, .fq sup { font-size: .68em; line-height: 0; }
+.texto sub, .caixa sub, .enunciado sub, .alternativas sub, .resumo sub, .pilula sub, .itens sub, .tabela sub, .cb-cartoes sub { font-size: .62em; }
+.cb-eq { font: 700 34px var(--fonte-titulo); color: var(--carvao); letter-spacing: -.01em; }
+.cb-cartoes { display: grid; gap: 22px; }
+.cb-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 16px 24px; font-size: 27px; line-height: 1.3; }
+.cb-cartoes h3 { margin: 0 0 6px; font: 800 30px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.cb-cartoes b { color: var(--roxo-titulo); }
+.cb-cartoes p { margin: 0; }
+.tabela.cb-tab { font-size: 28px; }
+.tabela.cb-tab th, .tabela.cb-tab td { padding: 7px 26px; }
+.tabela.cb-tab td.f { font-weight: 800; color: var(--roxo-titulo); }
+.cb-lig { display: grid; grid-template-columns: auto auto auto; gap: 10px 26px; align-items: center; font-size: 32px; }
+.cb-lig .eqf { font: 700 32px var(--fonte-titulo); color: var(--carvao); }
+.cb-lig .v { font-weight: 800; color: var(--roxo-titulo); text-align: right; }
+.cb-lig .l { color: var(--cinza, #5E5A70); font-size: 26px; }
+.qa-resumo > div { font-size: 28px; padding: 16px 26px; line-height: 1.3; }
+.painel-questao .tab-q { border-collapse: collapse; margin: 0 auto; font-size: 22px; color: var(--carvao); }
+.painel-questao .tab-q td { padding: 3px 14px; border: 1.5px solid var(--lilas-2); background: #fff; text-align: center; }
+.painel-questao .tab-q tr:first-child td { font-weight: 800; color: var(--roxo-titulo); }
+.painel-questao .eqq { font: 700 24px var(--fonte-titulo); color: var(--carvao); text-align: center; margin: 0; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">Termoquímica</p>
+    <h1>Energia de ligação</h1>
+    <p class="sub">Quebrar absorve, formar libera: o ΔH pelas ligações</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <line x1="200" y1="340" x2="440" y2="340" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-dasharray="40 26"/>
+    <circle cx="190" cy="340" r="78" fill="#fff" fill-opacity=".92"/>
+    <circle cx="450" cy="340" r="78" fill="#fff" fill-opacity=".92"/>
+    <text x="190" y="362" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-size="64" font-weight="800" fill="#4B39B3">H</text>
+    <text x="450" y="362" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-size="64" font-weight="800" fill="#4B39B3">H</text>
+    <g fill="none" stroke="#FFD10C" stroke-width="12" stroke-linecap="round"><path d="M290 120 q16 -22 0 -44 q-16 -22 0 -44"/><path d="M350 140 q16 -22 0 -44 q-16 -22 0 -44"/></g>
+    <path d="M320 180 V250 M296 228 L320 254 L344 228" fill="none" stroke="#FFD10C" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Parte única de Energia de ligação (7.3 da apostila): o que é a energia de ligação, por que quebrar absorve e formar libera, o cálculo do ΔH pelas ligações e a comparação com os outros dois caminhos (entalpias de formação e lei de Hess).</p>
+    <p>Caiu no PISM II em 2017 (discursiva), 2024 e 2026: sempre com tabela de energias e uma equação balanceada. Essas três estão no bloco de questões do PISM do capítulo.</p>
+  </aside>
+</section>
+
+<!-- 2. Gancho e definição -->
+<section class="slide" data-nome="O que é energia de ligação">
+  <div class="conteudo">
+    <p class="olho">Energia de ligação</p>
+    <h2 class="titulo">Separar átomos custa energia</h2>
+    <p class="texto" style="position:absolute;left:0;width:880px;top:150px;margin:0;font-size:30px">Para separar dois ímãs grudados, você faz força: gasta energia. Quando eles se juntam de novo, essa energia aparece no estalo da batida. Com os átomos é igual: a <b>ligação química</b> mantém os átomos juntos, e separá-los custa energia.</p>
+    <div data-anima="cb-quebra" data-anima-passo="1" style="position:absolute;left:960px;top:130px;width:760px;height:358px"></div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:600px;right:0;top:520px;padding:20px 32px">
+      <span class="rotulo">Definição</span>
+      <div class="texto" style="font-size:29px"><b>Energia de ligação</b> é a energia absorvida para quebrar <b>1 mol de ligações</b> entre dois átomos, com tudo no <b>estado gasoso</b> (25 °C e 1 atm). É o ΔH da quebra: sempre <b>positivo</b>, em kJ/mol.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Gancho da apostila (os ímãs). Clique 1 (animação): dois átomos de hidrogênio; a energia (amarela) entra, a ligação se quebra e os átomos se afastam; depois eles se juntam e a mesma energia sai (lilás). É a ideia da tela seguinte em movimento.</p>
+    <p>Clique 2: a definição. Três palavras para sublinhar no quadro: <b>quebrar</b>, <b>1 mol de ligações</b> e <b>gasoso</b>.</p>
+  </aside>
+</section>
+
+<!-- 3. Moléculas de dois átomos -->
+<section class="slide" data-nome="Moléculas de dois átomos">
+  <div class="conteudo">
+    <p class="olho">Energia de ligação</p>
+    <h2 class="titulo">Simples, dupla e tripla</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:150px;margin:0;font-size:29px">Nas moléculas de dois átomos, a energia de ligação é o ΔH de separar os dois átomos.</p>
+    <div class="cb-lig" style="position:absolute;left:0;top:260px">
+      <span class="eqf"><span class="fq">H<sub>2</sub>(g) → 2 H(g)</span></span><span class="v">+436 kJ</span><span class="l">H–H, simples</span>
+      <span class="eqf" data-passo="1"><span class="fq">Cl<sub>2</sub>(g) → 2 Cl(g)</span></span><span class="v" data-passo="1">+243 kJ</span><span class="l" data-passo="1">Cl–Cl, simples</span>
+      <span class="eqf" data-passo="2"><span class="fq">O<sub>2</sub>(g) → 2 O(g)</span></span><span class="v" data-passo="2">+498 kJ</span><span class="l" data-passo="2">O=O, dupla</span>
+      <span class="eqf" data-passo="3"><span class="fq">N<sub>2</sub>(g) → 2 N(g)</span></span><span class="v" data-passo="3">+944 kJ</span><span class="l" data-passo="3">N≡N, tripla</span>
+    </div>
+    <div class="cb-cartoes" style="position:absolute;left:1000px;right:0;top:250px">
+      <div data-passo="4"><h3>Maior energia, ligação mais forte</h3><p>A tripla do <span class="fq">N<sub>2</sub></span> é das mais fortes que existem: por isso o nitrogênio do ar <b>quase não reage</b>.</p></div>
+      <div data-passo="5"><h3>A simples O–O: só 157 kJ/mol</h3><p>Ela existe na água oxigenada, <span class="fq">H–O–O–H</span>, que se decompõe com facilidade em água e oxigênio.</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os quatro valores da apostila, um por clique. O tipo de ligação pesa muito: a dupla do oxigênio e a tripla do nitrogênio pedem bem mais energia que as simples.</p>
+    <p>Cliques 4 e 5: a leitura dos números. A água oxigenada borbulha num machucado porque a ligação O–O é fraca e se quebra fácil.</p>
+  </aside>
+</section>
+
+<!-- 4. Valor médio: metano -->
+<section class="slide" data-nome="Valor médio: o C–H do metano">
+  <div class="conteudo">
+    <p class="olho">Energia de ligação</p>
+    <h2 class="titulo">Moléculas com vários átomos</h2>
+    <p class="texto" style="position:absolute;left:0;width:900px;top:150px;margin:0;font-size:29px">Mede-se a energia para separar <b>todos</b> os átomos. Quebrar 1 mol de metano em átomos absorve 1648 kJ:</p>
+    <p class="cb-eq" style="position:absolute;left:0;top:270px;margin:0;font-size:40px"><span class="fq">CH<sub>4</sub>(g) → C(g) + 4 H(g)</span> &nbsp; ΔH = +1648 kJ</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:900px;top:360px;margin:0;font-size:29px">São <b>4 mol de ligações C–H</b>. Cada mol de ligações vale, em média:</p>
+    <div class="contas" style="position:absolute;left:1040px;top:250px;font-size:42px;row-gap:12px">
+      <div class="eq" data-passo="2"><span>\(E_{\mathrm{C-H}}\)</span><span>\(=\)</span><span>\(\dfrac{\Delta H}{4}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(E_{\mathrm{C-H}}\)</span><span>\(=\)</span><span>\(\dfrac{1648}{4}\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(E_{\mathrm{C-H}}\)</span><span>\(=\)</span><span>\(412\ \text{kJ/mol}\)</span></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="5" style="position:absolute;left:600px;right:0;top:600px;padding:18px 30px">
+      <div class="texto" style="font-size:27px">A mesma ligação C–H tem energia um pouco diferente no metano, no etano ou no etanol. As tabelas trazem <b>valores médios</b>. Numa questão, use sempre os valores que o enunciado der.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A conta da apostila: 1648 ÷ 4 = 412 kJ/mol. Cliques 2 a 4: uma linha por clique.</p>
+    <p>Clique 5: por que é "média". As questões do PISM sempre trazem a tabela; os valores mudam de prova para prova (2017 deu H–H 437 e O=O 494; a apostila usa 436 e 498).</p>
+  </aside>
+</section>
+
+<!-- 5. Tabela -->
+<section class="slide" data-nome="Tabela de energias de ligação">
+  <div class="conteudo">
+    <p class="olho">Energia de ligação</p>
+    <h2 class="titulo">Os valores médios usados aqui</h2>
+    <table class="tabela cb-tab" style="position:absolute;left:600px;top:150px">
+      <tr><th>Ligação</th><th>kJ/mol</th><th>Ligação</th><th>kJ/mol</th></tr>
+      <tr><td class="f">H–H</td><td>436</td><td class="f">C–H</td><td>412</td></tr>
+      <tr><td class="f">Cl–Cl</td><td>243</td><td class="f">C–C</td><td>348</td></tr>
+      <tr><td class="f">H–Cl</td><td>432</td><td class="f">C=C</td><td>612</td></tr>
+      <tr><td class="f">O=O</td><td>498</td><td class="f">C≡C</td><td>837</td></tr>
+      <tr><td class="f">O–H</td><td>463</td><td class="f">C=O (no CO<sub>2</sub>)</td><td>799</td></tr>
+      <tr><td class="f">O–O</td><td>157</td><td class="f">N≡N</td><td>944</td></tr>
+      <tr><td class="f">H–F</td><td>565</td><td class="f">N–H</td><td>391</td></tr>
+    </table>
+    <p class="texto" style="position:absolute;left:0;width:520px;top:160px;margin:0;font-size:28px">Esta é a tabela da apostila. Os exemplos desta parte usam estes números.</p>
+  </div>
+  <aside class="notas">
+    <p>A tabela da apostila. Repare: C=C (612) não é o dobro de C–C (348); C≡C (837) não é o triplo. Isso volta na atenção "Conte ligações, não moléculas".</p>
+    <p>Peça o print desta tela: os exemplos e as questões desta parte usam estes valores, salvo quando o enunciado der outros.</p>
+  </aside>
+</section>
+
+<!-- 6. Quebrar absorve, formar libera -->
+<section class="slide" data-nome="Quebrar absorve, formar libera">
+  <div class="conteudo">
+    <p class="olho">Energia de ligação</p>
+    <h2 class="titulo">Quebrar absorve, formar libera</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:900px;top:150px;padding:20px 32px">
+      <span class="rotulo">Fundamental</span>
+      <div class="texto" style="font-size:29px"><b>Quebrar</b> uma ligação <b>absorve</b> energia: é endotérmico. <b>Formar</b> a mesma ligação <b>libera</b> a mesma quantidade de energia: é exotérmico. Formar 1 mol de ligações H–H libera 436 kJ, exatamente o que a quebra absorve.</div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:900px;top:420px;margin:0;font-size:28px">É a conservação da energia: se formar liberasse menos do que a quebra custa, um ciclo de quebrar e formar criaria ou destruiria energia.</p>
+    <div data-anima="cb-quebra" style="position:absolute;left:1000px;top:150px;width:720px;height:340px"></div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:600px;right:0;top:580px;padding:18px 30px">
+      <span class="rotulo">Atenção · ligação não guarda energia</span>
+      <div class="texto" style="font-size:27px">É errado dizer que "a energia está guardada nas ligações e sai quando elas se quebram". Quebrar <b>sempre absorve</b>. A energia de uma reação exotérmica vem da <b>formação</b> das ligações novas, mais fortes que as quebradas.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O quadro fundamental da apostila. A animação (desde a abertura da tela) repete o ciclo: entra energia e quebra; sai a mesma energia e forma.</p>
+    <p>Clique 2: o erro clássico, que a prova de 2023 cobrou (alternativa E da questão de combustão: "para quebrar uma ligação é necessária a absorção de energia").</p>
+  </aside>
+</section>
+
+<!-- 7. Fórmula e o HCl -->
+<section class="slide" data-nome="ΔH pelas energias de ligação">
+  <div class="conteudo">
+    <p class="olho">Cálculo do ΔH</p>
+    <h2 class="titulo">O saldo de quebrar e formar</h2>
+    <p class="texto" style="position:absolute;left:0;width:840px;top:150px;margin:0;font-size:28px">Imagine a reação em duas etapas: todas as ligações dos reagentes se quebram e, depois, os átomos soltos formam as ligações dos produtos. Pela lei de Hess, o ΔH é a soma das duas etapas.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:940px;right:0;top:150px;padding:20px 30px;text-align:center">
+      <span class="rotulo">Fórmula</span>
+      <div style="font-size:44px">\(\Delta H = E_{\text{quebradas}} - E_{\text{formadas}}\)</div>
+      <div class="texto" style="font-size:24px;text-align:left;margin-top:8px">Cada energia vezes o número de ligações. O sinal de menos aparece porque a formação libera energia.</div>
+    </div>
+    <p class="cb-eq" data-passo="2" style="position:absolute;left:0;top:380px;margin:0;font-size:36px"><span class="fq">H<sub>2</sub>(g) + Cl<sub>2</sub>(g) → 2 HCl(g)</span>: quebram 1 H–H e 1 Cl–Cl; formam 2 H–Cl</p>
+    <div class="contas" style="position:absolute;left:600px;top:470px;font-size:36px;row-gap:8px">
+      <div class="eq" data-passo="3"><span>\(E_{\text{quebr.}}\)</span><span>\(=\)</span><span>\(436 + 243 = 679\ \text{kJ}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(E_{\text{form.}}\)</span><span>\(=\)</span><span>\(2 \cdot 432 = 864\ \text{kJ}\)</span></div>
+      <div class="eq" data-passo="5"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(679 - 864\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(-185\ \text{kJ}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="7" style="position:absolute;right:0;top:690px">Ligações formadas mais fortes: sai mais energia do que entrou</span>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a fórmula. Cliques 2 a 6: a conta da apostila para o cloreto de hidrogênio. Clique 7: a leitura do sinal.</p>
+    <p>Cuidado com a ordem: aqui é <b>reagentes menos produtos</b> (quebradas menos formadas), o contrário das entalpias de formação. Isso volta no fim da parte.</p>
+  </aside>
+</section>
+
+<!-- 8. Diagrama -->
+<section class="slide" data-nome="O diagrama da quebra e da formação">
+  <div class="conteudo">
+    <p class="olho">Cálculo do ΔH</p>
+    <h2 class="titulo">Sobe 679, desce 864</h2>
+    <div data-anima="cb-escada" data-anima-passo="1" style="position:absolute;left:640px;top:130px;width:760px;height:480px"></div>
+    <div class="cb-cartoes" style="position:absolute;left:1440px;right:0;top:170px">
+      <div data-passo="2"><h3>Quebra</h3><p>Os reagentes sobem até os átomos soltos: <b>+679 kJ</b>.</p></div>
+      <div data-passo="3"><h3>Formação</h3><p>Os átomos descem até os produtos: <b>−864 kJ</b>.</p></div>
+    </div>
+    <p class="texto" style="position:absolute;left:0;width:560px;top:170px;margin:0;font-size:27px">A reação real não acontece assim, em duas etapas. Mas o ΔH não depende do caminho, e a conta dá o mesmo valor.</p>
+  </div>
+  <aside class="notas">
+    <p>Clique 1 (animação): a figura da apostila desenhada aos poucos. O nível dos reagentes, a subida de 679 kJ até os átomos soltos, a descida de 864 kJ até os produtos e o ΔH = −185 kJ (os produtos ficam abaixo dos reagentes: exotérmica). Desenha uma vez e fica.</p>
+    <p>É a lei de Hess aplicada a um caminho imaginário: quebrar tudo e depois formar tudo.</p>
+  </aside>
+</section>
+
+<!-- 9. Exemplo: água -->
+<section class="slide" data-nome="Exemplo: água a partir de hidrogênio">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Água a partir de hidrogênio</h2>
+    <p class="texto" style="position:absolute;left:0;width:900px;top:150px;margin:0;font-size:29px">Calcule o ΔH de <span class="fq">2 H<sub>2</sub>(g) + O<sub>2</sub>(g) → 2 H<sub>2</sub>O(g)</span> com os valores da tabela.</p>
+    <div data-anima="cb-reacao" data-reacao="agua" data-anima-passo="1" style="position:absolute;left:960px;top:130px;width:760px;height:340px"></div>
+    <p class="texto" data-passo="2" style="position:absolute;left:0;width:900px;top:260px;margin:0;font-size:27px"><b>Ligações:</b> quebram 2 H–H e 1 O=O. Cada água tem 2 O–H; com 2 moléculas, formam 4.</p>
+    <div class="contas" style="position:absolute;left:600px;top:500px;font-size:36px;row-gap:8px">
+      <div class="eq" data-passo="3"><span>\(E_{\text{quebr.}}\)</span><span>\(=\)</span><span>\(2 \cdot 436 + 498 = 1370\ \text{kJ}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(E_{\text{form.}}\)</span><span>\(=\)</span><span>\(4 \cdot 463 = 1852\ \text{kJ}\)</span></div>
+      <div class="eq" data-passo="5"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(1370 - 1852\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(-482\ \text{kJ}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="7" style="position:absolute;right:0;top:700px">Cerca de −241 kJ por mol de água gasosa</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Água a partir de hidrogênio" da apostila. Clique 1 (animação): as ligações H–H e O=O somem, os átomos ficam soltos e se juntam nas 4 ligações O–H das duas águas (a figura u-hess-agua em movimento).</p>
+    <p>Cliques 3 a 6: as contas. O erro mais comum é contar 2 O–H (uma por água): cada molécula de água tem duas.</p>
+  </aside>
+</section>
+
+<!-- 10. Exemplo: metano -->
+<section class="slide" data-nome="Exemplo: queima do metano">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Queima do metano</h2>
+    <p class="texto" style="position:absolute;left:0;width:900px;top:150px;margin:0;font-size:28px">Calcule o ΔH de <span class="fq">CH<sub>4</sub>(g) + 2 O<sub>2</sub>(g) → CO<sub>2</sub>(g) + 2 H<sub>2</sub>O(g)</span>. Use C–H 412, O=O 498, C=O 799 e O–H 463 kJ/mol.</p>
+    <div data-anima="cb-reacao" data-reacao="metano" data-anima-passo="1" style="position:absolute;left:960px;top:130px;width:760px;height:340px"></div>
+    <p class="texto" data-passo="2" style="position:absolute;left:0;width:900px;top:300px;margin:0;font-size:27px"><b>Ligações:</b> 4 C–H e 2 O=O quebram. O <span class="fq">O=C=O</span> tem 2 C=O, e as 2 águas têm 4 O–H.</p>
+    <div class="contas" style="position:absolute;left:600px;top:490px;font-size:34px;row-gap:8px">
+      <div class="eq" data-passo="3"><span>\(E_{\text{quebr.}}\)</span><span>\(=\)</span><span>\(4 \cdot 412 + 2 \cdot 498 = 2644\ \text{kJ}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(E_{\text{form.}}\)</span><span>\(=\)</span><span>\(2 \cdot 799 + 4 \cdot 463 = 3450\ \text{kJ}\)</span></div>
+      <div class="eq" data-passo="5"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(2644 - 3450\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(-806\ \text{kJ}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="7" style="position:absolute;right:0;top:700px">−806 kJ por mol de metano, com água gasosa</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Queima do metano" da apostila. Clique 1 (animação): 4 C–H e 2 O=O se quebram; os átomos formam 2 C=O e 4 O–H.</p>
+    <p>Esta é exatamente a conta da questão de 2026 (queimadas, −806 kJ), que está no bloco de questões do PISM.</p>
+  </aside>
+</section>
+
+<!-- 11. Exemplo: a ligação que falta -->
+<section class="slide" data-nome="Exemplo: a ligação que falta">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">A ligação que falta</h2>
+    <p class="texto" style="position:absolute;left:0;width:900px;top:150px;margin:0;font-size:29px">A conta também anda ao contrário. Para <span class="fq">H<sub>2</sub>(g) + Cl<sub>2</sub>(g) → 2 HCl(g)</span>, ΔH = −185 kJ. Com H–H 436 e Cl–Cl 243 kJ/mol, ache a energia da ligação H–Cl, \(x\).</p>
+    <div class="contas" style="position:absolute;left:1040px;top:150px;font-size:40px;row-gap:10px">
+      <div class="eq" data-passo="1"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(E_{\text{quebr.}} - E_{\text{form.}}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(-185\)</span><span>\(=\)</span><span>\((436 + 243) - 2x\)</span></div>
+      <div class="eq" data-passo="3"><span>\(-185\)</span><span>\(=\)</span><span>\(679 - 2x\)</span></div>
+      <div class="eq" data-passo="4"><span>\(2x\)</span><span>\(=\)</span><span>\(679 + 185\)</span></div>
+      <div class="eq" data-passo="5"><span>\(2x\)</span><span>\(=\)</span><span>\(864\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(x\)</span><span>\(=\)</span><span>\(432\ \text{kJ/mol}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="7" style="position:absolute;right:0;top:690px">H–Cl vale 432 kJ/mol, o valor da tabela</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "A ligação que falta" da apostila, uma linha por clique. São 2 ligações H–Cl: por isso 2x.</p>
+    <p>É o tipo da Questão 3 desta parte (a ligação N–H no processo Haber-Bosch).</p>
+  </aside>
+</section>
+
+<!-- 12. Atenção: conte ligações -->
+<section class="slide" data-nome="Conte ligações, não moléculas">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Conte ligações, não moléculas</h2>
+    <div class="cb-cartoes" style="position:absolute;left:0;right:0;top:160px;grid-template-columns:1fr 1fr">
+      <div><h3>O coeficiente e a fórmula</h3><p>O coeficiente diz quantas <b>moléculas</b> há; a fórmula estrutural diz quantas <b>ligações</b> cada uma tem. Em <span class="fq">2 H<sub>2</sub>O</span>, são <b>4</b> ligações O–H.</p></div>
+      <div data-passo="1"><h3>Dupla não é o dobro</h3><p>A ligação dupla tem energia própria: C=C vale <b>612</b>, e não 2 · 348 = 696.</p></div>
+    </div>
+    <svg viewBox="0 0 900 220" width="900" height="220" style="position:absolute;left:700px;top:430px;font-family:Figtree,'Segoe UI',sans-serif" aria-label="Duas moléculas de água, cada uma com duas ligações O–H marcadas, num total de quatro">
+      <g stroke="#6551D1" stroke-width="8" stroke-linecap="round"><line x1="150" y1="110" x2="80" y2="160"/><line x1="150" y1="110" x2="220" y2="160"/><line x1="560" y1="110" x2="490" y2="160"/><line x1="560" y1="110" x2="630" y2="160"/></g>
+      <g fill="#D9402B" stroke="#8E2115" stroke-width="2"><circle cx="150" cy="100" r="30"/><circle cx="560" cy="100" r="30"/></g>
+      <g fill="#fff" stroke="#8C84B8" stroke-width="2"><circle cx="72" cy="168" r="20"/><circle cx="228" cy="168" r="20"/><circle cx="482" cy="168" r="20"/><circle cx="638" cy="168" r="20"/></g>
+      <g font-weight="800" font-size="26" fill="#B88A00"><text x="88" y="124">1</text><text x="196" y="124">2</text><text x="498" y="124">3</text><text x="606" y="124">4</text></g>
+      <text x="760" y="125" font-size="34" font-weight="800" fill="#3F2FA0">4 O–H</text>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila. A figura conta as 4 ligações O–H de 2 águas: o erro de contar uma O–H por água aparece em quase todo lote de questões.</p>
+    <p>Clique 1: a dupla tem energia própria. Na conta, use o valor de C=C da tabela; não some duas simples.</p>
+  </aside>
+</section>
+
+<!-- 13. Três caminhos -->
+<section class="slide" data-nome="Três caminhos para o ΔH">
+  <div class="conteudo">
+    <p class="olho">Três caminhos para o ΔH</p>
+    <h2 class="titulo">Os dados decidem o caminho</h2>
+    <table class="tabela cb-tab" style="position:absolute;left:0;top:160px;font-size:28px">
+      <tr><th>Dados que a questão dá</th><th>Como calcular</th></tr>
+      <tr><td>Entalpias de formação</td><td>\(\Delta H = \Sigma \Delta H_f(\text{prod.}) - \Sigma \Delta H_f(\text{reag.})\)</td></tr>
+      <tr data-passo="1"><td>Energias de ligação</td><td>\(\Delta H = E_{\text{quebradas}} - E_{\text{formadas}}\)</td></tr>
+      <tr data-passo="2"><td>Outras equações com ΔH</td><td>lei de Hess (soma das equações)</td></tr>
+    </table>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:600px;right:0;top:520px;padding:18px 30px">
+      <div class="texto" style="font-size:28px">Os sinais parecem "invertidos": nas formações é <b>produtos menos reagentes</b>; nas ligações, <b>reagentes menos produtos</b>, porque a energia de ligação mede a <b>quebra</b>, e quem quebra são os reagentes.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A tabela da apostila, um caminho por clique. Os três chegam a valores muito próximos; a questão escolhe o caminho pelos dados que dá.</p>
+    <p>Clique 3: a confusão de sinais é o erro número um. Proponha no quadro: "quem mede a quebra?".</p>
+  </aside>
+</section>
+
+<!-- 14. Aproximado e gasoso -->
+<section class="slide" data-nome="Aproximado e só para gás">
+  <div class="conteudo">
+    <p class="olho">Três caminhos para o ΔH</p>
+    <h2 class="titulo">Aproximado, e só para gás</h2>
+    <div class="cb-cartoes" style="position:absolute;left:0;right:0;top:160px;grid-template-columns:1fr 1fr">
+      <div><h3>É aproximado</h3><p>A tabela traz médias. Formação da água gasosa: <b>−482 kJ</b> pelas ligações, <b>−484 kJ</b> pelas formações (2 mol). Queima do metano: −806 kJ, contra cerca de −802 kJ medidos.</p></div>
+      <div data-passo="1"><h3>Vale para gás</h3><p>Com água <b>líquida</b>, a queima do metano libera 890 kJ. A diferença, <b>88 kJ</b>, é a condensação de 2 mol de vapor (44 kJ por mol): não quebra nem forma ligação química.</p></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:600px;right:0;top:520px;padding:18px 30px">
+      <span class="rotulo">Atenção · ligação é para gás</span>
+      <div class="texto" style="font-size:27px">Se a questão pede o ΔH com água líquida e dá só energias de ligação, o resultado sai para a água gasosa. Na prova, use os dados como vierem e não corrija o estado físico por conta própria.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os números da apostila. A diferença pequena não muda a conclusão (exotérmica ou endotérmica).</p>
+    <p>Clique 1: condensar só aproxima as moléculas; por isso não aparece na conta por ligações. A atenção do clique 2 é a regra de prova.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · o brometo de hidrogênio">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM II</p>
+      <p class="enunciado" style="font-size:24px">O brometo de hidrogênio (<span class="fq">HBr</span>), que forma o ácido bromídrico quando dissolvido em água, pode ser obtido a partir de hidrogênio e bromo, ambos gasosos:</p>
+      <p class="eqq"><span class="fq">H<sub>2</sub>(g) + Br<sub>2</sub>(g) → 2 HBr(g)</span></p>
+      <table class="tab-q">
+        <tr><td>Ligação</td><td>H–H</td><td>Br–Br</td><td>H–Br</td></tr>
+        <tr><td>Energia (kJ/mol)</td><td>436</td><td>193</td><td>366</td></tr>
+      </table>
+      <p class="enunciado" style="font-size:24px">Com base nos dados, a variação de entalpia da reação, para as quantidades da equação, é</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>+103 kJ</span></li>
+        <li data-em="2:apaga"><b>B</b><span>+263 kJ</span></li>
+        <li data-em="2:apaga"><b>C</b><span>−296 kJ</span></li>
+        <li data-em="2:certo"><b>D</b><span>−103 kJ</span></li>
+        <li data-em="2:apaga"><b>E</b><span>−732 kJ</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> H–H 436; Br–Br 193; H–Br 366 kJ/mol.</p>
+    <ol class="passos">
+      <li>Quebram: 1 H–H e 1 Br–Br</li>
+      <li>Formam: 2 H–Br</li>
+      <li>E quebr. = 436 + 193 = 629</li>
+      <li>E form. = 2 · 366 = 732</li>
+      <li>ΔH = 629 − 732 = −103 kJ</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> ΔH = −103 kJ (exotérmica). <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> ΔH = quebradas − formadas; o 2 do HBr dobra as ligações formadas.</p>
+    <ul class="erros">
+      <li><b>A</b> Sinal trocado: formadas − quebradas.</li>
+      <li><b>B</b> Uma só H–Br: 629 − 366.</li>
+      <li><b>C</b> Esqueceu de quebrar a Br–Br: 436 − 732.</li>
+      <li><b>E</b> Só as formadas, sem a energia da quebra.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito D. A mesma estrutura do exemplo do HCl, com outros números.</p>
+    <p>Modelo PISM II, lote pism2-quimica-energia-de-ligacao, m002.</p>
+    <p>No banco: código QUI-0941.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · a margarina e o eteno">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM II</p>
+      <p class="enunciado" style="font-size:23px">Na fabricação de margarinas, óleos vegetais reagem com gás hidrogênio: as ligações duplas entre carbonos se transformam em ligações simples. A reação mais simples desse tipo é a do eteno:</p>
+      <p class="eqq"><span class="fq">H<sub>2</sub>C=CH<sub>2</sub>(g) + H<sub>2</sub>(g) → H<sub>3</sub>C–CH<sub>3</sub>(g)</span></p>
+      <table class="tab-q">
+        <tr><td>Ligação</td><td>C=C</td><td>H–H</td><td>C–C</td><td>C–H</td></tr>
+        <tr><td>Energia (kJ/mol)</td><td>612</td><td>436</td><td>348</td><td>412</td></tr>
+      </table>
+      <p class="enunciado" style="font-size:23px">Com base nos dados, a variação de entalpia dessa reação é</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>+124 kJ</span></li>
+        <li data-em="2:apaga"><b>B</b><span>+288 kJ</span></li>
+        <li data-em="2:apaga"><b>C</b><span>+700 kJ</span></li>
+        <li data-em="2:apaga"><b>D</b><span>−560 kJ</span></li>
+        <li data-em="2:certo"><b>E</b><span>−124 kJ</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> C=C 612; H–H 436; C–C 348; C–H 412 kJ/mol.</p>
+    <ol class="passos">
+      <li>As 4 C–H do eteno não mudam</li>
+      <li>Quebram: 1 C=C e 1 H–H</li>
+      <li>Formam: 1 C–C e 2 C–H novas</li>
+      <li>E quebr. = 612 + 436 = 1048</li>
+      <li>E form. = 348 + 2 · 412 = 1172</li>
+      <li>ΔH = 1048 − 1172 = −124 kJ</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> ΔH = −124 kJ. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Basta contar as ligações que mudam: o que existe dos dois lados se cancela.</p>
+    <ul class="erros">
+      <li><b>A</b> Sinal trocado.</li>
+      <li><b>B</b> Só 1 C–H nova: 1048 − 760.</li>
+      <li><b>C</b> Só a C–C formada: 1048 − 348.</li>
+      <li><b>D</b> Esqueceu de quebrar a H–H: 612 − 1172.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito E. Contar todas as ligações (4 C–H quebradas e 6 formadas) dá o mesmo resultado: as 4 C–H aparecem dos dois lados.</p>
+    <p>Modelo PISM II, lote pism2-quimica-energia-de-ligacao, m005.</p>
+    <p>No banco: código QUI-0944.</p>
+  </aside>
+</section>
+
+<!-- 17. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · a ligação N–H da amônia">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM II</p>
+      <p class="enunciado" style="font-size:24px">A amônia, matéria-prima de muitos fertilizantes, é produzida na indústria pelo processo Haber-Bosch, a partir do nitrogênio do ar e do hidrogênio:</p>
+      <p class="eqq"><span class="fq">N<sub>2</sub>(g) + 3 H<sub>2</sub>(g) → 2 NH<sub>3</sub>(g)</span> &nbsp; ΔH = −92 kJ</p>
+      <table class="tab-q">
+        <tr><td>Ligação</td><td>N≡N</td><td>H–H</td></tr>
+        <tr><td>Energia (kJ/mol)</td><td>944</td><td>436</td></tr>
+      </table>
+      <p class="enunciado" style="font-size:24px">Com base nesses dados, a energia média da ligação N–H na amônia, em kJ/mol, é aproximadamente</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>245</span></li>
+        <li data-em="2:certo"><b>B</b><span>391</span></li>
+        <li data-em="2:apaga"><b>C</b><span>360</span></li>
+        <li data-em="2:apaga"><b>D</b><span>781</span></li>
+        <li data-em="2:apaga"><b>E</b><span>1172</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> ΔH = −92 kJ; N≡N 944; H–H 436 kJ/mol.</p>
+    <ol class="passos">
+      <li>Quebram: 1 N≡N e 3 H–H</li>
+      <li>Formam: 2 NH₃ = 6 N–H</li>
+      <li>E quebr. = 944 + 3 · 436 = 2252</li>
+      <li>−92 = 2252 − 6x</li>
+      <li>6x = 2344</li>
+      <li>x ≈ 391 kJ/mol</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> N–H ≈ 391 kJ/mol. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Divida pelo número de <b>ligações</b> formadas (6), não de moléculas (2).</p>
+    <ul class="erros">
+      <li><b>A</b> Quebrou só 1 H–H: (944 + 436 + 92)/6.</li>
+      <li><b>C</b> Sinal do ΔH trocado: (2252 − 92)/6.</li>
+      <li><b>D</b> Dividiu por 3 (uma molécula só).</li>
+      <li><b>E</b> Dividiu por 2 (número de moléculas).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito B. É o exemplo "A ligação que falta" com a contagem mais difícil: 2 moléculas de amônia com 3 N–H cada.</p>
+    <p>Modelo PISM II, lote pism2-quimica-energia-de-ligacao, m007.</p>
+    <p>No banco: código QUI-0946.</p>
+  </aside>
+</section>
+
+<!-- 18. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo qa-resumo" style="position:absolute;left:0;right:0;top:140px">
+      <div><b>Energia de ligação:</b> energia para quebrar 1 mol de ligações, no estado gasoso; sempre positiva. Maior energia, ligação mais forte.</div>
+      <div><b>Quebrar</b> absorve energia; <b>formar</b> a mesma ligação libera a mesma energia.</div>
+      <div><b>Fórmula:</b> \(\Delta H = E_{\text{quebradas}} - E_{\text{formadas}}\), contando as ligações pela fórmula estrutural.</div>
+      <div><b>Formadas mais fortes</b> que as quebradas: reação exotérmica.</div>
+      <div><b>Aproximado:</b> a tabela traz valores médios.</div>
+      <div><b>Só para gás:</b> condensar não quebra nem forma ligação química.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O "O essencial" da apostila (7.3), desdobrado. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 19. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">A seguir · Combustíveis · Parte 1 de 2</p>
+    <h1>Poder calorífico</h1>
+    <p class="sub">Energia por grama, por mol e por litro: etanol ou gasolina?</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="200" y="150" width="200" height="360" rx="30" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".7" stroke-width="5"/>
+    <rect x="230" y="190" width="140" height="80" rx="12" fill="#fff" fill-opacity=".8"/>
+    <path d="M400 230 h50 q30 0 30 30 v170 q0 26 -26 26 q-26 0 -26 -26 v-120" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="10" stroke-linecap="round"/>
+    <path d="M300 340 C250 400 260 450 300 470 C340 450 350 400 300 340 Z" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>A seguir, o último subcapítulo da Termoquímica, Combustíveis: o poder calorífico e a comparação entre etanol e gasolina.</p></aside>
+</section>

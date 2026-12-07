@@ -1,0 +1,435 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM II", "assunto": "Combustíveis", "parte": "Parte 1 de 2", "titulo": "Poder calorífico", "scripts": ["animacoes-combustiveis.js"]}
+-->
+<!-- Fonte: apostila PISM II, Química, cap. 7 Termoquímica, 7.4 Combustíveis (cap07-termoquimica.md, teoria de 09/11/2026): bloco "Teoria: Poder calorífico" (a bomba do posto com dois preços; fundamental "Poder calorífico" em kJ/g; fórmula PC = |ΔHcomb|/M, sem sinal; figura u-hess-poder refeita como a animação cb-barras; exemplo "Hidrogênio e metano" (143 e 55,6 kJ/g); atenção "Por mol ou por grama"; exemplo "Quanto gás para aquecer" (5 mol, 80 g); a glicose como combustível do corpo: 2808/180 = 15,6 kJ/g, perto de 4 kcal/g) e bloco "Teoria: Etanol ou gasolina?" (compra-se volume; exemplo "Energia de 1 litro": 800 g × 30 = 24 000 kJ e 750 g × 47 = 35 250 kJ; razão ≈ 0,68; regra dos 70% e o exemplo de R$ 6,00 e R$ 4,50 (0,75); poluição, segurança e disponibilidade; atenção "Por massa ou por volume"). Os dois últimos itens do resumo da apostila que são desta parte (PC e os 70%) estão no resumo; o resto do "O essencial" fica na Parte 2.
+     Questões: Modelo PISM II, lote pism2-quimica-combustiveis: m002 (QUI-1271, B, PC do etanol) e m003 (QUI-1272, A, por grama e por mol; gráfico redesenhado em SVG com 286, 890 e 2220 kJ/mol); lote pism2-quimica-combustiveis-n1-a: a06 (QUI-7786, A, massa de gasolina para 9,4 MJ). Textos iguais aos do banco; contas conferidas em Python. A oficial de Combustíveis (QUI-0222, barra de cereal) fica reservada para o bloco Termoquímica · Questões do PISM · Parte 2 de 2.
+     Animações (animacoes-combustiveis.js): cb-barras e cb-litro. -->
+<style>
+.fq { white-space: nowrap; }
+.fq sub, .fq sup { font-size: .68em; line-height: 0; }
+.texto sub, .caixa sub, .enunciado sub, .alternativas sub, .resumo sub, .pilula sub, .itens sub, .tabela sub, .cb-cartoes sub { font-size: .62em; }
+.cb-cartoes { display: grid; gap: 22px; }
+.cb-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 16px 24px; font-size: 27px; line-height: 1.3; }
+.cb-cartoes h3 { margin: 0 0 6px; font: 800 30px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.cb-cartoes b { color: var(--roxo-titulo); }
+.cb-cartoes p { margin: 0; }
+.cb-placa { display: grid; grid-template-columns: 1fr 1fr; gap: 0; background: #292B2C; border-radius: 28px; padding: 22px; color: #fff; width: 520px; }
+.cb-placa div { text-align: center; padding: 10px; }
+.cb-placa span { display: block; font: 700 26px var(--fonte-texto, Figtree); color: #C9C0F0; }
+.cb-placa b { display: block; font: 800 64px var(--fonte-titulo); color: #FFD10C; letter-spacing: -.02em; }
+.qa-resumo > div { font-size: 28px; padding: 16px 26px; line-height: 1.3; }
+.painel-questao .eqq { font: 700 23px var(--fonte-titulo); color: var(--carvao); text-align: center; margin: 0; }
+.painel-questao .figura { display: block; margin: 0 auto; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">Combustíveis · Parte 1 de 2</p>
+    <h1>Poder calorífico</h1>
+    <p class="sub">Energia por grama, por mol e por litro: etanol ou gasolina?</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <rect x="200" y="150" width="200" height="360" rx="30" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".7" stroke-width="5"/>
+    <rect x="230" y="190" width="140" height="80" rx="12" fill="#fff" fill-opacity=".8"/>
+    <path d="M400 230 h50 q30 0 30 30 v170 q0 26 -26 26 q-26 0 -26 -26 v-120" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="10" stroke-linecap="round"/>
+    <path d="M300 340 C250 400 260 450 300 470 C340 450 350 400 300 340 Z" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Parte 1 de Combustíveis (7.4 da apostila): o poder calorífico (energia por grama), a passagem da energia por mol para a energia por grama e a comparação entre etanol e gasolina por litro. A Parte 2 trata de fósseis e renováveis, do hidrogênio e da queima incompleta.</p>
+    <p>No PISM II caiu em 2017 a energia de uma barra de cereal (no bloco de questões do PISM) e, em vários anos, a energia de alimentos dentro de outras questões.</p>
+  </aside>
+</section>
+
+<!-- 2. Gancho e definição -->
+<section class="slide" data-nome="Qual compensa mais?">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Na bomba, dois preços</h2>
+    <div class="cb-placa" style="position:absolute;left:0;top:160px">
+      <div><span>gasolina</span><b>6,00</b></div>
+      <div><span>etanol</span><b>4,50</b></div>
+    </div>
+    <p class="texto" style="position:absolute;left:640px;right:0;top:160px;margin:0;font-size:30px">Qual compensa mais? Depende de <b>quanta energia</b> cada um entrega. E ninguém compra combustível em mols: compra em <b>litros</b> ou, no gás de cozinha, em <b>quilos</b>.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:600px;right:0;top:440px;padding:22px 32px">
+      <span class="rotulo">Fundamental</span>
+      <div class="texto" style="font-size:30px">O <b>poder calorífico</b> é a energia liberada na queima completa de uma unidade de massa do combustível, em geral em <b>kJ/g</b> ou kJ/kg. Quanto maior, mais energia cada grama entrega.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Gancho da apostila: a placa do posto. Deixe a pergunta no ar; a resposta (com estes mesmos preços) vem no fim da parte.</p>
+    <p>Clique 1: a definição. A palavra-chave é <b>por massa</b>.</p>
+  </aside>
+</section>
+
+<!-- 3. Fórmula e o gráfico -->
+<section class="slide" data-nome="De kJ/mol para kJ/g">
+  <div class="conteudo">
+    <p class="olho">Poder calorífico</p>
+    <h2 class="titulo">De kJ por mol para kJ por grama</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:150px;margin:0;font-size:28px">As tabelas dão a entalpia de combustão <b>por mol</b>. Para ter a energia <b>por grama</b>, divida pela massa molar:</p>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:860px;top:280px;padding:20px 32px;text-align:center">
+      <span class="rotulo">Fórmula</span>
+      <div style="font-size:52px">\(PC = \dfrac{|\Delta H_{\text{comb}}|}{M}\)</div>
+      <div class="texto" style="font-size:24px;text-align:left;margin-top:6px">\(PC\): kJ/g. \(|\Delta H_{\text{comb}}|\): entalpia de combustão sem o sinal (kJ/mol). \(M\): massa molar (g/mol).</div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:600px;width:300px;top:620px;margin:0;font-size:25px">Sem sinal: o PC diz <b>quanto</b> se libera.</p>
+    <div data-anima="cb-barras" data-anima-passo="2" style="position:absolute;left:960px;top:150px;width:760px;height:420px"></div>
+  </div>
+  <aside class="notas">
+    <p>A fórmula da apostila. Clique 1: o valor vai sem sinal porque o poder calorífico diz quanto se libera, e não o sentido da troca.</p>
+    <p>Clique 2 (animação): o gráfico da apostila com o poder calorífico aproximado de cinco combustíveis, crescendo um a um. O hidrogênio dispara; o etanol tem cerca de dois terços do poder da gasolina por grama. Os valores saem dos exemplos desta parte (143, 55,6, 47, 30 e 15,6 kJ/g).</p>
+  </aside>
+</section>
+
+<!-- 4. Exemplo: hidrogênio e metano -->
+<section class="slide" data-nome="Exemplo: hidrogênio e metano">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Hidrogênio e metano</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:150px;margin:0;font-size:29px">Entalpias de combustão: −286 kJ/mol para o <span class="fq">H<sub>2</sub></span> (\(M\) = 2 g/mol) e −890 kJ/mol para o <span class="fq">CH<sub>4</sub></span> (\(M\) = 16 g/mol). Qual libera mais energia por grama?</p>
+    <div class="contas" style="position:absolute;left:600px;top:290px;font-size:40px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(PC_{\mathrm{H_2}}\)</span><span>\(=\)</span><span>\(\dfrac{|\Delta H|}{M}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(PC_{\mathrm{H_2}}\)</span><span>\(=\)</span><span>\(\dfrac{286}{2}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(PC_{\mathrm{H_2}}\)</span><span>\(=\)</span><span>\(143\ \text{kJ/g}\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:1200px;top:290px;font-size:40px;row-gap:12px">
+      <div class="eq" data-passo="4"><span>\(PC_{\mathrm{CH_4}}\)</span><span>\(=\)</span><span>\(\dfrac{|\Delta H|}{M}\)</span></div>
+      <div class="eq" data-passo="5"><span>\(PC_{\mathrm{CH_4}}\)</span><span>\(=\)</span><span>\(\dfrac{890}{16}\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(PC_{\mathrm{CH_4}}\)</span><span>\(\approx\)</span><span>\(55{,}6\ \text{kJ/g}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="7" style="position:absolute;right:0;top:700px">O hidrogênio: mais de duas vezes e meia o metano por grama</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Hidrogênio e metano" da apostila. Cliques 1 a 3: hidrogênio; 4 a 6: metano; 7: a resposta.</p>
+    <p>143 ÷ 55,6 ≈ 2,6: "mais de duas vezes e meia".</p>
+  </aside>
+</section>
+
+<!-- 5. Atenção: por mol ou por grama -->
+<section class="slide" data-nome="Por mol ou por grama">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Por mol ou por grama?</h2>
+    <div class="cb-cartoes" style="position:absolute;left:0;right:0;top:160px;grid-template-columns:1fr 1fr">
+      <div><h3>Por mol: ganha o metano</h3><p><b>890 kJ</b> contra 286 kJ do hidrogênio.</p></div>
+      <div data-passo="1"><h3>Por grama: ganha o hidrogênio</h3><p><b>143 kJ/g</b> contra 55,6 kJ/g: a molécula de <span class="fq">H<sub>2</sub></span> é muito leve.</p></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:600px;right:0;top:460px;padding:20px 32px">
+      <div class="texto" style="font-size:30px">Antes de comparar combustíveis, veja em que <b>base</b> a questão pede: por mol, por grama ou por litro.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila. É a armadilha da Questão 2 desta parte (o gráfico por mol de hidrogênio, metano e propano).</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo: quanto gás -->
+<section class="slide" data-nome="Exemplo: quanto gás para aquecer">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Quanto gás para aquecer</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:150px;margin:0;font-size:29px">Que massa de metano é preciso queimar para liberar <b>4450 kJ</b>? A entalpia de combustão é −890 kJ/mol, e \(M\) = 16 g/mol.</p>
+    <div class="contas" style="position:absolute;left:600px;top:290px;font-size:40px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(n\)</span><span>\(=\)</span><span>\(\dfrac{E}{|\Delta H|}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(n\)</span><span>\(=\)</span><span>\(\dfrac{4450}{890}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(n\)</span><span>\(=\)</span><span>\(5\ \text{mol}\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:1200px;top:290px;font-size:40px;row-gap:12px">
+      <div class="eq" data-passo="4"><span>\(m\)</span><span>\(=\)</span><span>\(n \cdot M\)</span></div>
+      <div class="eq" data-passo="5"><span>\(m\)</span><span>\(=\)</span><span>\(5 \cdot 16\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(m\)</span><span>\(=\)</span><span>\(80\ \text{g}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="7" style="position:absolute;right:0;top:700px">80 g de metano</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Quanto gás para aquecer" da apostila: o caminho inverso, da energia para a massa. Primeiro quantos mols liberam 4450 kJ; depois a massa.</p>
+    <p>Pelo poder calorífico dá o mesmo: 4450 ÷ 55,6 ≈ 80 g.</p>
+  </aside>
+</section>
+
+<!-- 7. Alimentos -->
+<section class="slide" data-nome="Os alimentos são combustíveis">
+  <div class="conteudo">
+    <p class="olho">Poder calorífico</p>
+    <h2 class="titulo">O combustível do corpo</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:150px;margin:0;font-size:29px">A respiração celular tem o mesmo saldo de energia da queima da glicose: <b>−2808 kJ por mol</b>, visto em <b>Entalpia</b>. Com \(M\) = 180 g/mol:</p>
+    <div class="contas" style="position:absolute;left:1000px;top:160px;font-size:42px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(PC\)</span><span>\(=\)</span><span>\(\dfrac{|\Delta H|}{M}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(PC\)</span><span>\(=\)</span><span>\(\dfrac{2808}{180}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(PC\)</span><span>\(=\)</span><span>\(15{,}6\ \text{kJ/g}\)</span></div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:600px;right:0;top:520px;padding:20px 32px">
+      <div class="texto" style="font-size:29px">Nos rótulos, a energia vem em <b>quilocalorias</b> (1 kcal ≈ 4,2 kJ). Os 15,6 kJ/g dão perto de <b>4 kcal por grama</b>: o valor que as tabelas de nutrição usam para os carboidratos.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Da apostila. 15,6 ÷ 4,2 ≈ 3,7, arredondado para 4 kcal/g. As gorduras dão cerca de 9 kcal/g (dado da prova de 2017, a barra de cereal, que está no bloco de questões do PISM).</p>
+  </aside>
+</section>
+
+<!-- 8. Etanol ou gasolina? -->
+<section class="slide" data-nome="Etanol ou gasolina?">
+  <div class="conteudo">
+    <p class="olho">Etanol ou gasolina?</p>
+    <h2 class="titulo">No posto, compra-se volume</h2>
+    <p class="texto" style="position:absolute;left:0;width:880px;top:150px;margin:0;font-size:30px">O poder calorífico por grama não basta. O etanol e a gasolina têm <b>densidades</b> diferentes, e a energia de 1 litro é o poder calorífico vezes a <b>massa desse litro</b>.</p>
+    <div class="cb-cartoes" style="position:absolute;left:1000px;right:0;top:160px">
+      <div data-passo="1"><h3>Etanol</h3><p>30 kJ/g · densidade <b>0,8 g/mL</b></p></div>
+      <div data-passo="2"><h3>Gasolina</h3><p>47 kJ/g · densidade <b>0,75 g/mL</b></p></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:600px;right:0;top:520px;padding:20px 32px;text-align:center">
+      <div style="font-size:44px">\(m = d \cdot V \qquad E = PC \cdot m\)</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A ideia do bloco "Etanol ou gasolina?" da apostila. Cliques 1 e 2: os dados do exemplo seguinte. Clique 3: as duas contas, a massa pela densidade e a energia pelo poder calorífico.</p>
+  </aside>
+</section>
+
+<!-- 9. Exemplo: energia de 1 litro -->
+<section class="slide" data-nome="Exemplo: energia de 1 litro">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Energia de 1 litro</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:150px;margin:0;font-size:28px">Compare a energia de 1 L de etanol (30 kJ/g; 0,8 g/mL) com a de 1 L de gasolina (47 kJ/g; 0,75 g/mL). Lembre: 1 L = 1000 mL.</p>
+    <div class="contas" style="position:absolute;left:600px;top:260px;font-size:36px;row-gap:8px">
+      <div class="eq" data-passo="1"><span>\(m_{\text{et}}\)</span><span>\(=\)</span><span>\(0{,}8 \cdot 1000 = 800\ \text{g}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(E_{\text{et}}\)</span><span>\(=\)</span><span>\(30 \cdot 800\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(E_{\text{et}}\)</span><span>\(=\)</span><span>\(24\,000\ \text{kJ}\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:1200px;top:260px;font-size:36px;row-gap:8px">
+      <div class="eq" data-passo="4"><span>\(m_{\text{gas}}\)</span><span>\(=\)</span><span>\(0{,}75 \cdot 1000 = 750\ \text{g}\)</span></div>
+      <div class="eq" data-passo="5"><span>\(E_{\text{gas}}\)</span><span>\(=\)</span><span>\(47 \cdot 750\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(E_{\text{gas}}\)</span><span>\(=\)</span><span>\(35\,250\ \text{kJ}\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:600px;top:560px;font-size:36px;row-gap:8px">
+      <div class="eq" data-passo="7"><span>\(\dfrac{E_{\text{et}}}{E_{\text{gas}}}\)</span><span>\(=\)</span><span>\(\dfrac{24\,000}{35\,250} \approx 0{,}68\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="8" style="position:absolute;right:0;top:720px">1 L de etanol rende perto de 70% de 1 L de gasolina</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Energia de 1 litro" da apostila. Cliques 1 a 3: etanol; 4 a 6: gasolina; 7: a razão; 8: a leitura. O carro anda menos com o etanol.</p>
+  </aside>
+</section>
+
+<!-- 10. A regra dos 70% -->
+<section class="slide" data-nome="A regra dos 70%">
+  <div class="conteudo">
+    <p class="olho">Etanol ou gasolina?</p>
+    <h2 class="titulo">A regra dos 70%</h2>
+    <div data-anima="cb-litro" data-anima-passo="0" style="position:absolute;left:960px;top:130px;width:760px;height:430px"></div>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:150px;margin:0;font-size:29px">O etanol só compensa se o litro dele custar até uns <b>70%</b> do litro da gasolina.</p>
+    <div class="contas" style="position:absolute;left:0;top:290px;font-size:38px;row-gap:10px">
+      <div class="eq" data-passo="1"><span>\(\dfrac{4{,}50}{6{,}00}\)</span><span>\(=\)</span><span>\(0{,}75\)</span></div>
+    </div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:600px;right:0;top:600px;padding:18px 30px">
+      <div class="texto" style="font-size:28px">Com a gasolina a R$ 6,00 e o etanol a R$ 4,50, a razão é 0,75, acima de 0,7: a <b>gasolina</b> sai mais em conta por quilômetro.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A animação (desde a abertura da tela) enche a energia de 1 L de cada combustível até 24 000 e 35 250 kJ e mostra a razão 0,68. Clique 1: a razão dos preços da placa do começo. Clique 2: a resposta da pergunta do início.</p>
+  </aside>
+</section>
+
+<!-- 11. Outros critérios -->
+<section class="slide" data-nome="Não é só energia e preço">
+  <div class="conteudo">
+    <p class="olho">Etanol ou gasolina?</p>
+    <h2 class="titulo">Não é só energia e preço</h2>
+    <div class="cb-cartoes" style="position:absolute;left:0;right:0;top:160px;grid-template-columns:repeat(3,1fr)">
+      <div><h3>Poluição</h3><p>O que a queima lança no ar.</p></div>
+      <div data-passo="1"><h3>Segurança</h3><p>No transporte e no uso.</p></div>
+      <div data-passo="2"><h3>Disponibilidade</h3><p>De onde vem e se vai acabar.</p></div>
+    </div>
+    <p class="texto" data-passo="3" style="position:absolute;left:0;right:0;top:340px;margin:0;font-size:28px">Os combustíveis mais limpos costumam ser os mais caros.</p>
+    <div class="caixa caixa-atencao" data-passo="4" style="position:absolute;left:600px;right:0;top:470px;padding:20px 32px">
+      <span class="rotulo">Atenção · por massa ou por volume</span>
+      <div class="texto" style="font-size:28px">Por grama, a gasolina ganha folgado (47 contra 30 kJ/g); por litro, a diferença muda um pouco, porque o litro de etanol é mais pesado. Veja se a questão compara por massa, por mol ou por volume.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os critérios da apostila, um por clique, e a atenção final do bloco. A poluição e a origem (fóssil ou renovável) são a Parte 2.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · o poder calorífico do etanol">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM II</p>
+      <p class="enunciado" style="font-size:24px">O etanol (<span class="fq">C<sub>2</sub>H<sub>5</sub>OH</span>), produzido a partir da cana-de-açúcar, abastece boa parte dos carros flex do Brasil. A sua combustão completa é representada por:</p>
+      <p class="eqq"><span class="fq">C<sub>2</sub>H<sub>5</sub>OH(ℓ) + 3 O<sub>2</sub>(g) → 2 CO<sub>2</sub>(g) + 3 H<sub>2</sub>O(ℓ)</span><br>ΔH = −1368 kJ</p>
+      <p class="enunciado" style="font-size:24px">Dadas as massas atômicas H = 1, C = 12 e O = 16, o poder calorífico do etanol, em kJ/g, é aproximadamente:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>0,034</span></li>
+        <li data-em="2:certo"><b>B</b><span>29,7</span></li>
+        <li data-em="2:apaga"><b>C</b><span>52,6</span></li>
+        <li data-em="2:apaga"><b>D</b><span>57,0</span></li>
+        <li data-em="2:apaga"><b>E</b><span>62 928</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> |ΔH| = 1368 kJ/mol; H = 1, C = 12, O = 16.</p>
+    <ol class="passos">
+      <li>Etanol: C₂H₆O</li>
+      <li>M = 2 · 12 + 6 · 1 + 16 = 46 g/mol</li>
+      <li>PC = |ΔH| / M</li>
+      <li>PC = 1368 / 46</li>
+      <li>PC ≈ 29,7 kJ/g</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> cerca de 29,7 kJ/g. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Por mol → por grama: divida pela massa molar.</p>
+    <ul class="erros">
+      <li><b>A</b> Inverteu: 46 ÷ 1368 (g por kJ).</li>
+      <li><b>C</b> Usou números atômicos: 1368 ÷ 26.</li>
+      <li><b>D</b> Só a massa dos carbonos: 1368 ÷ 24.</li>
+      <li><b>E</b> Multiplicou em vez de dividir.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito B. É o "30 kJ/g" do etanol que a apostila usa no exemplo do litro.</p>
+    <p>Modelo PISM II, lote pism2-quimica-combustiveis, m002.</p>
+    <p>No banco: código QUI-1271.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · por grama e por mol">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM II</p>
+      <p class="enunciado" style="font-size:22px">O gráfico mostra a energia liberada na combustão completa de <b>1 mol</b> de três combustíveis gasosos: hidrogênio (<span class="fq">H<sub>2</sub></span>), metano (<span class="fq">CH<sub>4</sub></span>) e propano (<span class="fq">C<sub>3</sub>H<sub>8</sub></span>).</p>
+      <svg class="figura" viewBox="0 0 520 200" width="480" height="185" role="img" aria-label="Energia liberada por mol: H2 286 kJ, CH4 890 kJ e C3H8 2220 kJ">
+        <line x1="90" y1="10" x2="90" y2="170" stroke="#292B2C" stroke-width="2"/>
+        <g font-family="Figtree,sans-serif" font-size="18" fill="#292B2C">
+          <text x="80" y="42" text-anchor="end">H₂</text><text x="80" y="97" text-anchor="end">CH₄</text><text x="80" y="152" text-anchor="end">C₃H₈</text>
+        </g>
+        <rect x="90" y="20" width="44" height="34" fill="#6551D1"/><rect x="90" y="75" width="137" height="34" fill="#6551D1"/><rect x="90" y="130" width="342" height="34" fill="#6551D1"/>
+        <g font-family="Figtree,sans-serif" font-size="18" font-weight="700" fill="#3F2FA0"><text x="142" y="43">286</text><text x="235" y="98">890</text><text x="440" y="153">2220</text></g>
+        <text x="510" y="194" text-anchor="end" font-family="Figtree,sans-serif" font-size="15" fill="#5E5A70">kJ liberados por mol (aproximado)</text>
+      </svg>
+      <p class="enunciado" style="font-size:22px">Dadas as massas molares <span class="fq">H<sub>2</sub></span> = 2 g/mol, <span class="fq">CH<sub>4</sub></span> = 16 g/mol e <span class="fq">C<sub>3</sub>H<sub>8</sub></span> = 44 g/mol, o combustível que libera mais energia <b>por grama</b> e o que libera mais energia <b>por mol</b> são, respectivamente:</p>
+      <ol class="alternativas">
+        <li data-em="2:certo"><b>A</b><span>hidrogênio e propano.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>propano e propano.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>propano e hidrogênio.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>metano e propano.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>hidrogênio e hidrogênio.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 286, 890 e 2220 kJ/mol; M = 2, 16 e 44 g/mol.</p>
+    <ol class="passos">
+      <li>Por mol: maior barra, propano</li>
+      <li>H₂: 286 / 2 = 143 kJ/g</li>
+      <li>CH₄: 890 / 16 ≈ 55,6 kJ/g</li>
+      <li>C₃H₈: 2220 / 44 ≈ 50,5 kJ/g</li>
+      <li>Por grama: hidrogênio</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> hidrogênio por grama, propano por mol. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Maior por mol não é maior por grama.</p>
+    <ul class="erros">
+      <li><b>B</b> Supõe que o maior por mol é o maior por grama.</li>
+      <li><b>C</b> Inverte as duas bases.</li>
+      <li><b>D</b> Metano supera o propano por grama, mas esquece o H₂.</li>
+      <li><b>E</b> Por mol, o hidrogênio é o que menos libera.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito A. A atenção "Por mol ou por grama" em forma de questão.</p>
+    <p>Modelo PISM II, lote pism2-quimica-combustiveis, m003. Gráfico redesenhado em SVG com os valores da resolução do banco (286, 890 e 2220 kJ/mol).</p>
+    <p>No banco: código QUI-1272.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · a gasolina da moto">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM II</p>
+      <p class="enunciado" style="font-size:25px">Em um percurso curto, o motor de uma moto aproveita 9,4 MJ de energia da combustão completa da gasolina, cujo poder calorífico é de aproximadamente 47 kJ/g. Use 1 MJ = 1000 kJ.</p>
+      <p class="enunciado" style="font-size:25px">A massa de gasolina queimada nesse percurso é de:</p>
+      <ol class="alternativas">
+        <li data-em="2:certo"><b>A</b><span>200 g</span></li>
+        <li data-em="2:apaga"><b>B</b><span>442 g</span></li>
+        <li data-em="2:apaga"><b>C</b><span>2000 g</span></li>
+        <li data-em="2:apaga"><b>D</b><span>5000 g</span></li>
+        <li data-em="2:apaga"><b>E</b><span>200 000 g</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> E = 9,4 MJ; PC = 47 kJ/g.</p>
+    <ol class="passos">
+      <li>E = 9,4 · 1000 = 9400 kJ</li>
+      <li>m = E / PC</li>
+      <li>m = 9400 / 47</li>
+      <li>m = 200 g</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 200 g de gasolina. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> PC em kJ/g: a energia tem de estar em kJ.</p>
+    <ul class="erros">
+      <li><b>B</b> Multiplicou: 9,4 · 47.</li>
+      <li><b>C</b> Dividiu por 4,7 em vez de 47.</li>
+      <li><b>D</b> Inverteu a divisão: 47 000 ÷ 9,4.</li>
+      <li><b>E</b> Passou para joules e não converteu o PC.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito A. O caminho inverso, como no exemplo "Quanto gás para aquecer", mas já com o poder calorífico.</p>
+    <p>Modelo PISM II, lote pism2-quimica-combustiveis-n1-a, a06.</p>
+    <p>No banco: código QUI-7786.</p>
+  </aside>
+</section>
+
+<!-- 15. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo qa-resumo" style="position:absolute;left:0;right:0;top:140px">
+      <div><b>Poder calorífico:</b> energia liberada por grama (ou kg) de combustível.</div>
+      <div><b>Fórmula:</b> \(PC = |\Delta H_{\text{comb}}|/M\), sem o sinal.</div>
+      <div><b>Por mol × por grama:</b> o hidrogênio tem o maior poder calorífico por grama, mas libera pouco por mol.</div>
+      <div><b>Alimentos:</b> glicose, cerca de 15,6 kJ/g, perto de 4 kcal/g.</div>
+      <div><b>Por litro:</b> \(m = d \cdot V\) e \(E = PC \cdot m\); 1 L de etanol rende cerca de 70% de 1 L de gasolina.</div>
+      <div><b>Escolha:</b> além de energia e preço, pesam poluição, segurança e disponibilidade.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os dois primeiros itens do "O essencial" da apostila (7.4), desdobrados com o que esta parte mostrou. O resto do resumo (fósseis, renováveis, hidrogênio, queima incompleta) fecha a Parte 2. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 16. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">A seguir · Combustíveis · Parte 2 de 2</p>
+    <h1>Fósseis, renováveis e hidrogênio</h1>
+    <p class="sub">O ciclo do carbono, o combustível do futuro e a queima incompleta</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M150 470 Q320 330 490 470" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="8" stroke-dasharray="18 16"/>
+    <g stroke="#9BE0A8" stroke-width="12" stroke-linecap="round"><line x1="430" y1="500" x2="430" y2="330"/><line x1="470" y1="500" x2="470" y2="300"/><line x1="510" y1="500" x2="510" y2="340"/></g>
+    <rect x="110" y="430" width="170" height="60" rx="26" fill="#fff" fill-opacity=".85"/>
+    <g fill="#fff" fill-opacity=".7"><circle cx="250" cy="300" r="22"/><circle cx="320" cy="250" r="22"/><circle cx="390" cy="290" r="22"/></g>
+    <circle cx="470" cy="150" r="54" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>A seguir, a Parte 2 de Combustíveis: de onde vem o carbono de cada combustível, o hidrogênio e a queima incompleta.</p></aside>
+</section>

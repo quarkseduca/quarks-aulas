@@ -1,0 +1,511 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM II", "assunto": "Solubilidade", "parte": "Parte 2 de 2", "titulo": "Curvas de solubilidade e os gases", "scripts": ["animacoes-solubilidade.js"]}
+-->
+<!-- Fonte: apostila PISM II, Química, cap. 6 (Soluções), 6.4 Solubilidade, blocos "Teoria: Curvas de solubilidade" (café quente e gelado; tabela do KNO₃ de 0 a 100 °C; cada ponto da curva é saturada; regiões abaixo, sobre e acima; X, Y e Z a 20 °C; atenção "Acima da curva com sal no fundo"; NaCl quase reto, de 36 a 40 g, e por isso a salina evapora; dissolução endotérmica (curva sobe) e exotérmica (desce, Ca(OH)₂); Na₂SO₄·10H₂O e o bico em 32,4 °C; exemplo "Esfriando uma solução saturada" (78,4 g); dica "Como cai") e "Teoria: Solubilidade dos gases" (refrigerante quente espuma; 19 mL de ar por litro; O₂ 14,6, 9,1 e 6,4 mg/L a 0, 20 e 40 °C; truta e poluição térmica; fórmula "Lei de Henry" S = k·P; exemplo "Mais pressão, mais gás" (132 mg/L); refrigerante supersaturado em CO₂; atenção "Gás quente dissolve menos"; HCl (450 L por litro) e NH₃, que reagem, e a lei de Henry que não vale; saiba "O mergulho e a lei de Henry"). O essencial (6.4, completo). Questões: Modelo PISM II, lote pism2-quimica-solubilidade-n1-b: b04 (QUI-6283, gabarito D) e b17 (QUI-6296, E); lote pism2-quimica-solubilidade-n1-a: a31 (QUI-6271, B). Contas conferidas em Python (110 − 31,6 = 78,4; 44·3 = 132; 138 − 46 = 92, água 50 g e sal 69 g; (2,3 − 1,3)·2,0 = 2,0 g). Valores das curvas do NaCl e do Na₂SO₄ da figura: tabelas de solubilidade usuais (NaCl 35,7 a 39,8 g; Na₂SO₄ 4,9 g a 0 °C, máximo de cerca de 49,7 g em 32,4 °C, 42,5 g a 100 °C). Animações (animacoes-solubilidade.js, prefixo sb-): sb-curva (a curva do KNO₃ se desenhando, as regiões e os pontos X, Y, Z; as três curvas; o resfriamento de 60 °C a 20 °C pela curva, com a barra dos cristais) e sb-gas (água aquecida perdendo oxigênio; o êmbolo que aumenta a pressão e empurra gás para o líquido); em CSS, as bolhas do refrigerante. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .sb-linhas { display: flex; flex-direction: column; gap: 16px; }
+  .sb-linhas > div { box-sizing: border-box; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 13px 26px; font-size: 29px; line-height: 1.3; }
+  .sb-linhas b { color: var(--roxo-titulo); }
+  .sb-cartoes { display: grid; gap: 24px; }
+  .sb-cartoes > div { box-sizing: border-box; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px 22px; font-size: 28px; line-height: 1.32; }
+  .sb-cartoes h3 { margin: 0 0 6px; font: 800 34px var(--fonte-titulo); color: var(--roxo-titulo); }
+  .sb-cartoes p { margin: 0; }
+  .sb-cartoes b { color: var(--roxo-titulo); }
+  /* bolhas do refrigerante: sobem devagar */
+  @keyframes sbBolha { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .9; } 90% { opacity: .9; } 100% { transform: translateY(-200px); opacity: 0; } }
+  .sb-bolha { transform-box: fill-box; }
+  .slide.ativo .mostra .sb-bolha { animation: sbBolha 5s ease-in infinite; }
+  .slide.ativo .mostra .sb-bolha.d2 { animation-delay: 1.2s; }
+  .slide.ativo .mostra .sb-bolha.d3 { animation-delay: 2.5s; }
+  .slide.ativo .mostra .sb-bolha.d4 { animation-delay: 3.7s; }
+  .sb-resumo > div { font-size: 27px; padding: 16px 24px; }
+  .sb-resumo > div:nth-child(5) { grid-column: 2; }
+  .questao .conteudo.larga .painel-questao { left: 900px; }
+  .questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+  .questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+  .conteudo.compacta .painel-questao { gap: 10px; }
+  .conteudo.compacta .painel-questao .alternativas li { font-size: 22px; padding: 5px 14px; line-height: 1.25; }
+  .painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 22px; line-height: 1.3; }
+  .tab-q { border-collapse: collapse; margin: 0 auto; font-size: 22px; color: var(--carvao); }
+  .tab-q td { padding: 4px 14px; border: 1.5px solid var(--lilas-2); background: #fff; text-align: center; }
+  .tab-q tr:first-child td, .tab-q td.cab { font-weight: 800; color: var(--roxo-titulo); }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">Solubilidade · Parte 2 de 2</p>
+    <h1 style="font-size:108px;line-height:.98">Curvas de solubilidade e os gases</h1>
+    <p class="sub">O gráfico do CS, a cristalização e a lei de Henry</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M130 120 V500 H530" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="8" stroke-linecap="round"/>
+    <path d="M140 470 C260 450 360 380 500 160" fill="none" stroke="#FFD10C" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="330" cy="370" r="14" fill="#fff"/>
+    <g fill="#fff" fill-opacity=".55"><circle cx="230" cy="250" r="16"/><circle cx="270" cy="190" r="11"/><circle cx="210" cy="160" r="8"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda parte da Solubilidade: as curvas de solubilidade (leitura, regiões, formas e a cristalização por resfriamento) e a solubilidade dos gases (temperatura, pressão e lei de Henry). Depois vem o bloco de questões do PISM do capítulo Soluções.</p>
+    <p>O emblema: uma curva que sobe (como a do KNO₃) e bolhas de gás.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">O CS muda com a temperatura</h2>
+    <p class="texto" style="position:absolute;left:0;width:760px;top:150px;margin:0;font-size:30px">No café <b>quente</b> dissolve-se bem mais açúcar que no <b>gelado</b>. Para a maioria dos sólidos, o CS muda com a temperatura. Veja o nitrato de potássio:</p>
+    <table class="tabela" style="position:absolute;left:900px;top:140px;font-size:30px">
+      <tr><th style="padding:9px 28px">Temperatura (°C)</th><th style="padding:9px 28px">CS (g de KNO₃ em 100 g de água)</th></tr>
+      <tr data-passo="1"><td style="padding:7px 28px">0</td><td style="padding:7px 28px">13,3</td></tr>
+      <tr data-passo="1"><td style="padding:7px 28px">20</td><td style="padding:7px 28px">31,6</td></tr>
+      <tr data-passo="1"><td style="padding:7px 28px">40</td><td style="padding:7px 28px">63,9</td></tr>
+      <tr data-passo="1"><td style="padding:7px 28px">60</td><td style="padding:7px 28px">110</td></tr>
+      <tr data-passo="1"><td style="padding:7px 28px">80</td><td style="padding:7px 28px">169</td></tr>
+      <tr data-passo="1"><td style="padding:7px 28px">100</td><td style="padding:7px 28px">246</td></tr>
+    </table>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:0;width:760px;top:360px;padding:20px 30px">
+      <span class="rotulo">Curva de solubilidade</span>
+      <div class="texto" style="font-size:30px">É o gráfico do <b>coeficiente de solubilidade</b> em função da <b>temperatura</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila. Clique 1: a tabela do KNO₃; peça para a turma ver quanto o CS cresce de 0 a 100 °C (quase 20 vezes). Clique 2: o nome do gráfico que vem a seguir.</p>
+  </aside>
+</section>
+
+<!-- 3. As regiões da curva -->
+<section class="slide" data-nome="As regiões da curva">
+  <div class="conteudo">
+    <p class="olho">Curvas de solubilidade</p>
+    <h2 class="titulo">Abaixo, sobre e acima da curva</h2>
+    <div data-anima="sb-curva" data-modo="regioes" data-anima-passo="1" data-w="900" data-h="470" role="img" aria-label="A curva de solubilidade do nitrato de potássio se desenha; abaixo dela fica a região insaturada, acima a supersaturada; a 20 °C, o ponto X está abaixo, Y sobre e Z acima da curva" style="position:absolute;left:0;top:130px;width:900px;height:470px"></div>
+    <div class="sb-linhas" style="position:absolute;left:990px;right:0;top:150px">
+      <div data-passo="2">Cada ponto <b>da curva</b> é uma solução <b>saturada</b>.</div>
+      <div data-passo="3"><b>Abaixo</b> da curva: insaturada. <b>Sobre</b> ela: saturada. <b>Acima</b>: supersaturada.</div>
+      <div data-passo="4">A 20 °C: <b>X</b> é insaturado, <b>Y</b> é saturado e <b>Z</b>, supersaturado.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1 inicia a animação: a curva do KNO₃ se desenha com os pontos da tabela; depois aparecem as regiões (verde abaixo, vermelha acima) e os pontos X, Y e Z, todos a 20 °C.</p>
+    <p>Cliques 2 a 4: a leitura da apostila. A região "supersaturada" só vale se tudo estiver dissolvido: é a atenção da próxima tela.</p>
+  </aside>
+</section>
+
+<!-- 4. Atenção: acima da curva com sal no fundo -->
+<section class="slide" data-nome="Atenção: acima da curva">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Acima da curva com sal no fundo</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:140px;padding:20px 32px">
+      <div class="texto" style="font-size:30px">Um ponto acima da curva diz que a <b>massa posta</b> passou do CS.</div>
+    </div>
+    <div class="sb-cartoes" style="position:absolute;left:0;right:0;top:290px;grid-template-columns:1fr 1fr">
+      <div data-passo="1"><h3>Só adicionado e agitado</h3><p>O excesso não se dissolve: <b>saturada com corpo de fundo</b>. O fundo é a diferença entre o ponto e a curva. É o caso de quase todo enunciado.</p></div>
+      <div data-passo="2"><h3>Tudo dissolvido</h3><p>Só é <b>supersaturada</b> se o enunciado disser que todo o soluto está dissolvido (preparada a quente e resfriada com cuidado).</p></div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:600px;right:0;top:590px;padding:16px 30px">
+      <div class="texto" style="font-size:28px">Leia no enunciado: <b>"adicionado"</b>, <b>"misturado"</b> ou <b>"dissolvido"</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila, que a banca cobra (PISM II 2021, discursiva 1, ponto C). Clique 1: o caso comum, saturada com corpo de fundo. Clique 2: a supersaturada, só quando o texto garante tudo dissolvido. Clique 3: as palavras para procurar.</p>
+  </aside>
+</section>
+
+<!-- 5. Formas das curvas -->
+<section class="slide" data-nome="Formas das curvas">
+  <div class="conteudo">
+    <p class="olho">Cada sal, uma curva</p>
+    <h2 class="titulo">Três comportamentos</h2>
+    <div data-anima="sb-curva" data-modo="tres" data-anima-passo="1" data-w="900" data-h="470" role="img" aria-label="Três curvas se desenham: a do nitrato de potássio sobe muito (até sair do gráfico), a do cloreto de sódio é quase reta, perto de 36 a 40 gramas, e a do sulfato de sódio sobe até um bico em 32,4 °C e depois cai devagar" style="position:absolute;left:0;top:130px;width:900px;height:470px"></div>
+    <div class="sb-linhas" style="position:absolute;left:990px;right:0;top:150px">
+      <div data-passo="2"><b>KNO₃</b> sobe muito.</div>
+      <div data-passo="3"><b>NaCl</b> é quase reta: de cerca de 36 g a 0 °C a cerca de 40 g a 100 °C. Por isso o sal se obtém <b>evaporando</b> a água do mar, e não resfriando.</div>
+      <div data-passo="4"><b>Na₂SO₄</b> muda de rumo num <b>bico</b> em 32,4 °C.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1 inicia a animação: as três curvas se desenham, uma de cada vez (aqui o eixo vai só até 60 g, para ver o NaCl e o Na₂SO₄; a do KNO₃ sai do gráfico). Cliques 2 a 4: cada comportamento. O do sulfato de sódio é explicado na próxima tela.</p>
+  </aside>
+</section>
+
+<!-- 6. Calor da dissolução e o bico -->
+<section class="slide" data-nome="Por que a curva sobe ou desce">
+  <div class="conteudo">
+    <p class="olho">A forma da curva</p>
+    <h2 class="titulo">O calor da dissolução</h2>
+    <div class="sb-cartoes" style="position:absolute;left:0;right:0;top:150px;grid-template-columns:1fr 1fr">
+      <div data-passo="1"><h3>Esfria a água ao dissolver</h3><p>A dissolução <b>absorve</b> calor (<b>endotérmica</b>). Aquecer favorece: a curva <b>sobe</b>. É a maioria dos sólidos.</p></div>
+      <div data-passo="2"><h3>Esquenta a água ao dissolver</h3><p>A dissolução <b>libera</b> calor (<b>exotérmica</b>): tende a ser menos solúvel a quente, e a curva <b>desce</b>. Ex.: Ca(OH)₂, a cal hidratada.</p></div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:600px;right:0;top:470px;padding:18px 30px">
+      <div class="texto" style="font-size:28px"><b>O bico do Na₂SO₄:</b> até 32,4 °C, o sólido em equilíbrio tem água presa no cristal (<b>Na₂SO₄·10H₂O</b>) e o CS sobe; acima, o sólido é o sulfato sem água, e o CS cai devagar. <b>Um bico na curva indica mudança no sólido que se separa.</b></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: dissolução endotérmica, curva que sobe. Clique 2: exotérmica, curva que desce (a cal hidratada). Clique 3: o ponto de inflexão do sulfato de sódio, que a apostila chama de bico na curva.</p>
+  </aside>
+</section>
+
+<!-- 7. Exemplo: esfriando -->
+<section class="slide" data-nome="Exemplo: esfriando uma solução saturada">
+  <div class="conteudo">
+    <p class="olho">Exemplo · esfriando uma solução saturada</p>
+    <h2 class="titulo" style="font-size:52px">De 60 °C a 20 °C: quanto KNO₃ cristaliza?</h2>
+    <p class="texto" style="position:absolute;left:0;width:780px;top:140px;margin:0;font-size:26px">Uma solução com 100 g de água e a máxima quantidade de KNO₃ dissolvida a 60 °C é resfriada a 20 °C. Use a tabela. Que massa de sal cristaliza?</p>
+    <div class="sb-linhas" style="position:absolute;left:0;width:780px;top:290px">
+      <div data-passo="1" style="font-size:26px"><b>Raciocínio:</b> a 60 °C estão dissolvidos 110 g; a 20 °C, a mesma água só segura 31,6 g. O resto se separa.</div>
+    </div>
+    <div class="contas" style="position:absolute;left:0;width:520px;top:430px">
+      <div class="eq" data-passo="2"><span>\(m_{\text{cristais}}\)</span><span>\(=\)</span><span>\(CS_{60} - CS_{20}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(m_{\text{cristais}}\)</span><span>\(=\)</span><span>\(110 - 31{,}6\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:560px;width:300px;top:470px">
+      <div class="eq final" data-passo="4"><span>\(=\)</span><span>\(78{,}4\ \text{g}\)</span></div>
+    </div>
+    <div data-anima="sb-curva" data-modo="resfria" data-anima-passo="1" data-w="900" data-h="470" role="img" aria-label="Sobre a curva do nitrato de potássio, um ponto em 60 °C e 110 gramas desce pela curva até 20 °C e 31,6 gramas; uma barra amarela cresce mostrando os 78,4 gramas que cristalizam" style="position:absolute;left:900px;top:130px;width:900px;height:470px"></div>
+    <div class="caixa caixa-fundamental" data-passo="5" style="position:absolute;left:900px;right:0;top:620px;padding:14px 28px">
+      <span class="rotulo">Resposta</span>
+      <div class="texto" style="font-size:26px"><b>78,4 g</b> se depositam; o líquido fica saturado a 20 °C. É a <b>cristalização</b>, usada para purificar sólidos.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Esfriando uma solução saturada" da apostila. Clique 1 inicia a animação: o ponto (60 °C, 110 g) desce pela curva até 20 °C, e a barra amarela mostra a diferença, o que cristaliza. Cliques 2 a 4: a conta (110 − 31,6 = 78,4, conferida). Clique 5: a resposta e o nome do processo.</p>
+    <p>A solução continua saturada o tempo todo: ela desce sobre a curva, soltando cristais.</p>
+  </aside>
+</section>
+
+<!-- 8. Dica: como cai -->
+<section class="slide" data-nome="Dica: como cai">
+  <div class="conteudo">
+    <p class="olho">Dica</p>
+    <h2 class="titulo">Como cai na prova</h2>
+    <div class="sb-cartoes" style="position:absolute;left:0;right:0;top:160px;grid-template-columns:repeat(2,1fr)">
+      <div data-passo="1"><h3>Ler o CS</h3><p>numa temperatura, numa ou em várias curvas.</p></div>
+      <div data-passo="2"><h3>Classificar um ponto</h3><p>abaixo, sobre ou acima da curva.</p></div>
+      <div data-passo="3"><h3>Comparar substâncias</h3><p>qual dissolve mais em cada temperatura.</p></div>
+      <div data-passo="4"><h3>Calcular o que cristaliza</h3><p>ao resfriar: a diferença entre os CS.</p></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="5" style="position:absolute;left:600px;right:0;top:560px;padding:16px 30px">
+      <div class="texto" style="font-size:28px">Leia a <b>unidade do eixo</b>: quase sempre é por <b>100 g de água</b> (às vezes, 100 mL).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A dica "Como cai" da apostila, um tipo de pergunta por clique. As questões do PISM de 2021 (Li₂SO₄ e KCl), 2022 (gases) e 2025 (KNO₃) usam exatamente essas leituras, no bloco de questões.</p>
+  </aside>
+</section>
+
+<!-- 9. Gases e temperatura -->
+<section class="slide" data-nome="Gases e temperatura">
+  <div class="conteudo">
+    <p class="olho">Solubilidade dos gases</p>
+    <h2 class="titulo">Gás quente dissolve menos</h2>
+    <div data-anima="sb-gas" data-modo="temp" data-anima-passo="2" data-w="700" data-h="450" role="img" aria-label="Água aquecida de 0 a 40 °C: o termômetro sobe e as partículas de oxigênio dissolvido escapam em bolhas; o oxigênio vai de 14,6 a 6,4 mg/L" style="position:absolute;left:0;top:135px;width:700px;height:450px"></div>
+    <div class="sb-linhas" style="position:absolute;left:800px;right:0;top:150px">
+      <div data-passo="1">Os gases são <b>pouco solúveis</b>: 1 L de água dissolve uns 19 mL de ar. Esse pouco é o oxigênio dos peixes.</div>
+      <div data-passo="2">Aquecer <b>diminui</b> a solubilidade: o gás escapa com mais facilidade. O₂: <b>14,6</b> mg/L a 0 °C, <b>9,1</b> a 20 °C, <b>6,4</b> a 40 °C.</div>
+      <div data-passo="3">Indústria que lança água quente num rio: <b>poluição térmica</b>. A truta não vive em água morna.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: os gases dissolvem pouco. Clique 2 inicia a animação: a água esquenta de 0 a 40 °C, e o oxigênio dissolvido escapa (os números são os da apostila). Clique 3: a consequência ambiental.</p>
+    <p>Pergunte: por que o refrigerante quente espuma mais? É o mesmo fenômeno.</p>
+  </aside>
+</section>
+
+<!-- 10. Lei de Henry -->
+<section class="slide" data-nome="Lei de Henry">
+  <div class="conteudo">
+    <p class="olho">A pressão age a favor</p>
+    <h2 class="titulo">Lei de Henry</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:860px;top:140px;padding:20px 30px">
+      <span class="rotulo">Lei de Henry</span>
+      <div class="texto" style="font-size:28px">Em temperatura constante, a solubilidade de um gás num líquido é <b>diretamente proporcional</b> à pressão do gás:</div>
+      <div style="text-align:center;font-size:44px;margin-top:8px">\(S = k \cdot P\)</div>
+    </div>
+    <div class="sb-linhas" style="position:absolute;left:0;width:860px;top:420px">
+      <div data-passo="1" style="font-size:26px">\(S\): solubilidade do gás; \(P\): pressão dele sobre o líquido; \(k\): constante do gás, do líquido e da temperatura.</div>
+    </div>
+    <div data-anima="sb-gas" data-modo="pressao" data-anima-passo="2" data-w="840" data-h="450" role="img" aria-label="Um êmbolo desce sobre o gás acima de um líquido; a pressão vai de 1 para 3 atm e o número de partículas de gás dissolvidas no líquido triplica" style="position:absolute;left:960px;top:150px;width:840px;height:450px"></div>
+  </div>
+  <aside class="notas">
+    <p>A fórmula da apostila. Clique 1: o significado de cada letra. Clique 2 inicia a animação: o êmbolo desce, a pressão do gás vai de 1 para 3 atm, e entram no líquido três vezes mais partículas. O valor de S na tela (44 mg/L a 1 atm) é o do exemplo seguinte.</p>
+    <p>Vale para gases que não reagem com o líquido.</p>
+  </aside>
+</section>
+
+<!-- 11. Exemplo: mais pressão -->
+<section class="slide" data-nome="Exemplo: mais pressão, mais gás">
+  <div class="conteudo">
+    <p class="olho">Exemplo · mais pressão, mais gás</p>
+    <h2 class="titulo" style="font-size:56px">O₂ a 3 atm</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:140px;margin:0;font-size:29px">A 20 °C e 1 atm de oxigênio puro, a água dissolve cerca de <b>44 mg/L</b> de O₂. Quanto ela dissolve a <b>3 atm</b>, na mesma temperatura?</p>
+    <div class="sb-linhas" style="position:absolute;left:0;width:860px;top:330px">
+      <div data-passo="1"><b>Raciocínio:</b> pela lei de Henry, com \(k\) constante, a solubilidade acompanha a pressão.</div>
+    </div>
+    <div class="contas" style="position:absolute;left:960px;right:0;top:140px">
+      <div class="eq" data-passo="2"><span>\(\dfrac{S_2}{S_1}\)</span><span>\(=\)</span><span>\(\dfrac{P_2}{P_1}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(\dfrac{S_2}{44}\)</span><span>\(=\)</span><span>\(\dfrac{3}{1}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(S_2\)</span><span>\(=\)</span><span>\(44 \cdot 3\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(S_2\)</span><span>\(=\)</span><span>\(132\ \text{mg/L}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="6" style="position:absolute;left:600px;right:0;top:620px;padding:16px 30px">
+      <span class="rotulo">Resposta</span>
+      <div class="texto" style="font-size:30px"><b>Cerca de 132 mg/L</b>, o triplo.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Mais pressão, mais gás" da apostila, uma linha por clique. Conta conferida (44 · 3 = 132). Pressão três vezes maior, solubilidade três vezes maior.</p>
+  </aside>
+</section>
+
+<!-- 12. Refrigerante -->
+<section class="slide" data-nome="O refrigerante aberto">
+  <div class="conteudo">
+    <p class="olho">No dia a dia</p>
+    <h2 class="titulo">O refrigerante aberto</h2>
+    <svg viewBox="0 0 400 470" width="380" height="447" style="position:absolute;left:60px;top:140px" role="img" aria-label="Garrafa de refrigerante aberta com bolhas de gás carbônico subindo">
+      <path d="M160 20 H240 V80 Q240 110 270 140 Q300 170 300 220 V420 Q300 450 270 450 H130 Q100 450 100 420 V220 Q100 170 130 140 Q160 110 160 80 Z" fill="#F1EEFD" stroke="#6551D1" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M106 200 H294 V420 Q294 444 270 444 H130 Q106 444 106 420 Z" fill="#B9A06A" opacity=".55"/>
+      <g data-passo="1">
+        <circle class="sb-bolha" cx="150" cy="420" r="8" fill="#fff" stroke="#8A6400" stroke-width="2"/>
+        <circle class="sb-bolha d2" cx="210" cy="430" r="10" fill="#fff" stroke="#8A6400" stroke-width="2"/>
+        <circle class="sb-bolha d3" cx="250" cy="415" r="7" fill="#fff" stroke="#8A6400" stroke-width="2"/>
+        <circle class="sb-bolha d4" cx="180" cy="425" r="9" fill="#fff" stroke="#8A6400" stroke-width="2"/>
+      </g>
+    </svg>
+    <div class="sb-linhas" style="position:absolute;left:620px;right:0;top:150px">
+      <div>O CO₂ é dissolvido <b>sob pressão</b>, e a garrafa é fechada.</div>
+      <div data-passo="1">Ao abrir, a pressão cai: o líquido fica <b>supersaturado</b> em CO₂, e o excesso escapa em bolhas até a bebida ficar só <b>saturada</b>.</div>
+      <div data-passo="2">Quente ou agitado, o gás sai <b>de uma vez</b> e arrasta líquido na espuma.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:620px;right:0;top:530px;padding:16px 30px">
+      <span class="rotulo">Atenção</span>
+      <div class="texto" style="font-size:26px">Sólidos: aquecer em geral <b>aumenta</b> o CS. Gases: aquecer <b>diminui</b>. A pressão quase não influi em sólidos e líquidos, mas aumenta muito a solubilidade dos gases.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: ao abrir, a garrafa perde pressão e as bolhas sobem (animação de CSS). Clique 2: quente ou agitado, espuma. Clique 3: a atenção "Gás quente dissolve menos" da apostila, comparando sólidos e gases.</p>
+  </aside>
+</section>
+
+<!-- 13. Gases que reagem -->
+<section class="slide" data-nome="Gases que reagem com a água">
+  <div class="conteudo">
+    <p class="olho">Exceções</p>
+    <h2 class="titulo">Quando a lei de Henry não vale</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:29px">Alguns gases são muito solúveis porque <b>reagem</b> com a água ou se prendem a ela por <b>ligações de hidrogênio</b>. À temperatura ambiente, 1 L de água dissolve cerca de <b>450 L</b> de HCl e centenas de litros de NH₃.</p>
+    <div class="contas" style="position:absolute;left:600px;right:0;top:300px">
+      <div class="eq" data-passo="1"><span>\(\mathrm{HCl + H_2O}\)</span><span>\(\rightarrow\)</span><span>\(\mathrm{H_3O^+ + Cl^-}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\mathrm{NH_3 + H_2O}\)</span><span>\(\rightleftharpoons\)</span><span>\(\mathrm{NH_4^+ + OH^-}\)</span></div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:600px;right:0;top:520px;padding:18px 30px">
+      <div class="texto" style="font-size:28px">O HCl se ioniza quase todo; a amônia reage só em parte, mas faz ligações de hidrogênio com a água. A solubilidade fica <b>muito maior</b> do que a proporção com a pressão preveria.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 e 2: as duas equações da apostila (a da amônia tem seta dupla, reage em pequena parte). Clique 3: por que a lei de Henry não vale para esses gases.</p>
+  </aside>
+</section>
+
+<!-- 14. Saiba: mergulho -->
+<section class="slide" data-nome="O mergulho e a lei de Henry">
+  <div class="conteudo">
+    <p class="olho">Saiba mais</p>
+    <h2 class="titulo">O mergulho e a lei de Henry</h2>
+    <div class="sb-linhas" style="position:absolute;left:0;right:0;top:150px">
+      <div data-passo="1">A cada <b>10 m</b> de profundidade no mar, a pressão aumenta cerca de <b>1 atm</b>. A 40 m, o mergulhador respira ar a <b>5 atm</b>, e mais nitrogênio se dissolve no sangue.</div>
+      <div data-passo="2">Se ele sobe depressa demais, a pressão cai de repente, e o gás forma <b>bolhas no sangue</b>, como no refrigerante aberto. Isso causa dores fortes e pode matar.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:600px;right:0;top:480px;padding:18px 30px">
+      <div class="texto" style="font-size:28px">Por isso a subida é <b>lenta</b> e, em mergulhos fundos, troca-se parte do nitrogênio por <b>hélio</b>, menos solúvel no sangue.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O "Saiba" da apostila: a lei de Henry no corpo humano. Pergunte de onde vêm os 5 atm a 40 m (1 atm do ar + 4 atm da água).</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · recristalização do KNO₃">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 1 · Modelo PISM II</p>
+      <p class="enunciado" style="font-size:23px">O nitrato de potássio (KNO₃) é purificado por cristalização: prepara-se uma solução saturada a quente e, ao resfriá-la, parte do sal se separa em cristais. A tabela traz valores aproximados do seu coeficiente de solubilidade.</p>
+      <table class="tab-q">
+        <tr><td class="cab">Temperatura (°C)</td><td>10</td><td>30</td><td>50</td><td>70</td><td>90</td></tr>
+        <tr><td class="cab">g de KNO₃ em 100 g de água</td><td>21</td><td>46</td><td>85</td><td>138</td><td>202</td></tr>
+      </table>
+      <p class="enunciado" style="font-size:23px">Um técnico quer obter exatamente 46 g de cristais resfriando de 70 °C até 30 °C uma solução saturada a 70 °C, sem corpo de fundo. Não há evaporação de água.</p>
+      <p class="enunciado" style="font-size:23px">As massas de água e de nitrato de potássio que ele deve usar para preparar a solução a 70 °C são, respectivamente:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>100 g de água; 138 g de KNO₃</span></li>
+        <li data-em="2:apaga"><b>B</b><span>50 g de água; 46 g de KNO₃</span></li>
+        <li data-em="2:apaga"><b>C</b><span>50 g de água; 23 g de KNO₃</span></li>
+        <li data-em="2:certo"><b>D</b><span>50 g de água; 69 g de KNO₃</span></li>
+        <li data-em="2:apaga"><b>E</b><span>50 g de água; 115 g de KNO₃</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> CS₇₀ = 138 g; CS₃₀ = 46 g (por 100 g de água); quer 46 g de cristais.</p>
+    <ol class="passos">
+      <li>Em 100 g de água: 138 − 46 = 92 g</li>
+      <li>46 g é a metade de 92 g</li>
+      <li>Metade da água: 50 g</li>
+      <li>Sal a 70 °C: 138 ÷ 2 = 69 g</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 50 g de água e 69 g de KNO₃. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Cristais = CS quente − CS frio, na mesma água.</p>
+    <ul class="erros">
+      <li><b>A</b> Com 100 g de água saem 92 g de cristais, não 46 g.</li>
+      <li><b>B</b> Tomou os 46 g de cristais (ou o CS a 30 °C) como o sal a dissolver.</li>
+      <li><b>C</b> Usou a metade do CS a 30 °C (23 g), não a de 70 °C.</li>
+      <li><b>E</b> Somou os cristais ao sal: 69 + 46 = 115 g.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito D. É o exemplo do resfriamento ao contrário: parte da massa de cristais e volta à água. Contas conferidas em Python.</p>
+    <p>Modelo PISM II, lote pism2-quimica-solubilidade-n1-b, b04. Tabela refeita em HTML.</p>
+    <p>No banco: código QUI-6283.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · o gás carbônico na água">
+  <div class="conteudo compacta larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM II</p>
+      <p class="enunciado" style="font-size:22px">A tabela mostra valores aproximados da solubilidade do gás carbônico (CO₂) em água, sob pressão de 1 atm desse gás.</p>
+      <table class="tab-q">
+        <tr><td class="cab">Temperatura (°C)</td><td>0</td><td>10</td><td>20</td><td>30</td></tr>
+        <tr><td class="cab">Solubilidade do CO₂ (g/L)</td><td>3,4</td><td>2,3</td><td>1,7</td><td>1,3</td></tr>
+      </table>
+      <p class="enunciado" style="font-size:22px">Considere as afirmativas:</p>
+      <ul class="itens">
+        <li><b>I.</b> A solubilidade do gás carbônico em água diminui quando a temperatura aumenta, ao contrário do que acontece com a maioria dos sólidos.</li>
+        <li><b>II.</b> 2,0 L de água saturada de CO₂ a 10 °C e 1 atm, aquecidos até 30 °C na mesma pressão, liberam cerca de 2,0 g de gás.</li>
+        <li><b>III.</b> Ao abrir uma garrafa de refrigerante, a pressão sobre o líquido diminui, e parte do gás dissolvido escapa, formando bolhas.</li>
+        <li><b>IV.</b> Para que a bebida guarde mais gás dissolvido, a fábrica deve engarrafá-la quente e sob pressão baixa.</li>
+      </ul>
+      <p class="enunciado" style="font-size:22px">Estão corretas:</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>I, apenas.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>I e III, apenas.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>II e IV, apenas.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>I, II, III e IV.</span></li>
+        <li data-em="2:certo"><b>E</b><span>I, II e III, apenas.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> CO₂: 2,3 g/L a 10 °C e 1,3 g/L a 30 °C; 2,0 L.</p>
+    <ol class="passos">
+      <li>I: a tabela cai com T: certa</li>
+      <li>II: (2,3 − 1,3) · 2,0 = 2,0 g: certa</li>
+      <li>III: menos pressão, gás escapa: certa</li>
+      <li>IV: guarda mais gelada e sob pressão alta: errada</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> I, II e III. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Gás: frio e pressão alta dissolvem mais.</p>
+    <ul class="erros">
+      <li><b>A</b> Rejeitou II e III, que estão certas.</li>
+      <li><b>B</b> Rejeitou II: (2,3 − 1,3) · 2,0 = 2,0 g.</li>
+      <li><b>C</b> Aceitou IV e rejeitou I.</li>
+      <li><b>D</b> Aceitou IV, invertendo temperatura e pressão.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito E. Em II, a resolução considera o volume da solução igual ao da água, como a própria questão. Conta conferida em Python.</p>
+    <p>Modelo PISM II, lote pism2-quimica-solubilidade-n1-b, b17. Tabela refeita em HTML.</p>
+    <p>No banco: código QUI-6296.</p>
+  </aside>
+</section>
+
+<!-- 17. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · as bolhas do refrigerante">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM II</p>
+      <p class="enunciado">O refrigerante é engarrafado com gás carbônico dissolvido sob pressão. Ao abrir a garrafa, mantida a temperatura constante, formam-se bolhas no líquido.</p>
+      <p class="enunciado">As bolhas aparecem porque</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>o gás dissolvido reage com o ar que entra na garrafa e forma bolhas de outro gás.</span></li>
+        <li data-em="2:certo"><b>B</b><span>a pressão sobre o líquido diminui, o gás fica menos solúvel e escapa da bebida.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>a abertura da tampa aquece a bebida, e o gás é menos solúvel a quente.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>a pressão sobre o líquido aumenta, e o gás é empurrado para fora.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>o gás carbônico é apolar e se separa da água sempre que o líquido é agitado, qualquer que seja a pressão.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> CO₂ dissolvido sob pressão; temperatura constante.</p>
+    <ol class="passos">
+      <li>Mais pressão, mais gás dissolvido</li>
+      <li>Abrir: a pressão cai à do ambiente</li>
+      <li>O gás fica menos solúvel e escapa</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a queda da pressão diminui a solubilidade do gás. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Lei de Henry: S = k · P.</p>
+    <ul class="erros">
+      <li><b>A</b> O CO₂ não reage com o ar; as bolhas são do próprio CO₂.</li>
+      <li><b>C</b> A temperatura fica constante; quem muda é a pressão.</li>
+      <li><b>D</b> Ao abrir, a pressão diminui, não aumenta.</li>
+      <li><b>E</b> Sob pressão o CO₂ fica dissolvido; a causa é a queda da pressão.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B. A alternativa C é a pegadinha: o enunciado fixa a temperatura.</p>
+    <p>Modelo PISM II, lote pism2-quimica-solubilidade-n1-a, a31.</p>
+    <p>No banco: código QUI-6271.</p>
+  </aside>
+</section>
+
+<!-- 18. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo sb-resumo" style="position:absolute;left:0;right:0;top:140px">
+      <div><b>Curva de solubilidade:</b> o CS em função da temperatura. Cada ponto da curva é uma solução saturada.</div>
+      <div><b>Abaixo</b> da curva, insaturada; <b>sobre</b>, saturada; <b>acima</b>, supersaturada só se tudo estiver dissolvido (senão, saturada com fundo).</div>
+      <div><b>A maioria dos sólidos</b> dissolve mais a quente. Ao resfriar uma saturada, a diferença entre os CS cristaliza.</div>
+      <div><b>Gases:</b> dissolvem menos a quente e mais sob pressão: \(S = k \cdot P\) (lei de Henry).</div>
+      <div><b>Gases que reagem</b> com a água (HCl, NH₃) dissolvem muito mais; a lei de Henry não vale.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os dois últimos itens do "O essencial" da apostila (6.4), com a leitura das regiões e os gases que reagem. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 19. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">A seguir · Soluções · Questões do PISM · Parte 1 de 2</p>
+    <h1>Questões do PISM</h1>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="150" y="110" width="340" height="430" rx="34" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-opacity=".6" stroke-width="4"/>
+    <g fill="#fff" fill-opacity=".7"><rect x="200" y="170" width="240" height="18" rx="9"/><rect x="200" y="210" width="200" height="18" rx="9"/><rect x="200" y="250" width="220" height="18" rx="9"/></g>
+    <g fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="4"><circle cx="216" cy="330" r="16"/><circle cx="216" cy="390" r="16"/><circle cx="216" cy="450" r="16"/></g>
+    <circle cx="216" cy="330" r="16" fill="#FFD10C"/>
+    <g fill="#fff" fill-opacity=".55"><rect x="250" y="321" width="150" height="16" rx="8"/><rect x="250" y="381" width="170" height="16" rx="8"/><rect x="250" y="441" width="130" height="16" rx="8"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Fim da teoria do capítulo Soluções. A seguir, o primeiro dos dois blocos de questões oficiais do PISM do capítulo (concentração das soluções); o segundo traz diluição e solubilidade.</p></aside>
+</section>

@@ -1,0 +1,472 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM II", "assunto": "Estequiometria e gases", "parte": "Parte única", "titulo": "Leis ponderais", "scripts": ["animacoes-mol.js"]}
+-->
+<!-- Fonte: apostila PISM II, Química, cap. 5 Estequiometria, 5.2 Leis ponderais (cap05-estequiometria.md, teoria de 09/11/2026): bloco "Teoria: Lei de Proust" (lei de Lavoisier como ponto de partida; água 1 g de H para 8 g de O; tabela carbono/oxigênio com razão 0,375; quadro "Lei de Proust"; Proust e Berthollet; massas proporcionais e reta pela origem, figura u-mol-proust refeita como animação; excesso: 3 g de C com 10 g de O, 4 g de H com 40 g de O; misturar e reagir; explicação de Dalton, 2 u : 16 u; exemplo "Completando a tabela": x = 32 g, z = 1 g; atenção "Proporção fixa não é 1 para 1") e bloco "Teoria: Lei de Dalton" (CO e CO2, 16 g e 32 g para 12 g de C; H2O e H2O2; quadro "Proporções múltiplas"; explicação pelos átomos inteiros, figura u-mol-dalton refeita como animação; exemplo "Os óxidos de nitrogênio": 1 : 2 : 4; razão 2 : 3; exemplo "Os dois óxidos de ferro": 24 g, 2 : 3; atenção "Proust ou Dalton?"). Resumo: "O essencial" da apostila.
+     Questões: Modelo PISM II do banco, lote pism2-quimica-leis-ponderais: n1-a a11 (QUI-7451, gabarito E, ferro na hematita), n1-a a19 (QUI-7459, gabarito C, óxidos de manganês) e n1-b b04 (QUI-7470, discursiva, carvão queimando em frasco fechado). Contas conferidas em Python.
+     Animações (animacoes-mol.js): ml-proust (reta das massas) e ml-dalton (CO e CO2). -->
+<style>
+.texto sub, .caixa sub, .enunciado sub, .alternativas sub, .ml-cartoes sub, .resumo sub, .pilula sub, .itens sub, .ml-tab sub { font-size: .62em; }
+.ml-cartoes { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.ml-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px; font-size: 28px; line-height: 1.32; }
+.ml-cartoes h3 { margin: 0 0 6px; font: 800 34px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.ml-cartoes b { color: var(--roxo-titulo); }
+.ml-tab { font-size: 28px; }
+.ml-tab th { padding: 10px 30px; }
+.ml-tab td { padding: 8px 30px; }
+.ml-tab td.ml-x { color: #D9402B; font-weight: 800; }
+.painel-questao .ml-tab { font-size: 22px; align-self: flex-start; }
+.painel-questao .ml-tab th { padding: 6px 22px; }
+.painel-questao .ml-tab td { padding: 4px 22px; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 23px; line-height: 1.32; }
+.painel-questao .itens b { color: var(--roxo-titulo); }
+.questao .conteudo.larga .painel-questao { left: 900px; }
+.questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+.questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">Estequiometria e gases</p>
+    <h1>Leis ponderais</h1>
+    <p class="sub">Proust e Dalton: proporções fixas e números inteiros</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <circle cx="190" cy="230" r="46" fill="#fff" fill-opacity=".9"/><circle cx="272" cy="230" r="40" fill="#FFD10C"/>
+    <circle cx="190" cy="410" r="46" fill="#fff" fill-opacity=".9"/><circle cx="272" cy="410" r="40" fill="#FFD10C"/><circle cx="108" cy="410" r="40" fill="#FFD10C"/>
+    <path d="M360 230 H560 M360 410 H560" stroke="#fff" stroke-opacity=".5" stroke-width="10" stroke-linecap="round"/>
+    <path d="M360 230 H440 M360 410 H520" stroke="#FFD10C" stroke-width="10" stroke-linecap="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Subcapítulo de uma parte só: as duas leis ponderais da apostila (5.2). Proust: uma substância tem sempre a mesma proporção em massa. Dalton: dois compostos dos mesmos elementos, com a massa de um fixa, dão razões de inteiros pequenos.</p>
+    <p>Vem depois de Mol e massa molar e prepara o Cálculo estequiométrico: a proporção fixa é o que permite as regras de três das reações.</p>
+  </aside>
+</section>
+
+<!-- 2. Proporção constante -->
+<section class="slide" data-nome="A água tem sempre 1 para 8">
+  <div class="conteudo">
+    <p class="olho">Lei de Proust</p>
+    <h2 class="titulo">A razão das massas não muda</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:29px">Lavoisier mostrou que a massa se conserva num sistema fechado. Há outra regularidade: toda água pura, da chuva, do mar depois de destilada ou feita em laboratório, tem <b>1 g de hidrogênio para cada 8 g de oxigênio</b>.</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:760px;top:270px;margin:0;font-size:28px">O gás carbônico faz o mesmo. As massas de carbono e de oxigênio que se unem mudam de um experimento para outro, mas a <b>razão</b> entre elas não muda.</p>
+    <table class="tabela ml-tab" data-passo="1" style="position:absolute;left:860px;top:262px">
+      <tr><th>Exp.</th><th>C (g)</th><th>O (g)</th><th>C ÷ O</th></tr>
+      <tr><td>1</td><td>3</td><td>8</td><td class="ml-x" data-passo="2">0,375</td></tr>
+      <tr><td>2</td><td>6</td><td>16</td><td class="ml-x" data-passo="2">0,375</td></tr>
+      <tr><td>3</td><td>1,5</td><td>4</td><td class="ml-x" data-passo="2">0,375</td></tr>
+      <tr><td>4</td><td>21</td><td>56</td><td class="ml-x" data-passo="2">0,375</td></tr>
+    </table>
+  </div>
+  <aside class="notas">
+    <p>Abertura da apostila: a lei de Lavoisier já é conhecida; agora, a proporção. Clique 1: a tabela dos quatro experimentos de formação de gás carbônico. Clique 2: a última coluna, sempre 0,375 (3 ÷ 8). Peça para a turma conferir uma linha: 21 ÷ 56 = 0,375.</p>
+  </aside>
+</section>
+
+<!-- 3. Lei de Proust -->
+<section class="slide" data-nome="Lei de Proust">
+  <div class="conteudo">
+    <p class="olho">Lei de Proust</p>
+    <h2 class="titulo">Lei das proporções constantes</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:150px;padding:22px 34px">
+      <span class="rotulo">Lei de Proust</span>
+      <div class="texto" style="font-size:31px">Uma substância composta é formada sempre pelos mesmos elementos, combinados <b>na mesma proporção em massa</b>, qualquer que seja a sua origem. É a <b>lei das proporções constantes</b>, ou definidas.</div>
+    </div>
+    <div class="ml-cartoes" data-passo="1" style="position:absolute;left:0;right:0;top:380px">
+      <div>
+        <h3>Joseph Louis Proust</h3>
+        <p style="margin:0">Químico francês que defendeu a lei na passagem do século XVIII para o XIX, com medidas cuidadosas.</p>
+      </div>
+      <div>
+        <h3>Claude Berthollet</h3>
+        <p style="margin:0">Também francês, achava que a composição podia variar. Proust venceu o debate, e a lei ajudou a firmar a ideia de átomo.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O quadro fundamental da apostila. Clique 1: o debate Proust e Berthollet. A palavra-chave é "qualquer que seja a origem": a água da chuva e a da torneira são a mesma substância.</p>
+  </aside>
+</section>
+
+<!-- 4. Massas proporcionais -->
+<section class="slide" data-nome="Massas proporcionais">
+  <div class="conteudo">
+    <p class="olho">Lei de Proust</p>
+    <h2 class="titulo">Dobra um, dobra tudo</h2>
+    <div data-anima="ml-proust" data-anima-passo="1" style="position:absolute;left:0;top:140px;width:620px;height:446px"></div>
+    <div style="position:absolute;left:760px;right:0;top:170px;display:flex;flex-direction:column;gap:24px">
+      <p class="texto" style="margin:0;font-size:30px">Se você dobra a massa de um reagente, precisa dobrar a do outro, e a massa do produto também dobra.</p>
+      <p class="texto" data-passo="2" style="margin:0;font-size:30px">As massas que reagem são <b>diretamente proporcionais</b>: no gráfico, os pares ficam sobre uma <b>reta que passa pela origem</b>.</p>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:760px;right:0;top:470px;padding:18px 30px">
+      <div class="texto" style="font-size:29px">Na água: 1 g de H<sub>2</sub> com 8 g de O<sub>2</sub>, 2 g com 16 g, 3 g com 24 g… sempre <b>O<sub>2</sub> ÷ H<sub>2</sub> = 8</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A figura u-mol-proust da apostila, refeita como animação. Clique 1: os pontos (1; 8), (2; 16), (3; 24) e (4; 32) aparecem um a um e a reta se desenha pela origem. Clique 2: proporcionalidade direta. Clique 3: a razão 8 da água.</p>
+  </aside>
+</section>
+
+<!-- 5. Excesso -->
+<section class="slide" data-nome="O que passa da proporção sobra">
+  <div class="conteudo">
+    <p class="olho">Lei de Proust</p>
+    <h2 class="titulo">O que passa da proporção sobra</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:30px">A proporção fixa também diz o que <b>sobra</b> sem reagir, em <b>excesso</b>.</p>
+    <div class="ml-cartoes" style="position:absolute;left:0;right:0;top:220px">
+      <div data-passo="1">
+        <h3>3 g de C + 10 g de O</h3>
+        <p style="margin:0">Os 3 g de carbono só se unem a <b>8 g</b> de oxigênio. Os outros <b>2 g de oxigênio</b> ficam em excesso.</p>
+      </div>
+      <div data-passo="2">
+        <h3>4 g de H + 40 g de O</h3>
+        <p style="margin:0">Pela razão 1 : 8, 4 g de H pedem 32 g de O: formam <b>36 g de água</b> e sobram <b>8 g de oxigênio</b>.</p>
+      </div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:600px;right:0;top:520px;padding:18px 32px">
+      <div class="texto" style="font-size:30px">Você pode <b>misturar</b> substâncias em qualquer proporção, mas elas só <b>reagem</b> numa proporção definida.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os dois casos de excesso da apostila. Clique 1: 3 g de C e 10 g de O (a razão do CO₂ é 3 : 8). Clique 2: 4 g de H e 40 g de O; 4 · 8 = 32 g de O reagem, 4 + 32 = 36 g de água, sobram 40 − 32 = 8 g. Clique 3: misturar não é reagir.</p>
+  </aside>
+</section>
+
+<!-- 6. Dalton explica Proust -->
+<section class="slide" data-nome="O átomo explica a lei">
+  <div class="conteudo">
+    <p class="olho">Lei de Proust</p>
+    <h2 class="titulo">O modelo de Dalton explica a lei</h2>
+    <p class="texto" style="position:absolute;left:0;width:880px;top:150px;margin:0;font-size:30px">Se a água é sempre H<sub>2</sub>O, cada molécula tem 2 átomos de hidrogênio (2 u) e 1 de oxigênio (16 u).</p>
+    <p class="texto" data-passo="2" style="position:absolute;left:0;width:880px;top:330px;margin:0;font-size:30px">A razão é a mesma em <b>uma molécula ou em um bilhão</b> delas. Dobrar o número de moléculas dobra todas as massas, e a razão fica igual.</p>
+    <div class="contas" style="position:absolute;left:1000px;top:160px;font-size:42px;row-gap:14px">
+      <div class="eq" data-passo="1"><span>\(m_{\text{H}} : m_{\text{O}}\)</span><span>\(=\)</span><span>\(2 : 16\)</span></div>
+      <div class="eq final" data-passo="1"><span>\(m_{\text{H}} : m_{\text{O}}\)</span><span>\(=\)</span><span>\(1 : 8\)</span></div>
+      <div class="eq" data-passo="2"><span>\(10^{9} \text{ moléculas}\)</span><span>\(\to\)</span><span>\(2 \cdot 10^{9} : 16 \cdot 10^{9}\)</span></div>
+      <div class="eq final" data-passo="2"><span></span><span>\(=\)</span><span>\(1 : 8\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A explicação da apostila: fórmula fixa, massas dos átomos fixas, razão fixa. Clique 1: 2 : 16 = 1 : 8, os mesmos 1 g para 8 g da água pura. Clique 2: um bilhão de moléculas, a mesma razão.</p>
+  </aside>
+</section>
+
+<!-- 7. Exemplo: completando a tabela -->
+<section class="slide" data-nome="Exemplo: completando a tabela">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Completando a tabela</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:140px;margin:0;font-size:28px">Experimentos de formação de água, todos com consumo total dos reagentes. Encontre \(x\) e \(z\).</p>
+    <table class="tabela ml-tab" style="position:absolute;left:0;top:250px">
+      <tr><th>Exp.</th><th>H (g)</th><th>O (g)</th><th>Água (g)</th></tr>
+      <tr><td>1</td><td>2</td><td>16</td><td>18</td></tr>
+      <tr><td>2</td><td>4</td><td class="ml-x">\(x\)</td><td>36</td></tr>
+      <tr><td>3</td><td class="ml-x">\(z\)</td><td>8</td><td>9</td></tr>
+    </table>
+    <div class="contas" style="position:absolute;left:980px;top:140px;font-size:40px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(k\)</span><span>\(=\)</span><span>\(\dfrac{m_{\text{O}_2}}{m_{\text{H}_2}} = \dfrac{16}{2} = 8\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\dfrac{x}{4}\)</span><span>\(=\)</span><span>\(8\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(x\)</span><span>\(=\)</span><span>\(32\ \text{g}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(\dfrac{8}{z}\)</span><span>\(=\)</span><span>\(8\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(z\)</span><span>\(=\)</span><span>\(1\ \text{g}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="6" style="position:absolute;right:0;top:640px">x = 32 g e z = 1 g · confira: 4 + 32 = 36 e 1 + 8 = 9</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Completando a tabela" da apostila. Clique 1: a razão \(k\) do experimento 1. Cliques 2 e 3: \(x\). Cliques 4 e 5: \(z\). Clique 6: a resposta e a conferência pela lei de Lavoisier (a massa de água é a soma das massas dos reagentes).</p>
+  </aside>
+</section>
+
+<!-- 8. Atenção -->
+<section class="slide" data-nome="Proporção fixa não é 1 para 1">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Proporção fixa não é 1 para 1</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:150px;padding:22px 34px">
+      <div class="texto" style="font-size:31px">A lei <b>não</b> diz que as massas que reagem são iguais. Diz que a <b>razão</b> entre elas é sempre a mesma: 8 g de oxigênio para 1 g de hidrogênio, na água.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;right:0;top:370px;padding:22px 34px">
+      <span class="rotulo">Só para substâncias</span>
+      <div class="texto" style="font-size:31px">A lei vale para <b>substâncias</b>, não para misturas: água com açúcar ou o ar podem ter qualquer composição.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção "Proporção fixa não é 1 para 1" da apostila, em duas partes. Clique 1: a lei não vale para misturas. Erro comum nas questões: achar que 10 g de H reagem com 10 g de O.</p>
+  </aside>
+</section>
+
+<!-- 9. Dalton: CO e CO2 -->
+<section class="slide" data-nome="CO e CO2">
+  <div class="conteudo">
+    <p class="olho">Lei de Dalton</p>
+    <h2 class="titulo">Dois compostos, o oxigênio dobra</h2>
+    <div data-anima="ml-dalton" data-anima-passo="1" style="position:absolute;left:0;top:150px;width:860px;height:420px"></div>
+    <div style="position:absolute;left:940px;right:0;top:160px;display:flex;flex-direction:column;gap:22px">
+      <p class="texto" style="margin:0;font-size:28px">O carbono e o oxigênio formam o <b>CO</b>, gás tóxico de escapamentos mal regulados, e o <b>CO<sub>2</sub></b>.</p>
+      <p class="texto" style="margin:0;font-size:28px">Em 12 g de carbono, o CO tem <b>16 g</b> de oxigênio e o CO<sub>2</sub> tem <b>32&nbsp;g</b>: dobrou, exatamente.</p>
+      <p class="texto" data-passo="2" style="margin:0;font-size:28px">Com o hidrogênio, o mesmo: para 2 g de H, a água (H<sub>2</sub>O) tem 16&nbsp;g de O, e a água oxigenada (H<sub>2</sub>O<sub>2</sub>) tem 32 g.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Gancho da lei de Dalton na apostila, com a figura u-mol-dalton refeita como animação. Clique 1: os oxigênios chegam ao carbono, um no CO e dois no CO₂, e as barras mostram 16 g e 32 g para 12 g de carbono. Clique 2: H₂O e H₂O₂, a mesma razão 1 : 2.</p>
+  </aside>
+</section>
+
+<!-- 10. Lei de Dalton -->
+<section class="slide" data-nome="Lei de Dalton">
+  <div class="conteudo">
+    <p class="olho">Lei de Dalton</p>
+    <h2 class="titulo">Lei das proporções múltiplas</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:150px;padding:22px 34px">
+      <span class="rotulo">Proporções múltiplas</span>
+      <div class="texto" style="font-size:31px">Quando dois elementos formam mais de uma substância, <b>fixada a massa de um deles</b>, as massas do outro estão entre si numa <b>razão de números inteiros e pequenos</b>. É a lei das proporções múltiplas, de John Dalton.</div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;right:0;top:400px;margin:0;font-size:30px">Dalton chegou a ela pelo seu modelo atômico, no início do século XIX, e as medidas a confirmaram. Os átomos se unem em <b>números inteiros</b>: o CO<sub>2</sub> tem dois oxigênios por carbono, o CO tem um.</p>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:600px;right:0;top:560px;padding:16px 30px">
+      <div class="texto" style="font-size:30px">Não existe meio átomo: por isso as razões são sempre de <b>inteiros</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O quadro fundamental da apostila. Clique 1: de onde veio a lei e por que ela vale. Clique 2: o argumento do meio átomo. A expressão-chave do enunciado é "fixada a massa de um deles".</p>
+  </aside>
+</section>
+
+<!-- 11. Exemplo: óxidos de nitrogênio -->
+<section class="slide" data-nome="Exemplo: os óxidos de nitrogênio">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Os óxidos de nitrogênio</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:150px;margin:0;font-size:30px">Fixando 14 g de nitrogênio, o N<sub>2</sub>O tem <b>8 g</b> de oxigênio, o NO tem <b>16 g</b> e o NO<sub>2</sub> tem <b>32 g</b>. As massas obedecem à lei de Dalton?</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:860px;top:340px;margin:0;font-size:29px"><b>Raciocínio:</b> divida as massas de oxigênio pela menor delas, 8 g.</p>
+    <div class="contas" style="position:absolute;left:1000px;top:160px;font-size:42px;row-gap:14px">
+      <div class="eq" data-passo="2"><span>\(8 : 16 : 32\)</span><span>\(=\)</span><span>\(\dfrac{8}{8} : \dfrac{16}{8} : \dfrac{32}{8}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(8 : 16 : 32\)</span><span>\(=\)</span><span>\(1 : 2 : 4\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="4" style="position:absolute;right:0;top:520px">Sim: razão 1 : 2 : 4, de inteiros pequenos</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Os óxidos de nitrogênio" da apostila. A massa de nitrogênio já vem fixa (14 g), então basta comparar as massas de oxigênio. Cliques 1 a 3: dividir pela menor. Clique 4: a resposta.</p>
+  </aside>
+</section>
+
+<!-- 12. Exemplo: óxidos de ferro -->
+<section class="slide" data-nome="Exemplo: os dois óxidos de ferro">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Os dois óxidos de ferro</h2>
+    <p class="texto" style="position:absolute;left:0;width:880px;top:140px;margin:0;font-size:28px">A razão nem sempre é 1 : 2. O ferro forma FeO e Fe<sub>2</sub>O<sub>3</sub>, da ferrugem. Com 56 g de ferro, o FeO tem <b>16 g</b> de oxigênio. No Fe<sub>2</sub>O<sub>3</sub>, <b>112 g</b> de ferro estão unidos a <b>48 g</b> de oxigênio. Qual é a razão entre as massas de oxigênio para a mesma massa de ferro?</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:880px;top:400px;margin:0;font-size:28px"><b>Raciocínio:</b> fixe 56 g de ferro. No Fe<sub>2</sub>O<sub>3</sub>, a razão oxigênio ÷ ferro é fixa (Proust); daí sai \(m'_{\text{O}}\).</p>
+    <div class="contas" style="position:absolute;left:1000px;top:140px;font-size:40px;row-gap:12px">
+      <div class="eq" data-passo="2"><span>\(\dfrac{m'_{\text{O}}}{56}\)</span><span>\(=\)</span><span>\(\dfrac{48}{112}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(m'_{\text{O}}\)</span><span>\(=\)</span><span>\(24\ \text{g}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(r\)</span><span>\(=\)</span><span>\(\dfrac{m_{\text{O}}}{m'_{\text{O}}} = \dfrac{16}{24}\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(r\)</span><span>\(=\)</span><span>\(\dfrac{2}{3}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="6" style="position:absolute;right:0;top:640px">16 g e 24 g de oxigênio: razão 2 : 3</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Os dois óxidos de ferro" da apostila. A pegadinha: as massas de ferro dadas são diferentes (56 g e 112 g), então primeiro se iguala o ferro. Cliques 2 e 3: 48 · 56 ÷ 112 = 24 g. Cliques 4 e 5: 16 ÷ 24 = 2/3. Clique 6: a resposta.</p>
+  </aside>
+</section>
+
+<!-- 13. Atenção: Proust ou Dalton -->
+<section class="slide" data-nome="Proust ou Dalton?">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Proust ou Dalton?</h2>
+    <div class="ml-cartoes" style="position:absolute;left:0;right:0;top:160px">
+      <div>
+        <h3>Proust</h3>
+        <p style="margin:0">Fala de <b>uma</b> substância: a proporção em massa dos seus elementos é fixa.</p>
+      </div>
+      <div data-passo="1">
+        <h3>Dalton</h3>
+        <p style="margin:0">Compara <b>duas ou mais</b> substâncias dos mesmos elementos, com a massa de um deles fixa.</p>
+      </div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:0;right:0;top:420px;padding:20px 34px">
+      <div class="texto" style="font-size:31px">Antes de comparar, <b>iguale sempre a massa do elemento fixo</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção "Proust ou Dalton?" da apostila. Clique 1: Dalton. Clique 2: a regra que resolve as questões de tabela (como a de óxidos de ferro e a Questão 2 a seguir).</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · a hematita">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:14px">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:25px">A hematita, minério de ferro muito explorado em Minas Gerais, é formada por óxido de ferro(III). Em 20 g desse óxido puro há 14 g de ferro e 6 g de oxigênio.</p>
+      <p class="enunciado" style="font-size:25px">Quantos quilogramas de ferro há em 2,5 toneladas de óxido de ferro(III) puro?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>1,75 kg</span></li>
+        <li data-em="2:apaga"><b>B</b><span>175 kg</span></li>
+        <li data-em="2:apaga"><b>C</b><span>750 kg</span></li>
+        <li data-em="2:apaga"><b>D</b><span>1250 kg</span></li>
+        <li data-em="2:certo"><b>E</b><span>1750 kg</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 20 g de óxido têm 14 g de Fe; 2,5 t = 2500 kg.</p>
+    <ol class="passos">
+      <li>Proust: Fe ÷ óxido é fixo</li>
+      <li>\(k = 14 / 20 = 0{,}7\)</li>
+      <li>\(m_{\text{Fe}} = 2500 \cdot 0{,}7\)</li>
+      <li>\(m_{\text{Fe}} = 1750\ \text{kg}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 1750 kg de ferro. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> passe 2,5 t para 2500 kg antes da conta.</p>
+    <ul class="erros">
+      <li><b>A</b> Conta em toneladas (1,75 t) e escreve como kg.</li>
+      <li><b>B</b> Erra a vírgula: 2500 · 0,7 é 1750.</li>
+      <li><b>C</b> Calcula o oxigênio: 2500 · 6/20 = 750.</li>
+      <li><b>D</b> Toma metade do óxido como ferro; a fração é 0,7.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito E. A proporção da amostra pequena vale para a tonelada: é a lei de Proust.</p>
+    <p>Modelo PISM II, lote pism2-quimica-leis-ponderais-n1-a, a11.</p>
+    <p>No banco: código QUI-7451.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · os óxidos de manganês">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:23px">O manganês, usado na fabricação de aço e de pilhas, forma vários óxidos. A tabela mostra a composição de amostras de três deles.</p>
+      <table class="tabela ml-tab">
+        <tr><th>Óxido</th><th>Manganês (g)</th><th>Oxigênio (g)</th></tr>
+        <tr><td>I</td><td>11</td><td>3,2</td></tr>
+        <tr><td>II</td><td>22</td><td>9,6</td></tr>
+        <tr><td>III</td><td>5,5</td><td>3,2</td></tr>
+      </table>
+      <p class="enunciado" style="font-size:23px">Fixada a massa de manganês, as massas de oxigênio dos óxidos I, II e III estão entre si na razão:</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>1 : 3 : 1</span></li>
+        <li data-em="2:apaga"><b>B</b><span>1 : 2 : 3</span></li>
+        <li data-em="2:certo"><b>C</b><span>2 : 3 : 4</span></li>
+        <li data-em="2:apaga"><b>D</b><span>3 : 4 : 5</span></li>
+        <li data-em="2:apaga"><b>E</b><span>4 : 3 : 2</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> Mn 11 g, 22 g, 5,5 g; O 3,2 g, 9,6 g, 3,2 g.</p>
+    <ol class="passos">
+      <li>Fixe 11 g de Mn</li>
+      <li>I: \(3{,}2\ \text{g}\)</li>
+      <li>II: \(9{,}6 / 2 = 4{,}8\ \text{g}\)</li>
+      <li>III: \(3{,}2 \cdot 2 = 6{,}4\ \text{g}\)</li>
+      <li>\(3{,}2 : 4{,}8 : 6{,}4\), tudo ÷ 1,6</li>
+      <li>\(= 2 : 3 : 4\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 2 : 3 : 4. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Dalton só compara com o manganês igualado.</p>
+    <ul class="erros">
+      <li><b>A</b> Compara 3,2; 9,6; 3,2 sem fixar o manganês.</li>
+      <li><b>B</b> Supõe 1 : 2 : 3 pela ordem da tabela.</li>
+      <li><b>D</b> Erra a simplificação por 1,6.</li>
+      <li><b>E</b> Escreve de trás para frente, III : II : I.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito C. É o caso da atenção "Proust ou Dalton?": as amostras têm massas de manganês diferentes, e a primeira coisa é igualá-las.</p>
+    <p>Modelo PISM II, lote pism2-quimica-leis-ponderais-n1-a, a19.</p>
+    <p>No banco: código QUI-7459.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 3 (discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · o carvão no frasco fechado">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 3 · Modelo PISM · discursiva</p>
+      <p class="enunciado" style="font-size:21px">O carvão de churrasqueira é formado principalmente por carbono. Na queima completa, o carbono reage com o gás oxigênio e forma gás carbônico, CO<sub>2</sub>. No gás carbônico, há sempre 3 g de carbono para cada 8 g de oxigênio.</p>
+      <p class="enunciado" style="font-size:21px">Num experimento, 9 g de carbono puro são queimados num frasco fechado que contém 32&nbsp;g de gás oxigênio, até que um dos reagentes acabe. (<b>Dados:</b> C = 12 u; O = 16 u)</p>
+      <ul class="itens" style="font-size:21px">
+        <li><b>a)</b> Calcule a massa de gás carbônico formada e diga qual reagente sobra, e em que quantidade.</li>
+        <li><b>b)</b> Qual é a massa total de substâncias no frasco ao final? Justifique com a lei de Lavoisier.</li>
+        <li><b>c)</b> Um estudante afirmou: "o gás carbônico formado na queima do gás de cozinha tem uma proporção entre as massas de carbono e de oxigênio diferente da do gás carbônico do carvão, porque vem de outro combustível". Explique por que a afirmação está errada, usando a lei de Proust e o modelo atômico de Dalton.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span style="font-size:20px">a) 33 g de CO<sub>2</sub>; sobram 8 g de O<sub>2</sub> · b) 41 g · c) CO<sub>2</sub> é sempre 12 : 32 = 3 : 8</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> C : O = 3 : 8; 9 g de C; 32 g de O₂; frasco fechado.</p>
+    <ol class="passos">
+      <li><b>a)</b> \(m_{\text{O}} = 9 \cdot 8/3 = 24\ \text{g}\)</li>
+      <li>Há 32 g: sobram \(32 - 24 = 8\ \text{g}\) de O₂</li>
+      <li>\(m_{\text{CO}_2} = 9 + 24 = 33\ \text{g}\)</li>
+      <li><b>b)</b> Antes: \(9 + 32 = 41\ \text{g}\)</li>
+      <li>Depois: \(33 + 8 = 41\ \text{g}\)</li>
+      <li><b>c)</b> CO₂: 1 C (12 u) e 2 O (32 u)</li>
+      <li>\(12 : 32 = 3 : 8\), de qualquer origem</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) 33 g de CO₂; o oxigênio sobra, 8 g. b) 41 g: sistema fechado, a massa se conserva (33 g de CO₂ + 8 g de O₂). c) Pela lei de Proust, a proporção de uma substância não depende da origem; pelo modelo de Dalton, toda molécula de CO₂ tem 1 C e 2 O, e a razão 12 : 32 = 3 : 8 é sempre a mesma. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> a massa final inclui o oxigênio que sobrou.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: somar 9 + 32 = 41 g como massa de CO₂, sem ver o excesso.</li>
+      <li><b>b)</b> Erro comum: responder 33 g, esquecendo a sobra de oxigênio.</li>
+      <li><b>c)</b> Erro comum: citar só a lei, sem a fórmula fixa e as massas dos átomos.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os três itens na área. Clique 2: as respostas. Junta as três leis: Proust (proporção e excesso), Lavoisier (massa total) e o modelo de Dalton.</p>
+    <p>Critério sugerido pelo Quarks (do banco): cada item vale um terço. a) metade por 24 g de O reagindo e 8 g de sobra; metade por 33 g de CO₂. b) metade por 41 g; metade pela conservação da massa em sistema fechado, incluindo a sobra. c) metade pela lei de Proust (proporção fixa, independente da origem); metade pela fórmula fixa CO₂ e pelas massas 12 u e 32 u (3 : 8).</p>
+    <p>Modelo PISM II, lote pism2-quimica-leis-ponderais-n1-b, b04 (discursiva).</p>
+    <p>No banco: código QUI-7470.</p>
+  </aside>
+</section>
+
+<!-- 17. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Lei de Proust:</b> uma substância tem sempre os mesmos elementos na mesma proporção em massa (água: 1 g de H para 8 g de O).</div>
+      <div><b>Massas proporcionais:</b> dobra um reagente, dobram o outro e o produto; o que passa da proporção sobra, em excesso.</div>
+      <div><b>Lei de Dalton:</b> com a massa de um elemento fixa, as massas do outro estão em razão de inteiros pequenos (CO e CO<sub>2</sub>: 1 : 2; FeO e Fe<sub>2</sub>O<sub>3</sub>: 2 : 3).</div>
+      <div><b>O átomo explica as duas:</b> fórmula fixa e átomos inteiros.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O "O essencial" da apostila (5.2), item por item.</p>
+  </aside>
+</section>
+
+<!-- 18. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">A seguir · Cálculo estequiométrico · Parte 1 de 2</p>
+    <h1>Relações em mol e em massa</h1>
+    <p class="sub">A receita da reação: coeficientes, mols e gramas</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="150" cy="320" r="52" fill="#fff" fill-opacity=".9"/>
+    <circle cx="250" cy="270" r="40" fill="#FFD10C"/><circle cx="250" cy="370" r="40" fill="#FFD10C"/>
+    <path d="M320 320 H420 M400 300 L425 320 L400 340" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="500" cy="270" r="44" fill="#fff" fill-opacity=".9"/><circle cx="500" cy="370" r="44" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próximo arquivo: os coeficientes da equação como proporção em mol, e daí as relações em massa (massa-massa), com a regra de três e o passo a passo.</p></aside>
+</section>

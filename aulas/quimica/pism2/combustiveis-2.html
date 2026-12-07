@@ -1,0 +1,354 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM II", "assunto": "Combustíveis", "parte": "Parte 2 de 2", "titulo": "Fósseis, renováveis e hidrogênio", "scripts": ["animacoes-combustiveis.js"]}
+-->
+<!-- Fonte: apostila PISM II, Química, cap. 7 Termoquímica, 7.4 Combustíveis (cap07-termoquimica.md, teoria de 09/11/2026): bloco "Teoria: Combustíveis fósseis e renováveis" (a energia veio do Sol pela fotossíntese; definição "Fósseis e renováveis"; biogás e biodigestores; ciclo do carbono, figura u-hess-carbono refeita como a animação cb-ciclo; balanço do etanol não é zero; impurezas: S + O2 → SO2 e a chuva ácida, diesel com menos enxofre; o Brasil com perto de metade de energia renovável; outras fontes ficam para Química ambiental) e bloco "Teoria: Hidrogênio e queima incompleta" (queima do hidrogênio, −572 kJ; células a combustível; não existe livre, é produzido sobretudo do gás natural; eletrólise só é limpa com eletricidade renovável; armazenar: alta pressão ou abaixo de −253 °C; inflamável; completa × incompleta com as três equações do metano; chama amarela, CO tóxico (hemoglobina), aquecedor fora do banheiro, animação cb-chama; exemplo "Quanto se perde": −890 − (−283) = −607 kJ). Resumo: os seis itens do "O essencial" da apostila.
+     Questões: Modelo PISM II, lote pism2-quimica-combustiveis: m001 (QUI-1270, E, o único renovável), m005 (QUI-1274, C, energia que a queima incompleta do carvão deixa de liberar) e m007 (QUI-1276, E, afirmativas sobre etanol, gasolina e hidrogênio). Textos iguais aos do banco; contas conferidas em Python.
+     Animações (animacoes-combustiveis.js): cb-ciclo e cb-chama. -->
+<style>
+.fq { white-space: nowrap; }
+.fq sub, .fq sup { font-size: .68em; line-height: 0; }
+.texto sub, .caixa sub, .enunciado sub, .alternativas sub, .resumo sub, .pilula sub, .cb-cartoes sub, .eqq sub { font-size: .62em; }
+.cb-cartoes { display: grid; gap: 22px; }
+.cb-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 16px 24px; font-size: 27px; line-height: 1.3; }
+.cb-cartoes h3 { margin: 0 0 6px; font: 800 30px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.cb-cartoes b { color: var(--roxo-titulo); }
+.cb-cartoes p { margin: 0; }
+.cb-eqs { font-size: 32px; line-height: 1.7; }
+.cb-eqs .rot { display: inline-block; width: 190px; font-weight: 700; color: var(--roxo-titulo); }
+.qa-resumo > div { font-size: 27px; padding: 14px 26px; line-height: 1.3; }
+.painel-questao .eqq { font: 600 21px var(--fonte-texto, Figtree); color: var(--carvao); margin: 0; line-height: 1.5; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">Combustíveis · Parte 2 de 2</p>
+    <h1>Fósseis, renováveis e hidrogênio</h1>
+    <p class="sub">O ciclo do carbono, o combustível do futuro e a queima incompleta</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <path d="M150 470 Q320 330 490 470" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="8" stroke-dasharray="18 16"/>
+    <g stroke="#9BE0A8" stroke-width="12" stroke-linecap="round"><line x1="430" y1="500" x2="430" y2="330"/><line x1="470" y1="500" x2="470" y2="300"/><line x1="510" y1="500" x2="510" y2="340"/></g>
+    <rect x="110" y="430" width="170" height="60" rx="26" fill="#fff" fill-opacity=".85"/>
+    <g fill="#fff" fill-opacity=".7"><circle cx="250" cy="300" r="22"/><circle cx="320" cy="250" r="22"/><circle cx="390" cy="290" r="22"/></g>
+    <circle cx="470" cy="150" r="54" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Parte 2 de Combustíveis (7.4 da apostila): fósseis e renováveis, o ciclo do carbono, as impurezas, o hidrogênio e a queima incompleta. A conta da queima incompleta usa a lei de Hess, já vista.</p>
+  </aside>
+</section>
+
+<!-- 2. A energia veio do Sol -->
+<section class="slide" data-nome="A energia veio do Sol">
+  <div class="conteudo">
+    <p class="olho">Fósseis e renováveis</p>
+    <h2 class="titulo">Quase toda essa energia veio do Sol</h2>
+    <p class="texto" style="position:absolute;left:0;width:900px;top:150px;margin:0;font-size:30px">As plantas guardam a energia da luz em substâncias orgânicas, pela <b>fotossíntese</b>. Queimar um combustível devolve essa energia.</p>
+    <svg viewBox="0 0 700 360" width="700" height="360" style="position:absolute;left:1000px;top:140px" aria-hidden="true">
+      <circle cx="90" cy="80" r="56" fill="#FFD10C"/>
+      <g stroke="#FFD10C" stroke-width="7" stroke-linecap="round"><line x1="170" y1="110" x2="270" y2="170"/><line x1="150" y1="150" x2="240" y2="230"/></g>
+      <g stroke="#3E9B5A" stroke-width="12" stroke-linecap="round"><line x1="330" y1="330" x2="330" y2="150"/><line x1="380" y1="330" x2="380" y2="120"/><line x1="430" y1="330" x2="430" y2="160"/></g>
+      <g fill="#7BC88D"><ellipse cx="305" cy="190" rx="34" ry="12" transform="rotate(-30 305 190)"/><ellipse cx="405" cy="160" rx="34" ry="12" transform="rotate(30 405 160)"/><ellipse cx="455" cy="200" rx="34" ry="12" transform="rotate(30 455 200)"/></g>
+      <line x1="0" y1="332" x2="700" y2="332" stroke="#8A7452" stroke-width="6"/>
+      <path d="M520 300 C490 240 520 200 560 170 C560 220 600 230 590 280 C585 310 540 320 520 300 Z" fill="#F08A3C"/>
+      <path d="M540 300 C530 270 545 250 565 235 C565 260 580 270 575 290 C570 305 550 310 540 300 Z" fill="#FFD10C"/>
+      <text x="380" y="40" text-anchor="middle" font-family="Figtree,sans-serif" font-size="24" font-weight="700" fill="#3F2FA0">luz → energia química → calor</text>
+    </svg>
+    <div class="caixa" data-passo="1" style="position:absolute;left:600px;right:0;top:540px;padding:20px 32px">
+      <div class="texto" style="font-size:30px">A diferença entre os combustíveis está em <b>quando</b> essa energia foi guardada: há milhões de anos ou na última safra.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A abertura do bloco "Combustíveis fósseis e renováveis" da apostila. O petróleo também é energia solar, guardada por seres vivos de milhões de anos atrás.</p>
+  </aside>
+</section>
+
+<!-- 3. Fósseis e renováveis -->
+<section class="slide" data-nome="Fósseis e renováveis">
+  <div class="conteudo">
+    <p class="olho">Definição</p>
+    <h2 class="titulo">Fósseis e renováveis</h2>
+    <div class="cb-cartoes" style="position:absolute;left:0;right:0;top:160px;grid-template-columns:1fr 1fr">
+      <div><h3>Fósseis · não renováveis</h3><p>Restos de seres vivos soterrados há <b>milhões de anos</b>: <b>petróleo</b> e derivados, <b>carvão mineral</b>, <b>gás natural</b>. A natureza leva milhões de anos para repor o que se gasta em décadas.</p></div>
+      <div data-passo="1"><h3>Renováveis</h3><p>Vêm da <b>biomassa</b> atual e podem ser produzidos de novo em pouco tempo: <b>etanol</b> da cana, <b>biodiesel</b>, <b>lenha</b> de reflorestamento, <b>bagaço</b> de cana, <b>biogás</b>.</p></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:600px;right:0;top:520px;padding:20px 32px">
+      <span class="rotulo">Biogás</span>
+      <div class="texto" style="font-size:28px">Sobretudo <b>metano</b>, da decomposição sem oxigênio de lixo orgânico, esterco e esgoto, nos <b>biodigestores</b> ou nos aterros sanitários. Em vez de escapar para o ar, o metano vira combustível.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A definição da apostila e a linha sobre o biogás. Armadilha comum: carvão <b>mineral</b> é fóssil; carvão <b>vegetal</b>, feito de madeira de hoje, é renovável. É a Questão 1 desta parte.</p>
+  </aside>
+</section>
+
+<!-- 4. Ciclo do carbono -->
+<section class="slide" data-nome="O ciclo do carbono">
+  <div class="conteudo">
+    <p class="olho">Fósseis e renováveis</p>
+    <h2 class="titulo">Os dois liberam CO<sub style="font-size:.55em">2</sub>: a diferença é o ciclo</h2>
+    <div data-anima="cb-ciclo" style="position:absolute;left:0;top:140px;width:1100px;height:460px"></div>
+    <div class="cb-cartoes" style="position:absolute;left:1150px;right:0;top:150px">
+      <div data-passo="1"><h3>Renovável</h3><p>O carbono do etanol saiu do ar na safra anterior e <b>volta para a cana</b> da próxima.</p></div>
+      <div data-passo="2"><h3>Fóssil</h3><p>Carbono guardado há milhões de anos vai para o ar: <b>CO<sub>2</sub> "a mais"</b>, que intensifica o efeito estufa.</p></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:600px;right:0;top:640px;padding:16px 30px">
+      <div class="texto" style="font-size:26px">O balanço do etanol é bem melhor, mas <b>não é zero</b>: plantar, adubar, colher, destilar e transportar gastam energia, quase sempre fóssil.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A animação refaz a figura da apostila: à esquerda o carbono circula entre o carro, o ar e a cana; à direita ele sai do petróleo e se acumula no ar (o contador sobe).</p>
+    <p>Clique 3: o exagero "o etanol tem balanço zero" é cobrado na Questão 3.</p>
+  </aside>
+</section>
+
+<!-- 5. Impurezas -->
+<section class="slide" data-nome="Impurezas dos fósseis">
+  <div class="conteudo">
+    <p class="olho">Fósseis e renováveis</p>
+    <h2 class="titulo">As impurezas dos fósseis</h2>
+    <p class="texto" style="position:absolute;left:0;width:900px;top:150px;margin:0;font-size:30px">O petróleo e o carvão trazem compostos de <b>enxofre</b> e de nitrogênio. Na queima, o enxofre vira dióxido de enxofre:</p>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:1000px;right:0;top:160px;padding:26px 32px;text-align:center">
+      <div style="font-size:42px"><span class="fq">S(s) + O<sub>2</sub>(g) → SO<sub>2</sub>(g)</span></div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:900px;top:310px;margin:0;font-size:30px">O <span class="fq">SO<sub>2</sub></span> e os óxidos de nitrogênio formam a <b>chuva ácida</b>. Por isso o diesel de hoje tem bem menos enxofre que o de algumas décadas atrás.</p>
+    <div class="caixa" data-passo="2" style="position:absolute;left:600px;right:0;top:500px;padding:20px 32px">
+      <span class="rotulo">O Brasil</span>
+      <div class="texto" style="font-size:28px">Perto de <b>metade</b> da energia usada no país vem de fontes renováveis, principalmente a hidreletricidade e os produtos da cana. No mundo, a maior parte ainda vem de petróleo, carvão e gás natural.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Da apostila. A chuva ácida em detalhe e as outras fontes de energia (solar, eólica, hidrelétrica) ficam para Química ambiental.</p>
+  </aside>
+</section>
+
+<!-- 6. Hidrogênio -->
+<section class="slide" data-nome="O hidrogênio">
+  <div class="conteudo">
+    <p class="olho">Hidrogênio</p>
+    <h2 class="titulo">O "combustível do futuro"</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:900px;top:150px;padding:20px 32px;text-align:center">
+      <span class="rotulo">Queima do hidrogênio</span>
+      <div style="font-size:38px"><span class="fq">2 H<sub>2</sub>(g) + O<sub>2</sub>(g) → 2 H<sub>2</sub>O(ℓ)</span> &nbsp; ΔH = −572 kJ</div>
+      <div class="texto" style="font-size:26px;margin-top:6px">Só água: nenhum gás carbônico. E o maior poder calorífico, 143 kJ/g.</div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:900px;top:400px;margin:0;font-size:28px">Nas <b>células a combustível</b>, essa reação gera eletricidade direto, sem chama, e move o motor elétrico do veículo.</p>
+    <div class="cb-cartoes" style="position:absolute;left:1000px;right:0;top:150px">
+      <div data-passo="2"><h3>Não existe livre</h3><p>Precisa ser produzido: hoje, a maior parte sai do <b>gás natural</b> e de outros fósseis (emite CO<sub>2</sub> na fábrica). A eletrólise da água só é limpa com eletricidade <b>renovável</b>.</p></div>
+      <div data-passo="3"><h3>Difícil de armazenar</h3><p>Gás em tanques de alta pressão, ou líquido só abaixo de <b>−253 °C</b>. E é muito inflamável.</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O bloco "Hidrogênio" da apostila. Os dois problemas, um por clique. "Só forma água" não basta: a limpeza depende da energia usada para produzi-lo (afirmativa IV da Questão 3).</p>
+  </aside>
+</section>
+
+<!-- 7. Completa e incompleta -->
+<section class="slide" data-nome="Queima completa e incompleta">
+  <div class="conteudo">
+    <p class="olho">Queima incompleta</p>
+    <h2 class="titulo">Quando falta oxigênio</h2>
+    <div class="cb-eqs" style="position:absolute;left:0;top:150px">
+      <div><span class="rot">completa:</span><span class="fq">CH<sub>4</sub> + 2 O<sub>2</sub> → CO<sub>2</sub> + 2 H<sub>2</sub>O</span></div>
+      <div data-passo="1"><span class="rot">incompleta:</span><span class="fq">CH<sub>4</sub> + <sup>3</sup>⁄<sub>2</sub> O<sub>2</sub> → CO + 2 H<sub>2</sub>O</span></div>
+      <div data-passo="2"><span class="rot">incompleta:</span><span class="fq">CH<sub>4</sub> + O<sub>2</sub> → C + 2 H<sub>2</sub>O</span> &nbsp;(fuligem)</div>
+    </div>
+    <div data-anima="cb-chama" data-anima-passo="3" style="position:absolute;left:880px;top:130px;width:900px;height:440px"></div>
+    <div class="caixa caixa-atencao" data-passo="4" style="position:absolute;left:600px;right:0;top:600px;padding:16px 30px">
+      <div class="texto" style="font-size:26px">Chama amarela e panela preta denunciam a queima incompleta. O <b>CO</b> não tem cor nem cheiro e é tóxico: liga-se à hemoglobina no lugar do oxigênio. Aquecedor a gás nunca em banheiro fechado.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As três equações da apostila. Clique 3 (animação): chama azul com oxigênio de sobra (CO₂ e água) e chama amarela com pouco oxigênio (CO e fuligem; o fundo da panela escurece). Clique 4: o perigo.</p>
+  </aside>
+</section>
+
+<!-- 8. Exemplo: quanto se perde -->
+<section class="slide" data-nome="Exemplo: quanto se perde">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Quanto se perde</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:150px;margin:0;font-size:27px">A queima completa do metano tem ΔH = −890 kJ (água líquida), e <span class="fq">CO(g) + ½ O<sub>2</sub>(g) → CO<sub>2</sub>(g)</span> tem ΔH = −283 kJ. Qual é o ΔH de <span class="fq">CH<sub>4</sub> + <sup>3</sup>⁄<sub>2</sub> O<sub>2</sub> → CO + 2 H<sub>2</sub>O(ℓ)</span>?</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:860px;top:280px;margin:0;font-size:27px"><b>Lei de Hess:</b> a completa é a incompleta seguida da queima do CO.</p>
+    <div class="contas" style="position:absolute;left:1000px;top:270px;font-size:36px;row-gap:10px">
+      <div class="eq" data-passo="2"><span>\(\Delta H_{\text{comp}}\)</span><span>\(=\)</span><span>\(\Delta H_{\text{inc}} + \Delta H_{\mathrm{CO}}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(\Delta H_{\text{inc}}\)</span><span>\(=\)</span><span>\(\Delta H_{\text{comp}} - \Delta H_{\mathrm{CO}}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(\Delta H_{\text{inc}}\)</span><span>\(=\)</span><span>\(-890 - (-283)\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(\Delta H_{\text{inc}}\)</span><span>\(=\)</span><span>\(-607\ \text{kJ}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="6" style="position:absolute;right:0;top:700px">Parando no CO, deixa de liberar 283 kJ por mol: polui mais e aquece menos</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Quanto se perde" da apostila. −890 + 283 = −607 kJ.</p>
+  </aside>
+</section>
+
+<!-- 9. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · o único renovável">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM II</p>
+      <p class="enunciado" style="font-size:25px">Caminhões, ônibus, tratores e indústrias de Minas Gerais usam diferentes combustíveis. Alguns vêm de reservas formadas há milhões de anos; outros podem ser produzidos de novo, a cada safra, a partir da biomassa.</p>
+      <p class="enunciado" style="font-size:25px">Entre os combustíveis abaixo, o único <b>renovável</b> é o:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>gás natural.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>carvão mineral.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>óleo diesel.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>querosene de aviação.</span></li>
+        <li data-em="2:certo"><b>E</b><span>biodiesel.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> pede o combustível renovável (da biomassa atual).</p>
+    <ol class="passos">
+      <li>Fóssil: soterrado há milhões de anos</li>
+      <li>Renovável: biomassa de hoje</li>
+      <li>Biodiesel: óleo de soja, gordura</li>
+      <li>Produzido a cada safra: renovável</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> o biodiesel. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Carvão mineral é fóssil; carvão vegetal é renovável.</p>
+    <ul class="erros">
+      <li><b>A</b> Gás natural: reservas junto ao petróleo, fóssil.</li>
+      <li><b>B</b> Plantas de milhões de anos atrás: fóssil.</li>
+      <li><b>C</b> Derivado do petróleo.</li>
+      <li><b>D</b> Sai da destilação do petróleo.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito E.</p>
+    <p>Modelo PISM II, lote pism2-quimica-combustiveis, m001.</p>
+    <p>No banco: código QUI-1270.</p>
+  </aside>
+</section>
+
+<!-- 10. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · a churrasqueira fechada">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM II</p>
+      <p class="enunciado" style="font-size:22px">Acender uma churrasqueira a carvão em ambiente fechado é perigoso: com pouco oxigênio, a queima é incompleta e forma monóxido de carbono (<span class="fq">CO</span>), um gás tóxico. Considere o carvão como carbono puro e as equações:</p>
+      <p class="eqq">I. <span class="fq">C(s) + ½ O<sub>2</sub>(g) → CO(g)</span> &nbsp; ΔH<sub>I</sub> = −110 kJ<br>II. <span class="fq">CO(g) + ½ O<sub>2</sub>(g) → CO<sub>2</sub>(g)</span> &nbsp; ΔH<sub>II</sub> = −283 kJ</p>
+      <p class="enunciado" style="font-size:22px">Se 24 g de carvão (C = 12 g/mol) queimarem formando só <span class="fq">CO</span>, em vez de <span class="fq">CO<sub>2</sub></span>, a energia que <b>deixa de ser liberada</b> é de:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>220 kJ</span></li>
+        <li data-em="2:apaga"><b>B</b><span>283 kJ</span></li>
+        <li data-em="2:certo"><b>C</b><span>566 kJ</span></li>
+        <li data-em="2:apaga"><b>D</b><span>786 kJ</span></li>
+        <li data-em="2:apaga"><b>E</b><span>6792 kJ</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> m = 24 g; M = 12 g/mol; ΔH<sub>II</sub> = −283 kJ.</p>
+    <ol class="passos">
+      <li>n = 24 / 12 = 2 mol de C (e de CO)</li>
+      <li>Perde-se a etapa II</li>
+      <li>E = n · |ΔH<sub>II</sub>|</li>
+      <li>E = 2 · 283 = 566 kJ</li>
+      <li>Confere: 2 · 393 − 2 · 110 = 566</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 566 kJ. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> O que se perde é a etapa que não aconteceu.</p>
+    <ul class="erros">
+      <li><b>A</b> É o que a queima incompleta libera.</li>
+      <li><b>B</b> Vale para 1 mol; são 2 mol.</li>
+      <li><b>D</b> Queima completa, sem descontar.</li>
+      <li><b>E</b> 283 · 24: não passou para mol.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito C. A mesma ideia do exemplo "Quanto se perde", agora com o carvão.</p>
+    <p>Modelo PISM II, lote pism2-quimica-combustiveis, m005.</p>
+    <p>No banco: código QUI-1274.</p>
+  </aside>
+</section>
+
+<!-- 11. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · etanol, gasolina e hidrogênio">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM II</p>
+      <p class="enunciado" style="font-size:20px">Na Zona da Mata mineira, há usinas que produzem etanol e açúcar a partir da cana. Sobre o etanol de cana, a gasolina e o hidrogênio como combustíveis, considere as afirmativas:</p>
+      <p class="enunciado" style="font-size:20px">I. O gás carbônico liberado na queima do etanol de cana tinha sido retirado do ar pela própria cana, na fotossíntese, poucos meses antes.<br>II. Por ser renovável, o etanol não libera gás carbônico ao queimar.<br>III. O balanço de carbono do etanol de cana é zero, porque todo o gás carbônico emitido volta para a cana na safra seguinte.<br>IV. A queima do hidrogênio forma só água, mas ele só é um combustível limpo se a energia usada para produzi-lo também vier de fonte limpa.</p>
+      <p class="enunciado" style="font-size:20px">Estão corretas apenas as afirmativas:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>I e II.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>I e III.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>II e III.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>II e IV.</span></li>
+        <li data-em="2:certo"><b>E</b><span>I e IV.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> quatro afirmativas sobre o ciclo do carbono e o hidrogênio.</p>
+    <ol class="passos">
+      <li>I: V (carbono saiu do ar na safra)</li>
+      <li>II: F (o etanol forma CO₂ ao queimar)</li>
+      <li>III: F (plantio e transporte gastam fóssil)</li>
+      <li>IV: V (H₂ precisa ser produzido)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> I e IV. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Renovável emite CO₂; o balanço não é zero.</p>
+    <ul class="erros">
+      <li><b>A</b> Aceita a II: o etanol emite CO₂.</li>
+      <li><b>B</b> Aceita a III: o balanço não é zero.</li>
+      <li><b>C</b> Justo as duas falsas.</li>
+      <li><b>D</b> Aceita a II e recusa a I.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito E. Junta os dois exageros que a parte desmontou (II e III) e o problema do hidrogênio (IV).</p>
+    <p>Modelo PISM II, lote pism2-quimica-combustiveis, m007.</p>
+    <p>No banco: código QUI-1276.</p>
+  </aside>
+</section>
+
+<!-- 12. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial de Combustíveis</h2>
+    <div class="resumo qa-resumo" style="position:absolute;left:0;right:0;top:140px">
+      <div><b>Poder calorífico:</b> energia por grama (ou kg) de combustível; \(PC = |\Delta H_{\text{comb}}|/M\).</div>
+      <div><b>Comparações:</b> o hidrogênio tem o maior poder calorífico por grama; o etanol rende cerca de 70% da gasolina por litro.</div>
+      <div><b>Fósseis</b> (petróleo, carvão, gás natural): não renováveis, devolvem ao ar carbono guardado há milhões de anos e trazem enxofre, que vira <span class="fq">SO<sub>2</sub></span>.</div>
+      <div><b>Renováveis</b> (biomassa: etanol, biodiesel, lenha, biogás): o carbono emitido saiu do ar há pouco tempo, mas o balanço não é zero.</div>
+      <div><b>Hidrogênio:</b> a queima só forma água, mas ele precisa ser produzido e é difícil de armazenar.</div>
+      <div><b>Queima incompleta</b> (falta de oxigênio): forma CO, tóxico, e fuligem, e libera menos energia.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os seis itens do "O essencial" de 7.4 da apostila, que fecha as duas partes de Combustíveis. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 13. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">A seguir · Termoquímica · Questões do PISM · Parte 1 de 2</p>
+    <h1>Questões do PISM</h1>
+    <p class="sub">As provas oficiais de Termoquímica, uma por tela</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="170" y="120" width="300" height="400" rx="30" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".7" stroke-width="5"/>
+    <g stroke="#fff" stroke-opacity=".7" stroke-width="10" stroke-linecap="round"><line x1="220" y1="200" x2="420" y2="200"/><line x1="220" y1="260" x2="400" y2="260"/><line x1="220" y1="320" x2="420" y2="320"/><line x1="220" y1="380" x2="360" y2="380"/></g>
+    <path d="M420 470 C390 520 400 560 430 575 C460 560 470 520 440 470 Z" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>A seguir, o primeiro bloco com as questões oficiais do PISM II sobre Termoquímica.</p></aside>
+</section>

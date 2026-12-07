@@ -1,0 +1,533 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM II", "assunto": "Solubilidade", "parte": "Parte 1 de 2", "titulo": "Coeficiente de solubilidade", "scripts": ["animacoes-solubilidade.js"]}
+-->
+<!-- Fonte: apostila PISM II, Química, cap. 6 (Soluções), 6.4 Solubilidade, blocos "Teoria: Por que uns dissolvem e outros não" (água e álcool × água e gasolina; as três etapas da dissolução; etanol e água com ligações de hidrogênio; octano apolar e a camada de cima; fundamental "Semelhante dissolve semelhante"; o sal e a solvatação/hidratação; a competição e os iônicos pouco solúveis CaCO₃, BaSO₄, AgCl; sacarose molecular, HCl que ioniza, parafina e gorduras em gasolina; solvente universal; miscíveis e imiscíveis), "Teoria: Coeficiente de solubilidade" (sal na água a 0 °C, 357 g por litro; saturada, ponto de saturação, corpo de fundo e equilíbrio; fundamental "Coeficiente de solubilidade"; 35,7 g por 100 g; tabela a 20 °C; praticamente insolúvel; água e etanol sem saturação; proporção; exemplo "Outra massa de água" (79 g); atenção "Mexer não aumenta o CS") e "Teoria: Insaturada, saturada e supersaturada" (definição; preparo da supersaturada; teste do cristal; o mel que açucara; exemplo "Classificando pela massa" (insaturada; 14 g de fundo); atenção "Fundo não é supersaturação"). O essencial (6.4, três primeiros itens). Questões: Modelo PISM II, lote pism2-quimica-solubilidade-n1-a: a28 (QUI-6268, gabarito C) e a15 (QUI-6255, E); oficial PISM II 2022 q16 (QUI-0116, C), sobra do subcapítulo (planejamento/questoes-pism2-quimica.md). Contas conferidas em Python (31,6·250/100 = 79; 50 − 36 = 14; 36 − 28 = 8; dobros da tabela da QUI-0116: 72; 0,32; 41,4; 14,8; 19,2). Animações (animacoes-solubilidade.js, prefixo sb-): sb-dissolve (a água desmonta o cristal de NaCl, cada íon sai hidratado), sb-satura (porções de sal até o corpo de fundo) e sb-cristal (o teste do cristal nas três soluções); em CSS, as gotas de gasolina que sobem para a sua camada. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .sb-linhas { display: flex; flex-direction: column; gap: 16px; }
+  .sb-linhas > div { box-sizing: border-box; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 13px 26px; font-size: 29px; line-height: 1.3; }
+  .sb-linhas b { color: var(--roxo-titulo); }
+  .sb-cartoes { display: grid; gap: 24px; }
+  .sb-cartoes > div { box-sizing: border-box; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px 22px; font-size: 28px; line-height: 1.32; }
+  .sb-cartoes h3 { margin: 0 0 6px; font: 800 34px var(--fonte-titulo); color: var(--roxo-titulo); }
+  .sb-cartoes p { margin: 0; }
+  .sb-cartoes b { color: var(--roxo-titulo); }
+  /* gotas de gasolina sobem devagar para a camada de cima */
+  @keyframes sbSobe { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(-150px); opacity: 0; } }
+  .sb-gota { transform-box: fill-box; }
+  .slide.ativo .mostra .sb-gota { animation: sbSobe 6s ease-in-out infinite; }
+  .slide.ativo .mostra .sb-gota.d2 { animation-delay: 2s; }
+  .slide.ativo .mostra .sb-gota.d3 { animation-delay: 4s; }
+  @keyframes sbBalanca { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+  .slide.ativo .mostra .sb-onda { animation: sbBalanca 5s ease-in-out infinite; }
+  .questao .conteudo.larga .painel-questao { left: 900px; }
+  .questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+  .questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+  .sb-resumo > div { font-size: 27px; padding: 16px 24px; }
+  .sb-resumo > div:nth-child(5) { grid-column: 2; }
+  .tab-q { border-collapse: collapse; margin: 0 auto; font-size: 23px; color: var(--carvao); }
+  .tab-q td { padding: 4px 16px; border: 1.5px solid var(--lilas-2); background: #fff; text-align: center; }
+  .tab-q tr:first-child td { font-weight: 800; color: var(--roxo-titulo); }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">Solubilidade · Parte 1 de 2</p>
+    <h1 style="font-size:116px;line-height:.98">Coeficiente de solubilidade</h1>
+    <p class="sub">Por que uns dissolvem e outros não, e até onde a água aguenta</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M170 150 V470 Q170 520 220 520 H420 Q470 520 470 470 V150" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="10" stroke-linecap="round"/>
+    <rect x="182" y="260" width="276" height="248" rx="36" fill="#fff" fill-opacity=".18"/>
+    <g fill="#fff" fill-opacity=".85"><circle cx="240" cy="320" r="9"/><circle cx="310" cy="360" r="9"/><circle cx="390" cy="310" r="9"/><circle cx="270" cy="420" r="9"/><circle cx="380" cy="430" r="9"/></g>
+    <g fill="#FFD10C"><rect x="250" y="470" width="26" height="26" rx="4"/><rect x="282" y="476" width="26" height="26" rx="4"/><rect x="314" y="470" width="26" height="26" rx="4"/><rect x="346" y="476" width="26" height="26" rx="4"/><rect x="298" y="446" width="26" height="26" rx="4"/><rect x="330" y="446" width="26" height="26" rx="4"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira parte da Solubilidade: por que uma substância se dissolve em outra (semelhante dissolve semelhante e a solvatação), o coeficiente de solubilidade e a classificação em insaturada, saturada e supersaturada. A Parte 2 faz as curvas de solubilidade e a solubilidade dos gases.</p>
+    <p>O emblema: um béquer com sal dissolvido (pontos) e o excesso no fundo (o corpo de fundo, em amarelo).</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Por que uns misturam e outros não?</h2>
+    <svg viewBox="0 0 760 490" width="690" height="445" style="position:absolute;left:0;top:145px" role="img" aria-label="Dois tubos: água com álcool forma uma fase só; água com gasolina forma duas camadas, com gotas de gasolina subindo para a camada de cima">
+      <g data-passo="1">
+        <path d="M110 40 V390 Q110 440 160 440 H210 Q260 440 260 390 V40" fill="none" stroke="#6551D1" stroke-width="6" stroke-linecap="round"/>
+        <rect x="116" y="130" width="138" height="304" rx="40" fill="#DCD5FB"/>
+        <text x="185" y="470" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="700" font-size="28" fill="#292B2C">água + álcool</text>
+        <text x="185" y="290" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="30" fill="#4B39B3">1 fase</text>
+      </g>
+      <g data-passo="2">
+        <path d="M460 40 V390 Q460 440 510 440 H560 Q610 440 610 390 V40" fill="none" stroke="#6551D1" stroke-width="6" stroke-linecap="round"/>
+        <rect x="466" y="270" width="138" height="164" rx="40" fill="#DCD5FB"/>
+        <rect x="466" y="130" width="138" height="140" fill="#FFE68A"/>
+        <g class="sb-onda"><path d="M466 270 Q500 262 535 270 T604 270" fill="none" stroke="#C9A300" stroke-width="3"/></g>
+        <circle class="sb-gota" cx="500" cy="420" r="9" fill="#FFD10C" stroke="#B88A00" stroke-width="2"/>
+        <circle class="sb-gota d2" cx="560" cy="410" r="11" fill="#FFD10C" stroke="#B88A00" stroke-width="2"/>
+        <circle class="sb-gota d3" cx="530" cy="425" r="8" fill="#FFD10C" stroke="#B88A00" stroke-width="2"/>
+        <text x="535" y="470" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="700" font-size="28" fill="#292B2C">água + gasolina</text>
+        <text x="640" y="210" font-family="Figtree,sans-serif" font-weight="700" font-size="24" fill="#8A6400">gasolina</text>
+        <text x="640" y="360" font-family="Figtree,sans-serif" font-weight="700" font-size="24" fill="#4B39B3">água</text>
+      </g>
+    </svg>
+    <div class="sb-linhas" style="position:absolute;left:860px;right:0;top:170px">
+      <div data-passo="1">Água e álcool se misturam em <b>qualquer proporção</b>.</div>
+      <div data-passo="2">Água e gasolina formam <b>duas camadas</b>, por mais que você agite.</div>
+      <div data-passo="3">A explicação está nas <b>forças entre as partículas</b>, de Polaridade e de Forças intermoleculares.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila. Clique 1: água e álcool, uma fase só. Clique 2: água e gasolina; as gotas de gasolina sobem para a camada de cima (ela é menos densa). Clique 3: a ponte com os subcapítulos anteriores, que a turma já viu.</p>
+  </aside>
+</section>
+
+<!-- 3. O que acontece na dissolução -->
+<section class="slide" data-nome="Três coisas acontecem">
+  <div class="conteudo">
+    <p class="olho">Por que uns dissolvem e outros não</p>
+    <h2 class="titulo">Para dissolver, três coisas acontecem</h2>
+    <div class="sb-cartoes" style="position:absolute;left:0;right:0;top:150px;grid-template-columns:repeat(3,1fr)">
+      <div data-passo="1"><h3>1. O soluto se separa</h3><p>As partículas do soluto se afastam umas das outras.</p></div>
+      <div data-passo="2"><h3>2. O solvente abre espaço</h3><p>As partículas do solvente se afastam para receber o soluto.</p></div>
+      <div data-passo="3"><h3>3. Atrações novas</h3><p>Formam-se atrações entre <b>soluto e solvente</b>.</p></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:0;right:0;top:400px;padding:18px 32px">
+      <div class="texto" style="font-size:31px">Dissolve com facilidade quando as atrações novas são <b>parecidas</b> com as antigas, ou <b>mais fortes</b> que elas.</div>
+    </div>
+    <div class="sb-cartoes" style="position:absolute;left:600px;right:0;top:560px;grid-template-columns:1fr 1fr;gap:20px">
+      <div data-passo="5" style="padding:14px 22px;font-size:26px"><b>Água + etanol:</b> as duas polares, com ligações de hidrogênio. Trocam água–água por água–álcool, tão boas quanto.</div>
+      <div data-passo="6" style="padding:14px 22px;font-size:26px"><b>Água + octano:</b> o octano (C₈H₁₈) é apolar, só dipolo induzido. A água não tem onde se prender.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 a 3: as três etapas da dissolução, na ordem da apostila. Clique 4: o critério (atrações novas parecidas ou mais fortes).</p>
+    <p>Clique 5: água e álcool, ligações de hidrogênio dos dois lados, nada impede a mistura. Clique 6: a gasolina (hidrocarbonetos como o octano) só faz dipolo induzido; desfazer as ligações de hidrogênio da água não compensa. A água continua junta, e a gasolina, menos densa, fica em cima.</p>
+  </aside>
+</section>
+
+<!-- 4. Semelhante dissolve semelhante -->
+<section class="slide" data-nome="Semelhante dissolve semelhante">
+  <div class="conteudo">
+    <p class="olho">Fundamental</p>
+    <h2 class="titulo">Semelhante dissolve semelhante</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:140px;padding:22px 34px">
+      <span class="rotulo">Semelhante dissolve semelhante</span>
+      <div class="texto" style="font-size:31px">Substâncias <b>polares</b> e <b>iônicas</b> tendem a se dissolver em solventes polares, como a <b>água</b>. Substâncias <b>apolares</b> tendem a se dissolver em solventes apolares, como a <b>gasolina</b> e os óleos.</div>
+    </div>
+    <div class="sb-cartoes" style="position:absolute;left:0;right:0;top:390px;grid-template-columns:1fr 1fr">
+      <div data-passo="1"><h3>Na água (polar)</h3><p>sal de cozinha, açúcar, álcool</p></div>
+      <div data-passo="2"><h3>Na gasolina (apolar)</h3><p>parafina, gorduras, óleos</p></div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:600px;right:0;top:600px;padding:16px 30px">
+      <div class="texto" style="font-size:28px">Misturam em qualquer proporção: <b>miscíveis</b> (água e etanol). Não se misturam: <b>imiscíveis</b> (água e óleo).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A caixa fundamental da apostila. Clique 1: o que a água dissolve. Clique 2: o que os solventes apolares dissolvem; por isso o tira-manchas de gordura usa solvente apolar. Clique 3: os nomes miscível e imiscível.</p>
+    <p>A regra diz "tendem": há exceções, que aparecem na próxima tela (iônicos pouco solúveis).</p>
+  </aside>
+</section>
+
+<!-- 5. O sal na água -->
+<section class="slide" data-nome="Solvatação do sal">
+  <div class="conteudo">
+    <p class="olho">Os compostos iônicos</p>
+    <h2 class="titulo">A água desmonta o cristal</h2>
+    <div data-anima="sb-dissolve" data-anima-passo="1" data-w="900" data-h="440" role="img" aria-label="Cristal de cloreto de sódio na água: moléculas de água cercam os íons da borda, com o oxigênio virado para o sódio e os hidrogênios para o cloreto, e cada íon sai do cristal envolto por água" style="position:absolute;left:0;top:145px;width:900px;height:440px"></div>
+    <div class="sb-linhas" style="position:absolute;left:960px;right:0;top:150px">
+      <div data-passo="1">O <b>oxigênio</b> (δ−) da água atrai o <b>Na⁺</b>; os <b>hidrogênios</b> (δ+) atraem o <b>Cl⁻</b>.</div>
+      <div data-passo="2">Aos poucos, a água desmonta o retículo, e cada íon sai <b>cercado por moléculas de água</b>.</div>
+      <div data-passo="3">É a <b>solvatação</b>; quando o solvente é a água, <b>hidratação</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1 inicia a animação: as moléculas de água chegam à borda do cristal e se viram; o oxigênio (vermelho) aponta para o Na⁺ e os hidrogênios (brancos) para o Cl⁻. Os íons da borda saem um a um, já hidratados, e passeiam pela solução.</p>
+    <p>Cliques 2 e 3: o nome do processo. Peça para a turma reparar que a orientação da água muda conforme a carga do íon.</p>
+  </aside>
+</section>
+
+<!-- 6. A competição -->
+<section class="slide" data-nome="Uma competição">
+  <div class="conteudo">
+    <p class="olho">Ser iônico não garante dissolver</p>
+    <h2 class="titulo">Uma competição</h2>
+    <div class="sb-cartoes" style="position:absolute;left:0;right:0;top:150px;grid-template-columns:1fr 1fr">
+      <div data-passo="1"><h3>Cristal × água</h3><p>De um lado, a atração entre os íons do cristal; do outro, a que a água oferece a cada íon. Se o cristal vence com folga, o sal é <b>pouco solúvel</b>: CaCO₃ (calcário, mármore), BaSO₄, AgCl.</p></div>
+      <div data-passo="2"><h3>Açúcar e HCl</h3><p>A sacarose é molecular e polar: dissolve por ligações de hidrogênio e fica <b>inteira</b> (não conduz corrente). O HCl dissolve e ainda sofre <b>ionização</b>.</p></div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:600px;right:0;top:520px;padding:18px 30px">
+      <div class="texto" style="font-size:28px">A água dissolve tanta coisa que é chamada <b>solvente universal</b>: bom para a vida, que depende de soluções aquosas; ruim para o ambiente, porque ela se <b>contamina</b> com facilidade.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a competição da apostila e os três exemplos de iônicos pouco solúveis. Clique 2: o açúcar (molecular, não ioniza) e o HCl (ioniza, como em Ácidos). Clique 3: solvente universal e a consequência ambiental.</p>
+  </aside>
+</section>
+
+<!-- 7. Até onde dissolve -->
+<section class="slide" data-nome="Saturada e corpo de fundo">
+  <div class="conteudo">
+    <p class="olho">Coeficiente de solubilidade</p>
+    <h2 class="titulo">Até onde a água aguenta</h2>
+    <div data-anima="sb-satura" data-anima-passo="1" data-num="0" data-cs="36" data-porcao="10" data-n="5" data-w="620" data-h="460" role="img" aria-label="Porções de sal caem num béquer com água: as primeiras se dissolvem; depois o sal se acumula no fundo" style="position:absolute;left:0;top:130px;width:620px;height:460px"></div>
+    <div class="sb-linhas" style="position:absolute;left:700px;right:0;top:150px">
+      <div data-passo="1">Sal na água, aos poucos, mexendo: as primeiras porções <b>somem</b>.</div>
+      <div data-passo="2">A certa altura, o sal passa a se <b>acumular no fundo</b>. A 0 °C, com cerca de <b>357 g por litro</b> de água.</div>
+      <div data-passo="3">A solução está <b>saturada</b>: atingiu o <b>ponto de saturação</b>. O que sobra é o <b>corpo de fundo</b> (ou corpo de chão, precipitado).</div>
+      <div data-passo="4">Entre fundo e solução há <b>equilíbrio</b>: partículas se dissolvem e outras voltam ao sólido, na mesma rapidez.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1 inicia a animação: porções de sal caem; as primeiras se dissolvem (os pontos espalhados no líquido), as últimas ficam no fundo. Cliques 2 a 4: os nomes da apostila.</p>
+    <p>No equilíbrio, a quantidade dissolvida não muda mais, mas as partículas continuam trocando de lugar: é um equilíbrio dinâmico.</p>
+  </aside>
+</section>
+
+<!-- 8. Definição CS -->
+<section class="slide" data-nome="Coeficiente de solubilidade">
+  <div class="conteudo">
+    <p class="olho">Fundamental</p>
+    <h2 class="titulo">Coeficiente de solubilidade (CS)</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:140px;padding:22px 34px">
+      <span class="rotulo">Coeficiente de solubilidade</span>
+      <div class="texto" style="font-size:32px">É a <b>maior massa de soluto</b> que se dissolve numa quantidade fixa de solvente, em geral <b>100 g de água</b>, numa dada temperatura. Depende do <b>soluto</b>, do <b>solvente</b> e da <b>temperatura</b>.</div>
+    </div>
+    <div class="sb-cartoes" style="position:absolute;left:0;right:0;top:410px;grid-template-columns:1fr 1fr">
+      <div data-passo="1"><h3>Outras bases</h3><p>Algumas tabelas usam 1 L ou 1000 g de água: <b>357 g por litro</b> a 0 °C = <b>35,7 g por 100 g</b>.</p></div>
+      <div data-passo="2"><h3>Gases</h3><p>Para os gases, a <b>pressão</b> também conta muito (Parte 2).</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A definição da apostila. Destaque as três coisas que fixam o CS: soluto, solvente e temperatura. Clique 1: a conversão de litro para 100 g (dividir por 10). Clique 2: o recado dos gases, que fica para a Parte 2.</p>
+  </aside>
+</section>
+
+<!-- 9. Tabela de CS -->
+<section class="slide" data-nome="Valores do CS">
+  <div class="conteudo">
+    <p class="olho">Os valores mudam muito</p>
+    <h2 class="titulo">Alguns CS a cerca de 20 °C</h2>
+    <table class="tabela" style="position:absolute;left:0;top:150px;font-size:30px">
+      <tr><th style="padding:10px 28px">Substância</th><th style="padding:10px 28px">CS (g em 100 g de água)</th></tr>
+      <tr data-passo="1"><td style="padding:8px 28px">Sacarose (açúcar comum)</td><td style="padding:8px 28px">cerca de 200</td></tr>
+      <tr data-passo="1"><td style="padding:8px 28px">Cloreto de sódio</td><td style="padding:8px 28px">36</td></tr>
+      <tr data-passo="1"><td style="padding:8px 28px">Nitrato de potássio</td><td style="padding:8px 28px">31,6</td></tr>
+      <tr data-passo="2"><td style="padding:8px 28px">Sulfato de cálcio (gesso)</td><td style="padding:8px 28px">cerca de 0,2</td></tr>
+      <tr data-passo="2"><td style="padding:8px 28px">Carbonato de cálcio</td><td style="padding:8px 28px">cerca de 0,001</td></tr>
+      <tr data-passo="2"><td style="padding:8px 28px">Cloreto de prata</td><td style="padding:8px 28px">cerca de 0,0002</td></tr>
+    </table>
+    <div class="sb-linhas" style="position:absolute;left:1010px;right:0;top:150px">
+      <div data-passo="3">CS muito pequeno: <b>praticamente insolúvel</b>. "Pouco solúvel" é CS pequeno, <b>não zero</b>.</div>
+      <div data-passo="4">No outro extremo, água e etanol <b>não têm</b> ponto de saturação.</div>
+      <div data-passo="5">Outra massa de água: <b>proporção</b>. Com o dobro de água, dissolve o dobro de soluto.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A tabela da apostila. Clique 1: os bem solúveis. Clique 2: os pouco solúveis (repare nos zeros). Cliques 3 a 5: as três observações, a última prepara o exemplo seguinte.</p>
+  </aside>
+</section>
+
+<!-- 10. Exemplo: outra massa de água -->
+<section class="slide" data-nome="Exemplo: outra massa de água">
+  <div class="conteudo">
+    <p class="olho">Exemplo · outra massa de água</p>
+    <h2 class="titulo" style="font-size:52px">Quanto KNO₃ se dissolve em 250 g de água a 20 °C?</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:160px;margin:0;font-size:29px">A 20 °C, o CS do nitrato de potássio é <b>31,6 g por 100 g</b> de água. Qual é a maior massa desse sal que se dissolve em <b>250 g</b> de água?</p>
+    <div class="sb-linhas" style="position:absolute;left:0;width:860px;top:340px">
+      <div data-passo="1"><b>Raciocínio:</b> monte a proporção entre a massa de sal e a massa de água.</div>
+    </div>
+    <div class="contas" style="position:absolute;left:960px;right:0;top:150px">
+      <div class="eq" data-passo="2"><span>\(\dfrac{m_{\text{sal}}}{m_{\text{água}}}\)</span><span>\(=\)</span><span>\(\dfrac{CS}{100}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(\dfrac{m_{\text{sal}}}{250}\)</span><span>\(=\)</span><span>\(\dfrac{31{,}6}{100}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(m_{\text{sal}}\)</span><span>\(=\)</span><span>\(\dfrac{31{,}6 \cdot 250}{100}\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(m_{\text{sal}}\)</span><span>\(=\)</span><span>\(79\ \text{g}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="6" style="position:absolute;left:600px;right:0;top:600px;padding:16px 30px">
+      <span class="rotulo">Resposta</span>
+      <div class="texto" style="font-size:30px"><b>79 g.</b> Acima disso, o excesso fica como corpo de fundo.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Outra massa de água" da apostila, uma linha por clique. Conta conferida: 31,6 · 250 / 100 = 79. Reforce: o CS vale para 100 g; para 250 g, 2,5 vezes mais.</p>
+  </aside>
+</section>
+
+<!-- 11. Atenção: mexer não aumenta o CS -->
+<section class="slide" data-nome="Atenção: mexer não aumenta o CS">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Mexer não aumenta o CS</h2>
+    <div class="sb-cartoes" style="position:absolute;left:0;right:0;top:160px;grid-template-columns:1fr 1fr">
+      <div data-passo="1"><h3>Agitar, moer</h3><p>Fazem o soluto se dissolver <b>mais depressa</b>.</p></div>
+      <div data-passo="2"><h3>O máximo</h3><p>Não muda: o CS continua o mesmo.</p></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:600px;right:0;top:470px;padding:22px 32px">
+      <span class="rotulo">Na prova</span>
+      <div class="texto" style="font-size:31px">Para o mesmo soluto e o mesmo solvente, <b>só a temperatura</b> muda o CS de um sólido.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila. Distinga rapidez de dissolução (agitar, moer, aquecer) de quantidade máxima (só a temperatura, para sólidos). É o distrator mais comum.</p>
+  </aside>
+</section>
+
+<!-- 12. Classificação -->
+<section class="slide" data-nome="Insaturada, saturada e supersaturada">
+  <div class="conteudo">
+    <p class="olho">Definição</p>
+    <h2 class="titulo">Classificação pela solubilidade</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:130px;margin:0;font-size:29px">O CS é a régua: compare a massa dissolvida com o <b>máximo possível</b> naquela temperatura.</p>
+    <div class="sb-cartoes" style="position:absolute;left:0;right:0;top:220px;grid-template-columns:repeat(3,1fr)">
+      <div data-passo="1"><h3>Insaturada</h3><p>Menos soluto que o CS; ainda dissolve mais. <b>Estável.</b></p></div>
+      <div data-passo="2"><h3>Saturada</h3><p>Exatamente o CS. Soluto a mais fica como corpo de fundo. <b>Estável.</b></p></div>
+      <div data-passo="3"><h3>Supersaturada</h3><p>Mais soluto dissolvido que o CS. <b>Instável.</b></p></div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:600px;right:0;top:540px;padding:18px 30px">
+      <div class="texto" style="font-size:28px">Insaturada também se chama <b>não saturada</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A definição da apostila, uma por clique. Destaque a palavra "instável" na supersaturada, que é o assunto da próxima tela.</p>
+  </aside>
+</section>
+
+<!-- 13. Supersaturada e o teste do cristal -->
+<section class="slide" data-nome="O teste do cristal">
+  <div class="conteudo">
+    <p class="olho">A supersaturada</p>
+    <h2 class="titulo">O teste do cristal</h2>
+    <div class="sb-linhas" style="position:absolute;left:0;right:0;top:140px">
+      <div data-passo="1"><b>Preparo:</b> dissolve-se a quente, quando o CS é maior, e deixa-se esfriar devagar, sem agitar e sem poeira. Basta um cristalzinho, uma batida ou um grão de poeira para o excesso se separar de uma vez.</div>
+    </div>
+    <div data-anima="sb-cristal" data-anima-passo="2" data-w="1240" data-h="370" role="img" aria-label="Um cristal cai em três béqueres: na insaturada ele se dissolve; na saturada fica no fundo do mesmo tamanho; na supersaturada o excesso cristaliza em volta dele" style="position:absolute;left:600px;top:330px;width:1240px;height:370px"></div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:0;width:520px;top:330px;padding:16px 26px">
+      <div class="texto" style="font-size:27px">O <b>mel</b> é supersaturado em açúcares. Com o tempo, ele "açucara": é a solução voltando ao estado estável.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: como se prepara uma supersaturada e por que ela é instável. Clique 2 inicia a animação do teste: um cristal cai em cada béquer. Na insaturada ele some; na saturada fica no fundo, do mesmo tamanho; na supersaturada ele serve de "semente" e o excesso cristaliza em volta (os pontos do líquido diminuem).</p>
+    <p>Clique 3: o mel que açucara, exemplo do dia a dia.</p>
+  </aside>
+</section>
+
+<!-- 14. Exemplo: classificando pela massa -->
+<section class="slide" data-nome="Exemplo: classificando pela massa">
+  <div class="conteudo">
+    <p class="olho">Exemplo · classificando pela massa</p>
+    <h2 class="titulo" style="font-size:52px">30 g e 50 g de sal em 100 g de água</h2>
+    <p class="texto" style="position:absolute;left:0;width:700px;top:140px;margin:0;font-size:27px">A 20 °C, o CS do NaCl é <b>36 g por 100 g</b> de água. Classifique: (a) 30 g de sal em 100 g de água; (b) 50 g de sal em 100 g de água, com agitação.</p>
+    <div class="sb-linhas" style="position:absolute;left:0;width:700px;top:320px">
+      <div data-passo="1"><b>Raciocínio:</b> compare a massa de sal com o CS, para a mesma água.</div>
+      <div data-passo="2"><b>(a)</b> 30 g é menos que 36 g: <b>insaturada</b>.</div>
+    </div>
+    <div class="contas" style="position:absolute;left:760px;width:480px;top:150px">
+      <div class="eq" data-passo="3"><span>\(m_{\text{fundo}}\)</span><span>\(=\)</span><span>\(m_{\text{total}} - CS\)</span></div>
+      <div class="eq" data-passo="4"><span>\(m_{\text{fundo}}\)</span><span>\(=\)</span><span>\(50 - 36\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(m_{\text{fundo}}\)</span><span>\(=\)</span><span>\(14\ \text{g}\)</span></div>
+    </div>
+    <div data-anima="sb-satura" data-anima-passo="3" data-cs="36" data-porcao="10" data-n="5" data-w="560" data-h="440" role="img" aria-label="Cinco porções de 10 g de sal caem em 100 g de água: 36 g se dissolvem e 14 g ficam no fundo" style="position:absolute;left:1280px;top:120px;width:560px;height:440px"></div>
+    <div class="caixa caixa-fundamental" data-passo="6" style="position:absolute;left:600px;right:0;top:600px;padding:16px 30px">
+      <span class="rotulo">Resposta</span>
+      <div class="texto" style="font-size:29px">(a) insaturada; (b) saturada, com <b>14 g de corpo de fundo</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Classificando pela massa" da apostila. Cliques 1 e 2: o item (a). Clique 3 inicia a animação do item (b): cinco porções de 10 g; o contador mostra o dissolvido parar em 36 g e o fundo chegar a 14 g. Cliques 3 a 5: a conta (50 − 36 = 14).</p>
+    <p>Clique 6: a resposta. Em (b), a solução (o líquido) é saturada; o sistema todo tem duas fases.</p>
+  </aside>
+</section>
+
+<!-- 15. Atenção: fundo não é supersaturação -->
+<section class="slide" data-nome="Atenção: fundo não é supersaturação">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Fundo não é supersaturação</h2>
+    <div class="sb-cartoes" style="position:absolute;left:0;right:0;top:160px;grid-template-columns:1fr 1fr">
+      <div data-passo="1"><h3>Sal sobrando no fundo</h3><p>O líquido acima do sal é <b>saturado</b>: tem exatamente o CS dissolvido. O sistema tem <b>duas fases</b>.</p></div>
+      <div data-passo="2"><h3>Supersaturada</h3><p><b>Todo</b> o soluto está dissolvido e <b>não há</b> corpo de fundo.</p></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:600px;right:0;top:500px;padding:22px 32px">
+      <span class="rotulo">Na prova</span>
+      <div class="texto" style="font-size:31px">Viu corpo de fundo? A solução é <b>saturada</b>, nunca supersaturada.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila, o erro mais cobrado do assunto. Clique 3: a regra prática para a prova.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · o sal na água">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM II</p>
+      <p class="enunciado">O cloreto de sódio, NaCl, é um sólido iônico que se dissolve bem em água.</p>
+      <p class="enunciado">A melhor explicação para essa dissolução é que</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>o NaCl é um composto apolar e, por isso, se mistura com a água.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>a água, por ser apolar, não atrai os íons, que se espalham sozinhos pelo líquido.</span></li>
+        <li data-em="2:certo"><b>C</b><span>as moléculas de água, polares, cercam os íons Na⁺ e Cl⁻ do cristal e os separam, num processo chamado hidratação.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>as moléculas de água quebram as ligações covalentes do NaCl e formam átomos neutros de sódio e de cloro.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>o oxigênio da água se volta para o Cl⁻ e os hidrogênios para o Na⁺, o que mantém os íons juntos.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> NaCl iônico; água polar (O δ−, H δ+).</p>
+    <ol class="passos">
+      <li>O (δ−) da água atrai o Na⁺</li>
+      <li>Os H (δ+) atraem o Cl⁻</li>
+      <li>A água cerca e separa os íons</li>
+      <li>Nome: hidratação</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a água polar cerca e separa os íons (hidratação). <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Iônico na água: O para o cátion, H para o ânion.</p>
+    <ul class="erros">
+      <li><b>A</b> O NaCl é iônico, não apolar; e a água é polar.</li>
+      <li><b>B</b> A água é polar e atrai os íons; é essa atração que os separa.</li>
+      <li><b>D</b> A ligação é iônica, não covalente; saem íons hidratados, não átomos neutros.</li>
+      <li><b>E</b> Inverteu: o O (δ−) vai para o Na⁺ e os H (δ+) para o Cl⁻, e isso separa os íons.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C. A alternativa E é a da orientação invertida; volte à animação da tela 5 se precisar.</p>
+    <p>Modelo PISM II, lote pism2-quimica-solubilidade-n1-a, a28.</p>
+    <p>No banco: código QUI-6268.</p>
+  </aside>
+</section>
+
+<!-- 17. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · 28 g de sal">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM II</p>
+      <p class="enunciado">O coeficiente de solubilidade do cloreto de sódio (NaCl) é de 36 g por 100 g de água a 20 °C. Numa aula, 28 g de NaCl foram adicionados a 100 g de água a 20 °C e agitados até dissolver tudo o que fosse possível.</p>
+      <p class="enunciado">A classificação da solução obtida e a massa de NaCl que ela ainda é capaz de dissolver são, respectivamente,</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>supersaturada; 8 g.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>saturada; 8 g.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>insaturada; 64 g.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>insaturada; 28 g.</span></li>
+        <li data-em="2:certo"><b>E</b><span>insaturada; 8 g.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> CS = 36 g/100 g de água; 28 g em 100 g.</p>
+    <ol class="passos">
+      <li>28 g &lt; 36 g: tudo dissolve</li>
+      <li>Logo, insaturada</li>
+      <li>Ainda cabe: 36 − 28 = 8 g</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> insaturada; ainda dissolve 8 g. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Compare com o CS na mesma massa de água.</p>
+    <ul class="erros">
+      <li><b>A</b> 28 g não passa do CS (36 g).</li>
+      <li><b>B</b> Saturada não dissolve mais; esta ainda dissolve 8 g.</li>
+      <li><b>C</b> Subtraiu o CS da água: 100 − 36 = 64.</li>
+      <li><b>D</b> 28 g é o que já está dissolvido, não o que ainda cabe.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito E. Conta conferida em Python (36 − 28 = 8).</p>
+    <p>Modelo PISM II, lote pism2-quimica-solubilidade-n1-a, a15.</p>
+    <p>No banco: código QUI-6255.</p>
+  </aside>
+</section>
+
+<!-- 18. Questão 3 (oficial) -->
+<section class="slide questao" data-nome="PISM II 2022 · Questão 16">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 3 · PISM II 2022 · Questão 16</p>
+      <p class="enunciado" style="font-size:24px">Na tabela a seguir estão representados alguns solutos e seus respectivos coeficientes de solubilidade.</p>
+      <table class="tab-q">
+        <tr><td>Soluto</td><td>Coeficiente de Solubilidade em g/100mL de água a 20°C</td></tr>
+        <tr><td>NaCℓ</td><td>36</td></tr>
+        <tr><td>Ca(OH)₂</td><td>0,16</td></tr>
+        <tr><td>CuSO₄</td><td>20,7</td></tr>
+        <tr><td>KCℓ</td><td>7,4</td></tr>
+        <tr><td>NaHCO₃</td><td>9,6</td></tr>
+      </table>
+      <p class="enunciado" style="font-size:24px">Considerando os valores de coeficiente de solubilidade, o soluto que <b>NÃO</b> forma uma solução saturada quando uma massa de 41,7g é adicionada em 200mL de água a 20°C é:</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>Ca(OH)₂</span></li>
+        <li data-em="2:apaga"><b>B</b><span>CuSO₄</span></li>
+        <li data-em="2:certo"><b>C</b><span>NaCℓ</span></li>
+        <li data-em="2:apaga"><b>D</b><span>NaHCO₃</span></li>
+        <li data-em="2:apaga"><b>E</b><span>KCℓ</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 41,7 g em 200 mL de água; CS por 100 mL.</p>
+    <ol class="passos">
+      <li>200 mL: o máximo dobra</li>
+      <li>NaCℓ: 2 · 36 = 72 g</li>
+      <li>CuSO₄: 2 · 20,7 = 41,4 g</li>
+      <li>NaHCO₃ 19,2; KCℓ 14,8; Ca(OH)₂ 0,32</li>
+      <li>Só no NaCℓ: 41,7 &lt; 72, insaturada</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> o NaCℓ dissolve os 41,7 g e não satura. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Dobre o CS antes de comparar: 200 mL é 2 × 100 mL.</p>
+    <ul class="erros">
+      <li><b>A</b> Só 0,32 g de Ca(OH)₂ dissolvem: satura e quase tudo fica no fundo.</li>
+      <li><b>B</b> A armadilha: o máximo é 41,4 g, pouco menos que 41,7 g; satura, com 0,3 g de fundo.</li>
+      <li><b>D</b> Máximo de 19,2 g: com 41,7 g, satura.</li>
+      <li><b>E</b> Máximo de 14,8 g: com 41,7 g, satura.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C. A questão foi feita para pegar quem não dobra o CS ou arredonda 41,4 para 41,7 (alternativa B). Contas conferidas em Python.</p>
+    <p>Questão oficial do PISM II 2022, q16 (sobra do subcapítulo Solubilidade, fora dos blocos). Tabela refeita em HTML, com os textos da prova.</p>
+    <p>No banco: código QUI-0116.</p>
+  </aside>
+</section>
+
+<!-- 19. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo sb-resumo" style="position:absolute;left:0;right:0;top:140px">
+      <div><b>Semelhante dissolve semelhante:</b> polares e iônicos na água; apolares em solventes apolares.</div>
+      <div><b>Solvatação</b> (hidratação, na água): o O da água vai para o cátion, os H para o ânion. Iônico pode ser pouco solúvel (CaCO₃, AgCl).</div>
+      <div><b>Coeficiente de solubilidade:</b> a maior massa de soluto que se dissolve em 100 g de água, numa dada temperatura. Outra massa de água: proporção.</div>
+      <div><b>Insaturada</b> (menos que o CS), <b>saturada</b> (o CS; a mais vira corpo de fundo), <b>supersaturada</b> (mais que o CS; instável).</div>
+      <div><b>Corpo de fundo</b> = solução saturada. Agitar só acelera; para sólidos, só a temperatura muda o CS.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os três primeiros itens do "O essencial" da apostila (6.4), com a solvatação e as duas atenções. Os outros (curvas e gases) fecham a Parte 2. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 20. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:230px">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">A seguir · Solubilidade · Parte 2 de 2</p>
+    <h1 style="font-size:108px;line-height:.98">Curvas de solubilidade e os gases</h1>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M130 120 V500 H530" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="8" stroke-linecap="round"/>
+    <path d="M140 470 C260 450 360 380 500 160" fill="none" stroke="#FFD10C" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="330" cy="370" r="14" fill="#fff"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: Solubilidade, Parte 2 (curvas de solubilidade, cristalização por resfriamento, solubilidade dos gases e lei de Henry). O emblema é uma curva de solubilidade que sobe.</p></aside>
+</section>

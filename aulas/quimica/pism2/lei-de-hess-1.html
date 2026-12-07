@@ -1,0 +1,398 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM II", "assunto": "Lei de Hess", "parte": "Parte 1 de 2", "titulo": "O ΔH não depende do caminho", "scripts": ["animacoes-entalpia.js"]}
+-->
+<!-- Fonte: apostila PISM II, Química, cap. 7 Termoquímica, 7.2 Lei de Hess (cap07-termoquimica.md, teoria de 09/11/2026): blocos "Teoria: O ΔH não depende do caminho" (Morro do Imperador; quadro fundamental; carbono direto −393 e em duas etapas −110 e −283; figura cap07-hess refeita como animação; função de estado e "lei dos estados inicial e final"; Hess, 1840, e a conservação da energia; reações que não se medem) e "Teoria: Operações com equações termoquímicas" (somar, inverter, multiplicar e dividir: +393, −786, −196,5 kJ; "lei da soma dos calores de reação"; atenção "Só cancela o que é igual").
+     Questões: Modelo PISM II, lote pism2-quimica-lei-de-hess: m001 (QUI-0970, gabarito C), m002 (QUI-0971, gabarito E) e m007 (QUI-0976, gabarito D). Contas conferidas em Python.
+     Animações (animacoes-entalpia.js): en-morro e en-hess (caso carbono). -->
+<style>
+.en-cartoes { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.en-cartoes.tres { grid-template-columns: 1fr 1fr 1fr; }
+.en-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px; font-size: 28px; line-height: 1.32; }
+.en-cartoes h3 { margin: 0 0 6px; font: 800 34px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.en-cartoes b { color: var(--roxo-titulo); }
+.en-cartoes p { margin: 0; }
+.en-eqs { display: flex; flex-direction: column; gap: 14px; }
+.en-eqs > div { display: flex; align-items: center; gap: 30px; font-size: 32px; }
+.en-eqs .rot { font-family: var(--fonte-titulo); font-weight: 800; font-size: 26px; color: var(--roxo-titulo); min-width: 110px; }
+.en-eqs .dh { font-family: var(--fonte-titulo); font-weight: 800; font-size: 30px; color: #C2412C; white-space: nowrap; }
+.texto sub, .caixa sub, .enunciado sub, .alternativas sub, .en-cartoes sub, .resumo sub, .pilula sub, .itens sub { font-size: .62em; }
+.compacta .painel-questao { gap: 10px; }
+.compacta .painel-questao .alternativas { gap: 6px; }
+.compacta .painel-questao .alternativas li { font-size: 21px; line-height: 1.25; padding: 6px 14px; }
+.questao .conteudo.larga .painel-questao { left: 900px; }
+.questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+.questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">Lei de Hess · Parte 1 de 2</p>
+    <h1>O ΔH não depende do caminho</h1>
+    <p class="sub">Uma etapa ou várias: o ΔH total é o mesmo</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <path d="M80 140 H300 M80 520 H300 M360 330 H560" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+    <path d="M150 150 V500" stroke="#FFD10C" stroke-width="12" stroke-linecap="round"/>
+    <path d="M130 480 L150 506 L170 480" fill="none" stroke="#FFD10C" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M300 150 C380 160 430 240 450 320 M460 340 C440 420 380 500 310 516" fill="none" stroke="#fff" stroke-width="8" stroke-dasharray="18 12" stroke-linecap="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira das duas partes da Lei de Hess. Aqui: a ideia (o ΔH só depende do começo e do fim), por que ela vale e as três operações com equações termoquímicas. Na Parte 2, o método para montar a soma.</p>
+    <p>A lei de Hess é, junto com o cálculo pelas entalpias de formação, o que mais cai de Termoquímica no PISM II.</p>
+  </aside>
+</section>
+
+<!-- 2. Gancho -->
+<section class="slide" data-nome="Dois caminhos até o mirante">
+  <div class="conteudo">
+    <p class="olho">Lei de Hess</p>
+    <h2 class="titulo">Dois caminhos, a mesma altura</h2>
+    <p class="texto" style="position:absolute;left:0;width:700px;top:150px;margin:0;font-size:29px">Do centro de Juiz de Fora até o alto do <b>Morro do Imperador</b>: de carro pela estrada, que dá voltas, ou a pé pela trilha, curta e íngreme.</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:700px;top:350px;margin:0;font-size:29px">O esforço e o tempo mudam, mas a <b>diferença de altitude</b> é a mesma pelos dois caminhos.</p>
+    <div data-anima="en-morro" style="position:absolute;left:780px;top:140px;width:980px;height:480px;max-width:980px"></div>
+    <span class="pilula pilula-resposta" data-passo="2" style="position:absolute;right:0;top:600px">A entalpia se comporta como essa altitude</span>
+  </div>
+  <aside class="notas">
+    <p>A analogia da apostila. A animação mostra o carro pela estrada e a pessoa pela trilha, saindo do mesmo ponto e chegando ao mesmo mirante: a diferença de altura (Δh) é a mesma.</p>
+    <p>Clique 2: a ponte para a entalpia.</p>
+  </aside>
+</section>
+
+<!-- 3. Fundamental -->
+<section class="slide" data-nome="A lei de Hess">
+  <div class="conteudo">
+    <p class="olho">Lei de Hess</p>
+    <h2 class="titulo">Só o começo e o fim importam</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:150px;padding:22px 34px">
+      <span class="rotulo">Lei de Hess</span>
+      <div class="texto" style="font-size:32px">O ΔH de uma reação depende <b>só do estado inicial e do estado final</b>, e não do caminho. Se a reação acontece em uma etapa ou em várias, o ΔH total é o mesmo: é a <b>soma</b> dos ΔH das etapas.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:600px;right:0;top:450px;padding:18px 30px">
+      <div class="texto" style="font-size:30px">\(\Delta H_{\text{total}} = \Delta H_1 + \Delta H_2 + \Delta H_3 + \dots\)</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O quadro fundamental da apostila. Clique 1: a forma de conta (soma dos ΔH das etapas).</p>
+  </aside>
+</section>
+
+<!-- 4. O carbono -->
+<section class="slide" data-nome="O carbono por dois caminhos">
+  <div class="conteudo">
+    <p class="olho">Lei de Hess</p>
+    <h2 class="titulo">O carbono por dois caminhos</h2>
+    <div class="en-eqs" style="position:absolute;left:0;width:740px;top:150px">
+      <div style="font-size:25px"><span class="rot">direto</span><span>\(\mathrm{C(graf.) + O_2 \to CO_2}\)</span><span class="dh">−393 kJ</span></div>
+      <div style="font-size:25px" data-passo="1"><span class="rot">etapa 1</span><span>\(\mathrm{C(graf.) + \tfrac{1}{2}O_2 \to CO}\)</span><span class="dh">−110 kJ</span></div>
+      <div style="font-size:25px" data-passo="1"><span class="rot">etapa 2</span><span>\(\mathrm{CO + \tfrac{1}{2}O_2 \to CO_2}\)</span><span class="dh">−283 kJ</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:0;top:420px;font-size:34px;row-gap:10px">
+      <div class="eq" data-passo="2"><span>\(\Delta H_1 + \Delta H_2\)</span><span>\(=\)</span><span>\(-110 + (-283)\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(\Delta H_1 + \Delta H_2\)</span><span>\(=\)</span><span>\(-393\ \text{kJ}\)</span></div>
+    </div>
+    <div data-anima="en-hess" data-caso="carbono" data-anima-passo="4" style="position:absolute;left:800px;top:130px;width:960px;height:490px;max-width:960px"></div>
+  </div>
+  <aside class="notas">
+    <p>O caso real da apostila: a grafite queima direto até CO₂ ou passa pelo CO. Medidas de laboratório: −393, −110 e −283 kJ. Clique 1: as duas etapas. Cliques 2 e 3: a soma dá o mesmo do caminho direto.</p>
+    <p>Clique 4 (animação): o diagrama dos dois caminhos, com os três níveis de entalpia (0, −110, −393 kJ). Uma bolinha desce direto; a outra desce em duas etapas e chega ao mesmo nível.</p>
+  </aside>
+</section>
+
+<!-- 5. Função de estado -->
+<section class="slide" data-nome="Função de estado">
+  <div class="conteudo">
+    <p class="olho">Por que vale</p>
+    <h2 class="titulo">Cada estado tem a sua entalpia</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:150px;margin:0;font-size:30px">O conjunto "C(grafite) + O<sub>2</sub>" tem um valor de H; o CO<sub>2</sub> tem outro. O ΔH só olha para esses dois valores:</p>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:270px;padding:18px 30px;text-align:center">
+      <div style="font-size:44px">\(\Delta H = H_{\text{final}} - H_{\text{inicial}}\)</div>
+    </div>
+    <div class="en-cartoes" style="position:absolute;left:600px;right:0;top:420px">
+      <div data-passo="1"><h3>Função de estado</h3><p>Grandeza que depende só do estado, não da história, como a altitude.</p></div>
+      <div data-passo="2"><h3>Outro nome</h3><p>Por isso a lei também se chama <b>lei dos estados inicial e final</b>.</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A explicação da apostila: o ΔH só depende dos dois valores de H, como a diferença de altitude só depende da partida e da chegada.</p>
+  </aside>
+</section>
+
+<!-- 6. Hess e a conservação -->
+<section class="slide" data-nome="Hess e a conservação da energia">
+  <div class="conteudo">
+    <p class="olho">Por que vale</p>
+    <h2 class="titulo">Energia não sai do nada</h2>
+    <p class="texto" style="position:absolute;left:0;width:820px;top:150px;margin:0;font-size:29px">A lei foi proposta em <b>1840</b> pelo químico <b>Germain Henri Hess</b>, que trabalhava em São Petersburgo, a partir de medidas de calor de reações.</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:820px;top:340px;margin:0;font-size:29px">Hoje ela é vista como uma consequência da <b>conservação da energia</b>.</p>
+    <div class="caixa" data-passo="2" style="position:absolute;left:920px;right:0;top:150px;padding:22px 30px">
+      <div class="texto" style="font-size:28px">Se dois caminhos entre os mesmos estados tivessem ΔH diferentes, bastaria ir por um e voltar pelo outro para "ganhar" energia do nada, repetindo o ciclo para sempre.</div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="3" style="position:absolute;right:0;top:520px">Isso nunca foi observado</span>
+  </div>
+  <aside class="notas">
+    <p>O histórico e o argumento da conservação, da apostila. Clique 2: o "moto-perpétuo" que existiria se o ΔH dependesse do caminho.</p>
+  </aside>
+</section>
+
+<!-- 7. Reações que não se medem -->
+<section class="slide" data-nome="Reações que não se medem">
+  <div class="conteudo">
+    <p class="olho">Para que serve</p>
+    <h2 class="titulo">O ΔH que ninguém mede</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:150px;margin:0;font-size:30px">Não dá para queimar carbono e obter <b>só</b> monóxido de carbono: sempre se forma um pouco de CO<sub>2</sub> junto.</p>
+    <div class="contas" style="position:absolute;left:600px;top:280px;font-size:40px;row-gap:14px">
+      <div class="eq" data-passo="1"><span>\(\Delta H_1\)</span><span>\(=\)</span><span>\(\Delta H_{\text{direto}} - \Delta H_2\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\Delta H_1\)</span><span>\(=\)</span><span>\(-393 - (-283)\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(\Delta H_1\)</span><span>\(=\)</span><span>\(-110\ \text{kJ}\)</span></div>
+    </div>
+    <p class="texto" data-passo="4" style="position:absolute;left:600px;right:0;top:540px;margin:0;font-size:28px">Sai da diferença entre duas reações que se medem bem. É a grande utilidade da lei.</p>
+  </div>
+  <aside class="notas">
+    <p>A utilidade da lei, segundo a apostila: o −110 kJ da etapa 1 é conhecido sem ser medido, como diferença entre −393 e −283 kJ. Uma linha por clique.</p>
+  </aside>
+</section>
+
+<!-- 8. Somar -->
+<section class="slide" data-nome="Somar equações">
+  <div class="conteudo">
+    <p class="olho">Operações com equações</p>
+    <h2 class="titulo">Somar equações soma os ΔH</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:28px">As equações termoquímicas se tratam como equações de Matemática; a única exigência é que o ΔH <b>acompanhe</b> cada operação.</p>
+    <div class="en-eqs" style="position:absolute;left:0;right:0;top:270px">
+      <div><span>\(\mathrm{C(grafite) + \tfrac{1}{2}O_2(g) \to \cancel{CO(g)}}\)</span><span class="dh">−110 kJ</span></div>
+      <div><span>\(\mathrm{\cancel{CO(g)} + \tfrac{1}{2}O_2(g) \to CO_2(g)}\)</span><span class="dh">−283 kJ</span></div>
+      <div data-passo="1" style="border-top:3px solid var(--roxo);padding-top:10px"><span>\(\mathrm{C(grafite) + O_2(g) \to CO_2(g)}\)</span><span class="dh">−393 kJ</span></div>
+    </div>
+    <p class="texto" data-passo="2" style="position:absolute;left:600px;right:0;top:560px;margin:0;font-size:27px">O CO, formado numa etapa e consumido na outra, se cancela. Outro nome: <b>lei da soma dos calores de reação</b>.</p>
+  </div>
+  <aside class="notas">
+    <p>Primeira regra da apostila. As duas etapas do carbono, somadas, dão a equação direta. O ½ O₂ + ½ O₂ vira 1 O₂.</p>
+  </aside>
+</section>
+
+<!-- 9. Inverter -->
+<section class="slide" data-nome="Inverter a equação">
+  <div class="conteudo">
+    <p class="olho">Operações com equações</p>
+    <h2 class="titulo">Inverter troca o sinal</h2>
+    <div class="en-eqs" style="position:absolute;left:0;right:0;top:160px">
+      <div><span>\(\mathrm{C(grafite) + O_2(g) \to CO_2(g)}\)</span><span class="dh">ΔH = −393 kJ</span></div>
+      <div data-passo="1"><span>\(\mathrm{CO_2(g) \to C(grafite) + O_2(g)}\)</span><span class="dh">ΔH = +393 kJ</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:600px;right:0;top:400px;padding:18px 30px">
+      <div class="texto" style="font-size:29px">Somando uma reação com a inversa, você volta ao começo: o ΔH total tem de ser <b>zero</b>. Só dá zero se os dois valores forem iguais, com <b>sinais opostos</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Segunda regra, com o argumento da apostila: ida e volta somam zero.</p>
+  </aside>
+</section>
+
+<!-- 10. Multiplicar e dividir -->
+<section class="slide" data-nome="Multiplicar e dividir">
+  <div class="conteudo">
+    <p class="olho">Operações com equações</p>
+    <h2 class="titulo">Multiplicar multiplica o ΔH</h2>
+    <div class="en-eqs" style="position:absolute;left:0;right:0;top:160px">
+      <div><span class="rot">× 1</span><span>\(\mathrm{C(grafite) + O_2(g) \to CO_2(g)}\)</span><span class="dh">−393 kJ</span></div>
+      <div data-passo="1"><span class="rot">× 2</span><span>\(\mathrm{2\,C(grafite) + 2\,O_2(g) \to 2\,CO_2(g)}\)</span><span class="dh">−786 kJ</span></div>
+      <div data-passo="2"><span class="rot">÷ 2</span><span>\(\mathrm{\tfrac{1}{2}C(grafite) + \tfrac{1}{2}O_2(g) \to \tfrac{1}{2}CO_2(g)}\)</span><span class="dh">−196,5 kJ</span></div>
+    </div>
+    <p class="texto" data-passo="3" style="position:absolute;left:600px;right:0;top:470px;margin:0;font-size:28px">Multiplicar por 2 é somar a equação com ela mesma. Dividir por 2 é multiplicar por ½. As regras de inverter e multiplicar já apareceram em Entalpia: aqui viram <b>ferramenta</b>.</p>
+  </div>
+  <aside class="notas">
+    <p>Terceira regra, com os números da apostila (2·393 = 786; 393/2 = 196,5).</p>
+  </aside>
+</section>
+
+<!-- 11. Atenção -->
+<section class="slide" data-nome="Só cancela o que é igual">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Só cancela o que é igual</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:150px;padding:20px 32px">
+      <div class="texto" style="font-size:30px">Uma substância só se cancela na soma se aparecer <b>no mesmo estado físico</b> dos dois lados.</div>
+    </div>
+    <div class="en-cartoes" style="position:absolute;left:0;right:0;top:320px">
+      <div data-passo="1"><h3>H<sub>2</sub>O(l) e H<sub>2</sub>O(g)</h3><p>Não se cancelam: a água gasosa tem mais entalpia que a líquida.</p></div>
+      <div data-passo="2"><h3>Grafite e diamante</h3><p>Também não: são duas formas do carbono, com entalpias diferentes.</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila. Liga com a Parte 2 de Entalpia (o estado físico muda o ΔH: +44 kJ da vaporização da água).</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · glicose">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM II</p>
+      <p class="enunciado" style="font-size:22px">Num calorímetro, a glicose (C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>) é queimada de uma só vez e vira gás carbônico e água. Nas células, a mesma transformação, C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> + 6 O<sub>2</sub> → 6 CO<sub>2</sub> + 6 H<sub>2</sub>O, acontece aos poucos, na respiração celular, numa sequência de dezenas de reações.</p>
+      <p class="enunciado" style="font-size:22px">Comparando os dois caminhos, partindo da mesma quantidade de glicose e chegando aos mesmos produtos, nas mesmas condições, a lei de Hess permite afirmar que:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>a respiração celular libera mais energia, porque tem mais etapas.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>o ΔH da queima no calorímetro é maior, porque ela é mais rápida.</span></li>
+        <li data-em="2:certo"><b>C</b><span>o ΔH é o mesmo nos dois caminhos, porque depende só dos estados inicial e final.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>o ΔH da respiração é o produto dos ΔH de cada etapa.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>cada etapa da respiração tem o mesmo ΔH da queima completa da glicose.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> mesmo início (glicose + O₂) e mesmo fim (CO₂ + H₂O).</p>
+    <ol class="passos">
+      <li>Lei de Hess: ΔH só depende do início e do fim</li>
+      <li>Calorímetro: uma etapa</li>
+      <li>Célula: dezenas de etapas</li>
+      <li>Soma das etapas = ΔH da queima direta</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> o ΔH é o mesmo nos dois caminhos. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Muda o caminho e a rapidez; não muda o ΔH.</p>
+    <ul class="erros">
+      <li><b>A</b> Mais etapas não dão mais energia: os ΔH se somam e dão o mesmo total.</li>
+      <li><b>B</b> A rapidez não muda o ΔH.</li>
+      <li><b>D</b> Os ΔH das etapas se somam, não se multiplicam.</li>
+      <li><b>E</b> Cada etapa libera só uma parte; a soma é que dá o total.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito C. Enunciado da lei de Hess, ligado à respiração celular (a glicose da Parte 3 de Entalpia, −2808 kJ/mol).</p>
+    <p>Modelo PISM II, lote pism2-quimica-lei-de-hess, m001.</p>
+    <p>No banco: código QUI-0970.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · chuva ácida">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM II</p>
+      <p class="enunciado" style="font-size:21px">O enxofre presente em combustíveis como o óleo diesel, ao queimar, forma dióxido de enxofre (SO<sub>2</sub>). Na atmosfera, o SO<sub>2</sub> se oxida a trióxido de enxofre (SO<sub>3</sub>), que reage com a água da chuva e forma ácido sulfúrico, uma das causas da chuva ácida. As duas etapas são:</p>
+      <p class="enunciado" style="font-size:21px">I. S(s) + O<sub>2</sub>(g) → SO<sub>2</sub>(g) &nbsp; ΔH<sub>I</sub> = −297 kJ<br>II. SO<sub>2</sub>(g) + ½ O<sub>2</sub>(g) → SO<sub>3</sub>(g) &nbsp; ΔH<sub>II</sub> = −99 kJ</p>
+      <p class="enunciado" style="font-size:21px">O ΔH da reação S(s) + 3/2 O<sub>2</sub>(g) → SO<sub>3</sub>(g) é:</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>−198 kJ</span></li>
+        <li data-em="2:apaga"><b>B</b><span>+396 kJ</span></li>
+        <li data-em="2:apaga"><b>C</b><span>−297 kJ</span></li>
+        <li data-em="2:apaga"><b>D</b><span>−495 kJ</span></li>
+        <li data-em="2:certo"><b>E</b><span>−396 kJ</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> ΔH<sub>I</sub> = −297 kJ; ΔH<sub>II</sub> = −99 kJ.</p>
+    <ol class="passos">
+      <li>S à esquerda, SO₃ à direita: I e II como estão</li>
+      <li>SO₂ se cancela; O₂: 1 + ½ = 3/2</li>
+      <li>\(\Delta H = \Delta H_{\text{I}} + \Delta H_{\text{II}}\)</li>
+      <li>\(\Delta H = -297 + (-99)\)</li>
+      <li>\(\Delta H = -396\ \text{kJ}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> ΔH = −396 kJ. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Soma direta: nada a inverter nem a multiplicar.</p>
+    <ul class="erros">
+      <li><b>A</b> Subtraiu, como se II estivesse invertida (−297 + 99).</li>
+      <li><b>B</b> Somou certo e trocou o sinal; as duas etapas liberam energia.</li>
+      <li><b>C</b> Só a etapa I; esqueceu a oxidação do SO₂.</li>
+      <li><b>D</b> Dobrou a etapa II sem necessidade.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito E. Primeira regra (somar). Conta conferida.</p>
+    <p>Modelo PISM II, lote pism2-quimica-lei-de-hess, m002.</p>
+    <p>No banco: código QUI-0971.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 3 -->
+<section class="slide questao compacta" data-nome="Questão 3 · NO e NO₂">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:9px">
+      <p class="olho">Questão 3 · Modelo PISM II</p>
+      <p class="enunciado" style="font-size:20px">Nos motores dos veículos, a temperatura alta faz o nitrogênio e o oxigênio do ar reagirem, formando monóxido de nitrogênio (NO). No ar, o NO se oxida a dióxido de nitrogênio (NO<sub>2</sub>), um gás castanho e tóxico, ligado à poluição das grandes cidades:</p>
+      <p class="enunciado" style="font-size:20px">I. N<sub>2</sub>(g) + O<sub>2</sub>(g) → 2 NO(g) &nbsp; ΔH<sub>I</sub> = +180 kJ<br>II. 2 NO(g) + O<sub>2</sub>(g) → 2 NO<sub>2</sub>(g) &nbsp; ΔH<sub>II</sub> = −114 kJ</p>
+      <p class="enunciado" style="font-size:20px">Considere as afirmativas:<br>I. A reação N<sub>2</sub>(g) + 2 O<sub>2</sub>(g) → 2 NO<sub>2</sub>(g) tem ΔH = +66 kJ e, portanto, é endotérmica.<br>II. A formação de 1 mol de NO<sub>2</sub>(g) a partir de N<sub>2</sub>(g) e O<sub>2</sub>(g) tem ΔH = +33 kJ.<br>III. A reação NO<sub>2</sub>(g) → NO(g) + ½ O<sub>2</sub>(g) libera 57 kJ por mol de NO<sub>2</sub>.</p>
+      <p class="enunciado" style="font-size:20px">Está(ão) correta(s):</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>apenas I.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>apenas III.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>apenas I e III.</span></li>
+        <li data-em="2:certo"><b>D</b><span>apenas I e II.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>I, II e III.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> ΔH<sub>I</sub> = +180 kJ; ΔH<sub>II</sub> = −114 kJ.</p>
+    <ol class="passos">
+      <li><b>I</b> I + II: 2 NO se cancelam</li>
+      <li>ΔH = +180 − 114 = +66 kJ: V</li>
+      <li><b>II</b> 1 mol de NO₂: ÷ 2</li>
+      <li>ΔH = +66/2 = +33 kJ: V</li>
+      <li><b>III</b> II invertida e ÷ 2</li>
+      <li>ΔH = −(−114)/2 = +57 kJ: absorve, F</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> apenas I e II. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Somar soma; dividir divide; inverter troca o sinal.</p>
+    <ul class="erros">
+      <li><b>A</b> Rejeita a II: +66 kJ valem para 2 mol; para 1 mol, +33 kJ.</li>
+      <li><b>B</b> A III é falsa: inverteu sem trocar o sinal.</li>
+      <li><b>C</b> Aceita a III, esquecendo que inverter troca o sinal.</li>
+      <li><b>E</b> A III é falsa: a reação absorve 57 kJ por mol.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito D. Usa as três operações da parte. Contas conferidas.</p>
+    <p>Modelo PISM II, lote pism2-quimica-lei-de-hess, m007.</p>
+    <p>No banco: código QUI-0976.</p>
+  </aside>
+</section>
+
+<!-- 15. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Lei de Hess:</b> o ΔH depende só dos estados inicial e final, não do caminho.</div>
+      <div><b>Função de estado:</b> a entalpia, como a altitude, só depende do estado.</div>
+      <div><b>Somar</b> equações soma os ΔH; <b>inverter</b> troca o sinal.</div>
+      <div><b>Multiplicar</b> ou dividir a equação faz o mesmo com o ΔH.</div>
+    </div>
+    <p class="texto" style="position:absolute;left:600px;right:0;top:520px;margin:0;font-size:28px">Só se cancela o que aparece igual, no mesmo estado físico. A lei dá o ΔH de reações que não se medem.</p>
+  </div>
+  <aside class="notas">
+    <p>Itens 1, 2, 4 e 5 do "O essencial" de 7.2. O item 3 (o método) é a Parte 2.</p>
+  </aside>
+</section>
+
+<!-- 16. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">A seguir · Lei de Hess · Parte 2 de 2</p>
+    <h1>Somando equações termoquímicas</h1>
+    <p class="sub">Um método que funciona sempre para montar a equação-alvo</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M110 200 H530 M110 320 H530" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+    <path d="M90 400 H550" stroke="#FFD10C" stroke-width="8" stroke-linecap="round"/>
+    <path d="M110 480 H530" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+    <path d="M250 180 L330 220 M250 340 L330 300" stroke="#E2553D" stroke-width="8" stroke-linecap="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Na Parte 2: o método passo a passo para montar a soma, com os exemplos do CO, do diamante, do metano e dos dados em dobro.</p></aside>
+</section>

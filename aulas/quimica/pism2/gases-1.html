@@ -1,0 +1,491 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM II", "assunto": "Gases", "parte": "Parte 1 de 4", "titulo": "O estado de um gás e as transformações", "scripts": ["animacoes-gases.js"]}
+-->
+<!-- Fonte: apostila PISM II, Química, cap. 5 (Estequiometria), 5.5 Gases, blocos "Teoria: Estado de um gás" (botijão vendido por kg; modelo de partículas e as cinco propriedades: expansibilidade, compressibilidade, difusibilidade, pressão como choques, temperatura como agitação; gás ideal e quando o real se aproxima; botijão com propano e butano líquidos; variáveis de estado P, V e T; Torricelli e os 760 mm de mercúrio; Juiz de Fora perto de 700 mmHg e o Everest com um terço; escala Kelvin; unidades "Pressão, volume e temperatura"; conversões 1520 mmHg = 2 atm e 27 °C = 300 K; CNTP) e "Teoria: Transformações gasosas" (definição; isotérmica com a bomba de pneu e a tabela 1·12, 2·6, 3·4, 4·3; lei de Boyle-Mariotte e a isoterma; isobárica com o balão na geladeira; isocórica com a lata de spray; quadro das três transformações; figura dos gráficos; nomes de Charles e Gay-Lussac; retas que chegam a 0 K; exemplo "Lata de spray aquecida" (3 atm, 300 K → 400 K, 4 atm); atenção "Temperatura sempre em kelvin"). Questões: Modelo PISM, lote pism2-quimica-gases, m001 (QUI-0750, gabarito D); Modelo Livros, lote pism2-quimica-ex-q2g0a, m013 (QUI-10201, B); Modelo Livros, lote pism2-quimica-ex-q2g0b, m008 (QUI-10247, E). Contas conferidas em Python (1520/760 = 2; 3·400/300 = 4; 4·310/280 ≈ 4,43). Animações em animacoes-gases.js: gs-modelo (partículas batendo nas paredes), gs-barometro (a coluna de mercúrio desce a 760 mm), gs-boyle (seringa de 12 L a 3 L com o ponto na isoterma) e gs-isobarica-isocorica (o mesmo aquecimento de 300 K a 400 K com êmbolo livre e com a lata rígida). -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .gs-linhas { display: flex; flex-direction: column; gap: 16px; }
+  .gs-linhas > div { box-sizing: border-box; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 13px 26px; font-size: 29px; line-height: 1.3; }
+  .gs-linhas b { color: var(--roxo-titulo); }
+  .gs-cartoes { display: grid; gap: 22px; }
+  .gs-cartoes > div { box-sizing: border-box; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 16px 24px 20px; font-size: 27px; line-height: 1.3; }
+  .gs-cartoes h3 { margin: 0 0 6px; font: 800 34px var(--fonte-titulo); color: var(--roxo-titulo); }
+  .gs-cartoes p { margin: 0; }
+  .gs-cartoes b { color: var(--roxo-titulo); }
+  .gs-grande { font: 800 60px var(--fonte-titulo); color: var(--roxo-titulo); }
+  .tabela.gs-t { font-size: 31px; }
+  .tabela.gs-t th, .tabela.gs-t td { padding: 9px 28px; }
+  .tabela.gs-t td { text-align: center; }
+  .questao .conteudo.larga .painel-questao { left: 900px; }
+  .questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+  .questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">Gases · Parte 1 de 4</p>
+    <h1 style="font-size:108px;line-height:.98">O estado de um gás e as transformações</h1>
+    <p class="sub">Modelo de partículas, P, V e T, e as leis de Boyle, Charles e Gay-Lussac</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="150" y="190" width="340" height="330" rx="30" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-opacity=".7" stroke-width="5"/>
+    <rect x="160" y="150" width="320" height="34" rx="8" fill="#fff" fill-opacity=".85"/>
+    <rect x="304" y="60" width="32" height="92" fill="#fff" fill-opacity=".85"/>
+    <g fill="#FFD10C"><circle cx="220" cy="270" r="18"/><circle cx="330" cy="240" r="18"/><circle cx="420" cy="300" r="18"/><circle cx="260" cy="390" r="18"/><circle cx="380" cy="430" r="18"/><circle cx="440" cy="470" r="18"/><circle cx="200" cy="470" r="18"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira parte de Gases (5.5 da apostila, que entrou no PISM II por decisão do dono de 09/11/2026: a prova cobra PV = nRT todo ano). Aqui: o modelo de partículas, as variáveis de estado e as três transformações com uma variável constante. A Parte 2 junta tudo na equação geral e em Clapeyron.</p>
+    <p>O emblema é um cilindro com êmbolo e as partículas do gás.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Por que o gás de cozinha é vendido por quilo?</h2>
+    <div class="gs-cartoes" style="position:absolute;left:0;right:0;top:200px;grid-template-columns:repeat(3,1fr)">
+      <div data-passo="1"><h3>Botijão comum</h3><p>Tem <b>13 kg</b> de gás. Ninguém diz "tantos litros".</p></div>
+      <div data-passo="2"><h3>Apertado</h3><p>A mesma massa de gás cabe num volume <b>pequeno</b>.</p></div>
+      <div data-passo="3"><h3>Solto</h3><p>Ela ocupa um volume <b>enorme</b>.</p></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:0;right:0;top:460px;padding:20px 32px">
+      <div class="texto" style="font-size:32px">O volume de um gás muda demais. Para dizer quanto gás existe, é preciso dizer também a <b>pressão</b> e a <b>temperatura</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila. Pergunte à turma antes do clique 1. Cliques 2 e 3: o mesmo gás em volumes muito diferentes. Clique 4: a ideia da parte, o estado de um gás exige P, V e T.</p>
+  </aside>
+</section>
+
+<!-- 3. Modelo de partículas -->
+<section class="slide" data-nome="Modelo de partículas">
+  <div class="conteudo">
+    <p class="olho">Teoria cinética</p>
+    <h2 class="titulo">O modelo de partículas dos gases</h2>
+    <p class="texto" style="position:absolute;left:0;width:1000px;top:128px;margin:0;font-size:28px">Moléculas <b>muito afastadas</b>, em movimento sem parar, em linha reta entre um choque e outro, batendo nas paredes <b>sem perder energia</b>.</p>
+    <div class="gs-linhas" style="position:absolute;left:0;width:1000px;top:232px;gap:10px">
+      <div data-passo="1" style="font-size:27px"><b>Expansibilidade:</b> o gás ocupa todo o recipiente.</div>
+      <div data-passo="2" style="font-size:27px"><b>Compressibilidade:</b> quase todo o volume é espaço vazio.</div>
+      <div data-passo="3" style="font-size:27px"><b>Difusibilidade:</b> dois gases sempre se misturam (mistura homogênea).</div>
+      <div data-passo="4" style="font-size:27px"><b>Pressão:</b> o efeito dos choques das partículas contra as paredes.</div>
+      <div data-passo="5" style="font-size:27px"><b>Temperatura:</b> mede a agitação; gás mais quente, partículas mais rápidas.</div>
+    </div>
+    <div data-anima="gs-modelo" data-passo="1" data-anima-passo="1" role="img" aria-label="Partículas de gás andam em linha reta num recipiente fechado; cada choque contra a parede acende um risco amarelo" style="position:absolute;left:1080px;top:150px;width:620px;height:440px"></div>
+  </div>
+  <aside class="notas">
+    <p>O modelo da apostila (teoria cinética, sem fórmula). A figura começa a andar no clique 1: cada vez que uma bolinha encosta na parede, aparece um risco amarelo. São esses choques que medimos como pressão (clique 4).</p>
+    <p>Um item por clique; peça para a turma ligar cada propriedade a um fato do dia a dia (perfume na sala, seringa tampada, pneu cheio).</p>
+  </aside>
+</section>
+
+<!-- 4. Gás ideal -->
+<section class="slide" data-nome="Gás ideal">
+  <div class="conteudo">
+    <p class="olho">Definição</p>
+    <h2 class="titulo">O gás ideal</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:130px;padding:22px 34px">
+      <span class="rotulo">Gás ideal (ou perfeito)</span>
+      <div class="texto" style="font-size:31px">O gás do modelo levado ao extremo: o volume das próprias partículas é <b>desprezível</b> e elas <b>não se atraem</b>. As leis deste subcapítulo valem para ele.</div>
+    </div>
+    <div class="gs-cartoes" style="position:absolute;left:0;right:0;top:360px;grid-template-columns:1fr 1fr">
+      <div data-passo="1"><h3>Quase ideal</h3><p>Ar, oxigênio, hélio, gás carbônico em <b>pressão baixa</b> e <b>temperatura alta</b>.</p></div>
+      <div data-passo="2"><h3>Longe do ideal</h3><p>Em pressão alta e temperatura baixa, a atração pesa e o gás pode <b>virar líquido</b>.</p></div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:580px;right:0;top:580px;padding:16px 30px">
+      <div class="texto" style="font-size:28px">No botijão, a pressão alta mantém o propano e o butano <b>líquidos</b> na temperatura ambiente.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Nenhum gás real é ideal, mas a prova sempre diz "considere gás ideal". Clique 1 e 2: quando a aproximação funciona e quando falha. Clique 3: volta ao botijão do começo, que por isso é vendido por massa.</p>
+  </aside>
+</section>
+
+<!-- 5. Variáveis de estado e Torricelli -->
+<section class="slide" data-nome="Pressão e o barômetro">
+  <div class="conteudo">
+    <p class="olho">Variáveis de estado</p>
+    <h2 class="titulo">P, V e T definem o estado</h2>
+    <div class="gs-linhas" style="position:absolute;left:0;width:960px;top:150px">
+      <div data-passo="1"><b>Pressão</b> é força dividida por área. A do ar foi medida no século XVII pelo italiano <b>Evangelista Torricelli</b>.</div>
+      <div data-passo="2">Ele encheu de mercúrio um tubo fechado numa ponta e o virou numa cuba com mercúrio.</div>
+      <div data-passo="3">A coluna desceu e parou a <b>760 mm</b>, ao nível do mar: o peso dela é equilibrado pela <b>pressão do ar</b> sobre a cuba.</div>
+    </div>
+    <div data-anima="gs-barometro" data-anima-passo="2" role="img" aria-label="Barômetro de Torricelli: o tubo cheio de mercúrio é virado na cuba e a coluna desce até 760 milímetros; acima fica o vácuo" style="position:absolute;left:1060px;top:60px;width:560px;height:520px"></div>
+  </div>
+  <aside class="notas">
+    <p>A figura do barômetro da apostila, animada. Clique 2 inicia: o tubo cheio, a coluna desce e para; aparecem o vácuo, as setas da pressão do ar e a medida de 760 mm.</p>
+    <p>Por isso existe a unidade mmHg: a pressão que sustenta 1 mm de mercúrio.</p>
+  </aside>
+</section>
+
+<!-- 6. Altitude e unidades -->
+<section class="slide" data-nome="Altitude e unidades">
+  <div class="conteudo">
+    <p class="olho">Pressão, volume e temperatura</p>
+    <h2 class="titulo">Quanto mais alto, menos ar acima</h2>
+    <div class="gs-cartoes" style="position:absolute;left:0;right:0;top:140px;grid-template-columns:repeat(3,1fr);text-align:center">
+      <div data-passo="1"><h3>Nível do mar</h3><p class="gs-grande" style="font-size:52px">760 mmHg</p></div>
+      <div data-passo="1"><h3>Juiz de Fora</h3><p>a cerca de 700 m</p><p class="gs-grande" style="font-size:44px">≈ 700 mmHg</p></div>
+      <div data-passo="1"><h3>Everest</h3><p class="gs-grande" style="font-size:44px">≈ ⅓</p><p>da pressão ao nível do mar</p></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:0;right:0;top:400px;padding:18px 32px">
+      <span class="rotulo">Unidades</span>
+      <div class="texto" style="font-size:28px;line-height:1.45"><b>Pressão:</b> 1 atm = 760 mmHg = 76 cmHg ≈ 1,0 · 10⁵ Pa (101 325 Pa); 1 mmHg = 1 torr.<br><b>Volume:</b> 1 m³ = 1000 L; 1 L = 1000 mL = 1000 cm³.<br><b>Temperatura:</b> \(T = \theta + 273\), com \(T\) em kelvin (K) e \(\theta\) em °C.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a pressão cai com a altitude (o exemplo local da apostila). Clique 2: a caixa de unidades da apostila; vale o print.</p>
+    <p>A escala Kelvin começa no zero absoluto, −273 °C, e cada kelvin tem o tamanho de um grau Celsius. Nas leis dos gases, a temperatura vai sempre em kelvin.</p>
+  </aside>
+</section>
+
+<!-- 7. Conversões e CNTP -->
+<section class="slide" data-nome="Duas conversões e as CNTP">
+  <div class="conteudo">
+    <p class="olho">Conversões que aparecem o tempo todo</p>
+    <h2 class="titulo">1520 mmHg e 27 °C</h2>
+    <div class="contas" style="position:absolute;left:0;width:520px;top:170px;font-size:44px">
+      <div class="eq" data-passo="1"><span>\(P\)</span><span>\(=\)</span><span>\(\dfrac{P_{\text{mmHg}}}{760}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(P\)</span><span>\(=\)</span><span>\(\dfrac{1520}{760}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(P\)</span><span>\(=\)</span><span>\(2\ \text{atm}\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:620px;width:520px;top:170px;font-size:44px">
+      <div class="eq" data-passo="1"><span>\(T\)</span><span>\(=\)</span><span>\(\theta + 273\)</span></div>
+      <div class="eq" data-passo="2"><span>\(T\)</span><span>\(=\)</span><span>\(27 + 273\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(T\)</span><span>\(=\)</span><span>\(300\ \text{K}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:580px;right:0;top:540px;padding:18px 32px">
+      <span class="rotulo">CNTP</span>
+      <div class="texto" style="font-size:30px">Estado de referência: <b>0 °C (273 K)</b> e <b>1 atm (760 mmHg)</b>. Já usado em Mol e massa molar.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As duas conversões da apostila, lado a lado, um clique por linha. Clique 4: as CNTP, o estado em que 1 mol de gás ocupa 22,4 L.</p>
+  </aside>
+</section>
+
+<!-- 8. Isotérmica -->
+<section class="slide" data-nome="Transformação isotérmica">
+  <div class="conteudo">
+    <p class="olho">Transformações gasosas</p>
+    <h2 class="titulo">Temperatura constante: isotérmica</h2>
+    <p class="texto" style="position:absolute;left:0;width:760px;top:128px;margin:0;font-size:27px">Uma <b>transformação gasosa</b> leva o gás de um estado a outro, mudando pelo menos duas das variáveis. Nos casos simples, a massa não muda e uma variável fica <b>constante</b>.</p>
+    <table class="tabela gs-t" data-passo="1" style="position:absolute;left:0;top:300px">
+      <tr><th>P (atm)</th><th>V (L)</th><th>P · V</th></tr>
+      <tr><td>1</td><td>12</td><td><b>12</b></td></tr>
+      <tr><td>2</td><td>6</td><td><b>12</b></td></tr>
+      <tr><td>3</td><td>4</td><td><b>12</b></td></tr>
+      <tr><td>4</td><td>3</td><td><b>12</b></td></tr>
+    </table>
+    <div data-anima="gs-boyle" data-anima-passo="2" role="img" aria-label="Seringa tampada com 12 litros de ar a 1 atmosfera é comprimida até 3 litros; a pressão vai a 4 atmosferas, o produto P vezes V fica 12 e o ponto anda sobre a isoterma" style="position:absolute;left:820px;top:130px;width:900px;height:520px"></div>
+  </div>
+  <aside class="notas">
+    <p>Tampe a saída de uma bomba de pneu e empurre o êmbolo devagar: o ar empurra de volta com mais força. Clique 1: a tabela da apostila; peça à turma a última coluna antes de mostrar. Clique 2 inicia a animação com os mesmos números: 12 L a 1 atm até 3 L a 4 atm, o ponto amarelo andando sobre a hipérbole.</p>
+  </aside>
+</section>
+
+<!-- 9. Boyle-Mariotte -->
+<section class="slide" data-nome="Lei de Boyle-Mariotte">
+  <div class="conteudo">
+    <p class="olho">Lei de Boyle-Mariotte</p>
+    <h2 class="titulo">P e V inversamente proporcionais</h2>
+    <div class="gs-linhas" style="position:absolute;left:0;width:860px;top:160px">
+      <div data-passo="1">Dobrando a pressão, o volume cai <b>à metade</b>; triplicando, cai a <b>um terço</b>.</div>
+      <div data-passo="2">O produto <b>P · V não muda</b>: \(P_1 V_1 = P_2 V_2\).</div>
+      <div data-passo="3">No gráfico P × V, um ramo de <b>hipérbole</b>: a <b>isoterma</b>.</div>
+      <div data-passo="4">Numa temperatura maior, PV é maior e a isoterma fica <b>mais longe dos eixos</b>.</div>
+    </div>
+    <svg viewBox="0 0 620 460" width="620" height="460" style="position:absolute;left:1020px;top:130px" role="img" aria-label="Duas isotermas no gráfico P por V; a de temperatura maior fica mais longe dos eixos">
+      <g font-family="Figtree,sans-serif" font-weight="800">
+        <line x1="70" y1="400" x2="580" y2="400" stroke="#292B2C" stroke-width="3"/><line x1="70" y1="400" x2="70" y2="30" stroke="#292B2C" stroke-width="3"/>
+        <path d="M592 400 l-14 -7 v14z M70 18 l-7 14 h14z" fill="#292B2C"/>
+        <text x="575" y="440" font-size="26" fill="#5E5A70" text-anchor="end">V</text><text x="40" y="45" font-size="26" fill="#5E5A70">P</text>
+        <path data-passo="3" d="M110 60 Q150 300 560 360" fill="none" stroke="#6551D1" stroke-width="5"/>
+        <path data-passo="4" d="M170 50 Q220 260 560 300" fill="none" stroke="#E4572E" stroke-width="5"/>
+        <text data-passo="3" x="470" y="390" font-size="24" fill="#6551D1">T₁</text>
+        <text data-passo="4" x="470" y="280" font-size="24" fill="#E4572E">T₂ &gt; T₁</text>
+      </g>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>A lei de Boyle-Mariotte, um item por clique. No gráfico, clique 3 desenha a isoterma e clique 4 a de temperatura maior. A apostila fala de PV maior porque, em Clapeyron (Parte 2), PV = nRT.</p>
+  </aside>
+</section>
+
+<!-- 10. Isobárica e isocórica -->
+<section class="slide" data-nome="Isobárica e isocórica">
+  <div class="conteudo">
+    <p class="olho">Transformações com a temperatura</p>
+    <h2 class="titulo">Isobárica e isocórica</h2>
+    <div class="gs-linhas" style="position:absolute;left:0;width:860px;top:150px">
+      <div data-passo="1"><b>Isobárica (P constante):</b> o balão na geladeira murcha e volta ao sair. V é <b>diretamente proporcional</b> a T (em K): \(V/T\) constante.</div>
+      <div data-passo="2"><b>Isocórica (V constante):</b> gás num recipiente rígido e fechado. P é <b>diretamente proporcional</b> a T: \(P/T\) constante.</div>
+      <div data-passo="3">Por isso é perigoso aquecer uma lata de spray, mesmo "vazia": ela pode <b>estourar</b>.</div>
+    </div>
+    <div data-anima="gs-isobarica-isocorica" data-anima-passo="1" role="img" aria-label="O mesmo aquecimento de 300 a 400 kelvin: no cilindro de êmbolo livre o volume vai de 3 a 4 litros; na lata rígida a pressão vai de 3 a 4 atmosferas" style="position:absolute;left:940px;top:40px;width:820px;height:560px"></div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1 inicia a animação: o mesmo aquecimento de 300 K para 400 K. À esquerda, êmbolo livre: a pressão fica e o volume cresce na proporção de T (3 L → 4 L). À direita, a lata rígida do exemplo da apostila: o volume fica e a pressão cresce (3 atm → 4 atm). As bolinhas andam mais rápido no quente.</p>
+    <p>"Isocórica" também aparece como isovolumétrica ou isométrica.</p>
+  </aside>
+</section>
+
+<!-- 11. Quadro e gráficos -->
+<section class="slide" data-nome="As três transformações">
+  <div class="conteudo">
+    <p class="olho">Resumo das transformações</p>
+    <h2 class="titulo">Qual variável fica constante?</h2>
+    <table class="tabela gs-t" style="position:absolute;left:0;top:150px">
+      <tr><th>Transformação</th><th>Constante</th><th>Relação</th></tr>
+      <tr data-passo="1"><td>Isotérmica</td><td>T</td><td>\(P_1 V_1 = P_2 V_2\)</td></tr>
+      <tr data-passo="2"><td>Isobárica</td><td>P</td><td>\(\dfrac{V_1}{T_1} = \dfrac{V_2}{T_2}\)</td></tr>
+      <tr data-passo="3"><td>Isocórica</td><td>V</td><td>\(\dfrac{P_1}{T_1} = \dfrac{P_2}{T_2}\)</td></tr>
+    </table>
+    <svg viewBox="0 0 860 330" width="860" height="330" style="position:absolute;left:880px;top:160px" role="img" aria-label="Três gráficos: a isoterma é uma hipérbole; a isóbara e a isocórica são retas que, prolongadas, passam pela origem em 0 K">
+      <g font-family="Figtree,sans-serif" font-weight="800" font-size="22" fill="#5E5A70">
+        <g data-passo="1"><line x1="20" y1="260" x2="250" y2="260" stroke="#292B2C" stroke-width="3"/><line x1="20" y1="260" x2="20" y2="30" stroke="#292B2C" stroke-width="3"/><path d="M50 40 Q80 220 240 235" fill="none" stroke="#6551D1" stroke-width="5"/><text x="240" y="290" text-anchor="end">V</text><text x="28" y="30">P</text><text x="135" y="320" text-anchor="middle" fill="#6551D1">isoterma</text></g>
+        <g data-passo="2"><line x1="310" y1="260" x2="540" y2="260" stroke="#292B2C" stroke-width="3"/><line x1="310" y1="260" x2="310" y2="30" stroke="#292B2C" stroke-width="3"/><path d="M310 260 L380 190" stroke="#6551D1" stroke-width="3" stroke-dasharray="7 7"/><path d="M380 190 L520 50" stroke="#6551D1" stroke-width="5"/><text x="530" y="290" text-anchor="end">T (K)</text><text x="318" y="30">V</text><text x="300" y="290" text-anchor="middle">0</text><text x="425" y="320" text-anchor="middle" fill="#6551D1">isóbara</text></g>
+        <g data-passo="3"><line x1="600" y1="260" x2="830" y2="260" stroke="#292B2C" stroke-width="3"/><line x1="600" y1="260" x2="600" y2="30" stroke="#292B2C" stroke-width="3"/><path d="M600 260 L670 200" stroke="#6551D1" stroke-width="3" stroke-dasharray="7 7"/><path d="M670 200 L820 72" stroke="#6551D1" stroke-width="5"/><text x="820" y="290" text-anchor="end">T (K)</text><text x="608" y="30">P</text><text x="590" y="290" text-anchor="middle">0</text><text x="715" y="320" text-anchor="middle" fill="#6551D1">isocórica</text></g>
+      </g>
+    </svg>
+    <div class="caixa" data-passo="4" style="position:absolute;left:580px;right:0;top:540px;padding:16px 30px">
+      <div class="texto" style="font-size:27px">Prolongadas, as retas chegam a V = 0 (ou P = 0) em <b>0 K</b>. Nenhum gás real chega lá: antes, ele vira líquido.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O quadro e a figura da apostila juntos: cada clique mostra uma linha da tabela e o gráfico dela. Clique 4: o tracejado das retas, que só fazem sentido com a temperatura em kelvin.</p>
+  </aside>
+</section>
+
+<!-- 12. Nomes -->
+<section class="slide" data-nome="Charles ou Gay-Lussac?">
+  <div class="conteudo">
+    <p class="olho">Os nomes das leis</p>
+    <h2 class="titulo">Charles ou Gay-Lussac?</h2>
+    <div class="gs-linhas" style="position:absolute;left:0;width:1200px;top:170px">
+      <div data-passo="1">As duas leis com temperatura levam os nomes dos franceses <b>Jacques Charles</b> e <b>Joseph Louis Gay-Lussac</b>.</div>
+      <div data-passo="2">Cada livro distribui esses nomes de um jeito: em muitos, a isobárica é a de Gay-Lussac e a isocórica, a de Charles; em outros, o contrário.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:580px;right:0;top:470px;padding:22px 32px">
+      <span class="rotulo">Guarde</span>
+      <div class="texto" style="font-size:31px">O que importa é <b>qual variável fica constante</b>. A questão quase sempre dá o nome da transformação ou descreve a situação.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Evite cobrar o nome da lei: a própria apostila avisa que os livros discordam. Cobre a variável constante.</p>
+  </aside>
+</section>
+
+<!-- 13. Exemplo: lata de spray -->
+<section class="slide" data-nome="Exemplo: lata de spray aquecida">
+  <div class="conteudo">
+    <p class="olho">Exemplo · lata de spray aquecida</p>
+    <p class="texto" style="position:absolute;left:0;width:1700px;top:46px;margin:0;font-size:29px">Uma lata rígida contém gás a <b>3 atm</b> e <b>27 °C</b>. Esquecida ao sol, chega a <b>127 °C</b>. Qual é a nova pressão?</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:1700px;top:110px;margin:0;font-size:27px"><b>Raciocínio:</b> o volume da lata não muda: isocórica. Primeiro, as temperaturas em kelvin.</p>
+    <div class="contas" style="position:absolute;left:0;width:440px;top:180px;font-size:40px">
+      <div class="eq" data-passo="2"><span>\(T_1\)</span><span>\(=\)</span><span>\(27 + 273\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(T_1\)</span><span>\(=\)</span><span>\(300\ \text{K}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(T_2\)</span><span>\(=\)</span><span>\(127 + 273\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(T_2\)</span><span>\(=\)</span><span>\(400\ \text{K}\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:640px;width:560px;top:170px;font-size:40px;row-gap:22px">
+      <div class="eq" data-passo="4"><span>\(\dfrac{P_1}{T_1}\)</span><span>\(=\)</span><span>\(\dfrac{P_2}{T_2}\)</span></div>
+      <div class="eq" data-passo="5"><span>\(\dfrac{3}{300}\)</span><span>\(=\)</span><span>\(\dfrac{P_2}{400}\)</span></div>
+      <div class="eq" data-passo="6"><span>\(P_2\)</span><span>\(=\)</span><span>\(\dfrac{3 \cdot 400}{300}\)</span></div>
+      <div class="eq final" data-passo="7"><span>\(P_2\)</span><span>\(=\)</span><span>\(4\ \text{atm}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="8" style="position:absolute;left:1260px;right:0;top:330px;padding:18px 28px">
+      <span class="rotulo">Resposta</span>
+      <div class="texto" style="font-size:32px"><b>4 atm</b></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Lata de spray aquecida" da apostila, um clique por linha. Comece perguntando qual variável fica constante (a lata é rígida).</p>
+  </aside>
+</section>
+
+<!-- 14. Atenção: kelvin -->
+<section class="slide" data-nome="Atenção: temperatura em kelvin">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Temperatura sempre em kelvin</h2>
+    <div class="gs-cartoes" style="position:absolute;left:0;right:0;top:170px;grid-template-columns:1fr 1fr">
+      <div data-passo="1"><h3 style="color:#C63C28">Em Celsius (errado)</h3><p>De 27 para 127, o número fica quase <b>5 vezes</b> maior: a pressão iria de 3 para cerca de <b>14 atm</b>.</p></div>
+      <div data-passo="2"><h3>Em kelvin (certo)</h3><p>De 300 K para 400 K, só <b>um terço</b> a mais: a pressão vai para <b>4 atm</b>.</p></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:580px;right:0;top:470px;padding:22px 32px">
+      <span class="rotulo">Na prova</span>
+      <div class="texto" style="font-size:30px">Pressão e volume podem ficar em qualquer unidade, desde que a <b>mesma dos dois lados</b>. A temperatura, <b>nunca fora de kelvin</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila: o erro que mais aparece nos distratores das questões oficiais de gases. Mostre as duas contas no quadro (3 · 127/27 ≈ 14 contra 3 · 400/300 = 4).</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · seringa tampada">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Numa aula prática, um estudante tampa com o dedo a ponta de uma seringa que contém ar e empurra o êmbolo devagar, até o volume de ar cair à metade. A seringa não deixa o ar escapar, e a temperatura do ar fica constante durante o processo.</p>
+      <p class="enunciado">Considerando o ar um gás ideal, a pressão do ar dentro da seringa, ao final, é:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>a metade da pressão inicial.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>igual à pressão inicial, porque a quantidade de ar não mudou.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>quatro vezes a pressão inicial.</span></li>
+        <li data-em="2:certo"><b>D</b><span>o dobro da pressão inicial.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>um quarto da pressão inicial.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> n e T constantes; \(V_2 = V_1/2\).</p>
+    <ol class="passos">
+      <li>T constante: isotérmica</li>
+      <li>\(P_1 V_1 = P_2 V_2\)</li>
+      <li>\(P_2 = P_1 V_1 / (V_1/2)\)</li>
+      <li>\(P_2 = 2 P_1\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a pressão dobra. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Isotérmica: P e V inversamente proporcionais.</p>
+    <ul class="erros">
+      <li><b>A</b> Supõe P e V no mesmo sentido; com PV constante, V cai e P sobe.</li>
+      <li><b>B</b> A quantidade é a mesma, mas num volume menor: a pressão depende de V.</li>
+      <li><b>C</b> Eleva ao quadrado: P é inversa de V, não de V².</li>
+      <li><b>E</b> Inverte e ainda eleva ao quadrado.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito D. Volte à tabela da tela 8 (1 atm · 12 L = 2 atm · 6 L).</p>
+    <p>Modelo PISM, lote pism2-quimica-gases, m001. Conferida em Python (P₂ = 2P₁).</p>
+    <p>No banco: código QUI-0750.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · pneu de bicicleta">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo Livros</p>
+      <p class="enunciado">Um pneu de bicicleta é calibrado a uma pressão de 4 atm em um dia frio, à temperatura de 7 °C. O volume e a quantidade de gás injetada são os mesmos. Qual será a pressão de calibração no pneu quando a temperatura atinge 37 °C?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>21,1 atm</span></li>
+        <li data-em="2:certo"><b>B</b><span>4,4 atm</span></li>
+        <li data-em="2:apaga"><b>C</b><span>0,9 atm</span></li>
+        <li data-em="2:apaga"><b>D</b><span>760 mmHg</span></li>
+        <li data-em="2:apaga"><b>E</b><span>2,2 atm</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(P_1 = 4\) atm; 7 °C e 37 °C; V e n fixos.</p>
+    <ol class="passos">
+      <li>V constante: isocórica</li>
+      <li>\(T_1 = 7 + 273 = 280\) K</li>
+      <li>\(T_2 = 37 + 273 = 310\) K</li>
+      <li>\(\dfrac{4}{280} = \dfrac{P_2}{310}\)</li>
+      <li>\(P_2 = \dfrac{4 \cdot 310}{280} \approx 4{,}4\) atm</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> cerca de 4,4 atm. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> P/T constante, com T em kelvin.</p>
+    <ul class="erros">
+      <li><b>A</b> Usa °C: 4 · 37/7 ≈ 21,1.</li>
+      <li><b>C</b> Só a razão das temperaturas, invertida (280/310).</li>
+      <li><b>D</b> 760 mmHg é 1 atm: aquecendo, a pressão não cai.</li>
+      <li><b>E</b> Cerca da metade da inicial; aquecendo a V fixo, P sobe.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito B. É a lata de spray com números menos redondos; a alternativa A é o erro de usar Celsius.</p>
+    <p>Modelo Livros, lote pism2-quimica-ex-q2g0a, m013. Conferida em Python (4 · 310/280 ≈ 4,43).</p>
+    <p>No banco: código QUI-10201.</p>
+  </aside>
+</section>
+
+<!-- 17. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · isobárica vista por dentro">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo Livros</p>
+      <p class="enunciado">Segundo a Lei de Charles-Gay-Lussac, mantendo-se a pressão constante, o volume ocupado por um gás aumenta proporcionalmente ao aumento da temperatura. Considerando a teoria cinética dos gases e tomando como exemplo o gás hidrogênio (H₂), é correto afirmar que esse comportamento está relacionado ao aumento:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>do tamanho médio de cada átomo de hidrogênio (H), devido à expansão de suas camadas eletrônicas.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>do tamanho médio das moléculas de hidrogênio (H₂), pois aumentam as distâncias de ligação.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>do tamanho médio das moléculas de hidrogênio (H₂), pois aumentam as interações entre elas.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>do número médio de partículas, devido à quebra das ligações entre os átomos de hidrogênio (H₂ → 2H).</span></li>
+        <li data-em="2:certo"><b>E</b><span>das distâncias médias entre as moléculas de hidrogênio (H₂) e das suas velocidades médias.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> P constante; o gás aquece e o volume cresce.</p>
+    <ol class="passos">
+      <li>Aquecer: moléculas mais rápidas</li>
+      <li>Batem mais forte nas paredes</li>
+      <li>Para P ficar igual, V aumenta</li>
+      <li>Moléculas mais afastadas</li>
+      <li>As moléculas em si não mudam</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> aumentam as distâncias e as velocidades médias. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> No gás, o que cresce é o espaço entre as moléculas.</p>
+    <ul class="erros">
+      <li><b>A</b> O átomo não "incha"; e o gás é de moléculas H₂.</li>
+      <li><b>B</b> A ligação dentro do H₂ praticamente não muda.</li>
+      <li><b>C</b> No gás ideal, as interações são desprezadas.</li>
+      <li><b>D</b> Aquecer não quebra o H₂; o número de partículas é o mesmo.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito E. Volte à animação do cilindro de êmbolo livre (tela 10): as bolinhas não crescem, ficam mais rápidas e mais afastadas.</p>
+    <p>Modelo Livros, lote pism2-quimica-ex-q2g0b, m008.</p>
+    <p>No banco: código QUI-10247.</p>
+  </aside>
+</section>
+
+<!-- 18. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Gás ideal:</b> partículas afastadas, em movimento, sem atração; a pressão vem dos choques.</div>
+      <div><b>Estado:</b> P, V e T, com \(T = \theta + 273\) (K); 1 atm = 760 mmHg; CNTP = 0 °C e 1 atm.</div>
+      <div><b>Isotérmica:</b> \(P_1 V_1 = P_2 V_2\) (hipérbole).</div>
+      <div><b>Isobárica:</b> V/T constante. <b>Isocórica:</b> P/T constante (retas que passam por 0 K).</div>
+      <div><b>Nomes:</b> guarde qual variável fica constante.</div>
+      <div><b>Temperatura sempre em kelvin;</b> P e V na mesma unidade dos dois lados.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os dois primeiros itens do "O essencial" de 5.5, mais as propriedades do modelo e o cuidado com o kelvin. A equação geral e Clapeyron fecham na Parte 2. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 19. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:230px">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">A seguir · Gases · Parte 2 de 4</p>
+    <h1 style="font-size:108px;line-height:.98">Equação geral e equação de Clapeyron</h1>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <text x="320" y="360" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="140" fill="#fff">PV</text>
+    <text x="320" y="480" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="110" fill="#FFD10C">nRT</text>
+    <path d="M170 390 H470" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-opacity=".7"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: Gases, Parte 2 (equação geral dos gases, equação de Clapeyron e estequiometria com gases fora das CNTP).</p></aside>
+</section>

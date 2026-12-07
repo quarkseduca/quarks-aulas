@@ -1,0 +1,510 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM II", "assunto": "Entalpia", "parte": "Parte 1 de 3", "titulo": "Exotérmicas, endotérmicas e o ΔH", "scripts": ["animacoes-entalpia.js"]}
+-->
+<!-- Fonte: apostila PISM II, Química, cap. 7 Termoquímica, 7.1 Entalpia (cap07-termoquimica.md, teoria de 09/11/2026): blocos "Teoria: Reações exotérmicas e endotérmicas" (fogão e compressa fria; definição; sistema e vizinhança; exemplos exo e endo com o calor escrito como produto e como reagente; a exotérmica continua sozinha; mudanças de estado, figura u-entalpia-estados refeita como animação; banho e moringa; atenção "Quem esquenta é a vizinhança"), "Teoria: Calor, temperatura e o calorímetro" (duas panelas; unidades caloria, joule e quilojoule; Q = m·c·ΔT; bomba calorimétrica, figura u-entalpia-calorimetro refeita como animação; sistemas isolado, aberto e fechado; exemplo "Energia de um amendoim"; saiba "A Caloria do rótulo") e "Teoria: Variação de entalpia" (quadro fundamental; não se mede H total; sinal; tabela; conservação da energia); resumo "O essencial" (3 primeiros itens).
+     Questões: Modelo PISM II, lote pism2-quimica-entalpia: m001 (QUI-0650, gabarito D) e m002 (QUI-0651, gabarito A); lote pism2-quimica-entalpia-n1-a: a15 (QUI-5895, gabarito A). Contas conferidas em Python.
+     Animações (animacoes-entalpia.js): en-trocas, en-estados, en-calorimetro. -->
+<style>
+.en-cartoes { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.en-cartoes.tres { grid-template-columns: 1fr 1fr 1fr; }
+.en-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px; font-size: 28px; line-height: 1.32; }
+.en-cartoes h3 { margin: 0 0 6px; font: 800 34px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.en-cartoes b { color: var(--roxo-titulo); }
+.en-cartoes p { margin: 0; }
+.en-eq { font: 800 40px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; white-space: nowrap; margin: 0; }
+.en-eq sub { font-size: .6em; }
+.en-lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 18px; }
+.en-lista li { display: flex; align-items: baseline; gap: 18px; font-size: 30px; line-height: 1.32; }
+.en-lista li b.n { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--d); color: #fff; font: 800 26px var(--fonte-titulo); transform: translateY(6px); }
+.en-lista li b { color: var(--roxo-titulo); }
+.en-tab { border-collapse: collapse; font-size: 30px; color: var(--carvao); }
+.en-tab th, .en-tab td { padding: 10px 26px; border: 2px solid var(--lilas-2); background: #fff; text-align: center; }
+.en-tab th { color: var(--roxo-titulo); font-weight: 800; background: var(--d-clara); }
+.texto sub, .caixa sub, .enunciado sub, .alternativas sub, .en-cartoes sub, .en-lista sub, .resumo sub, .pilula sub, .en-tab sub { font-size: .62em; }
+.compacta .painel-questao { gap: 10px; }
+.compacta .painel-questao .alternativas { gap: 6px; }
+.compacta .painel-questao .alternativas li { font-size: 21px; line-height: 1.25; padding: 6px 14px; }
+.painel-questao .tabela { font-size: 22px; align-self: center; }
+.painel-questao .tabela th, .painel-questao .tabela td { padding: 5px 18px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">Entalpia · Parte 1 de 3</p>
+    <h1>Exotérmicas, endotérmicas e o ΔH</h1>
+    <p class="sub">Quem libera, quem absorve e como se mede o calor</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <path d="M250 470 q-110 -120 -10 -250 q10 80 50 96 q-6 -110 70 -170 q40 160 30 230 q40 -20 50 -70 q70 120 -30 164 Z" fill="#FFD10C"/>
+    <path d="M290 470 q-40 -60 0 -120 q10 40 30 50 q10 -40 30 -60 q40 80 -10 130 Z" fill="#fff" fill-opacity=".9"/>
+    <rect x="470" y="190" width="40" height="230" rx="20" fill="none" stroke="#fff" stroke-width="10"/>
+    <circle cx="490" cy="450" r="36" fill="#fff"/>
+    <rect x="482" y="290" width="16" height="150" rx="8" fill="#fff"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira das três partes de Entalpia. Aqui: processos exotérmicos e endotérmicos, sistema e vizinhança, mudanças de estado, calor e temperatura, o calorímetro e a definição de ΔH. Na Parte 2, gráficos e equações termoquímicas; na Parte 3, entalpia de formação e de combustão.</p>
+    <p>Entalpia é o subcapítulo de Termoquímica que mais cai no PISM II (6 oficiais de 2016 a 2023, reservadas para o bloco de questões do capítulo).</p>
+  </aside>
+</section>
+
+<!-- 2. Gancho -->
+<section class="slide" data-nome="Fogão e compressa fria">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">O fogão esquenta, a compressa gela</h2>
+    <div class="en-cartoes" style="position:absolute;left:0;right:0;top:150px">
+      <div>
+        <h3>A chama do fogão</h3>
+        <p>A queima do gás <b>esquenta</b> a panela e o ar em volta.</p>
+      </div>
+      <div data-passo="1">
+        <h3>A compressa fria</h3>
+        <p>Aperte o saquinho de dentro: em segundos, ela <b>gela</b> na mão.</p>
+      </div>
+    </div>
+    <p class="texto" data-passo="2" style="position:absolute;left:0;right:0;top:380px;margin:0;font-size:31px">Nos dois casos há uma transformação e há <b>troca de calor</b> com o que está em volta, só que em sentidos opostos.</p>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:600px;right:0;top:530px;padding:20px 32px">
+      <div class="texto" style="font-size:30px">Quase toda transformação vem com energia; a mais comum é o <b>calor</b>. A parte da Química que mede o calor liberado ou absorvido é a <b>Termoquímica</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Gancho da apostila. Pergunte: de onde vem o calor da chama? E por que a compressa gela, se ninguém a pôs na geladeira? Deixe as hipóteses no ar.</p>
+    <p>Clique 1: a compressa. Clique 2: o ponto em comum (troca de calor, sentidos opostos). Clique 3: vela, pilha e motor também liberam calor; a Termoquímica mede esse calor.</p>
+  </aside>
+</section>
+
+<!-- 3. Definição -->
+<section class="slide" data-nome="Exotérmico e endotérmico">
+  <div class="conteudo">
+    <p class="olho">Reações exotérmicas e endotérmicas</p>
+    <h2 class="titulo">Liberar ou absorver calor</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:130px;padding:18px 30px">
+      <span class="rotulo">Definição</span>
+      <div class="texto" style="font-size:29px">Processo <b>exotérmico</b>: libera calor para a vizinhança, que <b>esquenta</b>. Processo <b>endotérmico</b>: absorve calor da vizinhança, que <b>esfria</b>.</div>
+    </div>
+    <div data-anima="en-trocas" data-anima-passo="1" style="position:absolute;left:740px;top:290px;width:1000px;height:440px"></div>
+    <div style="position:absolute;left:0;width:680px;top:320px;display:flex;flex-direction:column;gap:22px">
+      <p class="texto" data-passo="2" style="margin:0;font-size:29px"><b>Sistema:</b> o que estamos estudando (reagentes e produtos).</p>
+      <p class="texto" data-passo="3" style="margin:0;font-size:29px"><b>Vizinhança:</b> todo o resto: o frasco, a água em volta, o ar, a sua mão.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A definição da apostila. Clique 1 (animação): à esquerda, o calor sai do frasco e o termômetro da vizinhança sobe (25 → 40 °C); à direita, o calor entra no frasco e o termômetro desce (25 → 12 °C). Os números do termômetro são só ilustração.</p>
+    <p>Cliques 2 e 3: sistema e vizinhança. É essa separação que resolve as pegadinhas: o termômetro mede a vizinhança, não o sistema.</p>
+  </aside>
+</section>
+
+<!-- 4. Exemplos -->
+<section class="slide" data-nome="Exemplos de exo e endo">
+  <div class="conteudo">
+    <p class="olho">Reações exotérmicas e endotérmicas</p>
+    <h2 class="titulo">Calor como produto ou como reagente</h2>
+    <div class="en-cartoes" style="position:absolute;left:0;right:0;top:150px">
+      <div>
+        <h3>Exotérmicas</h3>
+        <p>Queima do carvão e do gás de cozinha, respiração das células, cimento com água, neutralização de um ácido por uma base.</p>
+        <p class="en-eq" style="margin-top:14px;font-size:36px">C + O<sub>2</sub> → CO<sub>2</sub> + calor</p>
+      </div>
+      <div data-passo="1">
+        <h3>Endotérmicas</h3>
+        <p>Fotossíntese (só com luz), cozimento dos alimentos, calcário virando cal viva num forno a mais de 800 °C.</p>
+        <p class="en-eq" style="margin-top:14px;font-size:36px">CaCO<sub>3</sub> + calor → CaO + CO<sub>2</sub></p>
+      </div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:600px;right:0;top:540px;padding:18px 30px">
+      <div class="texto" style="font-size:28px">A exotérmica, depois de começar, <b>continua sozinha</b>: o carvão aceso acende o vizinho. A endotérmica só continua <b>enquanto recebe energia</b>: o feijão para de cozinhar quando o fogo apaga.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os exemplos da apostila. O calor escrito como produto (exo) ou como reagente (endo) é a forma antiga; daqui a pouco ele vira o ΔH.</p>
+    <p>Clique 1: as endotérmicas. Clique 2: a diferença prática. Pergunte: a vela continua acesa sozinha? E o ovo, cozinha sozinho fora do fogo?</p>
+  </aside>
+</section>
+
+<!-- 5. Mudanças de estado -->
+<section class="slide" data-nome="Mudanças de estado">
+  <div class="conteudo">
+    <p class="olho">Reações exotérmicas e endotérmicas</p>
+    <h2 class="titulo">As mudanças de estado também</h2>
+    <div data-anima="en-estados" data-anima-passo="0" style="position:absolute;left:0;top:150px;width:1000px;height:440px"></div>
+    <div style="position:absolute;left:1060px;right:0;top:160px;display:flex;flex-direction:column;gap:20px">
+      <p class="texto" style="margin:0;font-size:28px"><b>Fusão, vaporização e sublimação</b> afastam as partículas: são <b>endotérmicas</b>.</p>
+      <p class="texto" data-passo="1" style="margin:0;font-size:28px"><b>Solidificação, condensação e ressublimação</b> (gás direto a sólido, como a geada) devolvem o calor: <b>exotérmicas</b>.</p>
+    </div>
+    <div class="en-cartoes" data-passo="2" style="position:absolute;left:1060px;right:0;top:420px;grid-template-columns:1fr;gap:16px">
+      <div style="font-size:26px;padding:14px 22px"><b>Saindo do banho:</b> a água que evapora da pele tira calor do corpo.</div>
+      <div style="font-size:26px;padding:14px 22px"><b>Moringa:</b> a água que atravessa o barro evapora por fora e esfria a de dentro.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A figura das mudanças de estado da apostila, animada: no sólido as partículas só vibram; no líquido deslizam; no gás voam e batem nas paredes. Ir para a direita afasta as partículas e exige calor.</p>
+    <p>Clique 1: os caminhos de volta liberam calor. Clique 2: os dois exemplos do dia a dia da apostila. A sublimação e a ressublimação não aparecem na figura; cite a naftalina e a geada.</p>
+  </aside>
+</section>
+
+<!-- 6. Atenção -->
+<section class="slide" data-nome="Quem esquenta é a vizinhança">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Quem esquenta é a vizinhança</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:150px;padding:22px 34px">
+      <div class="texto" style="font-size:31px">"Exotérmico" descreve o sistema que <b>perde</b> calor. O que fica quente é o que está em volta: a panela, o ar, a sua mão.</div>
+    </div>
+    <div class="en-cartoes" style="position:absolute;left:0;right:0;top:360px">
+      <div data-passo="1">
+        <h3>Na compressa fria</h3>
+        <p>Um sal se dissolve na água do saquinho num processo <b>endotérmico</b>, que retira calor da sua pele.</p>
+      </div>
+      <div data-passo="2" style="background:var(--d-clara)">
+        <h3>Por isso a pele esfria</h3>
+        <p>O "frio" que você sente é a pele <b>perdendo calor</b> para o sistema.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila. É a pegadinha mais comum: "esfriou, então é exotérmico" (como se liberasse frio). A Questão 2 testa isso.</p>
+    <p>Clique 1: a compressa. Clique 2: o frio é perda de calor. Calor sempre passa do mais quente para o mais frio; "frio" não passa de um corpo para outro.</p>
+  </aside>
+</section>
+
+<!-- 7. Calor e temperatura -->
+<section class="slide" data-nome="Calor e temperatura">
+  <div class="conteudo">
+    <p class="olho">Calor, temperatura e o calorímetro</p>
+    <h2 class="titulo">Temperatura não é calor</h2>
+    <div class="en-cartoes" style="position:absolute;left:0;right:0;top:150px">
+      <div>
+        <h3>Duas panelas fervendo</h3>
+        <p>Uma com 1 L de água, outra com 2 L, ao nível do mar: as duas a <b>100 °C</b>. A maior recebeu o <b>dobro</b> de calor.</p>
+      </div>
+      <div data-passo="1">
+        <h3>A diferença</h3>
+        <p><b>Temperatura</b>: grau de agitação das partículas. <b>Quantidade de calor</b>: depende da temperatura e da massa.</p>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:600px;right:0;top:450px;padding:18px 30px">
+      <span class="rotulo">Unidades</span>
+      <div class="texto" style="font-size:28px"><b>1 caloria</b> eleva em 1 °C a temperatura de 1 g de água. 1 kcal = 1000 cal; 1 kJ = 1000 J; <b>1 cal ≈ 4,18 J</b> (nas questões, 4,2 J). Em Termoquímica, o ΔH vem quase sempre em <b>kJ</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Para comparar reações, é preciso dizer quanto calor. Antes, separe temperatura de quantidade de calor (as duas panelas da apostila).</p>
+    <p>Clique 1: as definições. Clique 2: as unidades. Lembre que o joule é a unidade do SI; a caloria aparece em rótulos e em questões antigas.</p>
+  </aside>
+</section>
+
+<!-- 8. Calorímetro -->
+<section class="slide" data-nome="O calorímetro">
+  <div class="conteudo">
+    <p class="olho">Calor, temperatura e o calorímetro</p>
+    <h2 class="titulo">Medindo o calor de uma queima</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:960px;top:140px;padding:16px 28px;display:flex;align-items:center;gap:30px">
+      <div style="font-size:52px;flex:none">\(Q = m \cdot c \cdot \Delta T\)</div>
+      <div class="texto" style="font-size:23px">\(Q\): calor · \(m\): massa · \(\Delta T\): variação de temperatura · \(c\): calor específico (água: 1 cal/(g·°C))</div>
+    </div>
+    <ol class="en-lista" style="position:absolute;left:0;width:880px;top:330px">
+      <li data-passo="1"><b class="n">1</b><span>Na <b>bomba calorimétrica</b>, a amostra e oxigênio em excesso ficam num recipiente de aço fechado, dentro de água.</span></li>
+      <li data-passo="2"><b class="n">2</b><span>Um fio aquecido acende a amostra; o calor da queima passa para a água.</span></li>
+      <li data-passo="3"><b class="n">3</b><span>O termômetro mostra quanto a água esquentou.</span></li>
+    </ol>
+    <div data-anima="en-calorimetro" data-anima-passo="2" style="position:absolute;left:1060px;top:140px;width:600px;height:520px"></div>
+  </div>
+  <aside class="notas">
+    <p>Da definição de caloria sai a conta para a água: m gramas aquecidos ΔT graus pedem m·ΔT calorias. Em geral, Q = m·c·ΔT, a mesma relação da Calorimetria, em Física. Além do programa: o descritor do PISM II pede só a classificação e o ΔH; o calorímetro com Q = m·c·ΔT é a ponte que a apostila faz com a Física.</p>
+    <p>Um clique por item. Clique 2 (animação): a faísca acende a amostra, as ondas de calor passam para a água, que fica mais quente, e o termômetro sobe de 25 para 36 °C (os 11 °C do exemplo do amendoim, adiante).</p>
+  </aside>
+</section>
+
+<!-- 9. Sistemas -->
+<section class="slide" data-nome="Isolado, aberto e fechado">
+  <div class="conteudo">
+    <p class="olho">Calor, temperatura e o calorímetro</p>
+    <h2 class="titulo">Isolado, aberto ou fechado</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:30px">O calorímetro tenta ser <b>isolado</b>, para que todo o calor da reação fique na água.</p>
+    <div class="en-cartoes tres" style="position:absolute;left:0;right:0;top:250px">
+      <div>
+        <h3>Isolado</h3>
+        <p>Não troca <b>nem matéria nem energia</b> com o ambiente: o calorímetro ideal.</p>
+      </div>
+      <div data-passo="1">
+        <h3>Aberto</h3>
+        <p>Troca <b>matéria e energia</b>: a panela destampada (sai vapor e sai calor).</p>
+      </div>
+      <div data-passo="2">
+        <h3>Fechado</h3>
+        <p>Troca <b>só energia</b>: a lata de refrigerante fechada que esquenta fora da geladeira.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os três sistemas da apostila. O fechado e o aberto já apareceram no PISM I, em Leis ponderais (troca de matéria); aqui entra a troca de energia e o sistema isolado.</p>
+    <p>Um clique por cartão. Pergunte: uma garrafa térmica bem fechada é qual? (Quase isolada.)</p>
+  </aside>
+</section>
+
+<!-- 10. Exemplo amendoim -->
+<section class="slide" data-nome="Exemplo: energia de um amendoim">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Energia de um amendoim</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:150px;margin:0;font-size:29px">Queima-se <b>1,0 g</b> de amendoim numa bomba calorimétrica com <b>500 g</b> de água, que esquenta <b>11 °C</b>. Todo o calor foi para a água. Quanta energia o amendoim liberou, em kcal e em kJ? Use 1 cal ≈ 4,2 J.</p>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:400px;margin:0;font-size:28px"><b>Dados:</b> <i>m</i> = 500 g; Δ<i>T</i> = 11 °C; água: <i>c</i> = 1 cal/(g·°C).</p>
+    <div class="contas" style="position:absolute;left:960px;top:150px;font-size:40px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(Q\)</span><span>\(=\)</span><span>\(m \cdot c \cdot \Delta T\)</span></div>
+      <div class="eq" data-passo="2"><span>\(Q\)</span><span>\(=\)</span><span>\(500 \cdot 1 \cdot 11\)</span></div>
+      <div class="eq" data-passo="3"><span>\(Q\)</span><span>\(=\)</span><span>\(5500\ \text{cal} = 5{,}5\ \text{kcal}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(Q\)</span><span>\(=\)</span><span>\(5{,}5 \cdot 4{,}2\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(Q\)</span><span>\(=\)</span><span>\(23{,}1\ \text{kJ}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="6" style="position:absolute;right:0;top:600px">Cerca de 5,5 kcal, ou 23 kJ, por grama de amendoim</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Energia de um amendoim" da apostila, com os mesmos números (conferidos: 500·1·11 = 5500 cal; 5,5·4,2 = 23,1 kJ).</p>
+    <p>Cliques 1 a 3: o calor em cal e em kcal. Cliques 4 e 5: a passagem para kJ (multiplicar por 4,2, porque o resultado está em kcal e 1 kcal ≈ 4,2 kJ). Clique 6: a resposta.</p>
+  </aside>
+</section>
+
+<!-- 11. Saiba -->
+<section class="slide" data-nome="A Caloria do rótulo">
+  <div class="conteudo">
+    <p class="olho">Saiba mais</p>
+    <h2 class="titulo">A "Caloria" do rótulo</h2>
+    <div class="en-cartoes" style="position:absolute;left:0;right:0;top:160px">
+      <div>
+        <h3>Valor energético</h3>
+        <p>Vem nos rótulos em <b>kcal</b> e em <b>kJ</b>. "Um lanche de 300 calorias" quer dizer 300 <b>quilocalorias</b>.</p>
+      </div>
+      <div data-passo="1">
+        <h3>Quanto precisamos</h3>
+        <p>Um adolescente ou adulto gasta, em média, de <b>2000 a 3000 kcal</b> por dia, conforme a idade e a atividade.</p>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:600px;right:0;top:470px;padding:18px 30px">
+      <div class="texto" style="font-size:29px">O que se come além do que se gasta fica guardado no corpo, principalmente como <b>gordura</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O "saiba" da apostila. Se der tempo, leve um rótulo: o valor energético por porção, em kcal e kJ, confere com o fator 4,2.</p>
+  </aside>
+</section>
+
+<!-- 12. Variação de entalpia -->
+<section class="slide" data-nome="Variação de entalpia">
+  <div class="conteudo">
+    <p class="olho">Variação de entalpia</p>
+    <h2 class="titulo">A energia guardada nas substâncias</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:29px">Cada substância guarda energia nas ligações entre os átomos e nas atrações entre as partículas. Quando reagentes viram produtos, essa energia muda, e a diferença sai ou entra como calor.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;right:0;top:290px;padding:20px 32px;display:flex;align-items:center;gap:40px">
+      <div style="flex:1">
+        <span class="rotulo">Variação de entalpia</span>
+        <div class="texto" style="font-size:28px"><b>Entalpia</b> \(H\): energia contida nas substâncias, a pressão constante. Exotérmica: \(\Delta H < 0\). Endotérmica: \(\Delta H > 0\).</div>
+      </div>
+      <div style="font-size:50px;flex:none">\(\Delta H = H_{\text{produtos}} - H_{\text{reagentes}}\)</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:600px;right:0;top:520px;padding:18px 30px">
+      <div class="texto" style="font-size:28px">Ninguém mede a entalpia <b>total</b> de uma substância. Mede-se a <b>variação</b>: o calor da reação a pressão constante (frasco aberto para o ar), em <b>kJ</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O quadro fundamental da apostila. A pergunta de abertura: de onde vem o calor? Das próprias substâncias.</p>
+    <p>Clique 1: a definição e o sinal. Clique 2: só a variação se mede. A próxima tela explica de onde sai o sinal.</p>
+  </aside>
+</section>
+
+<!-- 13. Sinal -->
+<section class="slide" data-nome="O sinal do ΔH">
+  <div class="conteudo">
+    <p class="olho">Variação de entalpia</p>
+    <h2 class="titulo">De onde sai o sinal</h2>
+    <table class="en-tab" style="position:absolute;left:0;top:150px;width:1100px">
+      <tr><th>Reação</th><th>Entalpia</th><th>Sinal</th><th>Vizinhança</th></tr>
+      <tr><td><b>Exotérmica</b></td><td>\(H_{\text{prod}} < H_{\text{reag}}\)</td><td>\(\Delta H < 0\)</td><td>esquenta</td></tr>
+      <tr data-passo="1"><td><b>Endotérmica</b></td><td>\(H_{\text{prod}} > H_{\text{reag}}\)</td><td>\(\Delta H > 0\)</td><td>esfria</td></tr>
+    </table>
+    <div style="position:absolute;left:1160px;right:0;top:150px;display:flex;flex-direction:column;gap:18px">
+      <p class="texto" data-passo="2" style="margin:0;font-size:27px">Na exotérmica, a energia que "sumiu" do sistema <b>saiu para a vizinhança</b> como calor.</p>
+      <p class="texto" data-passo="3" style="margin:0;font-size:27px">Na endotérmica, a energia que faltava <b>entrou da vizinhança</b>.</p>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:600px;right:0;top:470px;padding:18px 30px">
+      <div class="texto" style="font-size:29px"><b>Conservação da energia:</b> tudo o que o sistema perde, a vizinhança ganha. O sinal do ΔH é sempre o <b>ponto de vista do sistema</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A tabela da apostila. Clique 1: a linha da endotérmica. Cliques 2 e 3: para onde foi a energia. Clique 4: o princípio que está por trás de tudo.</p>
+    <p>Dica de quadro: "ΔH negativo = o sistema ficou mais pobre em energia = a vizinhança ganhou calor".</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 1 -->
+<section class="slide questao compacta" data-nome="Questão 1 · qual processo libera calor">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 1 · Modelo PISM II</p>
+      <p class="enunciado" style="font-size:23px">Muitas transformações do dia a dia trocam calor com a vizinhança. Algumas absorvem calor do ambiente; outras liberam calor para ele.</p>
+      <p class="enunciado" style="font-size:23px">Qual dos processos abaixo é <b>exotérmico</b>?</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>O gelo derretendo dentro de um copo de suco.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>O suor evaporando da pele depois de uma corrida.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>As bolinhas de naftalina diminuindo aos poucos dentro do armário, por sublimação.</span></li>
+        <li data-em="2:certo"><b>D</b><span>O vapor do chuveiro formando gotas de água no espelho do banheiro.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>A clara de um ovo endurecendo durante o cozimento na panela.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> procurar o processo que libera calor.</p>
+    <ol class="passos">
+      <li>Fusão, vaporização, sublimação: absorvem</li>
+      <li>Cozimento: só com fogo (endo)</li>
+      <li>Espelho: vapor → líquido</li>
+      <li>Condensação libera calor</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a condensação do vapor no espelho. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Ida (sólido → gás) absorve; volta (gás → sólido) libera.</p>
+    <ul class="erros">
+      <li><b>A</b> A fusão absorve calor do suco: é endotérmica (por isso o suco esfria).</li>
+      <li><b>B</b> A evaporação tira calor da pele: endotérmica. Pele esfriando não é "liberar frio".</li>
+      <li><b>C</b> A sublimação afasta as partículas e precisa de calor: endotérmica.</li>
+      <li><b>E</b> O ovo só cozinha enquanto recebe calor do fogo: endotérmico.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito D. O espelho embaçado fica morno: o vapor entregou calor ao vidro.</p>
+    <p>Modelo PISM II, lote pism2-quimica-entalpia, m001.</p>
+    <p>No banco: código QUI-0650.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 2 -->
+<section class="slide questao compacta" data-nome="Questão 2 · a compressa fria">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 2 · Modelo PISM II</p>
+      <p class="enunciado" style="font-size:21px">As compressas frias instantâneas, usadas em primeiros socorros para pancadas e torções, têm dentro um saquinho com água e um sal, o nitrato de amônio (NH<sub>4</sub>NO<sub>3</sub>). Ao apertar a compressa, o saquinho se rompe, o sal se dissolve na água e, em poucos segundos, a compressa fica gelada.</p>
+      <p class="enunciado" style="font-size:21px">Sobre a dissolução do nitrato de amônio na compressa, é correto afirmar que:</p>
+      <ol class="alternativas">
+        <li data-em="2:certo"><b>A</b><span>é endotérmica: o sistema absorve calor da vizinhança, e por isso a pele em contato com a compressa esfria.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>é exotérmica, porque a compressa perde calor e fica fria.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>é endotérmica e, por isso, tem \(\Delta H < 0\).</span></li>
+        <li data-em="2:apaga"><b>D</b><span>não envolve calor: a compressa apenas transfere frio para a pele.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>é exotérmica, porque a entalpia da solução formada é menor que a do sal e da água separados.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> sal dissolve; a compressa e a pele esfriam.</p>
+    <ol class="passos">
+      <li>Sistema: sal + água</li>
+      <li>Vizinhança: plástico, ar, pele</li>
+      <li>Pele esfria: perdeu calor</li>
+      <li>Sistema absorveu: endotérmico</li>
+      <li>Endo: \(\Delta H > 0\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> endotérmica; absorve calor da pele. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Quem esfria é a vizinhança: o sistema tirou calor dela.</p>
+    <ul class="erros">
+      <li><b>B</b> Confunde sistema e vizinhança: esfriar a pele é absorver calor, não liberar.</li>
+      <li><b>C</b> Classificação certa, sinal errado: endotérmico tem \(\Delta H > 0\).</li>
+      <li><b>D</b> "Frio" não passa de um corpo a outro; o calor vai da pele para a compressa.</li>
+      <li><b>E</b> Entalpia final menor sobraria energia e esquentaria; aqui ela é maior.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito A. É a atenção "Quem esquenta é a vizinhança" ao contrário.</p>
+    <p>Modelo PISM II, lote pism2-quimica-entalpia, m002.</p>
+    <p>No banco: código QUI-0651.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · ΔH pela tabela">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:14px">
+      <p class="olho">Questão 3 · Modelo PISM II</p>
+      <p class="enunciado" style="font-size:24px">A tabela informa, numa escala relativa, a entalpia dos reagentes e a dos produtos de uma reação química, para as quantidades escritas na equação.</p>
+      <table class="tabela">
+        <tr><th>Participantes</th><th>Entalpia (kJ)</th></tr>
+        <tr><td>Reagentes</td><td>450</td></tr>
+        <tr><td>Produtos</td><td>380</td></tr>
+      </table>
+      <p class="enunciado" style="font-size:24px">Qual é a variação de entalpia (ΔH) dessa reação, em kJ?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:certo"><b>A</b><span>\(-70\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(+70\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(+380\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(+450\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(+830\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(H_{\text{r}} = 450\ \text{kJ}\); \(H_{\text{p}} = 380\ \text{kJ}\).</p>
+    <ol class="passos">
+      <li>\(\Delta H = H_{\text{p}} - H_{\text{r}}\)</li>
+      <li>\(\Delta H = 380 - 450\)</li>
+      <li>\(\Delta H = -70\ \text{kJ}\)</li>
+      <li>Produtos abaixo: exotérmica</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(\Delta H = -70\ \text{kJ}\). <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Sempre produtos menos reagentes.</p>
+    <ul class="erros">
+      <li><b>B</b> Fez reagentes menos produtos: 450 − 380.</li>
+      <li><b>C</b> Tomou a entalpia dos produtos como ΔH.</li>
+      <li><b>D</b> Tomou a entalpia dos reagentes como ΔH.</li>
+      <li><b>E</b> Somou as entalpias: 450 + 380.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito A. A ordem "produtos menos reagentes" é a que dá o sinal certo.</p>
+    <p>Modelo PISM II, lote pism2-quimica-entalpia-n1-a, a15.</p>
+    <p>No banco: código QUI-5895.</p>
+  </aside>
+</section>
+
+<!-- 17. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Exotérmico:</b> libera calor; a vizinhança esquenta. <b>Endotérmico:</b> absorve; ela esfria.</div>
+      <div><b>Mudanças de estado:</b> fusão, vaporização e sublimação absorvem; as de volta liberam.</div>
+      <div><b>Unidades:</b> 1 cal eleva 1 g de água em 1 °C; 1 cal ≈ 4,2 J.</div>
+      <div><b>Calorímetro:</b> \(Q = m \cdot c \cdot \Delta T\); o calorímetro ideal é isolado.</div>
+      <div><b>Variação de entalpia:</b> \(\Delta H = H_{\text{produtos}} - H_{\text{reagentes}}\).</div>
+      <div><b>Sinal:</b> negativo na exotérmica, positivo na endotérmica (ponto de vista do sistema).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os três primeiros itens do "O essencial" de 7.1, abertos em seis linhas. Os outros itens (gráficos, equação termoquímica, formação e combustão) vêm nas Partes 2 e 3.</p>
+  </aside>
+</section>
+
+<!-- 18. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">A seguir · Entalpia · Parte 2 de 3</p>
+    <h1>Gráficos e equações termoquímicas</h1>
+    <p class="sub">Os produtos ficaram acima ou abaixo dos reagentes?</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M110 520 V110 M110 520 H560" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+    <path d="M110 230 H220 C290 230 300 140 360 140 C420 140 430 400 500 400 H560" fill="none" stroke="#FFD10C" stroke-width="14" stroke-linecap="round"/>
+    <path d="M530 236 V380" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M512 360 L530 392 L548 360" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: o gráfico de entalpia, a equação termoquímica (o ΔH vale para os mols da equação) e os fatores que mudam o ΔH.</p></aside>
+</section>

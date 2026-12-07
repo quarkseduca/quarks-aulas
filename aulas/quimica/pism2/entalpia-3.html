@@ -1,0 +1,557 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM II", "assunto": "Entalpia", "parte": "Parte 3 de 3", "titulo": "Entalpia de formação e de combustão", "scripts": ["animacoes-entalpia.js"]}
+-->
+<!-- Fonte: apostila PISM II, Química, cap. 7 Termoquímica, 7.1 Entalpia (cap07-termoquimica.md, teoria de 09/11/2026): blocos "Teoria: Entalpia de formação" (nível do mar e térreo; quadro "Estado padrão e o nível zero"; substâncias simples com entalpia zero; figura u-entalpia-padrao refeita como animação; a água líquida a −286 kJ/mol; definição; H2SO4 −814 e etanol −278 kJ; enxofre rômbico; atenção "Nem todo ΔH é de formação"), "Teoria: ΔH pelas entalpias de formação" (tabela; NO +90; fórmula; exemplos "Queima do metano", −890 kJ, e "Cal viva a partir do calcário", +179 kJ; dica "Como cai") e "Teoria: Entalpia de combustão" (definição; metano −890 e metanol −726 kJ; tabela de combustão; glicose −2808 kJ; combustão que é também formação; exemplo "Energia de 92 g de etanol", 2736 kJ; ponte para Combustíveis); resumo "O essencial" (itens 5 e 6).
+     Questões: Modelo PISM II, lote pism2-quimica-entalpia: m006 (QUI-0655, gabarito B), m007 (QUI-0656, gabarito C) e m009 (QUI-0658, discursiva). Contas conferidas em Python.
+     Animações (animacoes-entalpia.js): en-zero. -->
+<style>
+.en-cartoes { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.en-cartoes.tres { grid-template-columns: 1fr 1fr 1fr; }
+.en-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px; font-size: 28px; line-height: 1.32; }
+.en-cartoes h3 { margin: 0 0 6px; font: 800 34px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.en-cartoes b { color: var(--roxo-titulo); }
+.en-cartoes p { margin: 0; }
+.en-eqs { display: flex; flex-direction: column; gap: 14px; }
+.en-eqs > div { display: flex; align-items: center; gap: 30px; font-size: 32px; }
+.en-eqs .dh { font-family: var(--fonte-titulo); font-weight: 800; font-size: 30px; color: #C2412C; white-space: nowrap; }
+.en-tab { border-collapse: collapse; font-size: 26px; color: var(--carvao); }
+.en-tab th, .en-tab td { padding: 6px 22px; border: 2px solid var(--lilas-2); background: #fff; text-align: center; }
+.en-tab th { color: var(--roxo-titulo); font-weight: 800; background: var(--d-clara); }
+.en-tab td.esq { text-align: left; }
+.texto sub, .caixa sub, .enunciado sub, .alternativas sub, .en-cartoes sub, .resumo sub, .pilula sub, .en-tab sub, .itens sub { font-size: .62em; }
+.compacta .painel-questao { gap: 10px; }
+.compacta .painel-questao .alternativas { gap: 6px; }
+.compacta .painel-questao .alternativas li { font-size: 21px; line-height: 1.25; padding: 6px 14px; }
+.painel-questao .tabela { font-size: 20px; align-self: center; }
+.painel-questao .tabela th, .painel-questao .tabela td { padding: 3px 16px; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 22px; line-height: 1.35; }
+.painel-questao .itens b { color: var(--roxo-titulo); }
+.en-resumo-p > div { font-size: 27px; padding: 16px 26px; }
+.questao .conteudo.larga .painel-questao { left: 900px; }
+.questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+.questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">Entalpia · Parte 3 de 3</p>
+    <h1>Entalpia de formação e de combustão</h1>
+    <p class="sub">O nível zero das substâncias simples e a tabela que calcula qualquer ΔH</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <path d="M90 250 H550" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+    <text x="100" y="230" font-size="44" font-weight="800" fill="#fff" font-family="Figtree,sans-serif">0</text>
+    <path d="M200 160 H320" stroke="#FFD10C" stroke-width="12" stroke-linecap="round"/>
+    <path d="M300 380 H440" stroke="#FFD10C" stroke-width="12" stroke-linecap="round"/>
+    <path d="M400 500 H540" stroke="#FFD10C" stroke-width="12" stroke-linecap="round"/>
+    <path d="M370 262 V368 M470 262 V488" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Última das três partes de Entalpia. Aqui: estado padrão e nível zero, entalpia de formação, o ΔH calculado pela tabela de formação e a entalpia de combustão.</p>
+    <p>O cálculo pelas entalpias de formação é o tipo de questão que mais aparece no PISM II em Termoquímica junto com a Lei de Hess (a discursiva de 2018, com tabela de ΔHf, está no bloco do capítulo).</p>
+  </aside>
+</section>
+
+<!-- 2. Gancho -->
+<section class="slide" data-nome="Um nível zero">
+  <div class="conteudo">
+    <p class="olho">Entalpia de formação</p>
+    <h2 class="titulo">Onde fica o zero?</h2>
+    <div class="en-cartoes" style="position:absolute;left:0;right:0;top:160px">
+      <div>
+        <h3>A altitude</h3>
+        <p>Ninguém mede a altitude <b>absoluta</b> de uma montanha: medimos a partir do <b>nível do mar</b>, que vale zero por convenção.</p>
+      </div>
+      <div data-passo="1">
+        <h3>O prédio</h3>
+        <p>O <b>térreo</b> é o andar zero; os de cima são 1, 2, 3, e os do subsolo, −1, −2.</p>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:600px;right:0;top:450px;padding:18px 30px">
+      <div class="texto" style="font-size:30px">Como não dá para medir a entalpia total de uma substância, a Química escolheu um <b>nível zero comum</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As duas analogias da apostila. A entalpia total não se mede (Parte 1); por isso precisamos de uma referência.</p>
+  </aside>
+</section>
+
+<!-- 3. Estado padrão -->
+<section class="slide" data-nome="Estado padrão e o nível zero">
+  <div class="conteudo">
+    <p class="olho">Entalpia de formação</p>
+    <h2 class="titulo">O estado padrão e o nível zero</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:130px;padding:16px 30px">
+      <div class="texto" style="font-size:27px">Estado padrão: a forma (física e alotrópica) <b>mais estável</b>, a 25 °C e 1 atm. <b>Toda substância simples no estado padrão tem entalpia zero</b>, por convenção.</div>
+    </div>
+    <div data-anima="en-zero" data-anima-passo="1" style="position:absolute;left:760px;top:270px;width:1000px;height:530px;max-width:1000px"></div>
+    <div style="position:absolute;left:0;width:700px;top:280px;display:flex;flex-direction:column;gap:14px">
+      <p class="texto" style="margin:0;font-size:26px">No zero: H<sub>2</sub>(g), O<sub>2</sub>(g), N<sub>2</sub>(g), Cl<sub>2</sub>(g), Na(s), Ca(s), C(grafite). Não quer dizer que não tenham energia: é só o ponto de partida.</p>
+      <p class="texto" data-passo="2" style="margin:0;font-size:26px">Simples que <b>não</b> são a forma mais estável ficam <b>acima</b> do zero: diamante e ozônio.</p>
+      <p class="texto" data-passo="3" style="margin:0;font-size:26px">A maioria dos compostos fica <b>abaixo</b>: formá-los libera energia.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O quadro fundamental da apostila e a figura do nível zero, animada. Clique 1 (animação): a partir da linha do zero, cada substância desce ou sobe até a sua entalpia de formação (kJ/mol): ozônio +143, diamante +1,9, metano −75, água líquida −286, gás carbônico −393. O diamante está levantado um pouco além da escala para aparecer; o valor está escrito.</p>
+    <p>Clique 2: as simples fora do zero. Clique 3: os compostos.</p>
+  </aside>
+</section>
+
+<!-- 4. A água -->
+<section class="slide" data-nome="A entalpia da água">
+  <div class="conteudo">
+    <p class="olho">Entalpia de formação</p>
+    <h2 class="titulo">Quanto vale a água líquida?</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:150px;margin:0;font-size:29px">Na formação da água, os reagentes são substâncias simples no estado padrão: estão no <b>zero</b>.</p>
+    <div class="en-eqs" style="position:absolute;left:0;width:860px;top:300px">
+      <div><span>\(\mathrm{H_2(g) + \tfrac{1}{2}\,O_2(g) \longrightarrow H_2O(l)}\)</span><span class="dh">−286 kJ</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:960px;top:150px;font-size:40px;row-gap:14px">
+      <div class="eq" data-passo="1"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(H_{\text{produtos}} - H_{\text{reagentes}}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(-286\)</span><span>\(=\)</span><span>\(H_{\mathrm{H_2O}} - (0 + 0)\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(H_{\mathrm{H_2O}}\)</span><span>\(=\)</span><span>\(-286\ \text{kJ/mol}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="4" style="position:absolute;right:0;top:520px">Esse valor é a entalpia de formação da água líquida</span>
+  </div>
+  <aside class="notas">
+    <p>A conta da apostila: com os reagentes no zero, o ΔH da formação é a própria entalpia do produto. Cliques 1 a 3, uma linha por clique. Clique 4: o nome desse valor, definido na próxima tela.</p>
+  </aside>
+</section>
+
+<!-- 5. Definição -->
+<section class="slide" data-nome="Entalpia padrão de formação">
+  <div class="conteudo">
+    <p class="olho">Entalpia de formação</p>
+    <h2 class="titulo">Formar 1 mol, das simples</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:130px;padding:18px 30px">
+      <span class="rotulo">Definição</span>
+      <div class="texto" style="font-size:28px">A <b>entalpia padrão de formação</b> \(\Delta H_f\) é o ΔH da reação que forma <b>1 mol</b> da substância a partir das <b>substâncias simples</b>, todas no estado padrão. Também se chama calor molar de formação.</div>
+    </div>
+    <div class="en-eqs" style="position:absolute;left:0;right:0;top:350px">
+      <div data-passo="1"><span>\(\mathrm{H_2(g) + S(r\hat{o}mbico) + 2\,O_2(g) \longrightarrow H_2SO_4(l)}\)</span><span class="dh">ΔH<sub>f</sub> = −814 kJ</span></div>
+      <div data-passo="2"><span>\(\mathrm{2\,C(grafite) + 3\,H_2(g) + \tfrac{1}{2}\,O_2(g) \longrightarrow C_2H_5OH(l)}\)</span><span class="dh">ΔH<sub>f</sub> = −278 kJ</span></div>
+    </div>
+    <p class="texto" data-passo="3" style="position:absolute;left:600px;right:0;top:560px;margin:0;font-size:27px">Em cada uma sai <b>1 mol</b> do composto, e só entram simples na forma mais estável (o enxofre <b>rômbico</b>, como a grafite).</p>
+  </div>
+  <aside class="notas">
+    <p>A definição e as duas equações de formação da apostila (25 °C e 1 atm): ácido sulfúrico e etanol. Clique 3: o enxofre rômbico é a forma mais estável do enxofre.</p>
+  </aside>
+</section>
+
+<!-- 6. Atenção -->
+<section class="slide" data-nome="Nem todo ΔH é de formação">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Nem todo ΔH é de formação</h2>
+    <div class="en-cartoes tres" style="position:absolute;left:0;right:0;top:160px">
+      <div>
+        <p style="font-size:27px">C(diamante) + O<sub>2</sub>(g) → CO<sub>2</sub>(g)</p>
+        <p style="margin-top:10px">Não é a formação do CO<sub>2</sub>: o diamante <b>não é a forma mais estável</b> do carbono.</p>
+      </div>
+      <div data-passo="1">
+        <p style="font-size:27px">N<sub>2</sub>(g) + 3 H<sub>2</sub>(g) → 2 NH<sub>3</sub>(g)</p>
+        <p style="margin-top:10px">Não é a formação do NH<sub>3</sub>: formam-se <b>2 mol</b>, não 1.</p>
+      </div>
+      <div data-passo="2">
+        <p style="font-size:27px">CaO(s) + CO<sub>2</sub>(g) → CaCO<sub>3</sub>(s)</p>
+        <p style="margin-top:10px">Não é a formação do CaCO<sub>3</sub>: os reagentes são <b>substâncias compostas</b>.</p>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:600px;right:0;top:520px;padding:18px 30px">
+      <div class="texto" style="font-size:29px">Confira três coisas: <b>1 mol</b> de produto, só <b>substâncias simples</b> nos reagentes, todas na <b>forma mais estável</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os três casos da atenção da apostila, um por clique. Clique 3: o roteiro de conferência (é o que a Questão 2 e o item b da Questão 3 cobram).</p>
+  </aside>
+</section>
+
+<!-- 7. Tabela -->
+<section class="slide" data-nome="Tabela de entalpias de formação">
+  <div class="conteudo">
+    <p class="olho">ΔH pelas entalpias de formação</p>
+    <h2 class="titulo">Uma tabela para quase tudo</h2>
+    <table class="en-tab" style="position:absolute;left:0;top:150px">
+      <tr><th>Substância</th><th>ΔH<sub>f</sub> (kJ/mol)</th><th>Substância</th><th>ΔH<sub>f</sub> (kJ/mol)</th></tr>
+      <tr><td>H<sub>2</sub>O(l)</td><td>−286</td><td>CH<sub>4</sub>(g)</td><td>−75</td></tr>
+      <tr><td>H<sub>2</sub>O(g)</td><td>−242</td><td>C<sub>2</sub>H<sub>5</sub>OH(l)</td><td>−278</td></tr>
+      <tr><td>CO<sub>2</sub>(g)</td><td>−393</td><td>NH<sub>3</sub>(g)</td><td>−46</td></tr>
+      <tr><td>CO(g)</td><td>−110</td><td>HCl(g)</td><td>−92</td></tr>
+      <tr><td>CaCO<sub>3</sub>(s)</td><td>−1207</td><td>CaO(s)</td><td>−635</td></tr>
+      <tr><td>O<sub>3</sub>(g)</td><td>+143</td><td>C(diamante)</td><td>+1,9</td></tr>
+    </table>
+    <div style="position:absolute;left:1000px;right:0;top:160px;display:flex;flex-direction:column;gap:20px">
+      <p class="texto" data-passo="1" style="margin:0;font-size:27px">A maioria dos compostos tem ΔH<sub>f</sub> <b>negativo</b>: formá-los libera energia.</p>
+      <p class="texto" data-passo="2" style="margin:0;font-size:27px">Poucos têm valor <b>positivo</b>, como o NO(g), +90 kJ/mol: guardam mais energia que as simples de que vêm.</p>
+      <p class="texto" data-passo="3" style="margin:0;font-size:27px">O<sub>3</sub> e diamante ficam acima do zero por outro motivo: são simples fora da forma mais estável.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A tabela da apostila (a mesma usada nos exemplos a seguir). Para que serve? Para calcular o ΔH de quase qualquer reação sem ir ao laboratório: cada ΔHf funciona como a entalpia da substância na escala que começa no zero.</p>
+  </aside>
+</section>
+
+<!-- 8. Fórmula -->
+<section class="slide" data-nome="A fórmula">
+  <div class="conteudo">
+    <p class="olho">ΔH pelas entalpias de formação</p>
+    <h2 class="titulo">Produtos menos reagentes</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:170px;padding:26px 34px;text-align:center">
+      <div style="font-size:56px">\(\Delta H = \Sigma\,\Delta H_f(\text{produtos}) - \Sigma\,\Delta H_f(\text{reagentes})\)</div>
+    </div>
+    <ol class="en-lista" style="position:absolute;left:600px;right:0;top:380px;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:16px">
+      <li data-passo="1" class="texto" style="font-size:29px">\(\Sigma\) indica a <b>soma</b>.</li>
+      <li data-passo="2" class="texto" style="font-size:29px">Cada ΔH<sub>f</sub> é <b>multiplicado pelo coeficiente</b> da substância.</li>
+      <li data-passo="3" class="texto" style="font-size:29px">Substância simples no estado padrão entra com <b>zero</b>.</li>
+    </ol>
+  </div>
+  <aside class="notas">
+    <p>A fórmula da apostila. É a definição de ΔH (produtos menos reagentes) com os ΔHf no lugar das entalpias. Um clique por regra; as três regras são os três erros que a banca explora (dica da apostila, adiante).</p>
+  </aside>
+</section>
+
+<!-- 9. Exemplo: metano -->
+<section class="slide" data-nome="Exemplo: queima do metano">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Queima do metano</h2>
+    <p class="texto" style="position:absolute;left:0;width:760px;top:150px;margin:0;font-size:28px">Calcule o ΔH da combustão do metano pelas entalpias de formação da tabela.</p>
+    <p style="position:absolute;left:0;top:260px;margin:0;font-size:32px">\(\mathrm{CH_4(g) + 2\,O_2(g) \longrightarrow CO_2(g) + 2\,H_2O(l)}\)</p>
+    <p class="texto" style="position:absolute;left:0;width:760px;top:360px;margin:0;font-size:26px"><b>Raciocínio:</b> o O<sub>2</sub> é simples no estado padrão e entra com zero; a água tem coeficiente 2.</p>
+    <div class="contas" style="position:absolute;left:860px;top:140px;font-size:36px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(\Sigma \Delta H_f(\text{prod.}) - \Sigma \Delta H_f(\text{reag.})\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\Delta H\)</span><span>\(=\)</span><span>\([-393 + 2(-286)] - [-75 + 2 \cdot 0]\)</span></div>
+      <div class="eq" data-passo="3"><span>\(\Delta H\)</span><span>\(=\)</span><span>\([-393 - 572] - [-75]\)</span></div>
+      <div class="eq" data-passo="4"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(-965 + 75\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(-890\ \text{kJ}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="6" style="position:absolute;right:0;top:560px">ΔH = −890 kJ por mol de metano: exotérmica</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Queima do metano" da apostila (conta conferida: −965 + 75 = −890). Cliques 1 a 5, uma linha por clique. Clique 6: a resposta. Esse valor volta como entalpia de combustão do metano, adiante.</p>
+  </aside>
+</section>
+
+<!-- 10. Exemplo: cal viva -->
+<section class="slide" data-nome="Exemplo: cal viva">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Cal viva a partir do calcário</h2>
+    <p class="texto" style="position:absolute;left:0;width:760px;top:150px;margin:0;font-size:28px">Calcule o ΔH da decomposição do carbonato de cálcio, usada para fabricar cal viva.</p>
+    <p style="position:absolute;left:0;top:270px;margin:0;font-size:34px">\(\mathrm{CaCO_3(s) \longrightarrow CaO(s) + CO_2(g)}\)</p>
+    <div class="contas" style="position:absolute;left:860px;top:150px;font-size:38px;row-gap:14px">
+      <div class="eq" data-passo="1"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(\Sigma \Delta H_f(\text{prod.}) - \Sigma \Delta H_f(\text{reag.})\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\Delta H\)</span><span>\(=\)</span><span>\([-635 + (-393)] - [-1207]\)</span></div>
+      <div class="eq" data-passo="3"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(-1028 + 1207\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(+179\ \text{kJ}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="5" style="position:absolute;left:600px;right:0;top:500px;padding:18px 30px">
+      <div class="texto" style="font-size:28px">ΔH = +179 kJ por mol de CaCO<sub>3</sub>: <b>endotérmica</b>, como no gráfico. Por isso o forno precisa ficar aceso o tempo todo.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Cal viva a partir do calcário" da apostila (conta conferida: −1028 + 1207 = +179). Cliques 1 a 4, uma linha por clique. Clique 5: o sinal confirma o gráfico da Parte 2.</p>
+  </aside>
+</section>
+
+<!-- 11. Como cai -->
+<section class="slide" data-nome="Como cai">
+  <div class="conteudo">
+    <p class="olho">Na prova</p>
+    <h2 class="titulo">Como cai</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:30px">A questão dá a equação e uma tabela de ΔH<sub>f</sub> e pede o ΔH, às vezes com "libera ou absorve?". Os erros que a banca explora:</p>
+    <div class="en-cartoes tres" style="position:absolute;left:0;right:0;top:300px">
+      <div data-passo="1"><h3>Coeficiente</h3><p>Esquecer de multiplicar cada ΔH<sub>f</sub> pelo coeficiente.</p></div>
+      <div data-passo="2"><h3>Ordem</h3><p>Inverter a ordem: reagentes menos produtos.</p></div>
+      <div data-passo="3"><h3>O zero</h3><p>Dar valor diferente de zero ao O<sub>2</sub>.</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A dica "Como cai" da apostila, um erro por clique. A Questão 1 desta parte tem uma alternativa para cada um desses erros.</p>
+  </aside>
+</section>
+
+<!-- 12. Entalpia de combustão -->
+<section class="slide" data-nome="Entalpia de combustão">
+  <div class="conteudo">
+    <p class="olho">Entalpia de combustão</p>
+    <h2 class="titulo">A queima completa de 1 mol</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:130px;padding:18px 30px">
+      <span class="rotulo">Definição</span>
+      <div class="texto" style="font-size:28px">A <b>entalpia de combustão</b> é o ΔH da queima <b>completa</b> de <b>1 mol</b> da substância, tudo no estado padrão. Como toda combustão libera calor, ela é sempre <b>negativa</b>.</div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;right:0;top:320px;margin:0;font-size:28px">Na queima completa de um composto de C e H, ou de C, H e O, os produtos são <b>CO<sub>2</sub> e H<sub>2</sub>O</b>. O combustível entra com coeficiente <b>1</b>, mesmo que o O<sub>2</sub> fique com fração:</p>
+    <div class="en-eqs" style="position:absolute;left:600px;right:0;top:470px">
+      <div data-passo="2"><span>\(\mathrm{CH_4(g) + 2\,O_2(g) \longrightarrow CO_2(g) + 2\,H_2O(l)}\)</span><span class="dh">−890 kJ</span></div>
+      <div data-passo="3"><span>\(\mathrm{CH_3OH(l) + \tfrac{3}{2}\,O_2(g) \longrightarrow CO_2(g) + 2\,H_2O(l)}\)</span><span class="dh">−726 kJ</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A definição da apostila. As queimas são fáceis de medir na bomba calorimétrica, por isso as tabelas trazem um valor próprio para elas.</p>
+    <p>Clique 2: o −890 kJ calculado pelas formações é a entalpia de combustão do metano. Clique 3: a queima do metanol (álcool metílico), com 3/2 de O₂.</p>
+  </aside>
+</section>
+
+<!-- 13. Tabela de combustão -->
+<section class="slide" data-nome="Tabela de combustão">
+  <div class="conteudo">
+    <p class="olho">Entalpia de combustão</p>
+    <h2 class="titulo">Algumas entalpias de combustão</h2>
+    <table class="en-tab" style="position:absolute;left:0;top:150px;font-size:25px">
+      <tr><th>Substância</th><th>Fórmula</th><th>kJ/mol</th></tr>
+      <tr><td class="esq">Metano</td><td>CH<sub>4</sub>(g)</td><td>−890</td></tr>
+      <tr><td class="esq">Ácido etanoico (acético)</td><td>CH<sub>3</sub>COOH(l)</td><td>−875</td></tr>
+      <tr><td class="esq">Etino (acetileno)</td><td>C<sub>2</sub>H<sub>2</sub>(g)</td><td>−1300</td></tr>
+      <tr><td class="esq">Etanol</td><td>C<sub>2</sub>H<sub>5</sub>OH(l)</td><td>−1368</td></tr>
+      <tr><td class="esq">Etano</td><td>C<sub>2</sub>H<sub>6</sub>(g)</td><td>−1560</td></tr>
+      <tr><td class="esq">Glicose</td><td>C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>(s)</td><td>−2808</td></tr>
+      <tr><td class="esq">Benzeno</td><td>C<sub>6</sub>H<sub>6</sub>(l)</td><td>−3268</td></tr>
+      <tr><td class="esq">Sacarose</td><td>C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>(s)</td><td>−5645</td></tr>
+    </table>
+    <div style="position:absolute;left:1000px;right:0;top:160px;display:flex;flex-direction:column;gap:18px">
+      <p class="texto" data-passo="1" style="margin:0;font-size:27px">As entalpias de combustão explicam a <b>energia dos alimentos</b>. Na respiração celular, o corpo "queima" a glicose em várias etapas, com o mesmo saldo:</p>
+      <p data-passo="1" style="margin:0;font-size:25px">\(\mathrm{C_6H_{12}O_6(s) + 6\,O_2(g) \longrightarrow 6\,CO_2(g) + 6\,H_2O(l)}\)</p>
+      <p class="texto" data-passo="1" style="margin:0;font-size:27px;color:#C2412C;font-weight:800">ΔH = −2808 kJ</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A tabela de combustão da apostila. Clique 1: a glicose e a respiração celular. O "mesmo saldo em várias etapas" é exatamente a ideia da lei de Hess, o próximo subcapítulo.</p>
+  </aside>
+</section>
+
+<!-- 14. Combustão e formação -->
+<section class="slide" data-nome="Combustão que é formação">
+  <div class="conteudo">
+    <p class="olho">Entalpia de combustão</p>
+    <h2 class="titulo">Às vezes é as duas coisas</h2>
+    <div class="en-cartoes" style="position:absolute;left:0;right:0;top:160px">
+      <div>
+        <h3>A queima da grafite</h3>
+        <p>C(grafite) + O<sub>2</sub>(g) → CO<sub>2</sub>(g) forma 1 mol de CO<sub>2</sub> das simples: <b>−393 kJ</b> é a combustão da grafite e a formação do CO<sub>2</sub>.</p>
+      </div>
+      <div data-passo="1">
+        <h3>A queima do hidrogênio</h3>
+        <p>H<sub>2</sub>(g) + ½ O<sub>2</sub>(g) → H<sub>2</sub>O(l): <b>−286 kJ</b> é a combustão do H<sub>2</sub> e a formação da água líquida.</p>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:600px;right:0;top:500px;padding:18px 30px">
+      <div class="texto" style="font-size:28px">Comparar combustíveis por mol nem sempre ajuda: no posto, ninguém compra etanol em mol. A energia por grama, o <b>poder calorífico</b>, aparece em <b>Combustíveis</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A observação da apostila: algumas combustões são também formações. A Questão 2 cobra exatamente isso.</p>
+    <p>Clique 2: a ponte para Combustíveis (poder calorífico), mais adiante no capítulo.</p>
+  </aside>
+</section>
+
+<!-- 15. Exemplo etanol -->
+<section class="slide" data-nome="Exemplo: 92 g de etanol">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Energia de 92 g de etanol</h2>
+    <p class="texto" style="position:absolute;left:0;width:800px;top:150px;margin:0;font-size:29px">Quanta energia se libera na queima completa de <b>92 g</b> de etanol? Use a tabela de combustão.</p>
+    <p class="texto" style="position:absolute;left:0;width:800px;top:300px;margin:0;font-size:28px"><b>Dados:</b> \(M_{\mathrm{C_2H_5OH}} = 46\ \text{g/mol}\); combustão: −1368 kJ/mol.</p>
+    <div class="contas" style="position:absolute;left:900px;top:150px;font-size:42px;row-gap:14px">
+      <div class="eq" data-passo="1"><span>\(n\)</span><span>\(=\)</span><span>\(\dfrac{m}{M} = \dfrac{92}{46}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(n\)</span><span>\(=\)</span><span>\(2\ \text{mol}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(E\)</span><span>\(=\)</span><span>\(n \cdot |\Delta H| = 2 \cdot 1368\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(E\)</span><span>\(=\)</span><span>\(2736\ \text{kJ}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="5" style="position:absolute;right:0;top:580px">Cerca de 2736 kJ liberados</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Energia de 92 g de etanol" da apostila (2·1368 = 2736, conferido). Cliques 1 e 2: a quantidade em mol. Cliques 3 e 4: a energia. Clique 5: a resposta.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 1 -->
+<section class="slide questao compacta" data-nome="Questão 1 · 23 g de etanol">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 1 · Modelo PISM II</p>
+      <p class="enunciado" style="font-size:22px">No Brasil, o etanol (C<sub>2</sub>H<sub>5</sub>OH) é vendido nos postos como combustível para carros. A sua combustão completa é representada por:</p>
+      <p class="enunciado" style="font-size:22px;text-align:center">C<sub>2</sub>H<sub>5</sub>OH(l) + 3 O<sub>2</sub>(g) → 2 CO<sub>2</sub>(g) + 3 H<sub>2</sub>O(l)</p>
+      <table class="tabela">
+        <tr><th>Substância</th><th>ΔH<sub>f</sub> (kJ/mol)</th></tr>
+        <tr><td>C<sub>2</sub>H<sub>5</sub>OH(l)</td><td>−278</td></tr>
+        <tr><td>O<sub>2</sub>(g)</td><td>0</td></tr>
+        <tr><td>CO<sub>2</sub>(g)</td><td>−393</td></tr>
+        <tr><td>H<sub>2</sub>O(l)</td><td>−286</td></tr>
+      </table>
+      <p class="enunciado" style="font-size:22px">Com as entalpias de formação da tabela, a energia liberada, em kJ, na combustão completa de 23 g de etanol é, aproximadamente: (<b>Dados:</b> H = 1 g/mol; C = 12 g/mol; O = 16 g/mol)</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>200,5</span></li>
+        <li data-em="2:certo"><b>B</b><span>683</span></li>
+        <li data-em="2:apaga"><b>C</b><span>822</span></li>
+        <li data-em="2:apaga"><b>D</b><span>961</span></li>
+        <li data-em="2:apaga"><b>E</b><span>1366</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> ΔH<sub>f</sub> (kJ/mol): etanol −278; CO₂ −393; H₂O −286; m = 23 g.</p>
+    <ol class="passos">
+      <li>\(\Delta H = [2(-393) + 3(-286)] - [-278]\)</li>
+      <li>\(\Delta H = -1644 + 278\)</li>
+      <li>\(\Delta H = -1366\ \text{kJ/mol}\)</li>
+      <li>\(M = 24 + 6 + 16 = 46\ \text{g/mol}\)</li>
+      <li>\(n = 23/46 = 0{,}5\ \text{mol}\)</li>
+      <li>\(E = 0{,}5 \cdot 1366 = 683\ \text{kJ}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> cerca de 683 kJ. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Coeficientes nos ΔH<sub>f</sub>; O₂ vale zero; depois, a proporção para 23 g.</p>
+    <ul class="erros">
+      <li><b>A</b> Esqueceu os coeficientes: −401 kJ/mol, metade 200,5.</li>
+      <li><b>C</b> Pôs o etanol como zero: −1644, metade 822.</li>
+      <li><b>D</b> Somou o etanol em vez de subtrair: −1922, metade 961.</li>
+      <li><b>E</b> É a energia de 1 mol (46 g); faltou a proporção.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito B. Junta os dois passos da parte: ΔH pela tabela de formação e a proporção para a massa queimada. Os distratores são os erros da dica "Como cai".</p>
+    <p>Modelo PISM II, lote pism2-quimica-entalpia, m006.</p>
+    <p>No banco: código QUI-0655.</p>
+  </aside>
+</section>
+
+<!-- 17. Questão 2 -->
+<section class="slide questao compacta" data-nome="Questão 2 · hidrogênio e grafite">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:9px">
+      <p class="olho">Questão 2 · Modelo PISM II</p>
+      <p class="enunciado" style="font-size:20px">O hidrogênio e o carvão são dois combustíveis muito diferentes: a queima do primeiro forma só água; a do segundo forma gás carbônico. Considere as equações termoquímicas, a 25 °C e 1 atm:</p>
+      <p class="enunciado" style="font-size:20px">(1) H<sub>2</sub>(g) + ½ O<sub>2</sub>(g) → H<sub>2</sub>O(l) &nbsp; ΔH = −286 kJ<br>(2) H<sub>2</sub>(g) + ½ O<sub>2</sub>(g) → H<sub>2</sub>O(g) &nbsp; ΔH = −242 kJ<br>(3) C(grafite) + O<sub>2</sub>(g) → CO<sub>2</sub>(g) &nbsp; ΔH = −393 kJ</p>
+      <p class="enunciado" style="font-size:20px">Analise as afirmativas:<br>I. A entalpia de combustão do hidrogênio no estado padrão é −286 kJ/mol, e esse valor também é a entalpia de formação da água líquida.<br>II. A queima completa de 4 g de hidrogênio, formando água no estado gasoso, libera 572 kJ.<br>III. A entalpia de combustão do grafite é igual à entalpia de formação do CO<sub>2</sub>(g).<br>(<b>Dado:</b> massa molar do H<sub>2</sub> = 2 g/mol)</p>
+      <p class="enunciado" style="font-size:20px">Está correto o que se afirma em:</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>I, apenas.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>I e II, apenas.</span></li>
+        <li data-em="2:certo"><b>C</b><span>I e III, apenas.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>II e III, apenas.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>I, II e III.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> (1) −286; (2) −242; (3) −393 kJ; H₂ = 2 g/mol.</p>
+    <ol class="passos">
+      <li><b>I</b> Padrão: água líquida, eq. (1)</li>
+      <li>1 mol de H₂O das simples: V</li>
+      <li><b>II</b> Vapor: eq. (2); n = 4/2 = 2 mol</li>
+      <li>E = 2 · 242 = 484 kJ: F</li>
+      <li><b>III</b> 1 mol de CO₂ das simples: V</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> I e III. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> 572 kJ seria com água líquida; com vapor, 484 kJ.</p>
+    <ul class="erros">
+      <li><b>A</b> Descarta a III: na queima do grafite, combustão e formação coincidem.</li>
+      <li><b>B</b> Aceita a II usando −286 para água gasosa.</li>
+      <li><b>D</b> Rejeita a I (certa) e aceita a II (errada).</li>
+      <li><b>E</b> Aceita a II: com vapor são 484 kJ.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito C. Junta a definição de combustão (1 mol, estado padrão), a de formação e o estado físico da água (Parte 2).</p>
+    <p>Modelo PISM II, lote pism2-quimica-entalpia, m007.</p>
+    <p>No banco: código QUI-0656.</p>
+  </aside>
+</section>
+
+<!-- 18. Questão 3 (discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · o propano">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 3 · Modelo PISM II · discursiva</p>
+      <p class="enunciado" style="font-size:22px">O propano (C<sub>3</sub>H<sub>8</sub>) é um dos componentes do gás de cozinha. A tabela traz entalpias de formação a 25 °C e 1 atm.</p>
+      <table class="tabela">
+        <tr><th>Substância</th><th>ΔH<sub>f</sub> (kJ/mol)</th></tr>
+        <tr><td>C<sub>3</sub>H<sub>8</sub>(g)</td><td>−104</td></tr>
+        <tr><td>O<sub>2</sub>(g)</td><td>0</td></tr>
+        <tr><td>CO<sub>2</sub>(g)</td><td>−393</td></tr>
+        <tr><td>H<sub>2</sub>O(l)</td><td>−286</td></tr>
+      </table>
+      <ul class="itens">
+        <li><b>a)</b> Explique por que a entalpia de formação do O<sub>2</sub>(g) é zero, enquanto a do ozônio, O<sub>3</sub>(g), não é.</li>
+        <li><b>b)</b> Escreva a equação termoquímica de formação do propano, com o ΔH.</li>
+        <li><b>c)</b> Escreva a equação balanceada da combustão completa do propano, com formação de água líquida, e calcule a sua entalpia de combustão.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) O<sub>2</sub> é a forma mais estável; O<sub>3</sub> não · b) 3 C(grafite) + 4 H<sub>2</sub>(g) → C<sub>3</sub>H<sub>8</sub>(g), −104 kJ · c) −2219 kJ/mol</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> ΔH<sub>f</sub>: C₃H₈ −104; CO₂ −393; H₂O(l) −286 kJ/mol.</p>
+    <ol class="passos">
+      <li><b>a)</b> Simples mais estável: zero</li>
+      <li>O₃ não é a forma mais estável</li>
+      <li><b>b)</b> 3 C(grafite) + 4 H₂ → C₃H₈</li>
+      <li>ΔH = −104 kJ</li>
+      <li><b>c)</b> C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O</li>
+      <li>\(\Delta H = [3(-393) + 4(-286)] - [-104]\)</li>
+      <li>\(\Delta H = -2323 + 104\)</li>
+      <li>\(\Delta H = -2219\ \text{kJ/mol}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) por convenção, a substância simples na forma mais estável (O₂) tem ΔHf = 0; o O₃ não é a mais estável; b) 3 C(grafite) + 4 H₂(g) → C₃H₈(g), ΔH = −104 kJ; c) C₃H₈(g) + 5 O₂(g) → 3 CO₂(g) + 4 H₂O(l), ΔH = −2219 kJ/mol. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Formação: 1 mol do composto, só simples na forma mais estável.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: dizer que o O₂ "não tem energia".</li>
+      <li><b>b)</b> Erro comum: usar C(diamante), H atômico ou formar mais de 1 mol.</li>
+      <li><b>c)</b> Erro comum: esquecer os coeficientes 3 e 4 nos ΔHf.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os três itens na área. Clique 2: as respostas. Balanceamento do item c: C (3), depois H (4 águas), depois O (3·2 + 4 = 10 átomos, 5 O₂). Contas conferidas (−1179 − 1144 + 104 = −2219).</p>
+    <p>Critério sugerido pelo Quarks (do banco): cada item vale um terço. a) metade pela convenção da substância simples mais estável, metade por "O₃ não é a mais estável"; b) metade pelos reagentes certos e 1 mol de propano, metade pela equação balanceada com −104 kJ; c) metade pela equação (5, 3 e 4), metade por −2219 kJ/mol.</p>
+    <p>Modelo PISM II, lote pism2-quimica-entalpia, m009 (discursiva). No banco: código QUI-0658.</p>
+  </aside>
+</section>
+
+<!-- 19. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo en-resumo-p" style="position:absolute;left:0;right:0;top:140px">
+      <div><b>Estado padrão:</b> forma mais estável, 25 °C e 1 atm; substância simples nele tem entalpia <b>zero</b>.</div>
+      <div><b>Formação:</b> ΔH de formar 1 mol do composto a partir das simples no estado padrão.</div>
+      <div><b>Pela tabela:</b> \(\Delta H = \Sigma \Delta H_f(\text{produtos}) - \Sigma \Delta H_f(\text{reagentes})\), com os coeficientes.</div>
+      <div><b>Combustão:</b> queima completa de 1 mol, sempre negativa; produtos CO<sub>2</sub> e H<sub>2</sub>O.</div>
+      <div><b>Coincidem:</b> a combustão da grafite é a formação do CO<sub>2</sub>; a do H<sub>2</sub>, a da água líquida.</div>
+      <div><b>Massa dada:</b> \(n = m/M\) e \(E = n \cdot |\Delta H|\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os itens 5 e 6 do "O essencial" de 7.1, abertos em seis linhas. Fim de Entalpia; o próximo subcapítulo é a Lei de Hess.</p>
+  </aside>
+</section>
+
+<!-- 20. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">A seguir · Lei de Hess · Parte 1 de 2</p>
+    <h1>O ΔH não depende do caminho</h1>
+    <p class="sub">Dois caminhos até o mesmo lugar, a mesma diferença de entalpia</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M60 520 C220 520 280 160 420 130 C520 160 560 400 600 520 Z" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-width="6"/>
+    <path d="M110 520 C220 500 300 440 260 380 C230 330 380 320 350 260 C320 210 380 170 420 132" fill="none" stroke="#fff" stroke-width="8" stroke-dasharray="18 12" stroke-linecap="round"/>
+    <path d="M110 520 C260 480 360 300 420 132" fill="none" stroke="#FFD10C" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="420" cy="130" r="16" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próximo subcapítulo: a lei de Hess. Primeiro, a ideia de que o ΔH depende só do começo e do fim, e as operações com equações termoquímicas.</p></aside>
+</section>

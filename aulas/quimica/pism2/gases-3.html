@@ -1,0 +1,461 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM II", "assunto": "Gases", "parte": "Parte 3 de 4", "titulo": "Misturas gasosas e pressão parcial", "scripts": ["animacoes-gases.js"]}
+-->
+<!-- Fonte: apostila PISM II, Química, cap. 5 (Estequiometria), 5.5 Gases, bloco "Teoria: Misturas gasosas e pressão parcial" (ar com 78% de N2, 21% de O2 e 1% de outros, em mols; gás de botijão; mergulhadores com hélio e oxigênio; a mistura como um gás só, n = nA + nB; cada gás ocupa o recipiente inteiro; definição de pressão parcial; fundamental "Lei de Dalton das pressões"; dedução de x = nA/n dividindo as duas equações de Clapeyron; fórmula pA = xA · P; ar ao nível do mar 0,21 atm e no Everest perto de 0,07 atm; 2 mol de O2 + 6 mol de He a 4 atm: 1 atm e 3 atm; volume parcial e lei de Amagat, VA = xA · V; % em volume = % em mols; 100 L de ar com 21 L de O2; massa molar média do ar 0,78·28 + 0,21·32 + 0,01·40 ≈ 29 g/mol; exemplo "Abrindo a válvula" (2,0 L de O2 a 6,0 atm + 3,0 L de N2 a 1,0 atm: 2,4 e 0,6 atm, 3,0 atm, x(O2) = 0,8); atenção "Parcial é depois de misturar"). Questões: Modelo Livros, lote pism2-quimica-ex-q2g0c, m012 (QUI-10225, gabarito A), m011 (QUI-10224, A) e m009 (QUI-10222, discursiva). Contas conferidas em Python (2/8 = 0,25; 0,25·4 = 1; 0,75·4 = 3; 0,78·28 = 21,84; 0,21·32 = 6,72; 0,01·40 = 0,40; soma 28,96; 6·2/5 = 2,4; 1·3/5 = 0,6; 2,4/3 = 0,8; 0,21·1/3 = 0,07; 0,75·0,082·400/10 = 2,46; 2,5·0,0821·300/5 = 12,3). Animações em animacoes-gases.js: gs-dalton (o He entra no recipiente do O2 e a barra de pressão soma 1 + 3 = 4 atm) e gs-mistura (a válvula abre e cada gás se espalha nos 5,0 L). -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .gs-linhas { display: flex; flex-direction: column; gap: 16px; }
+  .gs-linhas > div { box-sizing: border-box; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 13px 26px; font-size: 29px; line-height: 1.3; }
+  .gs-linhas b { color: var(--roxo-titulo); }
+  .gs-cartoes { display: grid; gap: 22px; }
+  .gs-cartoes > div { box-sizing: border-box; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 16px 24px 20px; font-size: 27px; line-height: 1.3; }
+  .gs-cartoes h3 { margin: 0 0 6px; font: 800 34px var(--fonte-titulo); color: var(--roxo-titulo); }
+  .gs-cartoes p { margin: 0; }
+  .gs-cartoes b { color: var(--roxo-titulo); }
+  .contas.gs-c { font-size: 40px; row-gap: 22px; }
+  .contas.gs-c.gs-m { font-size: 36px; row-gap: 16px; }
+  .questao .conteudo.larga .painel-questao { left: 900px; }
+  .questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+  .questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">Gases · Parte 3 de 4</p>
+    <h1 style="font-size:112px;line-height:.98">Misturas gasosas e pressão parcial</h1>
+    <p class="sub">Lei de Dalton, fração em mol, volume parcial e a massa molar média do ar</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="120" y="200" width="400" height="260" rx="30" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-opacity=".7" stroke-width="5"/>
+    <g fill="#FFD10C"><circle cx="190" cy="260" r="20"/><circle cx="320" cy="300" r="20"/><circle cx="450" cy="390" r="20"/><circle cx="230" cy="400" r="20"/></g>
+    <g fill="#fff"><circle cx="270" cy="250" r="20"/><circle cx="400" cy="250" r="20"/><circle cx="350" cy="410" r="20"/><circle cx="460" cy="300" r="20"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Terceira parte de Gases: como cada gás se comporta dentro de uma mistura. Lei de Dalton, fração em mol, pressão e volume parciais e a massa molar média do ar (29 g/mol), que a Parte 4 usa na densidade.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">O ar que você respira é uma mistura</h2>
+    <div class="gs-linhas" style="position:absolute;left:0;width:880px;top:160px">
+      <div data-passo="1">Ar: cerca de <b>78% de N₂</b>, <b>21% de O₂</b> e 1% de outros (principalmente argônio), em mols.</div>
+      <div data-passo="2">Gás de botijão: mistura de <b>propano e butano</b>.</div>
+      <div data-passo="3">Mergulhadores profissionais: cilindros com <b>hélio e oxigênio</b>.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="4" style="position:absolute;left:580px;width:1180px;top:490px;padding:18px 30px">
+      <span class="rotulo">A pergunta desta parte</span>
+      <div class="texto" style="font-size:30px">Como <b>cada gás</b> se comporta dentro da mistura?</div>
+    </div>
+    <svg viewBox="0 0 700 330" width="700" height="330" style="position:absolute;left:1000px;top:130px" role="img" aria-label="Cem bolinhas representam o ar: 78 de nitrogênio, 21 de oxigênio e 1 de argônio">
+      <g data-passo="1">
+        <g><circle cx="24" cy="24" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="58" cy="24" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="92" cy="24" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="126" cy="24" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="160" cy="24" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="194" cy="24" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="228" cy="24" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="262" cy="24" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="296" cy="24" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="330" cy="24" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="364" cy="24" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="398" cy="24" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="432" cy="24" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="466" cy="24" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="500" cy="24" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="534" cy="24" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="568" cy="24" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="602" cy="24" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="636" cy="24" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="670" cy="24" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="24" cy="70" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="58" cy="70" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="92" cy="70" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="126" cy="70" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="160" cy="70" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="194" cy="70" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="228" cy="70" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="262" cy="70" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="296" cy="70" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="330" cy="70" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="364" cy="70" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="398" cy="70" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="432" cy="70" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="466" cy="70" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="500" cy="70" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="534" cy="70" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="568" cy="70" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="602" cy="70" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="636" cy="70" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="670" cy="70" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="24" cy="116" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="58" cy="116" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="92" cy="116" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="126" cy="116" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="160" cy="116" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="194" cy="116" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="228" cy="116" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="262" cy="116" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="296" cy="116" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="330" cy="116" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="364" cy="116" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="398" cy="116" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="432" cy="116" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="466" cy="116" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="500" cy="116" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="534" cy="116" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="568" cy="116" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="602" cy="116" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="636" cy="116" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="670" cy="116" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="24" cy="162" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="58" cy="162" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="92" cy="162" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="126" cy="162" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="160" cy="162" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="194" cy="162" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="228" cy="162" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="262" cy="162" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="296" cy="162" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="330" cy="162" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="364" cy="162" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="398" cy="162" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="432" cy="162" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="466" cy="162" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="500" cy="162" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="534" cy="162" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="568" cy="162" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="602" cy="162" r="12" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><circle cx="636" cy="162" r="12" fill="#E4572E" stroke="#9C2F14" stroke-width="2"/><circle cx="670" cy="162" r="12" fill="#E4572E" stroke="#9C2F14" stroke-width="2"/><circle cx="24" cy="208" r="12" fill="#E4572E" stroke="#9C2F14" stroke-width="2"/><circle cx="58" cy="208" r="12" fill="#E4572E" stroke="#9C2F14" stroke-width="2"/><circle cx="92" cy="208" r="12" fill="#E4572E" stroke="#9C2F14" stroke-width="2"/><circle cx="126" cy="208" r="12" fill="#E4572E" stroke="#9C2F14" stroke-width="2"/><circle cx="160" cy="208" r="12" fill="#E4572E" stroke="#9C2F14" stroke-width="2"/><circle cx="194" cy="208" r="12" fill="#E4572E" stroke="#9C2F14" stroke-width="2"/><circle cx="228" cy="208" r="12" fill="#E4572E" stroke="#9C2F14" stroke-width="2"/><circle cx="262" cy="208" r="12" fill="#E4572E" stroke="#9C2F14" stroke-width="2"/><circle cx="296" cy="208" r="12" fill="#E4572E" stroke="#9C2F14" stroke-width="2"/><circle cx="330" cy="208" r="12" fill="#E4572E" stroke="#9C2F14" stroke-width="2"/><circle cx="364" cy="208" r="12" fill="#E4572E" stroke="#9C2F14" stroke-width="2"/><circle cx="398" cy="208" r="12" fill="#E4572E" stroke="#9C2F14" stroke-width="2"/><circle cx="432" cy="208" r="12" fill="#E4572E" stroke="#9C2F14" stroke-width="2"/><circle cx="466" cy="208" r="12" fill="#E4572E" stroke="#9C2F14" stroke-width="2"/><circle cx="500" cy="208" r="12" fill="#E4572E" stroke="#9C2F14" stroke-width="2"/><circle cx="534" cy="208" r="12" fill="#E4572E" stroke="#9C2F14" stroke-width="2"/><circle cx="568" cy="208" r="12" fill="#E4572E" stroke="#9C2F14" stroke-width="2"/><circle cx="602" cy="208" r="12" fill="#E4572E" stroke="#9C2F14" stroke-width="2"/><circle cx="636" cy="208" r="12" fill="#E4572E" stroke="#9C2F14" stroke-width="2"/><circle cx="670" cy="208" r="12" fill="#FFD10C" stroke="#8A6E00" stroke-width="2"/></g>
+        <g font-family="Figtree,sans-serif" font-weight="800" font-size="24">
+          <circle cx="40" cy="306" r="11" fill="#7FB8E6" stroke="#2F6FA6" stroke-width="2"/><text x="60" y="314" fill="#2F6FA6">N₂: 78</text>
+          <circle cx="220" cy="306" r="11" fill="#E4572E" stroke="#9C2F14" stroke-width="2"/><text x="240" y="314" fill="#C2410C">O₂: 21</text>
+          <circle cx="400" cy="306" r="11" fill="#FFD10C" stroke="#8A6E00" stroke-width="2"/><text x="420" y="314" fill="#8A6E00">Ar: 1</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>Os exemplos de mistura da apostila. A grade de 100 bolinhas é o ar em mols: 78 de nitrogênio, 21 de oxigênio e 1 de argônio. Clique 4: a pergunta que guia a parte.</p>
+  </aside>
+</section>
+
+<!-- 3. Um gás só -->
+<section class="slide" data-nome="A mistura como um gás só">
+  <div class="conteudo">
+    <p class="olho">Gases que não reagem entre si</p>
+    <h2 class="titulo">A mistura se comporta como um gás só</h2>
+    <div class="gs-linhas" style="position:absolute;left:0;width:880px;top:160px">
+      <div data-passo="1">A quantidade de matéria é a <b>soma</b>: \(n = n_A + n_B + \ldots\)</div>
+      <div data-passo="2">Vale Clapeyron para a mistura toda: \(P\,V = n\,R\,T\), com \(P\) = <b>pressão total</b>.</div>
+      <div data-passo="3">Olhando um gás de cada vez: cada um ocupa o <b>recipiente inteiro</b> e bate nas paredes como se os outros não existissem.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:960px;right:0;top:160px;padding:22px 32px">
+      <span class="rotulo">Definição · pressão parcial</span>
+      <div class="texto" style="font-size:30px">A <b>pressão parcial</b> \(p_A\) de um gás A numa mistura é a pressão que ele exerceria se estivesse <b>sozinho</b>, ocupando o <b>volume total</b> da mistura, na <b>mesma temperatura</b>.</div>
+    </div>
+    <div class="caixa" data-passo="5" style="position:absolute;left:960px;right:0;top:470px;padding:16px 30px">
+      <div class="texto" style="font-size:28px">Por quê? As partículas de um gás estão tão afastadas que <b>quase não interferem</b> umas nas outras.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O texto da apostila, um clique por ideia, e a definição de pressão parcial. Frise as três condições: sozinho, volume total, mesma temperatura.</p>
+  </aside>
+</section>
+
+<!-- 4. Lei de Dalton -->
+<section class="slide" data-nome="Lei de Dalton">
+  <div class="conteudo">
+    <p class="olho">Fundamental</p>
+    <h2 class="titulo">Lei de Dalton das pressões</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:860px;top:160px;padding:22px 34px;text-align:center">
+      <span class="rotulo" style="text-align:left">Lei de Dalton das pressões</span>
+      <div class="texto" style="font-size:30px;text-align:left">A pressão total de uma mistura gasosa é a <b>soma das pressões parciais</b> dos gases que a formam:</div>
+      <div class="texto" style="font-size:56px;margin:14px 0 4px">\(P = p_A + p_B + p_C + \ldots\)</div>
+    </div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:0;width:860px;top:450px;padding:16px 30px">
+      <div class="texto" style="font-size:28px">Na animação: 2 mol de O₂ dão <b>1 atm</b>; os 6 mol de He somam <b>3 atm</b>; a mistura fica a <b>4 atm</b>.</div>
+    </div>
+    <div data-anima="gs-dalton" data-anima-passo="1" role="img" aria-label="Um recipiente com 2 mol de oxigênio; entram 6 mol de hélio, que ocupam o mesmo recipiente inteiro; a barra de pressão soma 1 atm do oxigênio e 3 atm do hélio, total de 4 atm" style="position:absolute;left:960px;top:110px;width:760px;height:520px"></div>
+  </div>
+  <aside class="notas">
+    <p>A lei de Dalton da apostila. Clique 1 inicia a animação (1 bolinha = 0,5 mol): primeiro só o O₂, com 1 atm; o He entra no mesmo recipiente e a barra ganha 3 atm em cima. Os números são os do exemplo que vem logo adiante (2 mol de O₂ e 6 mol de He a 4 atm).</p>
+  </aside>
+</section>
+
+<!-- 5. Fração em mol -->
+<section class="slide" data-nome="Fração em mol">
+  <div class="conteudo">
+    <p class="olho">De onde vem a fórmula</p>
+    <h2 class="titulo">Pressão parcial e fração em mol</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:140px;margin:0;font-size:28px">Clapeyron para o gás A e para a mistura, e uma dividida pela outra:</p>
+    <div class="contas gs-c" style="position:absolute;left:0;width:820px;top:220px">
+      <div class="eq" data-passo="1"><span>\(p_A\,V\)</span><span>\(=\)</span><span>\(n_A\,R\,T\)</span></div>
+      <div class="eq" data-passo="2"><span>\(P\,V\)</span><span>\(=\)</span><span>\(n\,R\,T\)</span></div>
+      <div class="eq" data-passo="3"><span>\(\dfrac{p_A}{P}\)</span><span>\(=\)</span><span>\(\dfrac{n_A}{n}\)</span></div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:480px;width:340px;top:380px;padding:12px 20px">
+      <div class="texto" style="font-size:24px">V, R e T se cancelam.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:960px;right:0;top:160px;padding:22px 34px;text-align:center">
+      <span class="rotulo" style="text-align:left">Fórmula</span>
+      <div class="texto" style="font-size:52px;margin:12px 0">\(x_A = \dfrac{n_A}{n} \qquad p_A = x_A \cdot P\)</div>
+      <div class="texto" style="font-size:25px;text-align:left">\(x_A\): <b>fração em mol</b> (ou fração molar) de A, sem unidade; \(n_A\): mols de A; \(n\): mols da mistura; \(P\): pressão total.</div>
+    </div>
+    <div class="caixa" data-passo="5" style="position:absolute;left:960px;right:0;top:500px;padding:16px 30px">
+      <div class="texto" style="font-size:28px">As frações de todos os gases <b>somam 1</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A dedução da apostila, um clique por linha. No quadro, risque V, R e T na divisão.</p>
+  </aside>
+</section>
+
+<!-- 6. Ar e altitude -->
+<section class="slide" data-nome="O oxigênio na altitude">
+  <div class="conteudo">
+    <p class="olho">Pressão parcial no dia a dia</p>
+    <h2 class="titulo">Por que falta ar nas grandes altitudes</h2>
+    <div class="gs-cartoes" style="position:absolute;left:0;right:0;top:160px;grid-template-columns:1fr 1fr">
+      <div data-passo="1"><h3>Ao nível do mar</h3><p>\(x_{\mathrm{O_2}} = 0{,}21\) e \(P = 1\) atm</p><p>\(p_{\mathrm{O_2}} = 0{,}21 \cdot 1 = \) <b>0,21 atm</b></p></div>
+      <div data-passo="2"><h3>No alto do Everest</h3><p>A fração é a <b>mesma</b>, mas \(P\) é cerca de um terço</p><p>\(p_{\mathrm{O_2}} \approx\) <b>0,07 atm</b></p></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:580px;right:0;top:440px;padding:20px 32px">
+      <div class="texto" style="font-size:30px">É a <b>pressão parcial</b> que empurra o oxigênio para dentro do sangue nos pulmões. Com ela baixa, cada respiração leva menos O₂.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O parágrafo da apostila. Conta: 0,21 · (1/3) = 0,07 atm. A Questão 1 desta parte (La Paz) cobra exatamente essa ideia.</p>
+  </aside>
+</section>
+
+<!-- 7. Exemplo O2 + He -->
+<section class="slide" data-nome="Exemplo: oxigênio e hélio">
+  <div class="conteudo">
+    <p class="olho">Exemplo · oxigênio e hélio</p>
+    <p class="texto" style="position:absolute;left:0;width:1700px;top:46px;margin:0;font-size:29px">Mistura com <b>2 mol de O₂</b> e <b>6 mol de He</b>, a <b>4 atm</b>. Quais são as pressões parciais?</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:1700px;top:110px;margin:0;font-size:28px">\(n = 2 + 6 = 8\) mol; \(x_{\mathrm{O_2}} = 2/8 = 0{,}25\) e \(x_{\mathrm{He}} = 6/8 = 0{,}75\).</p>
+    <div class="contas gs-c" style="position:absolute;left:0;width:520px;top:200px">
+      <div class="eq" data-passo="2"><span>\(p_{\mathrm{O_2}}\)</span><span>\(=\)</span><span>\(x_{\mathrm{O_2}} \cdot P\)</span></div>
+      <div class="eq" data-passo="3"><span>\(p_{\mathrm{O_2}}\)</span><span>\(=\)</span><span>\(0{,}25 \cdot 4\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(p_{\mathrm{O_2}}\)</span><span>\(=\)</span><span>\(1\ \text{atm}\)</span></div>
+    </div>
+    <div class="contas gs-c" style="position:absolute;left:640px;width:520px;top:200px">
+      <div class="eq" data-passo="5"><span>\(p_{\mathrm{He}}\)</span><span>\(=\)</span><span>\(x_{\mathrm{He}} \cdot P\)</span></div>
+      <div class="eq" data-passo="6"><span>\(p_{\mathrm{He}}\)</span><span>\(=\)</span><span>\(0{,}75 \cdot 4\)</span></div>
+      <div class="eq final" data-passo="7"><span>\(p_{\mathrm{He}}\)</span><span>\(=\)</span><span>\(3\ \text{atm}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="8" style="position:absolute;left:1260px;right:0;top:230px;padding:18px 28px">
+      <span class="rotulo">Confira</span>
+      <div class="texto" style="font-size:30px">\(1 + 3 = 4\) atm: a soma dá a pressão total (Dalton).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O exemplo do texto da apostila, um clique por linha. São os números da animação da lei de Dalton.</p>
+  </aside>
+</section>
+
+<!-- 8. Volume parcial -->
+<section class="slide" data-nome="Volume parcial e lei de Amagat">
+  <div class="conteudo">
+    <p class="olho">Com o volume, a mesma ideia</p>
+    <h2 class="titulo">Volume parcial e lei de Amagat</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:860px;top:160px;padding:22px 32px">
+      <span class="rotulo">Volume parcial</span>
+      <div class="texto" style="font-size:29px">\(V_A\) é o volume que o gás A ocuparia <b>sozinho</b>, na <b>pressão total</b> e na temperatura da mistura.</div>
+    </div>
+    <div class="gs-linhas" style="position:absolute;left:0;width:860px;top:370px">
+      <div data-passo="1"><b>Lei de Amagat:</b> o volume total é a soma dos volumes parciais, e \(V_A = x_A \cdot V\).</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:960px;right:0;top:160px;padding:22px 32px">
+      <span class="rotulo">Consequência</span>
+      <div class="texto" style="font-size:30px">Porcentagem <b>em volume</b> = porcentagem <b>em mols</b>.</div>
+    </div>
+    <div class="gs-linhas" style="position:absolute;left:960px;right:0;top:350px">
+      <div data-passo="3">"O ar tem 21% de O₂ em volume" é dizer que \(x_{\mathrm{O_2}} = 0{,}21\).</div>
+      <div data-passo="4">Em <b>100 L de ar</b>, cerca de <b>21 L</b> são de oxigênio.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O parágrafo do volume parcial da apostila. A diferença para a pressão parcial: aqui o gás fica na pressão total e ocupa só uma parte do volume.</p>
+  </aside>
+</section>
+
+<!-- 9. Massa molar média do ar -->
+<section class="slide" data-nome="Massa molar média do ar">
+  <div class="conteudo">
+    <p class="olho">A fração em mol dá ainda</p>
+    <h2 class="titulo">A massa molar média do ar</h2>
+    <p class="texto" style="position:absolute;left:0;width:1700px;top:140px;margin:0;font-size:28px">Média das massas molares <b>pesada pelas frações</b>: N₂ (28 g/mol), O₂ (32 g/mol) e argônio (40 g/mol).</p>
+    <div class="contas gs-c gs-m" style="position:absolute;left:580px;width:1100px;top:220px">
+      <div class="eq" data-passo="1"><span>\(M_{\text{ar}}\)</span><span>\(=\)</span><span>\(x_{\mathrm{N_2}} M_{\mathrm{N_2}} + x_{\mathrm{O_2}} M_{\mathrm{O_2}} + x_{\mathrm{Ar}} M_{\mathrm{Ar}}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(M_{\text{ar}}\)</span><span>\(=\)</span><span>\(0{,}78 \cdot 28 + 0{,}21 \cdot 32 + 0{,}01 \cdot 40\)</span></div>
+      <div class="eq" data-passo="3"><span>\(M_{\text{ar}}\)</span><span>\(=\)</span><span>\(21{,}84 + 6{,}72 + 0{,}40\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(M_{\text{ar}}\)</span><span>\(\approx\)</span><span>\(29\ \text{g/mol}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="5" style="position:absolute;left:580px;right:0;top:480px;padding:16px 30px">
+      <div class="texto" style="font-size:28px">O ar não é uma substância, mas, nas contas, se comporta como um gás de <b>29 g/mol</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A conta da apostila, um clique por linha (soma exata 28,96). O valor 29 g/mol volta na Parte 4: gás com massa molar menor que 29 sobe no ar; maior, desce.</p>
+  </aside>
+</section>
+
+<!-- 10. Exemplo: abrindo a válvula (1) -->
+<section class="slide" data-nome="Exemplo: abrindo a válvula">
+  <div class="conteudo">
+    <p class="olho">Exemplo · abrindo a válvula</p>
+    <p class="texto" style="position:absolute;left:0;width:900px;top:46px;margin:0;font-size:27px">Frasco A: <b>2,0 L de O₂ a 6,0 atm</b>. Frasco B: <b>3,0 L de N₂ a 1,0 atm</b>. Mesma temperatura, ligados por uma válvula. Ela é aberta e T não muda. Calcule as pressões parciais, a total e as frações em mol.</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:900px;top:200px;margin:0;font-size:27px"><b>Raciocínio:</b> cada gás passa a ocupar <b>5,0 L</b>, sozinho, à mesma T: uma isotérmica para cada um.</p>
+    <div class="contas gs-c gs-m" style="position:absolute;left:0;width:440px;top:300px">
+      <div class="eq" data-passo="2"><span>\(p_{\mathrm{O_2}} \cdot 5\)</span><span>\(=\)</span><span>\(6 \cdot 2\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(p_{\mathrm{O_2}}\)</span><span>\(=\)</span><span>\(2{,}4\ \text{atm}\)</span></div>
+    </div>
+    <div class="contas gs-c gs-m" style="position:absolute;left:580px;width:420px;top:300px">
+      <div class="eq" data-passo="4"><span>\(p_{\mathrm{N_2}} \cdot 5\)</span><span>\(=\)</span><span>\(1 \cdot 3\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(p_{\mathrm{N_2}}\)</span><span>\(=\)</span><span>\(0{,}6\ \text{atm}\)</span></div>
+    </div>
+    <div class="contas gs-c gs-m" style="position:absolute;left:580px;width:420px;top:470px">
+      <div class="eq" data-passo="6"><span>\(P\)</span><span>\(=\)</span><span>\(2{,}4 + 0{,}6\)</span></div>
+      <div class="eq final" data-passo="7"><span>\(P\)</span><span>\(=\)</span><span>\(3{,}0\ \text{atm}\)</span></div>
+    </div>
+    <div data-anima="gs-mistura" data-anima-passo="1" role="img" aria-label="Dois frascos ligados por uma válvula: à esquerda 2,0 litros de oxigênio a 6,0 atm, à direita 3,0 litros de nitrogênio a 1,0 atm; a válvula abre, cada gás se espalha pelos 5,0 litros e as pressões parciais ficam 2,4 e 0,6 atm, total de 3,0 atm" style="position:absolute;left:1060px;top:60px;width:720px;height:520px"></div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Abrindo a válvula" da apostila. Clique 1 inicia a animação: a válvula gira, cada gás se espalha pelos dois frascos e as pressões caem para as parciais. Depois, uma isotérmica por gás (P₁V₁ = P₂V₂) e a soma de Dalton. As frações vêm na tela seguinte.</p>
+  </aside>
+</section>
+
+<!-- 11. Exemplo: abrindo a válvula (2) -->
+<section class="slide" data-nome="Exemplo: as frações em mol">
+  <div class="conteudo">
+    <p class="olho">Exemplo · abrindo a válvula (continuação)</p>
+    <p class="texto" style="position:absolute;left:0;width:1700px;top:46px;margin:0;font-size:28px">Já temos \(p_{\mathrm{O_2}} = 2{,}4\) atm, \(p_{\mathrm{N_2}} = 0{,}6\) atm e \(P = 3{,}0\) atm. A fração sai de \(x_A = p_A/P\).</p>
+    <div class="contas gs-c" style="position:absolute;left:0;width:520px;top:170px">
+      <div class="eq" data-passo="1"><span>\(x_{\mathrm{O_2}}\)</span><span>\(=\)</span><span>\(\dfrac{p_{\mathrm{O_2}}}{P}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(x_{\mathrm{O_2}}\)</span><span>\(=\)</span><span>\(\dfrac{2{,}4}{3{,}0}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(x_{\mathrm{O_2}}\)</span><span>\(=\)</span><span>\(0{,}8\)</span></div>
+    </div>
+    <div class="contas gs-c" style="position:absolute;left:640px;width:520px;top:170px">
+      <div class="eq" data-passo="4"><span>\(x_{\mathrm{N_2}}\)</span><span>\(=\)</span><span>\(\dfrac{0{,}6}{3{,}0}\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(x_{\mathrm{N_2}}\)</span><span>\(=\)</span><span>\(0{,}2\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="6" style="position:absolute;left:1220px;right:0;top:200px;padding:18px 28px">
+      <span class="rotulo">Resposta</span>
+      <div class="texto" style="font-size:29px">2,4 atm e 0,6 atm; <b>3,0 atm</b> no total; \(x_{\mathrm{O_2}} = 0{,}8\) e \(x_{\mathrm{N_2}} = 0{,}2\).</div>
+    </div>
+    <div class="caixa" data-passo="7" style="position:absolute;left:640px;right:0;top:500px;padding:14px 28px">
+      <div class="texto" style="font-size:27px">Confira pelos mols: \(n = PV/RT\) é proporcional a \(P \cdot V\): O₂ 6 · 2 = 12, N₂ 1 · 3 = 3; 12/15 = 0,8.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O fim do exemplo da apostila. O clique 7 é uma conferência a mais (não está na apostila): na mesma T, os mols de cada gás são proporcionais ao produto P · V de antes da mistura.</p>
+  </aside>
+</section>
+
+<!-- 12. Atenção -->
+<section class="slide" data-nome="Atenção: parcial é depois de misturar">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Parcial é depois de misturar</h2>
+    <div class="gs-cartoes" style="position:absolute;left:0;right:0;top:170px;grid-template-columns:1fr 1fr">
+      <div data-passo="1"><h3>Antes: 6,0 atm</h3><p>Era a pressão do O₂ <b>sozinho em 2,0 L</b>. Não é pressão parcial.</p></div>
+      <div data-passo="2"><h3>Depois: 2,4 atm</h3><p>Pressão parcial: o O₂ <b>espalhado nos 5,0 L</b> da mistura.</p></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:580px;right:0;top:430px;padding:22px 32px">
+      <span class="rotulo">O erro comum</span>
+      <div class="texto" style="font-size:30px">\(x_A = p_A/P\) só pode ser usado com as <b>pressões parciais</b>, nunca com as pressões de antes. (6/7 não é a fração do O₂.)</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila. O 6/7 é o erro típico: somar as pressões de antes (6 + 1) e dividir.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · La Paz">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo Livros</p>
+      <p class="enunciado">A adaptação dos integrantes da seleção brasileira de futebol à altitude de La Paz foi muito comentada em 1995. "A seleção brasileira embarca hoje para La Paz, capital da Bolívia, situada a 3.700 metros de altitude [...]. O organismo humano, em altitudes elevadas, necessita desse tempo para se adaptar, evitando-se, assim, risco de um colapso circulatório." (Adaptado da revista <i>Placar</i>, fev. 1995.)</p>
+      <p class="enunciado">A adaptação foi necessária principalmente porque a atmosfera de La Paz, comparada à das cidades brasileiras, apresenta:</p>
+      <ol class="alternativas">
+        <li data-em="2:certo"><b>A</b><span>menor pressão e menor concentração de oxigênio.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>maior pressão e maior quantidade de oxigênio.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>maior pressão e maior concentração de gás carbônico.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>menor pressão e maior temperatura.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>maior pressão e menor temperatura.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> La Paz a 3.700 m de altitude.</p>
+    <ol class="passos">
+      <li>Mais alto: menos ar em cima, P menor</li>
+      <li>\(x_{\mathrm{O_2}}\) quase igual (0,21)</li>
+      <li>\(p_{\mathrm{O_2}} = x_{\mathrm{O_2}} \cdot P\): cai com P</li>
+      <li>Menos O₂ em cada litro inspirado</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> menor pressão e menor concentração de oxigênio. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> A fração é a mesma; a pressão parcial do O₂ é que cai.</p>
+    <ul class="erros">
+      <li><b>B</b> Em grande altitude a pressão é menor, não maior.</li>
+      <li><b>C</b> A pressão é menor, e o problema não é excesso de CO₂.</li>
+      <li><b>D</b> A temperatura tende a ser menor, e não é ela que exige a adaptação.</li>
+      <li><b>E</b> A pressão é menor, não maior.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A. É a ideia do Everest com outra altitude.</p>
+    <p>Modelo Livros, lote pism2-quimica-ex-q2g0c, m012. Texto da revista resumido com [...] para caber na tela.</p>
+    <p>No banco: código QUI-10225.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · cilindro com He e H2">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo Livros</p>
+      <p class="enunciado">No interior de um cilindro de êmbolo móvel e de massa desprezível, encontram-se aprisionados 2,0 g de hélio e 0,25 mol de hidrogênio gasosos. Se a temperatura é de 127 °C e a capacidade do cilindro de 10 L, a pressão que deverá ser aplicada ao êmbolo para que este permaneça em equilíbrio estático será:</p>
+      <p class="enunciado">(Dados: He = 4; R = 0,082 atm · L/(mol · K).)</p>
+      <ol class="alternativas">
+        <li data-em="2:certo"><b>A</b><span>2,46 atm.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>1,64 atm.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>igual à pressão atmosférica normal.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>1.520,00 mmHg.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>1.246,40 mmHg.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 2,0 g de He; 0,25 mol de H₂; 127 °C; 10 L.</p>
+    <ol class="passos">
+      <li>\(n_{\mathrm{He}} = 2{,}0/4 = 0{,}5\) mol</li>
+      <li>\(n = 0{,}5 + 0{,}25 = 0{,}75\) mol</li>
+      <li>\(T = 127 + 273 = 400\) K</li>
+      <li>\(P = \dfrac{0{,}75 \cdot 0{,}082 \cdot 400}{10}\)</li>
+      <li>\(P = 24{,}6/10 = 2{,}46\) atm</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 2,46 atm. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Mistura: some os mols e use Clapeyron uma vez.</p>
+    <ul class="erros">
+      <li><b>B</b> Só o hélio (0,5 mol): 1,64 atm.</li>
+      <li><b>C</b> Supõe a pressão ambiente, sem calcular a do gás.</li>
+      <li><b>D</b> 1.520 mmHg = 2,0 atm, valor que não sai da conta.</li>
+      <li><b>E</b> É 1,64 atm (erro de B) passado para mmHg.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito A. O êmbolo fica parado quando a pressão de fora é igual à pressão da mistura de dentro.</p>
+    <p>Modelo Livros, lote pism2-quimica-ex-q2g0c, m011. Conferida em Python (0,75 · 0,082 · 400/10 = 2,46).</p>
+    <p>No banco: código QUI-10224.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 3 (discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · balão de aço com H2 e He">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo Livros · discursiva</p>
+      <p class="enunciado">Qual é a pressão, em atmosferas, exercida por uma mistura de 1,0 g de H₂ e 8,0 g de He contida em um balão de aço de 5,0 L a 27 °C?</p>
+      <p class="enunciado">(Massas atômicas: H = 1; He = 4. Constante dos gases: R = 0,0821 atm · L/(mol · K).)</p>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>n = 0,5 + 2,0 = 2,5 mol; P ≈ 12,3 atm</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 1,0 g de H₂; 8,0 g de He; 5,0 L; 27 °C.</p>
+    <ol class="passos">
+      <li>\(n_{\mathrm{H_2}} = 1{,}0/2 = 0{,}5\) mol</li>
+      <li>\(n_{\mathrm{He}} = 8{,}0/4 = 2{,}0\) mol</li>
+      <li>\(n = 2{,}5\) mol; \(T = 300\) K</li>
+      <li>\(P = \dfrac{2{,}5 \cdot 0{,}0821 \cdot 300}{5{,}0}\)</li>
+      <li>\(P \approx 12{,}3\) atm</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> cerca de 12,3 atm. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> H₂ tem M = 2 g/mol (a molécula), não 1.</p>
+    <ul class="erros">
+      <li>Usar M = 1 para o hidrogênio: 1,0 mol de H₂ e P ≈ 14,8 atm.</li>
+      <li>Esquecer um dos gases: 2,46 atm (só H₂) ou 9,85 atm (só He).</li>
+      <li>Temperatura em °C: a conta não faz sentido.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2 mostra a resposta. Critério sugerido: 1 ponto pelos mols de cada gás (com M do H₂ = 2), 1 ponto pela soma e pela temperatura em kelvin, 1 ponto pela pressão (12,3 atm).</p>
+    <p>Modelo Livros, lote pism2-quimica-ex-q2g0c, m009. Conferida em Python (2,5 · 0,0821 · 300/5 = 12,3; erros: 3 · 0,0821 · 300/5 = 14,8; 0,5 · 0,0821 · 300/5 = 2,46; 2 · 0,0821 · 300/5 = 9,85).</p>
+    <p>No banco: código QUI-10222.</p>
+  </aside>
+</section>
+
+<!-- 16. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:135px;font-size:30px;gap:12px">
+      <div><b>Mistura</b> (gases que não reagem): um gás só, com \(n = n_A + n_B + \ldots\) e \(PV = nRT\).</div>
+      <div><b>Dalton:</b> \(P = p_A + p_B + \ldots\); a parcial é a pressão do gás sozinho no volume total.</div>
+      <div><b>Fração em mol:</b> \(x_A = n_A/n\) e \(p_A = x_A \cdot P\); as frações somam 1.</div>
+      <div><b>Amagat:</b> \(V_A = x_A \cdot V\); % em volume = % em mols.</div>
+      <div><b>Ar:</b> 78% N₂, 21% O₂; massa molar média \(M \approx 29\) g/mol.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O item "Misturas" do "O essencial" de 5.5, aberto em cinco linhas. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 17. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:230px">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">A seguir · Gases · Parte 4 de 4</p>
+    <h1 style="font-size:112px;line-height:.98">Densidade, difusão e efusão</h1>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <ellipse cx="220" cy="250" rx="90" ry="108" fill="#FFD10C" fill-opacity=".85"/>
+    <path d="M220 358 q20 50 0 100 q-20 50 0 90" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="5"/>
+    <ellipse cx="430" cy="410" rx="90" ry="108" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-opacity=".75" stroke-width="5"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: Gases, Parte 4 (densidade dos gases, densidade relativa, difusão, efusão e lei de Graham). Ela fecha o subcapítulo; depois vem o bloco de questões do PISM de Estequiometria e gases.</p></aside>
+</section>

@@ -1,0 +1,442 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM II", "assunto": "Entalpia", "parte": "Parte 2 de 3", "titulo": "Gráficos e equações termoquímicas", "scripts": ["animacoes-entalpia.js"]}
+-->
+<!-- Fonte: apostila PISM II, Química, cap. 7 Termoquímica, 7.1 Entalpia (cap07-termoquimica.md, teoria de 09/11/2026): blocos "Teoria: Gráficos de entalpia" (pergunta-chave; figura cap07-graficos refeita como animação; metano e carbonato de cálcio; energia de ativação, PISM III; exemplo "Lendo o gráfico": 100, 40 e 150 kJ; atenção "O pico não é o ΔH"), "Teoria: Equação termoquímica" (definição; formação da água líquida, −286 kJ; o ΔH vale para os mols da equação, −572 kJ; invertida, +286 kJ; forma antiga com o calor na equação; exemplo "Energia de 4 g de hidrogênio") e "Teoria: Fatores que alteram o ΔH" (estado físico: −242, −286 e −292 kJ, figura u-entalpia-agua refeita como animação; vaporização +44 e fusão +6 kJ; forma alotrópica: grafite 393, diamante 395 kJ, 1,9 kJ/mol; temperatura; dissolução: HCl 92 e 167 kJ; atenção "Confira o estado da água": −890 e −802 kJ); resumo "O essencial" (itens 3 e 4).
+     Questões: oficial PISM II 2019 q16 (QUI-0177, gabarito E; sobra do capítulo, planejamento/questoes-pism2-quimica.md); Modelo PISM II, lote pism2-quimica-entalpia: m005 (QUI-0654, gabarito D, gráfico refeito em SVG) e m008 (QUI-0657, discursiva). Contas conferidas em Python.
+     Animações (animacoes-entalpia.js): en-grafico (três usos) e en-agua. -->
+<style>
+.en-cartoes { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.en-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px; font-size: 28px; line-height: 1.32; }
+.en-cartoes h3 { margin: 0 0 6px; font: 800 34px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.en-cartoes b { color: var(--roxo-titulo); }
+.en-cartoes p { margin: 0; }
+.en-eqs { display: flex; flex-direction: column; gap: 14px; }
+.en-eqs > div { display: flex; align-items: center; gap: 30px; font-size: 34px; }
+.en-eqs .dh { font-family: var(--fonte-titulo); font-weight: 800; font-size: 32px; color: var(--roxo-titulo); white-space: nowrap; }
+.en-eqs .dh.q { color: #C2412C; }
+.en-eqs .dh.f { color: #1F6FB2; }
+.texto sub, .caixa sub, .enunciado sub, .alternativas sub, .en-cartoes sub, .resumo sub, .pilula sub, .en-eqs sub { font-size: .62em; }
+.compacta .painel-questao { gap: 10px; }
+.compacta .painel-questao .alternativas { gap: 6px; }
+.compacta .painel-questao .alternativas li { font-size: 21px; line-height: 1.25; padding: 6px 14px; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 22px; line-height: 1.35; }
+.painel-questao .itens b { color: var(--roxo-titulo); }
+.painel-questao .figura { display: block; margin: 0 auto; flex-shrink: 0; }
+.questao .conteudo.larga .painel-questao { left: 900px; }
+.questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+.questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">Entalpia · Parte 2 de 3</p>
+    <h1>Gráficos e equações termoquímicas</h1>
+    <p class="sub">Os produtos ficaram acima ou abaixo dos reagentes?</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <path d="M110 520 V110 M110 520 H560" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+    <path d="M110 230 H220 C290 230 300 140 360 140 C420 140 430 400 500 400 H560" fill="none" stroke="#FFD10C" stroke-width="14" stroke-linecap="round"/>
+    <path d="M530 236 V380" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M512 360 L530 392 L548 360" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda das três partes de Entalpia. Aqui: o gráfico de entalpia (e o pico, que não é o ΔH), a equação termoquímica (o ΔH vale para os mols escritos) e os fatores que mudam o ΔH (estado físico, forma alotrópica, temperatura e dissolução).</p>
+    <p>Gráficos de entalpia nunca caíram sozinhos no PISM II, mas estão no programa (descritor Q.11) e aparecem nas Modelo; a leitura da equação termoquímica caiu em 2019 (Questão 1 desta parte).</p>
+  </aside>
+</section>
+
+<!-- 2. Gráficos -->
+<section class="slide" data-nome="Gráficos de entalpia">
+  <div class="conteudo">
+    <p class="olho">Gráficos de entalpia</p>
+    <h2 class="titulo">Desceu ou subiu?</h2>
+    <div data-anima="en-grafico" data-anima-passo="0" data-r="300" data-p="120" data-pico="380" data-max="420" data-num="0" data-lr="CH_4 + 2 O_2" data-lp="CO_2 + 2 H_2O" style="position:absolute;left:0;top:130px;width:712px;height:450px"></div>
+    <div data-anima="en-grafico" data-anima-passo="1" data-r="110" data-p="260" data-pico="380" data-max="420" data-num="0" data-lr="CaCO_3" data-lp="CaO + CO_2" style="position:absolute;left:840px;top:130px;width:712px;height:450px"></div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:600px;right:0;top:600px;padding:16px 30px">
+      <div class="texto" style="font-size:28px">O ΔH é a <b>distância vertical</b> entre os patamares, com a seta saindo dos reagentes e chegando aos produtos. Abaixo: <b>exotérmica</b>. Acima: <b>endotérmica</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A figura dos dois gráficos da apostila, animada: cada caminho se desenha da esquerda para a direita, e no fim aparecem os patamares e a seta do ΔH. Entalpia no eixo vertical; andamento da reação no horizontal. A pergunta-chave: os produtos ficaram acima ou abaixo dos reagentes?</p>
+    <p>À esquerda (aparece sozinho): a queima do metano "desce" e libera energia. Clique 1: a decomposição do carbonato de cálcio "sobe" e absorve. Clique 2: a regra. Os gráficos são esquemáticos, sem escala.</p>
+  </aside>
+</section>
+
+<!-- 3. Lombada -->
+<section class="slide" data-nome="A lombada no caminho">
+  <div class="conteudo">
+    <p class="olho">Gráficos de entalpia</p>
+    <h2 class="titulo">A lombada no meio do caminho</h2>
+    <div class="en-cartoes" style="position:absolute;left:0;right:0;top:160px">
+      <div>
+        <h3>Um empurrão para começar</h3>
+        <p>Mesmo a reação exotérmica precisa de energia para começar, como o <b>fósforo</b> que acende o gás.</p>
+      </div>
+      <div data-passo="1">
+        <h3>Energia de ativação</h3>
+        <p>É essa barreira, a altura do pico acima dos reagentes. Você a estuda em <b>Cinética química</b>, no PISM III.</p>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:600px;right:0;top:470px;padding:18px 30px">
+      <div class="texto" style="font-size:30px">A energia de ativação <b>não muda o ΔH</b>, que depende só do <b>começo e do fim</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A lombada dos gráficos da apostila. Basta o nome e a ideia; o cálculo da energia de ativação e os catalisadores ficam para o PISM III.</p>
+    <p>Clique 1: o nome. Clique 2: a frase que prepara a lei de Hess (Termoquímica · Lei de Hess): o ΔH só olha para o começo e o fim.</p>
+  </aside>
+</section>
+
+<!-- 4. Exemplo: lendo o gráfico -->
+<section class="slide" data-nome="Exemplo: lendo o gráfico">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Lendo o gráfico</h2>
+    <p class="texto" style="position:absolute;left:0;width:760px;top:140px;margin:0;font-size:28px">Os reagentes estão em <b>100 kJ</b>, os produtos em <b>40 kJ</b>, e o pico chega a <b>150 kJ</b>. A reação é exo ou endotérmica? Qual é o ΔH?</p>
+    <div data-anima="en-grafico" data-anima-passo="0" data-r="100" data-p="40" data-pico="150" data-max="170" data-dh="0" style="position:absolute;left:0;top:280px;width:506px;height:320px"></div>
+    <div class="contas" style="position:absolute;left:860px;top:150px;font-size:40px;row-gap:14px">
+      <div class="eq" data-passo="1"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(H_{\text{produtos}} - H_{\text{reagentes}}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(40 - 100\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(\Delta H\)</span><span>\(=\)</span><span>\(-60\ \text{kJ}\)</span></div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:860px;right:0;top:400px;margin:0;font-size:27px"><b>Raciocínio:</b> o ΔH usa só os patamares; o pico não entra.</p>
+    <span class="pilula pilula-resposta" data-passo="4" style="position:absolute;right:0;top:560px">Exotérmica, com ΔH = −60 kJ</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Lendo o gráfico" da apostila, com o gráfico desenhado na tela (os números do eixo são os do enunciado). Conta conferida: 40 − 100 = −60.</p>
+    <p>Cliques 1 a 3: a definição, os patamares, o resultado. Clique 4: os produtos ficaram abaixo, então é exotérmica.</p>
+  </aside>
+</section>
+
+<!-- 5. Atenção: pico -->
+<section class="slide" data-nome="O pico não é o ΔH">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">O pico não é o ΔH</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:150px;padding:22px 34px">
+      <div class="texto" style="font-size:31px">A altura do pico em relação aos reagentes é a <b>energia de ativação</b>. O ΔH compara só o <b>patamar final</b> com o <b>inicial</b>.</div>
+    </div>
+    <div class="en-cartoes" style="position:absolute;left:0;right:0;top:360px">
+      <div data-passo="1">
+        <h3>As erradas de sempre</h3>
+        <p>150 − 100 = 50 (pico menos reagentes) e 150 − 40 = 110 (pico menos produtos).</p>
+      </div>
+      <div data-passo="2" style="background:var(--d-clara)">
+        <h3>A certa</h3>
+        <p>Produtos menos reagentes: 40 − 100 = <b>−60 kJ</b>.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila, com os números do exemplo. As alternativas erradas das questões de gráfico usam exatamente essas contas (a Questão 2 desta parte também).</p>
+  </aside>
+</section>
+
+<!-- 6. Equação termoquímica -->
+<section class="slide" data-nome="Equação termoquímica">
+  <div class="conteudo">
+    <p class="olho">Equação termoquímica</p>
+    <h2 class="titulo">Libera 286 kJ… de quê?</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:29px">"A formação da água libera 286 kJ" é incompleto: para quanta água? Em que estado? A que temperatura?</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;right:0;top:250px;padding:18px 30px">
+      <span class="rotulo">Definição</span>
+      <div class="texto" style="font-size:28px">A <b>equação termoquímica</b> é a equação balanceada com o ΔH ao lado e tudo o que muda esse valor: <b>estados físicos</b>, <b>forma alotrópica</b>, temperatura e pressão (se nada for dito, 25 °C e 1 atm).</div>
+    </div>
+    <div class="en-eqs" data-passo="2" style="position:absolute;left:600px;right:0;top:470px">
+      <div><span>\(\mathrm{H_2(g) + \tfrac{1}{2}\,O_2(g) \longrightarrow H_2O(l)}\)</span><span class="dh q">ΔH = −286 kJ</span></div>
+    </div>
+    <p class="texto" data-passo="3" style="position:absolute;left:600px;right:0;top:560px;margin:0;font-size:27px">Hidrogênio e oxigênio gasosos formam água líquida: cada mol de água formado <b>libera 286 kJ</b>.</p>
+  </div>
+  <aside class="notas">
+    <p>A definição da apostila. Clique 1: o que a equação traz. Clique 2: a formação da água líquida. Clique 3: a leitura (o ΔH é por mol de água porque a equação forma 1 mol).</p>
+  </aside>
+</section>
+
+<!-- 7. Mols da equação -->
+<section class="slide" data-nome="O ΔH vale para os mols da equação">
+  <div class="conteudo">
+    <p class="olho">Equação termoquímica</p>
+    <h2 class="titulo">O ΔH vale para os mols escritos</h2>
+    <div class="en-eqs" style="position:absolute;left:0;right:0;top:160px">
+      <div><span>\(\mathrm{H_2(g) + \tfrac{1}{2}\,O_2(g) \longrightarrow H_2O(l)}\)</span><span class="dh q">ΔH = −286 kJ</span></div>
+      <div data-passo="1"><span>\(\mathrm{2\,H_2(g) + O_2(g) \longrightarrow 2\,H_2O(l)}\)</span><span class="dh q">ΔH = −572 kJ</span><span class="texto" style="font-size:26px">dobrou a equação, dobra o ΔH</span></div>
+      <div data-passo="2"><span>\(\mathrm{H_2O(l) \longrightarrow H_2(g) + \tfrac{1}{2}\,O_2(g)}\)</span><span class="dh f">ΔH = +286 kJ</span><span class="texto" style="font-size:26px">inverteu, troca o sinal</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:600px;right:0;top:450px;padding:18px 30px">
+      <div class="texto" style="font-size:28px">O ΔH entra na estequiometria como <b>mais um participante</b> da reação: se a quantidade dobra, o calor dobra.</div>
+    </div>
+    <p class="texto" data-passo="4" style="position:absolute;left:600px;right:0;top:600px;margin:0;font-size:24px">Em livros antigos: H<sub>2</sub>(g) + ½ O<sub>2</sub>(g) → H<sub>2</sub>O(l) + 286 kJ. A informação é a mesma.</p>
+  </div>
+  <aside class="notas">
+    <p>As três equações da apostila. Clique 1: a equação dobrada (−572 kJ). Clique 2: a invertida: decompor 1 mol de água absorve exatamente os 286 kJ que a formação liberou. Clique 3: a regra para as contas. Clique 4: a forma antiga, com o calor como produto.</p>
+    <p>Essas duas regras (multiplicar e inverter) viram ferramenta em Lei de Hess.</p>
+  </aside>
+</section>
+
+<!-- 8. Exemplo 4 g de H2 -->
+<section class="slide" data-nome="Exemplo: 4 g de hidrogênio">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Energia de 4 g de hidrogênio</h2>
+    <p class="texto" style="position:absolute;left:0;width:800px;top:150px;margin:0;font-size:29px">Quanta energia se libera ao formar água líquida a partir de <b>4 g</b> de hidrogênio?</p>
+    <p class="texto" style="position:absolute;left:0;width:800px;top:300px;margin:0;font-size:28px"><b>Dados:</b> \(M_{\mathrm{H_2}} = 2\ \text{g/mol}\); ΔH = −286 kJ por mol de H<sub>2</sub>.</p>
+    <div class="contas" style="position:absolute;left:900px;top:150px;font-size:42px;row-gap:14px">
+      <div class="eq" data-passo="1"><span>\(n\)</span><span>\(=\)</span><span>\(\dfrac{m}{M} = \dfrac{4}{2}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(n\)</span><span>\(=\)</span><span>\(2\ \text{mol}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(E\)</span><span>\(=\)</span><span>\(n \cdot |\Delta H| = 2 \cdot 286\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(E\)</span><span>\(=\)</span><span>\(572\ \text{kJ}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="5" style="position:absolute;right:0;top:580px">572 kJ liberados: ΔH = −572 kJ para 2 mol de H₂</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Energia de 4 g de hidrogênio" da apostila (2·286 = 572, conferido). Cliques 1 e 2: a quantidade em mol. Cliques 3 e 4: a energia. Clique 5: é a mesma equação dobrada da tela anterior.</p>
+  </aside>
+</section>
+
+<!-- 9. Estado físico -->
+<section class="slide" data-nome="Fatores: estado físico">
+  <div class="conteudo">
+    <p class="olho">Fatores que alteram o ΔH</p>
+    <h2 class="titulo">O estado físico pesa</h2>
+    <div class="en-eqs" style="position:absolute;left:0;width:900px;top:150px;gap:10px">
+      <div style="font-size:30px"><span>\(\mathrm{H_2(g) + \tfrac{1}{2}\,O_2(g) \longrightarrow H_2O(g)}\)</span><span class="dh q" style="font-size:28px">−242 kJ</span></div>
+      <div style="font-size:30px"><span>\(\mathrm{H_2(g) + \tfrac{1}{2}\,O_2(g) \longrightarrow H_2O(l)}\)</span><span class="dh q" style="font-size:28px">−286 kJ</span></div>
+      <div style="font-size:30px"><span>\(\mathrm{H_2(g) + \tfrac{1}{2}\,O_2(g) \longrightarrow H_2O(s)}\)</span><span class="dh q" style="font-size:28px">−292 kJ</span></div>
+    </div>
+    <p class="texto" data-passo="2" style="position:absolute;left:0;width:860px;top:420px;margin:0;font-size:27px">Quanto mais agitadas as moléculas, maior a entalpia. Formar <b>vapor libera menos</b>: parte da energia fica guardada no próprio vapor.</p>
+    <div data-anima="en-agua" data-anima-passo="1" style="position:absolute;left:960px;top:130px;width:780px;height:476px"></div>
+  </div>
+  <aside class="notas">
+    <p>As três equações da apostila (25 °C e 1 atm): os reagentes são os mesmos, muda só o estado da água formada. Além da quantidade, pesam o estado físico, a forma alotrópica, a temperatura e a dissolução.</p>
+    <p>Clique 1 (animação): os três níveis se desenham a partir do nível dos reagentes; a molécula de água vibra mais no vapor e quase nada no gelo. A figura está fora de escala (os três valores são próximos). Clique 2: a explicação.</p>
+  </aside>
+</section>
+
+<!-- 10. Mudanças de estado e alotropia -->
+<section class="slide" data-nome="Fatores: mudanças de estado e alotropia">
+  <div class="conteudo">
+    <p class="olho">Fatores que alteram o ΔH</p>
+    <h2 class="titulo">Os degraus entre os níveis</h2>
+    <div class="en-eqs" style="position:absolute;left:0;right:0;top:150px">
+      <div><span>\(\mathrm{H_2O(l) \longrightarrow H_2O(g)}\)</span><span class="dh f">ΔH = +44 kJ</span><span class="texto" style="font-size:26px">entalpia de <b>vaporização</b></span></div>
+      <div><span>\(\mathrm{H_2O(s) \longrightarrow H_2O(l)}\)</span><span class="dh f">ΔH = +6 kJ</span><span class="texto" style="font-size:26px">entalpia de <b>fusão</b></span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;right:0;top:350px;padding:18px 30px">
+      <span class="rotulo">Forma alotrópica</span>
+      <div class="texto" style="font-size:28px">Queimar 1 mol de <b>grafite</b> libera 393 kJ; 1 mol de <b>diamante</b>, cerca de 395 kJ. O diamante guarda 1,9 kJ/mol a mais. A forma mais estável de um elemento é a de <b>menor entalpia</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As diferenças entre os níveis da tela anterior são as entalpias das mudanças de estado: 286 − 242 = 44 kJ (vaporização) e 292 − 286 = 6 kJ (fusão), conferidas.</p>
+    <p>Clique 1: a forma alotrópica. Além do programa: o descritor não cita a alotropia no ΔH, mas ela cai em gráfico e volta em Entalpia de formação (o grafite é o nível zero do carbono) e em Lei de Hess.</p>
+  </aside>
+</section>
+
+<!-- 11. Temperatura, dissolução e atenção -->
+<section class="slide" data-nome="Fatores: temperatura e dissolução">
+  <div class="conteudo">
+    <p class="olho">Fatores que alteram o ΔH</p>
+    <h2 class="titulo">Temperatura e dissolução</h2>
+    <div class="en-cartoes" style="position:absolute;left:0;right:0;top:150px">
+      <div>
+        <h3>Temperatura</h3>
+        <p>O ΔH muda um pouco com a temperatura da reação; as tabelas indicam qual, quase sempre <b>25 °C</b>.</p>
+      </div>
+      <div data-passo="1">
+        <h3>Dissolução</h3>
+        <p>Formar 1 mol de HCl(g) libera <b>92 kJ</b>; formado já dissolvido, HCl(aq), libera <b>167 kJ</b>.</p>
+      </div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:600px;right:0;top:440px;padding:18px 30px">
+      <span class="rotulo">Confira o estado da água</span>
+      <div class="texto" style="font-size:27px">A queima do metano com água <b>líquida</b> tem ΔH = −890 kJ; com <b>vapor</b>, cerca de −802 kJ. Antes de usar um ΔH, confira o estado de cada substância.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os dois últimos fatores da apostila. Clique 1: a dissolução muda a entalpia (substância dissolvida não tem a mesma entalpia da pura). Clique 2: a atenção da apostila. Na combustão de quem tem hidrogênio, a água pode sair líquida ou vapor.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 1 (oficial) -->
+<section class="slide questao compacta" data-nome="Questão 1 · a queima da pólvora">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 1 · PISM II 2019</p>
+      <p class="enunciado" style="font-size:20px">O nitrato de potássio é um composto químico sólido, bastante solúvel em água, muito utilizado em explosivos, estando presente na composição da pólvora, por exemplo. Uma equação termoquímica balanceada para a queima da pólvora é representada abaixo:</p>
+      <p class="enunciado" style="font-size:19px;text-align:center">KNO<sub>3(s)</sub> + 3 C<sub>(grafite)</sub> + S<sub>(s)</sub> → N<sub>2(g)</sub> + 3 CO<sub>2(g)</sub> + K<sub>2</sub>S<sub>(s)</sub><br>ΔH = −278,8 kJ/mol (100 °C, 25 atm)</p>
+      <p class="enunciado" style="font-size:20px">Assinale a alternativa que representa a interpretação correta da equação termoquímica para a queima da pólvora:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>Durante a queima da pólvora ocorre a absorção de 278,8 kJ/mol de energia, o que acarreta um aumento da temperatura em 100 °C e o aumento da pressão em 25 atmosferas.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>Durante a queima da pólvora ocorre a liberação de 278,8 kJ/mol de energia, o que acarreta um aumento da temperatura em 100 °C e o aumento da pressão em 25 atmosferas.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>Durante a queima da pólvora ocorre a liberação de 278,8 kJ/mol de energia, levando ao aumento da temperatura para 100 °C e ao aumento da pressão para 25 atmosferas.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>Durante a queima da pólvora ocorre a absorção de 278,8 kJ/mol de energia, se a reação for feita em 100 °C e 25 atmosferas.</span></li>
+        <li data-em="2:certo"><b>E</b><span>Durante a queima da pólvora ocorre a liberação de 278,8 kJ/mol de energia, se a reação for feita em 100 °C e 25 atmosferas.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> ΔH = −278,8 kJ/mol; (100 °C, 25 atm).</p>
+    <ol class="passos">
+      <li>ΔH &lt; 0: exotérmica</li>
+      <li>Libera 278,8 kJ por mol</li>
+      <li>(100 °C, 25 atm): condição</li>
+      <li>Não é efeito da reação</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> libera 278,8 kJ/mol se feita a 100 °C e 25 atm. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> O que vem entre parênteses é a condição em que o ΔH vale.</p>
+    <ul class="erros">
+      <li><b>A</b> ΔH negativo é liberação; e as condições não são aumentos causados pela reação.</li>
+      <li><b>B</b> Liberação certa, mas 100 °C e 25 atm não são "aumentos de".</li>
+      <li><b>C</b> A reação não "leva" a 100 °C e 25 atm: é a condição da medida.</li>
+      <li><b>D</b> Condição bem lida, sinal errado: ΔH &lt; 0 libera energia.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito E. Testa a definição de equação termoquímica: ela informa as condições (temperatura e pressão) em que o ΔH foi medido.</p>
+    <p>Observação para o professor (do banco): o enunciado chama a equação de "balanceada", mas o potássio não fecha (1 K nos reagentes e 2 no K₂S); com 2 KNO₃ ficaria balanceada. Não muda a resposta. A equação foi mantida como na prova.</p>
+    <p>Oficial PISM II 2019, questão 16 (sobra de Entalpia; não está no bloco de questões do capítulo). No banco: código QUI-0177.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · o gráfico do calcário">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 2 · Modelo PISM II</p>
+      <p class="enunciado" style="font-size:22px">A cal virgem (CaO), usada na construção civil, é produzida em fornos a mais de 800 °C pela decomposição do carbonato de cálcio, presente no calcário: CaCO<sub>3</sub>(s) → CaO(s) + CO<sub>2</sub>(g). O gráfico representa, de forma esquemática, a entalpia ao longo dessa reação, para 1 mol de CaCO<sub>3</sub>.</p>
+      <svg class="figura" viewBox="0 0 700 400" width="560" height="320" aria-label="Gráfico da entalpia: reagentes em 100 kJ, pico em 400 kJ e produtos em 278 kJ" style="font-family:Figtree,'Segoe UI',sans-serif">
+        <path d="M80 380 V20 M80 380 H680" stroke="#292B2C" stroke-width="3"/><path d="M70 34 L80 16 L90 34 M666 370 L684 380 L666 390" fill="none" stroke="#292B2C" stroke-width="3"/>
+        <text x="96" y="40" font-size="24" font-weight="700" fill="#292B2C">H (kJ)</text>
+        <g stroke="#8E89A6" stroke-width="2" stroke-dasharray="8 7"><line x1="80" y1="80" x2="660" y2="80"/><line x1="80" y1="198" x2="660" y2="198"/><line x1="80" y1="320" x2="660" y2="320"/></g>
+        <g font-size="24" font-weight="700" fill="#292B2C" text-anchor="end"><text x="72" y="88">400</text><text x="72" y="206">278</text><text x="72" y="328">100</text></g>
+        <path d="M80 320 H200 C260 320 290 80 360 80 C430 80 450 198 520 198 H660" fill="none" stroke="#6551D1" stroke-width="5"/>
+        <text x="96" y="306" font-size="22" font-weight="700" fill="#3F2FA0">CaCO<tspan baseline-shift="sub" font-size="15">3</tspan>(s)</text>
+        <text x="660" y="184" font-size="22" font-weight="700" fill="#3F2FA0" text-anchor="end">CaO(s) + CO<tspan baseline-shift="sub" font-size="15">2</tspan>(g)</text>
+        <text x="670" y="362" font-size="20" fill="#292B2C" text-anchor="end">caminho da reação</text>
+      </svg>
+      <p class="enunciado" style="font-size:22px">A partir do gráfico, a reação é:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>exotérmica, com ΔH = −178 kJ.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>endotérmica, com ΔH = +300 kJ.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>endotérmica, com ΔH = +122 kJ.</span></li>
+        <li data-em="2:certo"><b>D</b><span>endotérmica, com ΔH = +178 kJ.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>exotérmica, com ΔH = −122 kJ.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(H_{\text{r}} = 100\); \(H_{\text{p}} = 278\); pico 400 (kJ).</p>
+    <ol class="passos">
+      <li>\(\Delta H = H_{\text{p}} - H_{\text{r}}\)</li>
+      <li>\(\Delta H = 278 - 100\)</li>
+      <li>\(\Delta H = +178\ \text{kJ}\)</li>
+      <li>Produtos acima: endotérmica</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> endotérmica, ΔH = +178 kJ. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> O pico (400) não entra no ΔH.</p>
+    <ul class="erros">
+      <li><b>A</b> Fez reagentes menos produtos e trocou o sinal.</li>
+      <li><b>B</b> 400 − 100 é a energia de ativação, não o ΔH.</li>
+      <li><b>C</b> 400 − 278 compara o pico com os produtos.</li>
+      <li><b>E</b> Leu só a descida do pico como se fosse a reação inteira.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito D. O gráfico foi redesenhado com os valores da figura do banco (100, 278 e 400 kJ). Combina com o forno: a reação só acontece enquanto recebe calor.</p>
+    <p>Modelo PISM II, lote pism2-quimica-entalpia, m005.</p>
+    <p>No banco: código QUI-0654.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 3 (discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · a cal virgem na obra">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 3 · Modelo PISM II · discursiva</p>
+      <p class="enunciado" style="font-size:22px">Nas obras, a cal virgem (CaO) é misturada com água para formar a cal hidratada (Ca(OH)<sub>2</sub>), usada em argamassas e na pintura de muros. Quem já preparou essa mistura sabe que ela esquenta bastante, e a água pode até ferver. A reação é:</p>
+      <p class="enunciado" style="font-size:22px;text-align:center">CaO(s) + H<sub>2</sub>O(l) → Ca(OH)<sub>2</sub>(s) &nbsp;&nbsp; ΔH = −65 kJ</p>
+      <ul class="itens">
+        <li><b>a)</b> Classifique a reação em exotérmica ou endotérmica e justifique de duas formas: pelo sinal do ΔH e pelo que acontece com a temperatura da mistura.</li>
+        <li><b>b)</b> Escreva a equação termoquímica da transformação inversa (a decomposição da cal hidratada em cal virgem e água), com o seu ΔH.</li>
+        <li><b>c)</b> Calcule a quantidade de calor liberada na hidratação de 1,12 kg de cal virgem. (<b>Dados:</b> O = 16 g/mol; Ca = 40 g/mol)</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) exotérmica (ΔH &lt; 0; a mistura esquenta) · b) Ca(OH)<sub>2</sub> → CaO + H<sub>2</sub>O, ΔH = +65 kJ · c) 1300 kJ</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> ΔH = −65 kJ por mol de CaO; m = 1120 g.</p>
+    <ol class="passos">
+      <li><b>a)</b> ΔH &lt; 0: exotérmica</li>
+      <li>A mistura recebe o calor: esquenta</li>
+      <li><b>b)</b> Inverter troca o sinal</li>
+      <li>Ca(OH)₂ → CaO + H₂O; +65 kJ</li>
+      <li><b>c)</b> \(M = 40 + 16 = 56\ \text{g/mol}\)</li>
+      <li>\(n = 1120/56 = 20\ \text{mol}\)</li>
+      <li>\(E = 20 \cdot 65 = 1300\ \text{kJ}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) exotérmica: ΔH negativo, e a mistura (vizinhança) esquenta; b) Ca(OH)₂(s) → CaO(s) + H₂O(l), ΔH = +65 kJ; c) 1300 kJ liberados. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> O ΔH vale por mol de CaO da equação: 20 mol, 20 vezes o calor.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: justificar só pelo sinal, sem a temperatura da mistura.</li>
+      <li><b>b)</b> Erro comum: inverter a equação e manter −65 kJ.</li>
+      <li><b>c)</b> Erro comum: usar 1,12 como mol ou esquecer de passar kg para g.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os três itens na área. Clique 2: as respostas. Junta as duas partes de Entalpia: classificação (Parte 1) e equação termoquímica (esta parte).</p>
+    <p>Critério sugerido pelo Quarks (do banco): cada item vale um terço. a) metade pelo ΔH &lt; 0, metade pela mistura que esquenta porque recebe o calor; b) metade pela equação invertida, metade por ΔH = +65 kJ; c) metade por 20 mol de CaO, metade por 1300 kJ.</p>
+    <p>Modelo PISM II, lote pism2-quimica-entalpia, m008 (discursiva). No banco: código QUI-0657.</p>
+  </aside>
+</section>
+
+<!-- 15. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Gráfico:</b> produtos abaixo, exotérmica; acima, endotérmica. O ΔH é a distância entre os patamares.</div>
+      <div><b>Pico:</b> é a energia de ativação; não entra no ΔH.</div>
+      <div><b>Equação termoquímica:</b> equação balanceada + ΔH + estados físicos e condições.</div>
+      <div><b>Mols da equação:</b> dobrou a equação, dobra o ΔH; inverteu, troca o sinal.</div>
+      <div><b>Fatores:</b> estado físico, forma alotrópica, temperatura e dissolução mudam o ΔH.</div>
+      <div><b>Água:</b> vapor tem mais entalpia que líquido, e líquido mais que gelo.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os itens 3 e 4 do "O essencial" de 7.1, abertos em seis linhas. Formação e combustão vêm na Parte 3.</p>
+  </aside>
+</section>
+
+<!-- 16. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">A seguir · Entalpia · Parte 3 de 3</p>
+    <h1>Entalpia de formação e de combustão</h1>
+    <p class="sub">O nível zero das substâncias simples e a tabela que calcula qualquer ΔH</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M90 250 H550" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+    <text x="100" y="230" font-size="44" font-weight="800" fill="#fff" font-family="Figtree,sans-serif">0</text>
+    <path d="M200 160 H320" stroke="#FFD10C" stroke-width="12" stroke-linecap="round"/>
+    <path d="M300 380 H440" stroke="#FFD10C" stroke-width="12" stroke-linecap="round"/>
+    <path d="M400 500 H540" stroke="#FFD10C" stroke-width="12" stroke-linecap="round"/>
+    <path d="M370 262 V368 M470 262 V488" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: o estado padrão e o nível zero, a entalpia de formação, o ΔH calculado pela tabela de formação e a entalpia de combustão.</p></aside>
+</section>

@@ -1,0 +1,496 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM II", "assunto": "Mol e massa molar", "parte": "Parte 1 de 2", "titulo": "Massa molecular e o mol", "scripts": ["animacoes-mol.js"]}
+-->
+<!-- Fonte: apostila PISM II, Química, cap. 5 Estequiometria, 5.1 Mol e massa molar (cap05-estequiometria.md, teoria de 09/11/2026): bloco "Teoria: Massa molecular" (balança da molécula de CO2 com 44 fatias de 1 u; definição; soma das massas atômicas; figura u-mol-massa-molecular refeita como animação; índices e parênteses; quadro "Massas atômicas da prova"; exemplo "Ácido sulfúrico e sacarose": 98 u e 342 u; massa-fórmula do NaCl 58,5 u; sais hidratados; exemplo "Cal hidratada e sal hidratado": 74 u e 249,5 u; atenção "A molécula não tem 44 g") e bloco "Teoria: Mol e constante de Avogadro" (dúzia, resma, milheiro; 12 g de carbono-12; quadro fundamental; SI de 2019, Ostwald, Avogadro; 2 · 10^16 anos; mol de quê: O2 e H2SO4; exemplo "Átomos dentro das moléculas": 2 mol de H2SO4, 8 mol de O, 4,8 · 10^24 átomos; atenção "Mol de quê?"). Resumo: dois primeiros itens do "O essencial".
+     Questões: Modelo PISM II do banco, lote pism2-quimica-mol-e-massa-molar-n1-a a02 (QUI-6122, gabarito A, massa molecular do HNO3), lote pism2-quimica-mol-e-massa-molar m001 (QUI-1070, gabarito B, 1 mol de H2 e 1 mol de CO2) e lote n1-a a20 (QUI-6140, gabarito B, átomos de O em 0,2 mol de H2SO4). Contas conferidas em Python.
+     Animações (animacoes-mol.js): ml-massa (balança da molécula de CO2) e ml-atomos (os 4 oxigênios do H2SO4). -->
+<style>
+.texto sub, .caixa sub, .enunciado sub, .alternativas sub, .ml-cartoes sub, .ml-lista sub, .resumo sub, .pilula sub, .ml-eq sub { font-size: .62em; }
+.ml-cartoes { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.ml-cartoes.tres { grid-template-columns: 1fr 1fr 1fr; }
+.ml-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px; font-size: 28px; line-height: 1.32; }
+.ml-cartoes h3 { margin: 0 0 6px; font: 800 34px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.ml-cartoes b { color: var(--roxo-titulo); }
+.ml-eq { font: 800 46px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; white-space: nowrap; margin: 0; }
+.ml-lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 18px; }
+.ml-lista li { display: flex; align-items: baseline; gap: 18px; font-size: 30px; line-height: 1.32; }
+.ml-lista li b.n { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--d); color: #fff; font: 800 26px var(--fonte-titulo); transform: translateY(6px); }
+.ml-lista li b { color: var(--roxo-titulo); }
+.ml-massas { display: flex; flex-wrap: wrap; gap: 12px 14px; margin-top: 8px; }
+.ml-massas span { background: #fff; border: 2px solid var(--lilas-2); border-radius: 14px; padding: 4px 14px; font-size: 27px; font-weight: 700; color: var(--carvao); }
+.ml-massas span b { color: var(--roxo-titulo); }
+.ml-sub { font: 800 32px var(--fonte-titulo); color: var(--roxo-titulo); margin: 0 0 8px; }
+.compacta .painel-questao { gap: 10px; }
+.compacta .painel-questao .alternativas { gap: 6px; }
+.compacta .painel-questao .alternativas li { font-size: 22px; line-height: 1.25; padding: 6px 14px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">Mol e massa molar · Parte 1 de 2</p>
+    <h1>Massa molecular e o mol</h1>
+    <p class="sub">Somar as massas dos átomos e contar partículas em pacotes gigantes</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <path d="M320 170 V470" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+    <path d="M250 500 H390" stroke="#fff" stroke-width="14" stroke-linecap="round"/>
+    <path d="M140 220 H500" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="320" cy="170" r="16" fill="#FFD10C"/>
+    <path d="M140 220 L90 340 M140 220 L190 340 M500 220 L450 340 M500 220 L550 340" stroke="#fff" stroke-opacity=".8" stroke-width="5"/>
+    <path d="M78 340 H202 A62 34 0 0 1 78 340 Z" fill="#fff" fill-opacity=".9"/>
+    <path d="M438 340 H562 A62 34 0 0 1 438 340 Z" fill="#fff" fill-opacity=".9"/>
+    <circle cx="112" cy="318" r="14" fill="#FF9A8A"/><circle cx="140" cy="318" r="16" fill="#2E2E36"/><circle cx="168" cy="318" r="14" fill="#FF9A8A"/>
+    <g fill="#FFD10C"><rect x="458" y="326" width="40" height="10" rx="3"/><rect x="502" y="326" width="40" height="10" rx="3"/><rect x="458" y="313" width="40" height="10" rx="3"/><rect x="502" y="313" width="40" height="10" rx="3"/><rect x="480" y="300" width="40" height="10" rx="3"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira das duas partes de Mol e massa molar, a porta de entrada da Estequiometria do PISM II. Aqui: massa molecular (e massa-fórmula) e o mol com a constante de Avogadro. Na Parte 2: massa molar, \(n = m/M\) e volume molar.</p>
+    <p>O aluno já viu no PISM I a massa atômica em u (Número atômico e de massa). A prova de 2026 cobrou massa molecular e a constante de Avogadro (as duas questões estão no bloco de Questões do PISM do capítulo).</p>
+  </aside>
+</section>
+
+<!-- 2. Gancho: a balança da molécula -->
+<section class="slide" data-nome="Uma balança para uma molécula">
+  <div class="conteudo">
+    <p class="olho">Massa molecular</p>
+    <h2 class="titulo">Uma balança para uma molécula</h2>
+    <div data-anima="ml-massa" data-anima-passo="1" style="position:absolute;left:0;top:150px;width:860px;height:440px"></div>
+    <div style="position:absolute;left:980px;right:0;top:170px;display:flex;flex-direction:column;gap:22px">
+      <p class="texto" style="margin:0;font-size:30px">Você viu no PISM I: a massa de um átomo se mede em <b>u</b>, e 1 u é 1/12 da massa do carbono-12.</p>
+      <p class="texto" style="margin:0;font-size:30px">Imagine uma balança capaz de pesar <b>uma molécula</b> de gás carbônico, CO<sub>2</sub>.</p>
+      <p class="texto" data-passo="2" style="margin:0;font-size:30px">Para equilibrar, são precisas <b>44 "fatias" de 1 u</b>: 12 do carbono e 16 de cada oxigênio.</p>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:600px;right:0;top:660px;padding:18px 32px">
+      <div class="texto" style="font-size:30px">Não é preciso balança: a massa da molécula é a <b>soma das massas dos seus átomos</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A balança imaginária da apostila. Clique 1 (animação): no prato da esquerda, uma molécula de CO₂; no da direita, as fatias de 1 u vão caindo (as escuras são as 12 do carbono; as vermelhas, as 16 + 16 dos oxigênios). Com 44 fatias, o travessão fica no nível.</p>
+    <p>Clique 2: de onde vêm os 44. Clique 3: a regra que dispensa a balança. É a figura da massa molecular do CO₂ da apostila, transformada em animação.</p>
+  </aside>
+</section>
+
+<!-- 3. Definição -->
+<section class="slide" data-nome="Massa molecular">
+  <div class="conteudo">
+    <p class="olho">Massa molecular</p>
+    <h2 class="titulo">A soma das massas atômicas</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:140px;padding:22px 34px">
+      <span class="rotulo">Definição</span>
+      <div class="texto" style="font-size:31px">A <b>massa molecular</b> (\(MM\)) é a massa de uma molécula medida em <b>u</b>. Ela diz quantas vezes a molécula é mais pesada que 1/12 da massa de um átomo de carbono-12.</div>
+    </div>
+    <p class="texto" style="position:absolute;left:0;width:900px;top:380px;margin:0;font-size:30px">No CO<sub>2</sub> há <b>um carbono</b> (12 u) e <b>dois oxigênios</b> (16 u cada):</p>
+    <div class="contas" style="position:absolute;left:1000px;top:360px;font-size:42px;row-gap:14px">
+      <div class="eq" data-passo="1"><span>\(MM\)</span><span>\(=\)</span><span>\(m_{\mathrm{C}} + 2\,m_{\mathrm{O}}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(MM\)</span><span>\(=\)</span><span>\(12 + 2 \cdot 16\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(MM\)</span><span>\(=\)</span><span>\(44\ \text{u}\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A definição da apostila, palavra por palavra. Cliques 1 a 3, uma linha por clique: a soma das massas do CO₂.</p>
+    <p>Reforce a unidade: massa molecular é em u. Grama só aparece quando juntarmos um número enorme de moléculas, ainda nesta parte.</p>
+  </aside>
+</section>
+
+<!-- 4. Índices e massas da prova -->
+<section class="slide" data-nome="Índices e massas da prova">
+  <div class="conteudo">
+    <p class="olho">Massa molecular</p>
+    <h2 class="titulo">Cada índice multiplica</h2>
+    <div class="ml-cartoes" style="position:absolute;left:0;right:0;top:150px">
+      <div>
+        <h3>O índice</h3>
+        <p style="margin:0">Multiplica a massa do átomo que vem <b>logo antes</b> dele: em H<sub>2</sub>SO<sub>4</sub> há 2 H, 1 S e 4 O.</p>
+      </div>
+      <div data-passo="1">
+        <h3>O parêntese</h3>
+        <p style="margin:0">Um índice depois de um parêntese multiplica <b>tudo o que está dentro</b>: em Ca(OH)<sub>2</sub> há 2 O e 2 H.</p>
+      </div>
+    </div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:0;right:0;top:370px;padding:16px 30px;background:#fff;border:2px solid var(--lilas-2)">
+      <span class="rotulo">Massas atômicas da prova</span>
+      <div class="texto" style="font-size:25px;margin-top:2px">As provas dão as massas, quase sempre arredondadas. As mais usadas:</div>
+      <div class="ml-massas">
+        <span><b>H</b> = 1</span><span><b>C</b> = 12</span><span><b>N</b> = 14</span><span><b>O</b> = 16</span><span><b>Na</b> = 23</span><span><b>Al</b> = 27</span><span><b>S</b> = 32</span><span><b>Cl</b> = 35,5</span><span><b>Ca</b> = 40</span><span><b>Fe</b> = 56</span><span><b>Cu</b> = 63,5</span>
+      </div>
+      <div class="texto" style="font-size:25px;margin-top:8px">Use sempre os valores que a questão der.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A regra dos índices da apostila. Clique 1: o parêntese, que é onde mais se erra (Ca(OH)₂ com 1 O e 1 H dá 57 u, e não 74 u). Clique 2: o quadro "Massas atômicas da prova" da apostila. Não precisa decorar: a prova sempre informa.</p>
+  </aside>
+</section>
+
+<!-- 5. Exemplo: ácido sulfúrico e sacarose -->
+<section class="slide" data-nome="Exemplo: ácido sulfúrico e sacarose">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Ácido sulfúrico e sacarose</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:124px;margin:0;font-size:28px">Calcule a massa molecular do ácido sulfúrico, H<sub>2</sub>SO<sub>4</sub>, e a da sacarose (o açúcar comum), C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>. <b>Dados:</b> <span style="white-space:nowrap">H = 1 u; C = 12 u; O = 16 u; S = 32 u.</span></p>
+    <p class="ml-sub" style="position:absolute;left:0;top:240px">H<sub>2</sub>SO<sub>4</sub></p>
+    <div class="contas" style="position:absolute;left:0;top:300px;font-size:36px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(MM\)</span><span>\(=\)</span><span>\(2\,m_{\mathrm{H}} + m_{\mathrm{S}} + 4\,m_{\mathrm{O}}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(MM\)</span><span>\(=\)</span><span>\(2 \cdot 1 + 32 + 4 \cdot 16\)</span></div>
+      <div class="eq" data-passo="3"><span>\(MM\)</span><span>\(=\)</span><span>\(2 + 32 + 64\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(MM\)</span><span>\(=\)</span><span>\(98\ \text{u}\)</span></div>
+    </div>
+    <p class="ml-sub" style="position:absolute;left:880px;top:240px">C<sub>12</sub>H<sub>22</sub>O<sub>11</sub></p>
+    <div class="contas" style="position:absolute;left:880px;top:300px;font-size:36px;row-gap:12px">
+      <div class="eq" data-passo="5"><span>\(MM\)</span><span>\(=\)</span><span>\(12\,m_{\mathrm{C}} + 22\,m_{\mathrm{H}} + 11\,m_{\mathrm{O}}\)</span></div>
+      <div class="eq" data-passo="6"><span>\(MM\)</span><span>\(=\)</span><span>\(12 \cdot 12 + 22 \cdot 1 + 11 \cdot 16\)</span></div>
+      <div class="eq" data-passo="7"><span>\(MM\)</span><span>\(=\)</span><span>\(144 + 22 + 176\)</span></div>
+      <div class="eq final" data-passo="8"><span>\(MM\)</span><span>\(=\)</span><span>\(342\ \text{u}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="9" style="position:absolute;right:0;top:680px">Resposta: 98 u e 342 u</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Ácido sulfúrico e sacarose" da apostila, com os mesmos números. Cliques 1 a 4: o H₂SO₄; cliques 5 a 8: a sacarose; clique 9: a resposta.</p>
+    <p>Peça a turma para dizer cada índice em voz alta antes de multiplicar. O 98 do ácido sulfúrico volta muitas vezes no capítulo.</p>
+  </aside>
+</section>
+
+<!-- 6. Massa-fórmula e sais hidratados -->
+<section class="slide" data-nome="Massa-fórmula e sais hidratados">
+  <div class="conteudo">
+    <p class="olho">Massa molecular</p>
+    <h2 class="titulo">Massa-fórmula e sais hidratados</h2>
+    <div class="ml-cartoes" style="position:absolute;left:0;right:0;top:160px">
+      <div>
+        <h3>Compostos iônicos</h3>
+        <p style="margin:0">O cloreto de sódio não forma moléculas: forma retículos com milhões de íons. A mesma soma, feita com a fórmula, se chama <b>massa-fórmula</b>.</p>
+        <p class="ml-eq" style="font-size:38px;margin-top:14px">NaCl: 23 + 35,5 = 58,5 u</p>
+        <p style="margin:12px 0 0;font-size:25px">Muitas questões chamam esse valor de massa molecular, por hábito. A conta é idêntica.</p>
+      </div>
+      <div data-passo="1">
+        <h3>Sais hidratados</h3>
+        <p style="margin:0">A água presa no cristal <b>entra na soma</b>. O sulfato de cobre penta-hidratado tem 5 moléculas de água para cada CuSO<sub>4</sub>:</p>
+        <p class="ml-eq" style="font-size:38px;margin-top:14px">CuSO<sub>4</sub> · 5 H<sub>2</sub>O</p>
+        <p style="margin:12px 0 0;font-size:25px">O ponto separa o sal da água do cristal; o 5 multiplica a molécula de água inteira.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os dois parágrafos da apostila depois do primeiro exemplo. Clique 1: sais hidratados. O cristal azul de sulfato de cobre perde a cor quando aquecido justamente porque perde essa água.</p>
+  </aside>
+</section>
+
+<!-- 7. Exemplo: cal hidratada e sal hidratado -->
+<section class="slide" data-nome="Exemplo: cal hidratada e sal hidratado">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Cal hidratada e sal hidratado</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:124px;margin:0;font-size:28px">Calcule a massa-fórmula do hidróxido de cálcio, Ca(OH)<sub>2</sub>, e a do CuSO<sub>4</sub> · 5 H<sub>2</sub>O. <b>Dados:</b> <span style="white-space:nowrap">H = 1 u; O = 16 u; S = 32 u; Ca = 40 u; Cu = 63,5 u.</span></p>
+    <p class="ml-sub" style="position:absolute;left:0;top:240px">Ca(OH)<sub>2</sub></p>
+    <div class="contas" style="position:absolute;left:0;top:300px;font-size:38px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(MM\)</span><span>\(=\)</span><span>\(m_{\mathrm{Ca}} + 2\,(m_{\mathrm{O}} + m_{\mathrm{H}})\)</span></div>
+      <div class="eq" data-passo="2"><span>\(MM\)</span><span>\(=\)</span><span>\(40 + 2\,(16 + 1)\)</span></div>
+      <div class="eq" data-passo="3"><span>\(MM\)</span><span>\(=\)</span><span>\(40 + 34\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(MM\)</span><span>\(=\)</span><span>\(74\ \text{u}\)</span></div>
+    </div>
+    <p class="ml-sub" style="position:absolute;left:880px;top:240px">CuSO<sub>4</sub> · 5 H<sub>2</sub>O</p>
+    <div class="contas" style="position:absolute;left:880px;top:300px;font-size:38px;row-gap:12px">
+      <div class="eq" data-passo="5"><span>\(MM\)</span><span>\(=\)</span><span>\(m_{\mathrm{CuSO_4}} + 5\,m_{\mathrm{H_2O}}\)</span></div>
+      <div class="eq" data-passo="6"><span>\(MM\)</span><span>\(=\)</span><span>\((63{,}5 + 32 + 64) + 5 \cdot 18\)</span></div>
+      <div class="eq" data-passo="7"><span>\(MM\)</span><span>\(=\)</span><span>\(159{,}5 + 90\)</span></div>
+      <div class="eq final" data-passo="8"><span>\(MM\)</span><span>\(=\)</span><span>\(249{,}5\ \text{u}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="9" style="position:absolute;right:0;top:680px">Resposta: 74 u e 249,5 u</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Cal hidratada e sal hidratado" da apostila. Cliques 1 a 4: o parêntese multiplica o OH inteiro. Cliques 5 a 8: o sal hidratado (64 = 4 · 16 dos oxigênios do sulfato; 18 = massa da água). Clique 9: a resposta.</p>
+  </aside>
+</section>
+
+<!-- 8. Atenção -->
+<section class="slide" data-nome="A molécula não tem 44 g">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">A molécula não tem 44 g</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:150px;padding:22px 34px">
+      <div class="texto" style="font-size:32px">A molécula de CO<sub>2</sub> tem massa <b>44 u</b>, uma massa minúscula. Dizer que "a molécula de gás carbônico tem 44 g" é um <b>erro clássico</b> de alternativa.</div>
+    </div>
+    <div class="ml-cartoes" style="position:absolute;left:0;right:0;top:390px">
+      <div data-passo="1">
+        <h3>Uma molécula</h3>
+        <p style="margin:0;font-size:32px">massa em <b>u</b>: 44 u</p>
+      </div>
+      <div data-passo="2">
+        <h3>Muitas, muitas moléculas</h3>
+        <p style="margin:0;font-size:32px">aí sim aparecem os <b>gramas</b>: é o que vem a seguir</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila. Clique 1 e 2: u para uma molécula, grama para um "pacote" enorme delas. Ponte para o mol.</p>
+  </aside>
+</section>
+
+<!-- 9. Pacotes -->
+<section class="slide" data-nome="Contar em pacotes">
+  <div class="conteudo">
+    <p class="olho">Mol e constante de Avogadro</p>
+    <h2 class="titulo">Coisas pequenas e muitas: contamos em pacotes</h2>
+    <div class="ml-cartoes tres" style="position:absolute;left:0;right:0;top:230px">
+      <div><h3>Dúzia</h3><p style="margin:0">ovos: <b>12</b> unidades</p></div>
+      <div><h3>Resma</h3><p style="margin:0">papel: <b>500</b> folhas</p></div>
+      <div><h3>Milheiro</h3><p style="margin:0">tijolos: <b>1000</b> unidades</p></div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;right:0;top:440px;margin:0;font-size:31px">Átomos são tão pequenos que nem um milheiro deles aparece na balança. A Química precisou de um pacote gigantesco: o <b>mol</b>.</p>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:600px;right:0;top:600px;padding:18px 32px">
+      <div class="texto" style="font-size:29px">O tamanho do pacote: o número de átomos em <b>12 g de carbono-12</b>. Um átomo tem 12 u; o pacote tem 12 g. Ele <b>liga a unidade dos átomos (u) à da balança (g)</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila: ninguém compra ovo por unidade. Clique 1: o mol como pacote. Clique 2: a "escolha esperta" do tamanho do pacote, que vai render a massa molar na Parte 2.</p>
+  </aside>
+</section>
+
+<!-- 10. Mol e constante de Avogadro -->
+<section class="slide" data-nome="Mol e constante de Avogadro">
+  <div class="conteudo">
+    <p class="olho">Mol e constante de Avogadro</p>
+    <h2 class="titulo">Um mol: 6 · 10²³ unidades</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:140px;padding:22px 34px">
+      <span class="rotulo">Mol e constante de Avogadro</span>
+      <div class="texto" style="font-size:31px"><b>Mol</b> é a unidade de <b>quantidade de matéria</b>, \(n\). Um mol de qualquer entidade (átomos, moléculas, íons, elétrons) contém \(6{,}02 \cdot 10^{23}\) unidades. Esse número é a <b>constante de Avogadro</b>, \(N_A\). Nas provas: \(6 \cdot 10^{23}\ \text{mol}^{-1}\).</div>
+    </div>
+    <div class="ml-cartoes tres" style="position:absolute;left:0;right:0;top:390px">
+      <div data-passo="1"><h3>Desde 2019</h3><p style="margin:0;font-size:24px">O SI define o mol direto pelo número: exatamente \(6{,}02214076 \cdot 10^{23}\). E 12 g de carbono-12 continuam tendo 1 mol de átomos.</p></div>
+      <div data-passo="2"><h3>Os nomes</h3><p style="margin:0;font-size:24px"><i>Moles</i>, em latim, é "monte", "porção" (Ostwald, fim do século XIX). A constante homenageia o italiano <b>Amedeo Avogadro</b>.</p></div>
+      <div data-passo="3"><h3>Quanto é?</h3><p style="margin:0;font-size:24px">Contando as moléculas de 1 mol de açúcar, uma por segundo, levaria uns \(2 \cdot 10^{16}\) anos: mais de um milhão de vezes a idade do Universo.</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O quadro fundamental da apostila. Cliques 1 a 3: os três parágrafos de curiosidade (definição de 2019, origem dos nomes, tamanho do número). Avogadro volta na Parte 2, no volume molar.</p>
+  </aside>
+</section>
+
+<!-- 11. Mol de quê -->
+<section class="slide" data-nome="Diga sempre de quê">
+  <div class="conteudo">
+    <p class="olho">Mol e constante de Avogadro</p>
+    <h2 class="titulo">Diga sempre: mol de quê?</h2>
+    <div data-anima="ml-atomos" data-anima-passo="2" style="position:absolute;left:1120px;top:140px;width:600px;height:400px"></div>
+    <div style="position:absolute;left:0;width:1060px;top:160px;display:flex;flex-direction:column;gap:24px">
+      <p class="texto" style="margin:0;font-size:30px">1 mol de moléculas de O<sub>2</sub> tem \(6 \cdot 10^{23}\) <b>moléculas</b>, mas \(12 \cdot 10^{23}\) <b>átomos</b>: cada molécula tem 2.</p>
+      <p class="texto" data-passo="1" style="margin:0;font-size:30px">A fórmula dá a proporção. 1 mol de H<sub>2</sub>SO<sub>4</sub> contém:</p>
+      <ul class="ml-lista" data-passo="2" style="margin-left:20px">
+        <li><b class="n">2</b><span>mol de átomos de <b>H</b></span></li>
+        <li><b class="n">1</b><span>mol de átomos de <b>S</b></span></li>
+        <li><b class="n">4</b><span>mol de átomos de <b>O</b></span></li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Da apostila: quando usar o mol, diga de quê. Clique 1: a fórmula como proporção. Clique 2 (animação): a molécula de H₂SO₄ vibrando e os quatro oxigênios se acendendo um a um; cada mol de moléculas traz 4 mol de átomos de O.</p>
+  </aside>
+</section>
+
+<!-- 12. Exemplo: átomos dentro das moléculas -->
+<section class="slide" data-nome="Exemplo: átomos dentro das moléculas">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Átomos dentro das moléculas</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:150px;margin:0;font-size:30px">Uma amostra tem <b>2 mol</b> de ácido sulfúrico, H<sub>2</sub>SO<sub>4</sub>. Quantos átomos de oxigênio há nela?</p>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:300px;margin:0;font-size:28px"><b>Raciocínio:</b> cada molécula tem 4 átomos de O; então cada mol de H<sub>2</sub>SO<sub>4</sub> tem 4 mol de átomos de O.</p>
+    <div class="contas" style="position:absolute;left:980px;top:150px;font-size:40px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(n_{\mathrm{O}}\)</span><span>\(=\)</span><span>\(4\,n_{\mathrm{H_2SO_4}}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(n_{\mathrm{O}}\)</span><span>\(=\)</span><span>\(4 \cdot 2 = 8\ \text{mol}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(P_{\mathrm{O}}\)</span><span>\(=\)</span><span>\(n_{\mathrm{O}} \cdot N_A\)</span></div>
+      <div class="eq" data-passo="4"><span>\(P_{\mathrm{O}}\)</span><span>\(=\)</span><span>\(8 \cdot 6 \cdot 10^{23}\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(P_{\mathrm{O}}\)</span><span>\(=\)</span><span>\(4{,}8 \cdot 10^{24}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="6" style="position:absolute;right:0;top:660px">4,8 · 10²⁴ átomos de O (8 mol de átomos)</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Átomos dentro das moléculas" da apostila. \(P\) é o número de partículas (a apostila reserva \(N\) para nêutrons). Cliques 1 e 2: mol de moléculas vira mol de átomos; cliques 3 a 5: do mol para o número de átomos. Clique 6: a resposta.</p>
+    <p>Cuidado com a potência: 48 · 10²³ = 4,8 · 10²⁴.</p>
+  </aside>
+</section>
+
+<!-- 13. Atenção: mol de quê -->
+<section class="slide" data-nome="Mol de quê?">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">"1 mol de oxigênio" é ambíguo</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:150px;padding:22px 34px">
+      <div class="texto" style="font-size:32px">Um mol de <b>moléculas</b> de O<sub>2</sub> tem o <b>dobro</b> de átomos de 1 mol de <b>átomos</b> de O. Muitas alternativas erradas trocam mol de moléculas por mol de átomos.</div>
+    </div>
+    <div class="ml-cartoes" style="position:absolute;left:0;right:0;top:400px">
+      <div data-passo="1"><h3>1 mol de O<sub>2</sub></h3><p style="margin:0;font-size:30px">\(6 \cdot 10^{23}\) moléculas<br>\(12 \cdot 10^{23}\) átomos</p></div>
+      <div data-passo="2"><h3>1 mol de O</h3><p style="margin:0;font-size:30px">\(6 \cdot 10^{23}\) átomos</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção "Mol de quê?" da apostila. Cliques 1 e 2: os dois sentidos de "1 mol de oxigênio". A Questão 3 desta parte testa exatamente isso.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · massa molecular do ácido nítrico">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:14px">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:26px">O ácido nítrico, HNO<sub>3</sub>, é matéria-prima de fertilizantes e um dos ácidos presentes na chuva ácida.</p>
+      <p class="enunciado" style="font-size:26px">(<b>Dados:</b> H = 1 u; N = 14 u; O = 16 u)</p>
+      <p class="enunciado" style="font-size:26px">A massa molecular do ácido nítrico, em u, é:</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:certo"><b>A</b><span>63</span></li>
+        <li data-em="2:apaga"><b>B</b><span>31</span></li>
+        <li data-em="2:apaga"><b>C</b><span>47</span></li>
+        <li data-em="2:apaga"><b>D</b><span>79</span></li>
+        <li data-em="2:apaga"><b>E</b><span>32</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> HNO₃: 1 H, 1 N, 3 O; H 1, N 14, O 16.</p>
+    <ol class="passos">
+      <li>\(MM = m_{\mathrm{H}} + m_{\mathrm{N}} + 3\,m_{\mathrm{O}}\)</li>
+      <li>\(MM = 1 + 14 + 3 \cdot 16\)</li>
+      <li>\(MM = 1 + 14 + 48\)</li>
+      <li>\(MM = 63\ \text{u}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 63 u. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> O índice 3 multiplica só o oxigênio.</p>
+    <ul class="erros">
+      <li><b>B</b> Conta um só oxigênio: 1 + 14 + 16 = 31.</li>
+      <li><b>C</b> Conta dois oxigênios: 1 + 14 + 32 = 47.</li>
+      <li><b>D</b> Conta quatro oxigênios: 1 + 14 + 64 = 79.</li>
+      <li><b>E</b> Soma só 2 · 16 e esquece H, N e um O.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A. Aquecimento direto: a soma com o índice.</p>
+    <p>Modelo PISM II, lote pism2-quimica-mol-e-massa-molar-n1-a, a02.</p>
+    <p>No banco: código QUI-6122.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · 1 mol de H₂ e 1 mol de CO₂">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:14px">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:26px">Numa atividade de laboratório, uma professora separa dois recipientes: um com 1 mol de gás hidrogênio (H<sub>2</sub>) e outro com 1 mol de gás carbônico (CO<sub>2</sub>).</p>
+      <p class="enunciado" style="font-size:26px">As duas amostras têm, necessariamente, em comum:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>a mesma massa.</span></li>
+        <li data-em="2:certo"><b>B</b><span>o mesmo número de moléculas.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>o mesmo número de átomos.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>a mesma massa molar.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>o mesmo volume, em quaisquer condições.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 1 mol de H₂ e 1 mol de CO₂.</p>
+    <ol class="passos">
+      <li>1 mol = 6 · 10²³ unidades</li>
+      <li>Unidade aqui: a molécula</li>
+      <li>H₂: 6 · 10²³ moléculas</li>
+      <li>CO₂: 6 · 10²³ moléculas</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> o mesmo número de moléculas. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Mol conta partículas, como a dúzia conta ovos.</p>
+    <ul class="erros">
+      <li><b>A</b> Mol não é massa: 1 mol de H₂ tem 2 g; de CO₂, 44 g.</li>
+      <li><b>C</b> Conta átomos: H₂ tem 2 por molécula; CO₂, 3.</li>
+      <li><b>D</b> A massa de 1 mol depende da substância (Parte 2).</li>
+      <li><b>E</b> 22,4 L/mol só nas CNTP; em outras condições, muda.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito B. A alternativa D cita a massa molar, que é o assunto da Parte 2: aqui basta saber que 1 mol de cada substância tem massa diferente (2 g e 44 g), como na atenção "A molécula não tem 44 g". A E antecipa o volume molar (Parte 2). No banco o enunciado começa com "Numa aula de laboratório"; aqui ficou "Numa atividade de laboratório", sem mudar o sentido.</p>
+    <p>Modelo PISM II, lote pism2-quimica-mol-e-massa-molar, m001.</p>
+    <p>No banco: código QUI-1070.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · oxigênios do ácido sulfúrico">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:14px">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:26px">As baterias de chumbo dos carros contêm ácido sulfúrico, H<sub>2</sub>SO<sub>4</sub>. Considere uma amostra com 0,2 mol de H<sub>2</sub>SO<sub>4</sub>.</p>
+      <p class="enunciado" style="font-size:26px">(<b>Dado:</b> constante de Avogadro = \(6{,}0 \cdot 10^{23}\ \text{mol}^{-1}\))</p>
+      <p class="enunciado" style="font-size:26px">O número de <b>átomos de oxigênio</b> nessa amostra é:</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(1{,}2 \cdot 10^{23}\)</span></li>
+        <li data-em="2:certo"><b>B</b><span>\(4{,}8 \cdot 10^{23}\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(2{,}4 \cdot 10^{23}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(8{,}4 \cdot 10^{23}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(4{,}8 \cdot 10^{24}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 0,2 mol de H₂SO₄; 4 O por molécula.</p>
+    <ol class="passos">
+      <li>\(n_{\mathrm{O}} = 4 \cdot 0{,}2 = 0{,}8\ \text{mol}\)</li>
+      <li>\(P_{\mathrm{O}} = n_{\mathrm{O}} \cdot N_A\)</li>
+      <li>\(P_{\mathrm{O}} = 0{,}8 \cdot 6 \cdot 10^{23}\)</li>
+      <li>\(P_{\mathrm{O}} = 4{,}8 \cdot 10^{23}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(4{,}8 \cdot 10^{23}\) átomos de O. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Mol de moléculas × 4 = mol de átomos de O.</p>
+    <ul class="erros">
+      <li><b>A</b> Esquece os 4 O: 0,2 · 6 · 10²³ (são as moléculas).</li>
+      <li><b>C</b> Usa 2 por molécula (o índice do H).</li>
+      <li><b>D</b> Conta os 7 átomos da molécula: 1,4 mol.</li>
+      <li><b>E</b> Erra a potência: 0,8 · 6 · 10²³ é 4,8 · 10²³.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito B. É o exemplo "Átomos dentro das moléculas" com 0,2 mol. Repare que a E é o resultado do exemplo (4,8 · 10²⁴), que tinha 2 mol: quem decorou o número cai nela.</p>
+    <p>Modelo PISM II, lote pism2-quimica-mol-e-massa-molar-n1-a, a20.</p>
+    <p>No banco: código QUI-6140.</p>
+  </aside>
+</section>
+
+<!-- 17. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Massa molecular:</b> soma das massas atômicas da fórmula, em u (H<sub>2</sub>SO<sub>4</sub>: 98 u).</div>
+      <div><b>Índice e parêntese:</b> o índice multiplica o átomo de antes; depois do parêntese, tudo o que está dentro.</div>
+      <div><b>Compostos iônicos:</b> a mesma soma se chama massa-fórmula; nos hidratados, a água entra na conta.</div>
+      <div><b>Mol:</b> unidade de quantidade de matéria; \(6 \cdot 10^{23}\) entidades (constante de Avogadro).</div>
+      <div><b>Mol de quê?</b> 1 mol de O<sub>2</sub> tem \(6 \cdot 10^{23}\) moléculas e \(12 \cdot 10^{23}\) átomos.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os dois primeiros itens do "O essencial" da apostila, abertos em cinco linhas. Massa molar, \(n = m/M\) e volume molar ficam para a Parte 2.</p>
+  </aside>
+</section>
+
+<!-- 18. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">A seguir · Mol e massa molar · Parte 2 de 2</p>
+    <h1>Massa molar e volume molar</h1>
+    <p class="sub">De u para grama: o mol na balança e no balão de gás</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="210" cy="300" r="130" fill="#fff" fill-opacity=".9"/>
+    <circle cx="450" cy="300" r="130" fill="#FFD10C" fill-opacity=".9"/>
+    <g fill="#6551D1"><circle cx="170" cy="260" r="16"/><circle cx="240" cy="330" r="16"/><circle cx="200" cy="360" r="16"/><circle cx="250" cy="250" r="16"/></g>
+    <g fill="#3A2196"><circle cx="410" cy="260" r="20"/><circle cx="480" cy="330" r="20"/><circle cx="440" cy="360" r="20"/><circle cx="490" cy="250" r="20"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: por que 1 mol de carbono-12 tem 12 g (massa molar), a fórmula \(n = m/M\) e o volume molar dos gases nas CNTP.</p></aside>
+</section>

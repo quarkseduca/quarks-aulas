@@ -1,0 +1,457 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM II", "assunto": "Gases", "parte": "Parte 2 de 4", "titulo": "Equação geral e equação de Clapeyron", "scripts": ["animacoes-gases.js"]}
+-->
+<!-- Fonte: apostila PISM II, Química, cap. 5 (Estequiometria), 5.5 Gases, blocos "Teoria: Equação geral dos gases" (balão meteorológico; PV/T constante para massa fixa; fórmula; as três leis como casos particulares; balão 10 L, 1 atm, 300 K → 0,5 atm, 240 K: 16 L; reduzir às CNTP) e "Teoria: Equação de Clapeyron" (de onde vem R = 1 · 22,4/273 ≈ 0,082; fundamental PV = nRT; Clapeyron, 1834; tabela de R: 0,082, 62,3 e 8,31; PV = (m/M)RT; frasco de 6,23 L com O2 a 600 mmHg e 300 K: 0,2 mol; volume molar a 300 K e 1 atm: 24,6 L/mol; exemplo "Metano a 27 °C" (48 g, 1,64 atm: 45 L); atenção "R combina com as unidades"; estequiometria com gases fora das CNTP; exemplo "Air bag num dia quente" (130 g de NaN3, 300 K, 1,23 atm: 60 L; 67,2 L nas CNTP)). Questões: Modelo PISM, lote pism2-quimica-gases, m005 (QUI-0754, gabarito C) e m002 (QUI-0751, B); oficial PISM II 2024 q18 (QUI-0080, B; sobra do capítulo, planejamento/questoes-pism2-quimica.md). Contas conferidas em Python (10·240/(300·0,5) = 16; 22,4/273 = 0,08205; 600·6,23/(62,3·300) = 0,2; 0,082·300 = 24,6; 3·0,082·300/1,64 = 45; 3·0,082·300/1,23 = 60; 6·4·0,75 = 18; 30·8,2/24,6 = 10; 10000/2 = 5000 e 10000/32 = 312,5). Estequiometria de gases fora das CNTP: além do programa do PISM II (o programa pede massa, mol e volume nas CNTP), mantida porque está na apostila e a prova cobra PV = nRT (nota na tela). Animações em animacoes-gases.js: gs-balao (o balão sobe, cresce de 10 L para 16 L e P·V/T fica constante) e gs-clapeyron (com P e T fixos, o volume acompanha o número de mols). -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .gs-linhas { display: flex; flex-direction: column; gap: 16px; }
+  .gs-linhas > div { box-sizing: border-box; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 13px 26px; font-size: 29px; line-height: 1.3; }
+  .gs-linhas b { color: var(--roxo-titulo); }
+  .gs-cartoes { display: grid; gap: 22px; }
+  .gs-cartoes > div { box-sizing: border-box; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 16px 24px 20px; font-size: 27px; line-height: 1.3; }
+  .gs-cartoes h3 { margin: 0 0 6px; font: 800 34px var(--fonte-titulo); color: var(--roxo-titulo); }
+  .gs-cartoes p { margin: 0; }
+  .gs-cartoes b { color: var(--roxo-titulo); }
+  .tabela.gs-t { font-size: 31px; }
+  .tabela.gs-t th, .tabela.gs-t td { padding: 9px 28px; }
+  .tabela.gs-t td { text-align: center; }
+  .contas.gs-c { font-size: 40px; row-gap: 22px; }
+  .questao .conteudo.larga .painel-questao { left: 900px; }
+  .questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+  .questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">Gases · Parte 2 de 4</p>
+    <h1 style="font-size:108px;line-height:.98">Equação geral e equação de Clapeyron</h1>
+    <p class="sub">P, V e T mudando juntos, a constante R e o volume de gás numa reação</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="250" r="150" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".75" stroke-width="5"/>
+    <path d="M320 400 q24 50 0 100 q-24 50 0 90" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="5"/>
+    <rect x="296" y="560" width="48" height="36" rx="6" fill="#FFD10C"/>
+    <text x="320" y="275" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="80" fill="#fff">PV/T</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda parte de Gases: a equação geral (três variáveis mudando) e a equação de Clapeyron (PV = nRT), que é a fórmula que a prova do PISM II cobra todo ano. No fim, o cálculo estequiométrico com gás fora das CNTP.</p>
+    <p>O emblema é o balão meteorológico do exemplo da apostila.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">O balão meteorológico sobe</h2>
+    <div class="gs-linhas" style="position:absolute;left:0;width:880px;top:160px">
+      <div data-passo="1">Lá em cima a <b>pressão</b> do ar é menor.</div>
+      <div data-passo="2">E a <b>temperatura</b> também é menor.</div>
+      <div data-passo="3">As três variáveis mudam <b>juntas</b>: nenhuma das leis da Parte 1 serve sozinha.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:960px;width:800px;top:665px;padding:16px 28px">
+      <div class="texto" style="font-size:30px">Nas três transformações, \(PV\) cresce na proporção de \(T\). Para uma <b>massa fixa</b> de gás, \(\dfrac{PV}{T}\) <b>não muda</b>.</div>
+    </div>
+    <div data-anima="gs-balao" data-anima-passo="1" role="img" aria-label="Um balão meteorológico sobe; a pressão cai de 1 para 0,5 atm, a temperatura cai de 300 para 240 K e o volume cresce de 10 para 16 litros, com P vezes V sobre T constante" style="position:absolute;left:960px;top:20px;width:820px;height:560px"></div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1 inicia a animação com os números do exemplo da apostila (que aparece logo adiante): o balão sobe, P e T caem e o volume cresce; na última linha, P·V/T fica sempre igual. Cliques 2 a 4: a ideia que junta as três leis.</p>
+  </aside>
+</section>
+
+<!-- 3. Equação geral -->
+<section class="slide" data-nome="Equação geral dos gases">
+  <div class="conteudo">
+    <p class="olho">Fórmula</p>
+    <h2 class="titulo">Equação geral dos gases</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:760px;top:150px;padding:22px 34px;text-align:center">
+      <span class="rotulo" style="text-align:left">Equação geral dos gases</span>
+      <div class="texto" style="font-size:54px;margin:10px 0">\(\dfrac{P_1 V_1}{T_1} = \dfrac{P_2 V_2}{T_2}\)</div>
+      <div class="texto" style="font-size:26px;text-align:left">Mesma massa de gás. T sempre em kelvin; P e V em qualquer unidade, a mesma nos dois estados.</div>
+    </div>
+    <div class="gs-linhas" style="position:absolute;left:860px;right:0;top:150px">
+      <div data-passo="1">Se \(T_1 = T_2\): sobra \(P_1 V_1 = P_2 V_2\) (isotérmica).</div>
+      <div data-passo="2">Se \(P_1 = P_2\): sobra \(V_1/T_1 = V_2/T_2\) (isobárica).</div>
+      <div data-passo="3">Se \(V_1 = V_2\): sobra \(P_1/T_1 = P_2/T_2\) (isocórica).</div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:860px;right:0;top:480px;padding:16px 30px">
+      <div class="texto" style="font-size:28px">As leis da Parte 1 são <b>casos particulares</b>: a que fica constante se cancela.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A fórmula da apostila e os três casos, um por clique. Mostre no quadro o cancelamento: risque T₁ e T₂ quando forem iguais.</p>
+  </aside>
+</section>
+
+<!-- 4. Exemplo do balão -->
+<section class="slide" data-nome="Exemplo: o balão lá em cima">
+  <div class="conteudo">
+    <p class="olho">Exemplo · o balão lá em cima</p>
+    <p class="texto" style="position:absolute;left:0;width:1700px;top:46px;margin:0;font-size:28px">Sai do chão com <b>10 L</b>, a <b>1 atm</b> e <b>27 °C (300 K)</b>. No alto: <b>0,5 atm</b> e <b>−33 °C (240 K)</b>. Qual é o volume?</p>
+    <div class="contas gs-c" style="position:absolute;left:640px;width:600px;top:120px">
+      <div class="eq" data-passo="1"><span>\(\dfrac{P_1 V_1}{T_1}\)</span><span>\(=\)</span><span>\(\dfrac{P_2 V_2}{T_2}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\dfrac{1 \cdot 10}{300}\)</span><span>\(=\)</span><span>\(\dfrac{0{,}5 \cdot V_2}{240}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(V_2\)</span><span>\(=\)</span><span>\(\dfrac{1 \cdot 10 \cdot 240}{300 \cdot 0{,}5}\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(V_2\)</span><span>\(=\)</span><span>\(16\ \text{L}\)</span></div>
+    </div>
+    <div class="gs-linhas" style="position:absolute;left:1280px;right:0;top:140px">
+      <div data-passo="5" style="font-size:27px">A pressão à metade <b>dobraria</b> o volume (20 L)...</div>
+      <div data-passo="6" style="font-size:27px">...mas o frio o <b>encolhe</b> um pouco (fator 240/300).</div>
+      <div data-passo="7" style="font-size:27px">Por isso o balão sai do chão <b>meio murcho</b>: lá em cima, ele se dilata muito.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O exemplo da apostila, um clique por linha. Os cliques 5 a 7 explicam o resultado; é a mesma situação da Questão 1, com números diferentes.</p>
+  </aside>
+</section>
+
+<!-- 5. Reduzir às CNTP -->
+<section class="slide" data-nome="Reduzir às CNTP">
+  <div class="conteudo">
+    <p class="olho">Um uso clássico</p>
+    <h2 class="titulo">Reduzir um volume às CNTP</h2>
+    <div class="gs-linhas" style="position:absolute;left:0;width:1100px;top:170px">
+      <div data-passo="1">Pergunta: quanto o gás ocuparia a <b>0 °C e 1 atm</b>?</div>
+      <div data-passo="2">É o estado em que vale o volume molar de <b>22,4 L/mol</b>.</div>
+      <div data-passo="3">Basta tomar o estado 2 como \(P_2 = 1\ \text{atm}\) e \(T_2 = 273\ \text{K}\) na equação geral.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:580px;right:0;top:500px;padding:18px 30px">
+      <div class="texto" style="font-size:30px">Com o volume nas CNTP, \(n = \dfrac{V_{\text{CNTP}}}{22{,}4}\). A equação de Clapeyron faz isso de uma vez.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A apostila só cita o uso; não há exemplo numérico. Se quiser, faça no quadro: 10 L a 2 atm e 273 K viram 20 L nas CNTP, 20/22,4 ≈ 0,9 mol. O clique 4 prepara a próxima tela.</p>
+  </aside>
+</section>
+
+<!-- 6. De onde vem R -->
+<section class="slide" data-nome="A constante R">
+  <div class="conteudo">
+    <p class="olho">Quanto gás há na amostra?</p>
+    <h2 class="titulo">De onde vem a constante R</h2>
+    <div class="gs-linhas" style="position:absolute;left:0;width:860px;top:160px">
+      <div data-passo="1">Pela <b>hipótese de Avogadro</b>, 1 mol de qualquer gás ocupa 22,4 L nas CNTP.</div>
+      <div data-passo="2">Dobrando a amostra (2 mol), o volume dobra nas mesmas P e T: \(\dfrac{PV}{T}\) é <b>proporcional a n</b>.</div>
+      <div data-passo="3">Para 1 mol nas CNTP, o quociente vale:</div>
+    </div>
+    <div class="contas gs-c" style="position:absolute;left:960px;width:760px;top:170px">
+      <div class="eq" data-passo="3"><span>\(R\)</span><span>\(=\)</span><span>\(\dfrac{P_0 V_0}{T_0}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(R\)</span><span>\(=\)</span><span>\(\dfrac{1\ \text{atm} \cdot 22{,}4\ \text{L/mol}}{273\ \text{K}}\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(R\)</span><span>\(\approx\)</span><span>\(0{,}082\ \dfrac{\text{atm} \cdot \text{L}}{\text{mol} \cdot \text{K}}\)</span></div>
+    </div>
+    <div class="caixa" data-passo="6" style="position:absolute;left:960px;right:0;top:520px;padding:16px 30px">
+      <div class="texto" style="font-size:28px">Vale para qualquer gás ideal: é a <b>constante universal dos gases</b>. Para n mols, \(\dfrac{PV}{T} = nR\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A dedução da apostila. Conta conferida: 22,4/273 = 0,08205.</p>
+  </aside>
+</section>
+
+<!-- 7. Clapeyron -->
+<section class="slide" data-nome="Equação de Clapeyron">
+  <div class="conteudo">
+    <p class="olho">Fundamental</p>
+    <h2 class="titulo">Equação de Clapeyron</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:860px;top:150px;padding:22px 34px;text-align:center">
+      <span class="rotulo" style="text-align:left">Equação de Clapeyron</span>
+      <div class="texto" style="font-size:72px;margin:6px 0">\(P\,V = n\,R\,T\)</div>
+      <div class="texto" style="font-size:25px;text-align:left">P: pressão; V: volume; n: quantidade de matéria (mol); T: temperatura (K); R: com o valor que combina com as unidades de P e V.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:860px;top:470px;padding:16px 30px">
+      <div class="texto" style="font-size:27px">Émile Clapeyron, 1834. Sozinha, contém <b>todas as leis anteriores</b>.</div>
+    </div>
+    <div data-anima="gs-clapeyron" data-anima-passo="2" role="img" aria-label="Com pressão e temperatura fixas, entram mais mols de gás no cilindro e o êmbolo livre sobe: o volume vai de 24,6 a 73,8 litros quando n vai de 1 a 3 mol" style="position:absolute;left:940px;top:80px;width:820px;height:520px"></div>
+  </div>
+  <aside class="notas">
+    <p>A caixa fundamental da apostila. Clique 2 inicia a animação: com P = 1 atm e T = 300 K fixos, o número de mols vai de 1 a 3 e o volume acompanha (24,6 L por mol, o volume molar a 27 °C que aparece daqui a duas telas). É Avogadro dentro de Clapeyron.</p>
+  </aside>
+</section>
+
+<!-- 8. Valores de R e a forma com massa -->
+<section class="slide" data-nome="O valor de R e a massa">
+  <div class="conteudo">
+    <p class="olho">O principal cuidado</p>
+    <h2 class="titulo">O valor de R depende das unidades</h2>
+    <table class="tabela gs-t" style="position:absolute;left:0;top:160px">
+      <tr><th>Pressão</th><th>Volume</th><th>R</th></tr>
+      <tr data-passo="1"><td>atm</td><td>L</td><td><b>0,082</b> atm·L/(mol·K)</td></tr>
+      <tr data-passo="2"><td>mmHg</td><td>L</td><td><b>62,3</b> mmHg·L/(mol·K)</td></tr>
+      <tr data-passo="3"><td>Pa</td><td>m³</td><td><b>8,31</b> J/(mol·K)</td></tr>
+    </table>
+    <p class="texto" data-passo="4" style="position:absolute;left:1000px;right:0;top:160px;margin:0;font-size:29px">Quando o problema dá a <b>massa</b> do gás, troque \(n\) por \(\dfrac{m}{M}\):</p>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:1000px;right:0;top:290px;padding:18px 30px;text-align:center">
+      <div class="texto" style="font-size:52px">\(P\,V = \dfrac{m}{M}\,R\,T\)</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A tabela da apostila, uma linha por clique. Na prova, o R vem dado: o aluno precisa reconhecer qual unidade ele exige (2019 deu 0,082; 2020 deu 62,3 com a pressão em mmHg).</p>
+  </aside>
+</section>
+
+<!-- 9. Dois usos rápidos -->
+<section class="slide" data-nome="O frasco e o volume molar">
+  <div class="conteudo">
+    <p class="olho">Dois usos rápidos</p>
+    <h2 class="titulo">Quantos mols? Que volume molar?</h2>
+    <p class="texto" style="position:absolute;left:0;width:800px;top:130px;margin:0;font-size:27px">Frasco de <b>6,23 L</b> com O₂ a <b>600 mmHg</b> e <b>300 K</b> (R = 62,3):</p>
+    <div class="contas gs-c" style="position:absolute;left:0;width:520px;top:230px">
+      <div class="eq" data-passo="1"><span>\(n\)</span><span>\(=\)</span><span>\(\dfrac{P\,V}{R\,T}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(n\)</span><span>\(=\)</span><span>\(\dfrac{600 \cdot 6{,}23}{62{,}3 \cdot 300}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(n\)</span><span>\(=\)</span><span>\(0{,}2\ \text{mol}\)</span></div>
+    </div>
+    <p class="texto" data-passo="4" style="position:absolute;left:900px;right:0;top:130px;margin:0;font-size:27px">Volume molar (n = 1) a <b>300 K</b> e <b>1 atm</b>:</p>
+    <div class="contas gs-c" style="position:absolute;left:900px;width:520px;top:230px">
+      <div class="eq" data-passo="4"><span>\(V_m\)</span><span>\(=\)</span><span>\(\dfrac{R\,T}{P}\)</span></div>
+      <div class="eq" data-passo="5"><span>\(V_m\)</span><span>\(=\)</span><span>\(\dfrac{0{,}082 \cdot 300}{1}\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(V_m\)</span><span>\(=\)</span><span>\(24{,}6\ \text{L/mol}\)</span></div>
+    </div>
+    <div class="caixa" data-passo="7" style="position:absolute;left:900px;right:0;top:560px;padding:14px 28px">
+      <div class="texto" style="font-size:27px">Um pouco mais que os 22,4 L/mol das CNTP: o gás está <b>mais quente</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As duas contas do texto da apostila. À esquerda, a pressão em mmHg pede R = 62,3. À direita, o volume molar fora das CNTP, que a apostila de Mol e massa molar já citava (cerca de 24,5 L/mol a 25 °C).</p>
+  </aside>
+</section>
+
+<!-- 10. Exemplo: metano -->
+<section class="slide" data-nome="Exemplo: metano a 27 °C">
+  <div class="conteudo">
+    <p class="olho">Exemplo · metano a 27 °C</p>
+    <p class="texto" style="position:absolute;left:0;width:1700px;top:46px;margin:0;font-size:29px">Que volume ocupam <b>48 g de metano</b>, CH₄, a <b>27 °C</b> e <b>1,64 atm</b>?</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:1700px;top:110px;margin:0;font-size:27px"><b>Dados:</b> m = 48 g; M = 16 g/mol (C = 12 e H = 1); T = 300 K; P = 1,64 atm; R = 0,082.</p>
+    <div class="contas gs-c" style="position:absolute;left:0;width:420px;top:200px">
+      <div class="eq" data-passo="2"><span>\(n\)</span><span>\(=\)</span><span>\(\dfrac{m}{M}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(n\)</span><span>\(=\)</span><span>\(\dfrac{48}{16}\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(n\)</span><span>\(=\)</span><span>\(3\ \text{mol}\)</span></div>
+    </div>
+    <div class="contas gs-c" style="position:absolute;left:640px;width:560px;top:200px">
+      <div class="eq" data-passo="5"><span>\(V\)</span><span>\(=\)</span><span>\(\dfrac{n\,R\,T}{P}\)</span></div>
+      <div class="eq" data-passo="6"><span>\(V\)</span><span>\(=\)</span><span>\(\dfrac{3 \cdot 0{,}082 \cdot 300}{1{,}64}\)</span></div>
+      <div class="eq final" data-passo="7"><span>\(V\)</span><span>\(=\)</span><span>\(45\ \text{L}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="8" style="position:absolute;left:1260px;right:0;top:250px;padding:18px 28px">
+      <span class="rotulo">Resposta</span>
+      <div class="texto" style="font-size:30px"><b>45 L.</b> Com a pressão em atm, R = 0,082 deu o volume em litros.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Metano a 27 °C" da apostila, um clique por linha.</p>
+  </aside>
+</section>
+
+<!-- 11. Atenção: R e as unidades -->
+<section class="slide" data-nome="Atenção: R combina com as unidades">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">R combina com as unidades</h2>
+    <div class="gs-cartoes" style="position:absolute;left:0;right:0;top:170px;grid-template-columns:repeat(3,1fr);text-align:center">
+      <div data-passo="1"><h3>R = 0,082</h3><p>atm e L</p></div>
+      <div data-passo="1"><h3>R = 62,3</h3><p>mmHg e L</p></div>
+      <div data-passo="1"><h3>R = 8,31</h3><p>Pa e m³</p></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:580px;right:0;top:420px;padding:22px 32px">
+      <span class="rotulo">O erro que mais derruba a conta</span>
+      <div class="texto" style="font-size:30px">Misturar: mmHg com 0,082, mL com 0,082, m³ com 0,082. E a temperatura vai <b>sempre em kelvin</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila. Na prova de 2019 (cilindro de mergulho, bloco de questões), o volume veio em m³ com R em atm·L: quem não passou para litros achou 0,02 mol.</p>
+  </aside>
+</section>
+
+<!-- 12. Estequiometria fora das CNTP: air bag -->
+<section class="slide" data-nome="Exemplo: air bag num dia quente">
+  <div class="conteudo">
+    <p class="olho">Exemplo · air bag num dia quente</p>
+    <p class="texto" style="position:absolute;left:0;width:1700px;top:46px;margin:0;font-size:27px">Que volume de N₂ se forma a partir de <b>130 g de NaN₃</b>, a <b>27 °C</b> e <b>1,23 atm</b>? &nbsp; \(2\,\mathrm{NaN_3} \rightarrow 2\,\mathrm{Na} + 3\,\mathrm{N_2}\)</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:1700px;top:110px;margin:0;font-size:26px"><b>Caminho:</b> dado → mol → proporção dos coeficientes → mol do gás → no lugar de × 22,4, use \(V = nRT/P\).</p>
+    <div class="contas gs-c" style="position:absolute;left:0;width:440px;top:190px;font-size:36px">
+      <div class="eq" data-passo="2"><span>\(n_{\mathrm{NaN_3}}\)</span><span>\(=\)</span><span>\(\dfrac{130}{65}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(n_{\mathrm{NaN_3}}\)</span><span>\(=\)</span><span>\(2\ \text{mol}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(n_{\mathrm{N_2}}\)</span><span>\(=\)</span><span>\(\dfrac{3}{2} \cdot 2\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(n_{\mathrm{N_2}}\)</span><span>\(=\)</span><span>\(3\ \text{mol}\)</span></div>
+    </div>
+    <div class="contas gs-c" style="position:absolute;left:640px;width:560px;top:190px;font-size:36px">
+      <div class="eq" data-passo="6"><span>\(V\)</span><span>\(=\)</span><span>\(\dfrac{n\,R\,T}{P}\)</span></div>
+      <div class="eq" data-passo="7"><span>\(V\)</span><span>\(=\)</span><span>\(\dfrac{3 \cdot 0{,}082 \cdot 300}{1{,}23}\)</span></div>
+      <div class="eq final" data-passo="8"><span>\(V\)</span><span>\(=\)</span><span>\(60\ \text{L}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="9" style="position:absolute;left:1260px;right:0;top:240px;padding:18px 28px">
+      <span class="rotulo">Resposta</span>
+      <div class="texto" style="font-size:28px"><b>60 L de N₂.</b> Nas CNTP seriam 67,2 L: a pressão maior pesa mais que a temperatura maior.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Air bag num dia quente" da apostila. M(NaN₃) = 23 + 3 · 14 = 65 g/mol. O caminho é o do Cálculo estequiométrico; só a última etapa muda.</p>
+    <p>Além do programa: o programa do PISM II pede o cálculo estequiométrico com volume nas CNTP. O cálculo fora das CNTP está na apostila e usa só PV = nRT, que a prova cobra; trate como aplicação.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · balão meteorológico">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Balões meteorológicos levam instrumentos que medem temperatura, umidade e pressão na atmosfera. Ao subir, o balão encontra pressões cada vez menores e se expande. Um balão é solto com 6 m³ de gás hélio a 1 atm e 27 °C. Num certo ponto da subida, a pressão externa é 0,25 atm e a temperatura do gás é −48 °C.</p>
+      <p class="enunciado">Considerando o hélio um gás ideal, que não há vazamento e que a pressão do gás é igual à externa, o volume do balão nesse ponto é:</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>24 m³</span></li>
+        <li data-em="2:apaga"><b>B</b><span>1,1 m³</span></li>
+        <li data-em="2:certo"><b>C</b><span>18 m³</span></li>
+        <li data-em="2:apaga"><b>D</b><span>32 m³</span></li>
+        <li data-em="2:apaga"><b>E</b><span>4,5 m³</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 6 m³, 1 atm, 27 °C → 0,25 atm, −48 °C.</p>
+    <ol class="passos">
+      <li>\(T_1 = 300\) K; \(T_2 = 225\) K</li>
+      <li>\(\dfrac{P_1 V_1}{T_1} = \dfrac{P_2 V_2}{T_2}\)</li>
+      <li>\(V_2 = 6 \cdot \dfrac{1}{0{,}25} \cdot \dfrac{225}{300}\)</li>
+      <li>\(V_2 = 6 \cdot 4 \cdot 0{,}75\)</li>
+      <li>\(V_2 = 18\) m³</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 18 m³. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Pressão cai: V sobe. Frio: V desce.</p>
+    <ul class="erros">
+      <li><b>A</b> Só a pressão, esquece o frio: 6 · 4 = 24.</li>
+      <li><b>B</b> Inverte a razão das pressões.</li>
+      <li><b>D</b> Inverte a razão das temperaturas: 6 · 4 · 300/225.</li>
+      <li><b>E</b> Só a temperatura, esquece a pressão: 6 · 0,75.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C. É o exemplo do balão com outros números; o volume pode ficar em m³ dos dois lados.</p>
+    <p>Modelo PISM, lote pism2-quimica-gases, m005. Conferida em Python (6 · 4 · 0,75 = 18).</p>
+    <p>No banco: código QUI-0754.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · cilindro de oxigênio">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Pacientes com dificuldade para respirar podem receber oxigênio de cilindros de aço. Considere um cilindro de capacidade 8,2 L que contém gás oxigênio (O₂) a 30 atm e 27 °C.</p>
+      <p class="enunciado">Considerando o oxigênio um gás ideal, a quantidade de matéria de O₂ no cilindro é (dado R = 0,082 atm · L · mol⁻¹ · K⁻¹):</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>0,82 mol</span></li>
+        <li data-em="2:certo"><b>B</b><span>10 mol</span></li>
+        <li data-em="2:apaga"><b>C</b><span>111 mol</span></li>
+        <li data-em="2:apaga"><b>D</b><span>0,01 mol</span></li>
+        <li data-em="2:apaga"><b>E</b><span>0,067 mol</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> V = 8,2 L; P = 30 atm; 27 °C; R = 0,082.</p>
+    <ol class="passos">
+      <li>\(T = 27 + 273 = 300\) K</li>
+      <li>\(n = \dfrac{P\,V}{R\,T}\)</li>
+      <li>\(n = \dfrac{30 \cdot 8{,}2}{0{,}082 \cdot 300}\)</li>
+      <li>\(n = \dfrac{246}{24{,}6} = 10\) mol</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 10 mol. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> R em atm·L: P em atm, V em L, T em K.</p>
+    <ul class="erros">
+      <li><b>A</b> Esquece R: 246/300 = 0,82.</li>
+      <li><b>C</b> Usa 27 °C no lugar de 300 K.</li>
+      <li><b>D</b> Passa o volume para m³ sem necessidade.</li>
+      <li><b>E</b> Multiplica por R em vez de dividir.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito B. Os distratores são os erros das oficiais (kelvin, m³, R).</p>
+    <p>Modelo PISM, lote pism2-quimica-gases, m002. Conferida em Python (246/24,6 = 10).</p>
+    <p>No banco: código QUI-0751.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 3 (oficial) -->
+<section class="slide questao" data-nome="Questão 3 · PISM II 2024 · três cilindros">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · PISM II 2024</p>
+      <p class="enunciado">Um laboratório químico armazena na mesma temperatura três cilindros de aço com o mesmo volume. O primeiro contém 10 kg de gás O₂, o segundo 10 kg de gás H₂ e o terceiro 10 kg de gás CO.</p>
+      <p class="enunciado">Assinale a alternativa <b>CORRETA</b>.</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>O cilindro contendo o CO apresenta a maior pressão, pois apresenta o maior número de átomos.</span></li>
+        <li data-em="2:certo"><b>B</b><span>O cilindro contendo o gás H₂ apresenta a maior pressão, pois apresenta o gás com a menor massa molecular.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>O cilindro contendo o gás O₂ apresenta a maior pressão, pois apresenta o gás com a maior massa molecular.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>Os cilindros contendo H₂ e O₂ apresentam a mesma pressão, pois são moléculas constituídas de átomos iguais.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>Os três cilindros apresentam a mesma pressão, pois possuem a mesma massa de gás.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> mesma m (10 kg), mesmo V, mesma T.</p>
+    <ol class="passos">
+      <li>\(P = \dfrac{n\,R\,T}{V}\): mais mols, mais P</li>
+      <li>\(n = m/M\): menor M, mais mols</li>
+      <li>\(n_{\mathrm{H_2}} = 10\,000/2 = 5000\) mol</li>
+      <li>\(n_{\mathrm{CO}} \approx 357\); \(n_{\mathrm{O_2}} \approx 312\) mol</li>
+      <li>H₂: cerca de 16 vezes a P do O₂</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> o cilindro de H₂, o de menor massa molecular. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> A pressão conta moléculas (mols), não massa.</p>
+    <ul class="erros">
+      <li><b>A</b> Conta mols de moléculas, não átomos; e o CO tem menos mols que o H₂.</li>
+      <li><b>C</b> Inverte: maior M, com a mesma massa, dá menos mols e menor P.</li>
+      <li><b>D</b> Átomos iguais não importam: o H₂ tem 16 vezes mais mols.</li>
+      <li><b>E</b> Massa igual não é número de mols igual.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito B. É a questão oficial que sobrou do bloco de Estequiometria e gases; vem aqui porque usa só PV = nRT e n = m/M.</p>
+    <p>Questão oficial do PISM II 2024, questão 18. Subcapítulo: Gases (lei dos gases ideais). Contas conferidas em Python (10 000/2 = 5000; 10 000/28 ≈ 357; 10 000/32 = 312,5).</p>
+    <p>No banco: código QUI-0080.</p>
+  </aside>
+</section>
+
+<!-- 16. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:135px;font-size:30px;gap:12px">
+      <div><b>Equação geral</b> (massa fixa): \(\dfrac{P_1V_1}{T_1} = \dfrac{P_2V_2}{T_2}\); as três leis são casos particulares.</div>
+      <div><b>Clapeyron:</b> \(PV = nRT\), ou \(PV = \dfrac{m}{M}RT\).</div>
+      <div><b>R:</b> 0,082 (atm, L), 62,3 (mmHg, L) ou 8,31 (Pa, m³); T sempre em K.</div>
+      <div><b>Volume molar:</b> \(V_m = RT/P\); 22,4 L/mol só nas CNTP (24,6 L/mol a 27 °C e 1 atm).</div>
+      <div><b>Gás numa reação fora das CNTP:</b> chegue ao mol pela proporção e use \(V = nRT/P\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os itens 2 e 3 do "O essencial" de 5.5, com o volume molar. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 17. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:230px">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">A seguir · Gases · Parte 3 de 4</p>
+    <h1 style="font-size:112px;line-height:.98">Misturas gasosas e pressão parcial</h1>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="120" y="200" width="400" height="260" rx="30" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-opacity=".7" stroke-width="5"/>
+    <g fill="#FFD10C"><circle cx="190" cy="260" r="20"/><circle cx="320" cy="300" r="20"/><circle cx="450" cy="390" r="20"/><circle cx="230" cy="400" r="20"/></g>
+    <g fill="#fff"><circle cx="270" cy="250" r="20"/><circle cx="400" cy="250" r="20"/><circle cx="350" cy="410" r="20"/><circle cx="460" cy="300" r="20"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: Gases, Parte 3 (misturas gasosas, pressão parcial, fração em mol e massa molar média do ar).</p></aside>
+</section>
