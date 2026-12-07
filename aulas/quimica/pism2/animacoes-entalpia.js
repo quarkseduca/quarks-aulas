@@ -315,8 +315,8 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     txt(svg, 470, 40, "mirante", { "text-anchor": "middle", "font-weight": 800, "font-size": 22, fill: ROXO_T });
     var estrada = el("path", { d: "M70 400 C200 395 330 380 300 330 C270 290 420 300 400 250 C380 205 260 220 330 170 C380 140 430 130 470 92", fill: "none", stroke: "#8C84B8", "stroke-width": 7, "stroke-dasharray": "14 10", "stroke-linecap": "round" }, svg);
     var trilha = el("path", { d: "M70 400 C250 380 360 250 470 92", fill: "none", stroke: QUENTE, "stroke-width": 5, "stroke-linecap": "round" }, svg);
-    txt(svg, 160, 330, "estrada", { "font-weight": 800, "font-size": 24, fill: "#6E6694" });
-    txt(svg, 250, 210, "trilha", { "font-weight": 800, "font-size": 24, fill: QUENTE });
+    txt(svg, 440, 350, "estrada", { "font-weight": 800, "font-size": 24, fill: "#6E6694" });
+    txt(svg, 218, 245, "trilha", { "text-anchor": "end", "font-weight": 800, "font-size": 24, fill: QUENTE });
     var carro = el("circle", { r: 13, fill: ROXO }, svg), pe = el("circle", { r: 11, fill: QUENTE }, svg);
     seta(svg, 790, 400, 790, 92, ROXO_T, 5); seta(svg, 790, 92, 790, 400, ROXO_T, 5);
     el("line", { x1: 470, y1: 92, x2: 820, y2: 92, stroke: ROXO_T, "stroke-width": 2, "stroke-dasharray": "6 6" }, svg);
@@ -330,7 +330,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var L1 = E.estrada.getTotalLength(), L2 = E.trilha.getTotalLength();
     var p1 = E.estrada.getPointAtLength(L1 * uc), p2 = E.trilha.getPointAtLength(L2 * up);
     E.carro.setAttribute("cx", p1.x.toFixed(1)); E.carro.setAttribute("cy", p1.y.toFixed(1));
-    E.pe.setAttribute("cx", (p2.x + 14).toFixed(1)); E.pe.setAttribute("cy", p2.y.toFixed(1));
+    E.pe.setAttribute("cx", p2.x.toFixed(1)); E.pe.setAttribute("cy", p2.y.toFixed(1));
   });
 
   /* ---------- en-hess ---------- */
