@@ -1160,35 +1160,43 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
   /* ---------- mg-terra: a Terra como um ímã inclinado; polo sul magnético perto do norte geográfico; bússolas na superfície. */
   window.QuarksAnimacoes["mg-terra"] = (function () {
     var CX = 430, CY = 250, R = 130, INC = 11 * Math.PI / 180;
+    var ux = Math.sin(INC), uy = -Math.cos(INC), px = -uy, py = ux; /* (ux, uy): eixo para o S magnético (no alto); (px, py): perpendicular */
+    /* campo de um dipolo com momento m apontando para o N magnético (para baixo): por fora, as linhas sobem */
+    function campoTerra(x, y) {
+      var rx = x - CX, ry = y - CY, r = Math.hypot(rx, ry), nx = rx / r, ny = ry / r, mx = -ux, my = -uy, md = mx * nx + my * ny;
+      return [(3 * md * nx - mx) / (r * r * r), (3 * md * ny - my) / (r * r * r)];
+    }
     function monta(box) {
       var svg = svgBase(box, 860, 500), e = { agulhas: [] };
-      /* eixo magnético inclinado: polo "sul magnético" (onde as linhas entram) perto do norte geográfico */
-      var ux = Math.sin(INC), uy = -Math.cos(INC);
-      var polos = [{ x: CX - ux * 40, y: CY - uy * 40, q: 1 }, { x: CX + ux * 40, y: CY + uy * 40, q: -1 }];
+      svg.style.overflow = "hidden";
       var gl = el("g", {}, svg);
-      for (var i = 0; i < 12; i++) {
-        var a = (i + 0.5) / 12 * TAU, pts = linha(polos, polos[0].x + 14 * Math.cos(a), polos[0].y + 14 * Math.sin(a), [-60, -60, 920, 560]);
-        pts = pts.filter(function (p) { return Math.hypot(p[0] - CX, p[1] - CY) > R; });
-        if (pts.length < 10) continue;
-        var path = el("path", { d: caminho(pts), fill: "none", stroke: B, "stroke-width": 3, "stroke-opacity": 0.8 }, gl);
-        path._len = pts.length * 3; path.setAttribute("stroke-dasharray", path._len); path.setAttribute("stroke-dashoffset", path._len);
-        pontaNoMeio(gl, pts, B);
-      }
+      [1.35, 1.8, 2.5, 3.6].forEach(function (k) {
+        var L = R * k, f0 = Math.asin(Math.sqrt(R / L));
+        [-1, 1].forEach(function (lado) {
+          var pts = [];
+          for (var f = Math.PI - f0; f >= f0 - 1e-9; f -= 0.01) {
+            var r = L * Math.sin(f) * Math.sin(f), a = r * Math.sin(f) * lado, b = r * Math.cos(f);
+            pts.push([CX + a * px + b * ux, CY + a * py + b * uy]);
+          }
+          var path = el("path", { d: caminho(pts), fill: "none", stroke: B, "stroke-width": 3, "stroke-opacity": 0.8 }, gl);
+          path._len = pts.length * L * 0.012 + 50; path.setAttribute("stroke-dasharray", path._len); path.setAttribute("stroke-dashoffset", path._len);
+          pontaNoMeio(gl, pts, B);
+        });
+      });
       e.linhas = gl;
       el("circle", { cx: CX, cy: CY, r: R, fill: "#CFE9DB", stroke: CAR, "stroke-width": 3 }, svg);
       el("path", { d: "M" + (CX - 70) + " " + (CY - 60) + " q40 -30 80 0 q20 30 -10 50 q-40 10 -70 -50 Z", fill: "#9CCB8A" }, svg);
       el("path", { d: "M" + (CX + 20) + " " + (CY + 30) + " q40 -10 60 20 q-10 40 -50 30 Z", fill: "#9CCB8A" }, svg);
-      /* eixo de rotação (vertical) e eixo magnético (inclinado) */
-      el("line", { x1: CX, y1: CY - R - 60, x2: CX, y2: CY + R + 60, stroke: CAR, "stroke-width": 3, "stroke-dasharray": "10 8" }, svg);
-      el("line", { x1: CX - ux * (R + 50), y1: CY - uy * (R + 50), x2: CX + ux * (R + 50), y2: CY + uy * (R + 50), stroke: ROXO, "stroke-width": 4 }, svg);
-      txt(svg, CX + 12, CY - R - 40, "Norte geográfico", { "font-size": 22, fill: CAR });
-      txt(svg, CX + 12, CY + R + 56, "Sul geográfico", { "font-size": 22, fill: CAR });
-      txt(svg, CX - ux * (R + 60) - 14, CY - uy * (R + 60) + 4, "S", { "text-anchor": "end", fill: SUL, "font-size": 34 });
-      txt(svg, CX + ux * (R + 60) + 14, CY + uy * (R + 60) + 14, "N", { fill: NORTE, "font-size": 34 });
-      txt(svg, 20, 470, "S e N: polos magnéticos", { "font-size": 22, fill: ROXO });
-      [[-60, 1], [0, 1], [50, 1], [180, 1], [230, 1]].forEach(function (p) {
-        var a = p[0] * Math.PI / 180 - Math.PI / 2, x = CX + (R + 34) * Math.cos(a), y = CY + (R + 34) * Math.sin(a), b = campo(polos, x, y);
-        e.agulhas.push({ gira: agulha(svg, x, y, 18, true), alvo: Math.atan2(b[1], b[0]), ini: Math.random() * TAU });
+      el("line", { x1: CX, y1: CY - R - 50, x2: CX, y2: CY + R + 50, stroke: CAR, "stroke-width": 3, "stroke-dasharray": "10 8" }, svg);
+      el("line", { x1: CX - ux * (R + 40), y1: CY - uy * (R + 40), x2: CX + ux * (R + 40), y2: CY + uy * (R + 40), stroke: ROXO, "stroke-width": 4 }, svg);
+      txt(svg, CX + 16, CY - R - 56, "norte geográfico", { "font-size": 22, fill: CAR });
+      txt(svg, CX + 16, CY + R + 70, "sul geográfico", { "font-size": 22, fill: CAR });
+      txt(svg, CX + ux * (R + 40) - 16, CY + uy * (R + 40) + 6, "S", { "text-anchor": "end", fill: SUL, "font-size": 34 });
+      txt(svg, CX - ux * (R + 40) - 16, CY - uy * (R + 40) + 10, "N", { "text-anchor": "end", fill: NORTE, "font-size": 34 });
+      txt(svg, 10, 490, "S e N em cor: polos magnéticos", { "font-size": 20, fill: ROXO });
+      [-55, 55, 125, 235].forEach(function (g) {
+        var a = g * Math.PI / 180 - Math.PI / 2, x = CX + (R + 30) * Math.cos(a), y = CY + (R + 30) * Math.sin(a), b = campoTerra(x, y);
+        e.agulhas.push({ gira: agulha(svg, x, y, 17, true), alvo: Math.atan2(b[1], b[0]), ini: Math.random() * TAU });
       });
       return e;
     }
@@ -1260,7 +1268,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       });
       for (var i = 0; i < 7; i++) e.cargas.push(el("circle", { cx: FX, cy: 0, r: 6, fill: AM, stroke: CAR, "stroke-width": 2 }, svg));
       txt(svg, FX + 16, 48, "i", { fill: CAR, "font-size": 32, "font-style": "italic" });
-      e.mao = maoEnvolvente(svg, FX - 12, 420, 0.55);
+      e.mao = maoEnvolvente(svg, FX - 8, 230, 0.85);
       e.mao.setAttribute("opacity", 0);
       /* vista de cima */
       var CX = 720, CY = 240;
@@ -1397,9 +1405,9 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       return [X0 + R * Math.sin(a), Y0 + s * R * (1 - Math.cos(a)), s * a];
     }
     function desenha(e, t) {
-      var d = Math.min((t % 9) * V, R * Math.PI * 0.95);
+      var d = Math.min((t % 9) * V, R * Math.PI / 2 * 0.97);
       e.p.forEach(function (p) {
-        var dd = p.s ? d : Math.min(d, 640), q = pos(p.s, dd);
+        var dd = p.s ? d : Math.min((t % 9) * V, 640), q = pos(p.s, dd);
         p.g.setAttribute("transform", "translate(" + q[0] + " " + q[1] + ")");
         var pts = []; for (var k = 0; k <= 40; k++) { var r = pos(p.s, dd * k / 40); pts.push([r[0], r[1]]); }
         p.rastro.setAttribute("d", caminho(pts));
@@ -1490,7 +1498,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       e.p = el("circle", { r: 13, fill: POS }, svg);
       return e;
     }
-    function ponto(s) { return [60 + s * 26, 190 - 90 * Math.cos(s * 0.9), Math.sin(s * 0.9)]; }
+    function ponto(s) { return [60 + s * 24 - 34 * Math.sin(s * 0.9), 190 - 90 * Math.cos(s * 0.9), -Math.sin(s * 0.9)]; }
     function desenha(e, t) {
       var smax = Math.min((t % 12) * 2.4, 28), dT = "", dF = "", ant = null;
       for (var s = 0; s <= smax; s += 0.08) {
@@ -1523,8 +1531,8 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       e.rp = el("path", { fill: "none", stroke: POS, "stroke-width": 4 }, svg);
       e.ra = el("path", { fill: "none", stroke: ROXO, "stroke-width": 4 }, svg);
       e.pp = el("circle", { r: 11, fill: POS }, svg); e.pa = el("circle", { r: 14, fill: ROXO }, svg);
-      e.mp = txt(svg, XF - 12, YS - 2 * Rp + 8, "próton: 2R", { "text-anchor": "end", fill: POS, "font-size": 22 });
-      e.ma = txt(svg, XF - 12, YS - 4 * Rp + 8, "alfa: 4R", { "text-anchor": "end", fill: ROXO, "font-size": 22 });
+      e.mp = txt(svg, XF - 12, YS - 2 * Rp + 8, "próton bate aqui", { "text-anchor": "end", fill: POS, "font-size": 22 });
+      e.ma = txt(svg, XF - 12, YS - 4 * Rp + 8, "alfa: raio dobrado", { "text-anchor": "end", fill: ROXO, "font-size": 22 });
       return e;
     }
     function caminhoPart(r, d) {
