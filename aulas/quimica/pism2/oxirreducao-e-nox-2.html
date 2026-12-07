@@ -1,0 +1,435 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM II", "assunto": "Oxirredução e número de oxidação", "parte": "Parte 2 de 2", "titulo": "Oxidação, redução e os agentes", "scripts": ["animacoes-nox.js"]}
+-->
+<!-- Fonte: apostila do PISM II (cérebro, apostilas/pism2/quimica/cap03-ligacoes-quimicas.md, 3.7 Oxirredução e número de oxidação), blocos "Teoria: Oxidação e redução" (fundamental "Oxidação e redução pelo Nox"; figura u-nox-escala; reação Zn + CuSO4; e = n·Δ; exemplo "Quem oxida e quem reduz", 2Mg + O2, 4 elétrons; a neutralização que não é redox e a pista da substância simples; saiba "Os metais e a oxirredução", hematita, cassiterita, galena, bauxita, Fe2O3 + 3C e a ferrugem) e "Teoria: Agente oxidante e agente redutor" (definição; a substância inteira; exemplo "Zinco e ácido clorídrico"; o cloro e o NaClO; atenção "O oxidante é quem se reduz"; resumo). Os agentes vão além do programa do PISM II (Módulo III do edital), mas estão na apostila; anotado nas notas. Questões Modelo PISM II do banco (subcapítulo Oxidação e redução): QUI-7637 (lote pism2-quimica-oxirreducao-e-numero-de-oxidacao-n1-a, a17, gabarito B), QUI-7654 (n1-b, b08, gabarito C) e QUI-7657 (n1-b, b11, discursiva). Oxirredução não tem oficial do PISM. Contas conferidas em Python. Animações em animacoes-nox.js: nx-escala e nx-lamina. -->
+<style>
+  .caixa, .card, .eqq, .linha-ex { box-sizing: border-box; }
+  .slide sub { font-size: .6em; vertical-align: -.24em; line-height: 0; }
+  .slide sup { font-size: .6em; vertical-align: .62em; line-height: 0; }
+  .linha-ex { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 14px 26px; font-size: 30px; line-height: 1.3; }
+  .linha-ex b { color: var(--roxo-titulo); }
+  .card { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 28px; padding: 22px 28px; font-size: 28px; line-height: 1.32; color: var(--carvao); }
+  .card h3 { margin: 0 0 6px; font: 800 36px var(--fonte-titulo); letter-spacing: -.02em; color: var(--roxo-titulo); }
+  .card .f { font: 800 34px var(--fonte-titulo); color: var(--d-forte); letter-spacing: -.01em; }
+  .card p { margin: 6px 0 0; }
+  .card b { color: var(--roxo-titulo); }
+  .chips { display: flex; flex-wrap: wrap; gap: 12px; }
+  .chip { display: inline-block; padding: 6px 20px; border-radius: 999px; background: var(--d-clara); color: var(--d-forte); font: 800 30px var(--fonte-titulo); }
+  .tabela td, .tabela th { padding: 9px 30px; }
+  .tabela .f { font: 800 1.02em var(--fonte-titulo); color: var(--roxo-titulo); }
+  .tabela td.esq, .tabela th.esq { text-align: left; }
+  .tabela.aperta td, .tabela.aperta th { padding: 5px 34px; }
+  .rotulo-fig { font-size: 25px; font-weight: 700; color: var(--carvao); text-align: center; margin: 6px 0 0; }
+  .eqq { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 12px 28px; font: 800 38px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; white-space: nowrap; display: inline-block; }
+  .eqq .nome { display: block; font: 600 24px var(--fonte-texto); color: var(--cinza); margin-top: 4px; letter-spacing: 0; white-space: normal; }
+  .painel-questao .figura { display: block; margin: 2px auto 0; flex-shrink: 0; }
+  .painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 24px; line-height: 1.35; }
+  .painel-questao .itens b { color: var(--roxo-titulo); }
+  .painel-questao .tab-q { border-collapse: collapse; font-size: 22px; line-height: 1.3; margin: 0 auto; }
+  .painel-questao .tab-q td, .painel-questao .tab-q th { border: 2px solid var(--lilas-2); padding: 4px 12px; text-align: center; }
+  .painel-questao .tab-q th { background: var(--d-clara); color: var(--d-forte); }
+  .conteudo.compacta .painel-questao { gap: 10px; }
+  .conteudo.compacta .painel-questao .enunciado { font-size: 23px; line-height: 1.3; }
+  .conteudo.compacta .painel-questao .alternativas { gap: 7px; }
+  .conteudo.compacta .painel-questao .alternativas li { font-size: 22px; padding: 5px 14px; line-height: 1.25; }
+  .questao .conteudo.larga .painel-questao { left: 900px; }
+  .questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+  .questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+  .reacao { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 14px 30px; font: 800 38px var(--fonte-titulo); color: var(--roxo-titulo); white-space: nowrap; display: inline-block; }
+  .reacao small { display: block; font: 600 23px var(--fonte-texto); color: var(--cinza); margin-top: 4px; white-space: normal; }
+  .nx-num { font: 800 .62em var(--fonte-texto); color: var(--d-forte); background: var(--d-clara); border-radius: 10px; padding: 1px 8px; margin-left: 4px; vertical-align: .35em; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">Oxirredução e número de oxidação · Parte 2 de 2</p>
+    <h1 style="font-size:104px;line-height:.98">Oxidação, redução e os agentes</h1>
+    <p class="sub">A lâmina de zinco que fica cor de cobre</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <rect x="160" y="200" width="320" height="320" rx="40" fill="#9CC3E6" fill-opacity=".7" stroke="#fff" stroke-opacity=".7" stroke-width="5"/>
+    <rect x="290" y="110" width="60" height="330" rx="14" fill="#D9D9E3"/>
+    <rect x="290" y="300" width="60" height="140" rx="14" fill="#D9774A"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda e última parte de Oxirredução e número de oxidação (3.7 da apostila do PISM II), blocos "Oxidação e redução" e "Agente oxidante e agente redutor". Usa o cálculo do Nox da Parte 1. O emblema é a lâmina de zinco coberta de cobre no sulfato de cobre.</p>
+    <p>Depois desta parte vem o bloco das questões do PISM do capítulo (Propriedades e ligações).</p>
+  </aside>
+</section>
+
+<!-- 2. Pelo Nox -->
+<section class="slide" data-nome="Oxidação e redução pelo Nox">
+  <div class="conteudo">
+    <p class="olho">Oxidação e redução</p>
+    <h2 class="titulo">O Nox sobe ou desce</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:150px;padding:20px 32px">
+      <span class="rotulo">Oxidação e redução pelo Nox</span>
+      <div class="texto" style="font-size:29px"><b>Oxidação:</b> perda de elétrons, o Nox <b>aumenta</b>. <b>Redução:</b> ganho de elétrons, o Nox <b>diminui</b>. Na oxirredução, pelo menos um elemento sobe e outro desce.</div>
+    </div>
+    <div data-passo="1" style="position:absolute;left:560px;right:0;top:330px">
+      <div data-anima="nx-escala" data-anima-passo="1" role="img" aria-label="Escala do Nox: o enxofre anda para a direita (oxidação), de H2S −2 a S 0, SO2 +4 e H2SO4 +6, e volta para a esquerda (redução)" style="height:300px"></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Fundamental "Oxidação e redução pelo Nox" da teoria. Com o Nox, dá para ver a troca de elétrons em qualquer reação, iônica ou não.</p>
+    <p>Clique 1 (animação): a figura u-nox-escala. O enxofre anda para a direita (oxidação: H₂S −2, S 0, SO₂ +4, H₂SO₄ +6) e volta (redução).</p>
+  </aside>
+</section>
+
+<!-- 3. Zinco e sulfato de cobre -->
+<section class="slide" data-nome="Zinco e sulfato de cobre">
+  <div class="conteudo">
+    <p class="olho">Oxidação e redução</p>
+    <h2 class="titulo">A lâmina que fica cor de cobre</h2>
+    <div class="reacao" style="position:absolute;left:0;top:150px">Zn + CuSO<sub>4</sub> → ZnSO<sub>4</sub> + Cu<small>zinco + sulfato de cobre → sulfato de zinco + cobre</small></div>
+    <div style="position:absolute;left:0;width:960px;top:310px;display:flex;flex-direction:column;gap:14px">
+      <div class="linha-ex" data-passo="2" style="font-size:28px"><b>Zn:</b> 0 → +2. Perdeu 2 elétrons: <b>oxidação</b>.</div>
+      <div class="linha-ex" data-passo="3" style="font-size:28px"><b>Cu:</b> +2 → 0. Ganhou 2 elétrons: <b>redução</b>.</div>
+      <div class="linha-ex" data-passo="4" style="font-size:28px"><b>S</b> (+6) e <b>O</b> (−2) não mudam: só acompanham.</div>
+    </div>
+    <div data-passo="1" style="position:absolute;left:1100px;right:0;top:150px">
+      <div data-anima="nx-lamina" data-anima-passo="1" role="img" aria-label="A lâmina de zinco na solução azul de sulfato de cobre: o cobre avermelhado se deposita, os íons Zn2+ vão para a solução e o azul enfraquece" style="height:440px"></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A reação da teoria. Clique 1 (animação): em alguns minutos, a lâmina fica coberta de cobre avermelhado e o azul enfraquece.</p>
+    <p>Cliques 2 a 4: o zinco vai de substância simples (0) a Zn²⁺ (+2); o cobre faz o caminho contrário; enxofre e oxigênio do sulfato mantêm o Nox.</p>
+  </aside>
+</section>
+
+<!-- 4. e = n·Δ -->
+<section class="slide" data-nome="Quantos elétrons passam">
+  <div class="conteudo">
+    <p class="olho">Oxidação e redução</p>
+    <h2 class="titulo">Quantos elétrons passam</h2>
+    <div class="eqq" style="position:absolute;left:0;top:170px">e = n · Δ<span class="nome">n: átomos que mudam de Nox · Δ: variação do Nox de cada um</span></div>
+    <div class="linha-ex" data-passo="1" style="position:absolute;left:0;width:960px;top:340px">Cada átomo troca tantos elétrons quanto a <b>variação do seu Nox</b>.</div>
+    <div class="contas" style="position:absolute;left:1100px;top:200px;font-size:38px;row-gap:10px">
+      <div class="eq" data-passo="2"><span>\(e_{\text{Zn}}\)</span><span>\(=\)</span><span>\(1 \cdot 2 = 2\)</span></div>
+      <div class="eq" data-passo="3"><span>\(e_{\text{Cu}}\)</span><span>\(=\)</span><span>\(1 \cdot 2 = 2\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:560px;right:0;top:520px;padding:20px 32px">
+      <div class="texto" style="font-size:30px">Elétrons <b>perdidos</b> = elétrons <b>ganhos</b>, sempre.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A relação e = n · Δ da teoria. Cliques 2 e 3: na lâmina, um zinco perde 2 e um cobre ganha 2.</p>
+    <p>Clique 4: a conta dos dois lados tem de bater; é a conferência de toda questão.</p>
+  </aside>
+</section>
+
+<!-- 5. Exemplo Mg -->
+<section class="slide" data-nome="Exemplo: quem oxida e quem reduz">
+  <div class="conteudo">
+    <p class="olho">Exemplo · quem oxida e quem reduz</p>
+    <h2 class="titulo">A queima do magnésio</h2>
+    <div class="reacao" style="position:absolute;left:0;top:150px">2Mg + O<sub>2</sub> → 2MgO</div>
+    <div style="position:absolute;left:0;width:1100px;top:280px;display:flex;flex-direction:column;gap:14px">
+      <div class="linha-ex" data-passo="1" style="font-size:28px"><b>Mg:</b> 0 → +2, oxida. <b>O:</b> 0 → −2, reduz. São 2 Mg e 2 O, com Δ = 2.</div>
+    </div>
+    <div class="contas" style="position:absolute;left:560px;top:400px;font-size:36px;row-gap:8px">
+      <div class="eq" data-passo="2"><span>\(e_{\text{perdidos}}\)</span><span>\(=\)</span><span>\(2 \cdot 2\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(e_{\text{perdidos}}\)</span><span>\(=\)</span><span>\(4\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:1100px;top:400px;font-size:36px;row-gap:8px">
+      <div class="eq" data-passo="4"><span>\(e_{\text{ganhos}}\)</span><span>\(=\)</span><span>\(2 \cdot 2\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(e_{\text{ganhos}}\)</span><span>\(=\)</span><span>\(4\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="6" style="position:absolute;right:0;top:650px">Mg se oxida, O se reduz: passam 4 elétrons</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Quem oxida e quem reduz" da teoria. Clique 1: os Nox (as duas substâncias simples dos reagentes têm Nox 0). Cliques 2 a 5: 2 · 2 = 4 de cada lado.</p>
+    <p>Clique 6: os elétrons perdidos são iguais aos ganhos. Conta conferida.</p>
+  </aside>
+</section>
+
+<!-- 6. Nem toda reação -->
+<section class="slide" data-nome="Nem toda reação é de oxirredução">
+  <div class="conteudo">
+    <p class="olho">Oxidação e redução</p>
+    <h2 class="titulo">Nem toda reação é redox</h2>
+    <div class="reacao" style="position:absolute;left:0;top:150px">HCl + NaOH → NaCl + H<sub>2</sub>O</div>
+    <div class="linha-ex" data-passo="1" style="position:absolute;left:0;width:1100px;top:290px">H continua <b>+1</b>, O <b>−2</b>, Na <b>+1</b> e Cl <b>−1</b>: ninguém muda de Nox, não há troca de elétrons.</div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:560px;right:0;top:450px;padding:22px 34px">
+      <span class="rotulo">Pista rápida</span>
+      <div class="texto" style="font-size:30px">Procure um elemento que mude de Nox. Se há <b>substância simples</b> (Zn, O<sub>2</sub>, Cu) num lado, o Nox dela é 0 e quase certamente mudou.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A neutralização da teoria: não é oxirredução. Clique 2: a pista da substância simples, que a Questão 1 usa.</p>
+  </aside>
+</section>
+
+<!-- 7. Saiba -->
+<section class="slide" data-nome="Os metais e a oxirredução">
+  <div class="conteudo">
+    <p class="olho">Saiba mais</p>
+    <h2 class="titulo">Os metais e a oxirredução</h2>
+    <table class="tabela aperta" style="position:absolute;left:0;top:160px;font-size:28px">
+      <tr><th class="esq">Minério</th><th>Fórmula</th><th>Nox do metal</th></tr>
+      <tr data-passo="1"><td class="esq">hematita (MG)</td><td class="f">Fe<sub>2</sub>O<sub>3</sub></td><td>Fe <b>+3</b></td></tr>
+      <tr data-passo="1"><td class="esq">cassiterita</td><td class="f">SnO<sub>2</sub></td><td>Sn <b>+4</b></td></tr>
+      <tr data-passo="1"><td class="esq">galena</td><td class="f">PbS</td><td>Pb <b>+2</b></td></tr>
+      <tr data-passo="1"><td class="esq">bauxita</td><td class="f">Al<sub>2</sub>O<sub>3</sub></td><td>Al <b>+3</b></td></tr>
+    </table>
+    <div style="position:absolute;left:940px;right:0;top:160px;display:flex;flex-direction:column;gap:16px">
+      <div class="linha-ex" style="font-size:27px">Poucos metais, como o <b>ouro</b>, aparecem livres (Nox 0). A maioria está em minérios, já oxidada.</div>
+      <div class="linha-ex" data-passo="2" style="font-size:27px"><b>Obter o metal é reduzi-lo:</b> Fe<sub>2</sub>O<sub>3</sub> + 3C → 2Fe + 3CO.</div>
+      <div class="linha-ex" data-passo="3" style="font-size:27px"><b>A ferrugem volta:</b> 4Fe + 3O<sub>2</sub> → 2Fe<sub>2</sub>O<sub>3</sub> (simplificada).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O "saiba" da teoria. Clique 1: os minérios, com a hematita muito explorada em Minas Gerais. Clique 2: na siderurgia, o ferro vai de +3 a 0 (redução), com carvão. Clique 3: a ferrugem faz o caminho de volta (0 a +3, oxidação).</p>
+  </aside>
+</section>
+
+<!-- 8. Agentes -->
+<section class="slide" data-nome="Agente oxidante e agente redutor">
+  <div class="conteudo">
+    <p class="olho">Agente oxidante e agente redutor</p>
+    <h2 class="titulo">Quem causa o quê</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:150px;padding:20px 32px">
+      <span class="rotulo">Definição</span>
+      <div class="texto" style="font-size:28px"><b>Agente oxidante:</b> provoca a oxidação de outra; recebe elétrons e <b>se reduz</b>. <b>Agente redutor:</b> provoca a redução de outra; cede elétrons e <b>se oxida</b>.</div>
+    </div>
+    <div class="linha-ex" data-passo="1" style="position:absolute;left:0;right:0;top:350px">O agente é a <b>substância inteira</b>, sempre entre os <b>reagentes</b>, mesmo que só um elemento dela mude de Nox.</div>
+    <div style="position:absolute;left:560px;right:0;top:480px;display:grid;grid-template-columns:1fr 1fr;gap:24px">
+      <div class="card" data-passo="2"><h3>Zn</h3><p>se oxida: agente <b>redutor</b></p></div>
+      <div class="card" data-passo="3"><h3>CuSO<sub>4</sub></h3><p>o cobre se reduz: agente <b>oxidante</b></p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Definição "Oxidante e redutor" da teoria. O zinco só se oxida porque os íons de cobre recebem os elétrons dele: quem se reduz causa a oxidação do outro.</p>
+    <p>Cliques 2 e 3: na lâmina, o agente oxidante é o CuSO₄ inteiro, embora só o cobre mude de Nox. Os agentes vão além do programa do PISM II (o edital os põe no Módulo III), mas estão na apostila do curso.</p>
+  </aside>
+</section>
+
+<!-- 9. Exemplo Zn + HCl -->
+<section class="slide" data-nome="Exemplo: zinco e ácido clorídrico">
+  <div class="conteudo">
+    <p class="olho">Exemplo · zinco e ácido clorídrico</p>
+    <h2 class="titulo">Quem é o agente?</h2>
+    <div class="reacao" style="position:absolute;left:0;top:150px">Zn + 2HCl → ZnCl<sub>2</sub> + H<sub>2</sub></div>
+    <table class="tabela" data-passo="1" style="position:absolute;left:0;top:290px;font-size:30px">
+      <tr><th>Elemento</th><th>Reagentes</th><th>Produtos</th><th></th></tr>
+      <tr><td class="f">Zn</td><td>0</td><td>+2</td><td data-passo="2"><b>oxida</b></td></tr>
+      <tr><td class="f">H</td><td>+1</td><td>0</td><td data-passo="3"><b>reduz</b></td></tr>
+      <tr><td class="f">Cl</td><td>−1</td><td>−1</td><td data-passo="3">não muda</td></tr>
+    </table>
+    <div style="position:absolute;left:1000px;right:0;top:300px;display:flex;flex-direction:column;gap:16px">
+      <div class="linha-ex" data-passo="4"><b>Agente redutor:</b> o Zn, que se oxida.</div>
+      <div class="linha-ex" data-passo="5"><b>Agente oxidante:</b> o <b>HCl</b>, a substância que contém o H que se reduz.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Zinco e ácido clorídrico" da teoria. Clique 1: os Nox dos dois lados. Cliques 2 e 3: o zinco sobe, o hidrogênio desce, o cloro fica.</p>
+    <p>Cliques 4 e 5: o agente oxidante é o HCl, e não "o H".</p>
+  </aside>
+</section>
+
+<!-- 10. Cloro -->
+<section class="slide" data-nome="O cloro, oxidante forte">
+  <div class="conteudo">
+    <p class="olho">Agente oxidante</p>
+    <h2 class="titulo">O cloro que desinfeta</h2>
+    <div style="position:absolute;left:0;right:0;top:170px;display:grid;grid-template-columns:1fr 1fr;gap:36px">
+      <div class="card" data-passo="1"><h3>Gás cloro</h3><p>Oxidante forte: desinfeta a água das <b>cidades</b> e das <b>piscinas</b>.</p></div>
+      <div class="card" data-passo="2"><h3>Água sanitária</h3><p>Solução de hipoclorito de sódio, <b>NaClO</b>: cloro com Nox <b>+1</b>.</p></div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:560px;right:0;top:470px;padding:22px 34px">
+      <div class="texto" style="font-size:30px">Ela <b>oxida</b> corantes e micróbios: desbota o jeans e desinfeta o chão.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Aplicação da teoria: o cloro e alguns compostos dele são oxidantes fortes, por isso bactericidas e alvejantes. No NaClO: +1 + x − 2 = 0, x = +1.</p>
+    <p>Fecha o fato da água sanitária no jeans, da abertura da Parte 1.</p>
+  </aside>
+</section>
+
+<!-- 11. Atenção -->
+<section class="slide" data-nome="Atenção: o oxidante é quem se reduz">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">O oxidante é quem se reduz</h2>
+    <table class="tabela" style="position:absolute;left:0;top:170px;font-size:32px">
+      <tr><th class="esq">Agente</th><th>Sofre</th><th>Nox</th></tr>
+      <tr data-passo="1"><td class="esq"><b>oxidante</b></td><td>redução</td><td>diminui</td></tr>
+      <tr data-passo="2"><td class="esq"><b>redutor</b></td><td>oxidação</td><td>aumenta</td></tr>
+    </table>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:560px;right:0;top:460px;padding:22px 34px">
+      <div class="texto" style="font-size:31px">Pense no nome como o <b>efeito que a substância causa no outro</b>, não no que acontece com ela.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Atenção "O oxidante é quem se reduz" da teoria. É fácil inverter os nomes.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · a cal virgem">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:25px">Na construção civil, a cal virgem é misturada com água para preparar argamassa. Nas reações abaixo, em algumas há elementos que mudam de Nox e, em outras, não.</p>
+      <p class="enunciado" style="font-size:25px">Qual das reações abaixo <b>não</b> é uma reação de oxirredução?</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>Fe + S → FeS</span></li>
+        <li data-em="2:certo"><b>B</b><span>CaO + H<sub>2</sub>O → Ca(OH)<sub>2</sub></span></li>
+        <li data-em="2:apaga"><b>C</b><span>2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O</span></li>
+        <li data-em="2:apaga"><b>D</b><span>CH<sub>4</sub> + 2O<sub>2</sub> → CO<sub>2</sub> + 2H<sub>2</sub>O</span></li>
+        <li data-em="2:apaga"><b>E</b><span>Zn + 2HCl → ZnCl<sub>2</sub> + H<sub>2</sub></span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> redox = algum Nox muda.</p>
+    <ol class="passos">
+      <li>A, C, E: têm substância simples (Nox 0)</li>
+      <li>D: C vai de −4 a +4</li>
+      <li>B: Ca +2, O −2, H +1 dos dois lados</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> CaO + H<sub>2</sub>O → Ca(OH)<sub>2</sub>. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Sem substância simples e sem Nox mudando: não é redox.</p>
+    <ul class="erros">
+      <li><b>A</b> Fe e S (Nox 0) viram FeS.</li>
+      <li><b>C</b> H<sub>2</sub> e O<sub>2</sub> (Nox 0) viram água.</li>
+      <li><b>D</b> Combustão é redox: C de −4 a +4.</li>
+      <li><b>E</b> Zn de 0 a +2; H de +1 a 0.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B. Usa a pista da substância simples.</p>
+    <p>Modelo PISM II, lote pism2-quimica-oxirreducao-e-numero-de-oxidacao-n1-a, a17. No banco: código QUI-7637.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · alumínio e cloreto de cobre">
+  <div class="conteudo larga compacta">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Numa aula prática, um pedaço de papel-alumínio é colocado numa solução azul de cloreto de cobre(II). Depois de alguns minutos, o alumínio se desfaz, aparece um depósito avermelhado de cobre metálico e a solução perde a cor azul:</p>
+      <p class="enunciado" style="text-align:center;font-weight:800">2Al + 3CuCl<sub>2</sub> → 2AlCl<sub>3</sub> + 3Cu</p>
+      <p class="enunciado"><b>Dados:</b> Cl = −1 nos cloretos; o alumínio tem Nox +3 nos compostos. Sobre essa reação, é correto afirmar que:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>o alumínio se reduz, porque passa a estar ligado ao cloro, e passam 6 elétrons na equação.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>o cobre se oxida, de +2 para 0, e passam 2 elétrons na equação.</span></li>
+        <li data-em="2:certo"><b>C</b><span>o alumínio se oxida, de 0 para +3, e passam 6 elétrons na equação.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>o alumínio se oxida, de 0 para +3, e passam 3 elétrons na equação.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>o cloro se reduz, de 0 para −1, e passam 6 elétrons na equação.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> Cl −1; Al +3 nos compostos.</p>
+    <ol class="passos">
+      <li>Al: 0 → +3, oxidação</li>
+      <li>Cu: +2 → 0, redução</li>
+      <li>Cl: −1 dos dois lados</li>
+      <li>Perdidos: 2 · 3 = 6</li>
+      <li>Ganhos: 3 · 2 = 6</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> o alumínio se oxida e passam 6 elétrons. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Multiplique Δ pelo número de átomos da equação: e = n · Δ.</p>
+    <ul class="erros">
+      <li><b>A</b> O Nox do Al sobe: é oxidação.</li>
+      <li><b>B</b> +2 → 0 é redução; e são 6 elétrons.</li>
+      <li><b>D</b> Contou um só átomo de Al.</li>
+      <li><b>E</b> O cloro é −1 dos dois lados.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito C. É a lâmina de zinco com outro metal. Contas conferidas.</p>
+    <p>Modelo PISM II, lote pism2-quimica-oxirreducao-e-numero-de-oxidacao-n1-b, b08. No banco: código QUI-7654.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 3 (discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · a aluminotermia">
+  <div class="conteudo larga compacta">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM · discursiva</p>
+      <p class="enunciado">Na solda de trilhos de trem, usa-se a aluminotermia: uma mistura de alumínio em pó e óxido de ferro(III) reage liberando tanto calor que o ferro formado sai líquido e preenche o espaço entre os trilhos.</p>
+      <p class="enunciado" style="text-align:center;font-weight:800">2Al + Fe<sub>2</sub>O<sub>3</sub> → Al<sub>2</sub>O<sub>3</sub> + 2Fe</p>
+      <p class="enunciado"><b>Dados:</b> O = −2.</p>
+      <ul class="itens" style="font-size:22px">
+        <li><b>a)</b> Determine o Nox do alumínio, do ferro e do oxigênio nos reagentes e nos produtos.</li>
+        <li><b>b)</b> Indique o elemento que se oxida e o que se reduz, justificando pela variação do Nox.</li>
+        <li><b>c)</b> Calcule os elétrons perdidos e os ganhos na equação como está escrita.</li>
+        <li><b>d)</b> Um colega diz que "o oxigênio também participou da oxirredução, porque saiu do ferro e foi para o alumínio". Explique, pelo Nox, por que o oxigênio não se oxida nem se reduz.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) Al 0 → +3; Fe +3 → 0; O −2 → −2 · b) Al oxida, Fe reduz · c) 6 e 6 · d) Nox do O não muda</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> O −2; Al e Fe simples: 0.</p>
+    <ol class="passos">
+      <li><b>a)</b> Fe<sub>2</sub>O<sub>3</sub>: 2x − 6 = 0, Fe +3</li>
+      <li>Al<sub>2</sub>O<sub>3</sub>: 2x − 6 = 0, Al +3</li>
+      <li><b>b)</b> Al: 0 → +3, oxida</li>
+      <li>Fe: +3 → 0, reduz</li>
+      <li><b>c)</b> Perdidos: 2 · 3 = 6</li>
+      <li>Ganhos: 2 · 3 = 6</li>
+      <li><b>d)</b> O: −2 → −2, Δ = 0</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) Al 0 e +3, Fe +3 e 0, O −2 e −2; b) Al se oxida, Fe se reduz; c) 6 perdidos e 6 ganhos; d) o Nox do oxigênio não muda, ele só troca de parceiro. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Trocar de parceiro não é oxidar: o que conta é a variação do Nox.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: esquecer que há dois Fe no Fe<sub>2</sub>O<sub>3</sub>.</li>
+      <li><b>c)</b> Erro comum: contar 3 elétrons (um átomo só).</li>
+      <li><b>d)</b> Erro comum: concordar com o colega.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os quatro itens na área. Clique 2: as respostas. Junta as duas partes de Nox. Contas conferidas.</p>
+    <p>Modelo PISM II, lote pism2-quimica-oxirreducao-e-numero-de-oxidacao-n1-b, b11. No banco: código QUI-7657. Critério sugerido pelo Quarks: cada item vale um quarto.</p>
+  </aside>
+</section>
+
+<!-- 15. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Oxidação:</b> perda de elétrons, o Nox aumenta. <b>Redução:</b> ganho, o Nox diminui.</div>
+      <div><b>Elétrons:</b> e = n · Δ; perdidos = ganhos.</div>
+      <div><b>É redox?</b> Procure um Nox que mude; substância simples é a pista (neutralização não é redox).</div>
+      <div><b>Agente oxidante</b> se reduz; <b>agente redutor</b> se oxida. Os dois são substâncias inteiras dos reagentes.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O essencial dos blocos "Oxidação e redução" e "Agente oxidante e agente redutor". Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 16. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:200px">
+    <span class="selo">Química · PISM II</span>
+    <p class="aula">A seguir · Propriedades e ligações · Questões do PISM</p>
+    <h1 style="font-size:112px">Questões do PISM</h1>
+    <p class="sub">As provas oficiais do capítulo</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="170" y="110" width="300" height="400" rx="34" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".7" stroke-width="5"/>
+    <g stroke="#fff" stroke-opacity=".7" stroke-width="12" stroke-linecap="round"><line x1="220" y1="200" x2="420" y2="200"/><line x1="220" y1="260" x2="420" y2="260"/><line x1="220" y1="320" x2="360" y2="320"/></g>
+    <circle cx="430" cy="440" r="70" fill="#FFD10C"/><path d="M398 440 l22 22 l40 -44" fill="none" stroke="#3A2196" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próximo arquivo: Propriedades e ligações · Questões do PISM, só com questões oficiais do capítulo (ligações, geometria, polaridade e forças intermoleculares).</p></aside>
+</section>

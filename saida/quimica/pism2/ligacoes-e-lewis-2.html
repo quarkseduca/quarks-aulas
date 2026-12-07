@@ -1054,7 +1054,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
 
   /* ---------------- lw-lewis ---------------- */
   // data-mol = {"a":[["N",x,y],["H",x,y,{"de":[dx,dy],"cor":"amarelo"}]], "l":[[i,j,n,"d"?]] (d = dativa, doador i),
-  //             "p":[[i,ângulo em graus], ...] (pares não ligantes), "o":[índices que ganham o anel do octeto], "c":"texto da carga"}
+  //             "p":[[i,ângulo em graus], ...] (pares não ligantes; [i,ângulo,"um"] = elétron desemparelhado; "amarelo" = par em destaque), "o":[índices que ganham o anel do octeto], "c":"texto da carga"}
   anima("lw-lewis", (function () {
     function monta(box) {
       var d = box.dataset, W = +d.w || 700, H = +d.h || 400, m = JSON.parse(d.mol), E = +(d.esc || 1), fs = +(d.fs || 54) * E;
@@ -1083,11 +1083,12 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       (m.p || []).forEach(function (p, k) {
         var A = at[p[0]], a = p[1] * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a);
         var rx = largura(A.s, fs) * 1.05, ry = dl * 1.05, r = Math.hypot(ux * rx, uy * ry) || dl;
-        [-1, 1].forEach(function (sgn) {
-          var c = ponto(s, 0, 0, 6.5 * Math.sqrt(E), p[2] === "amarelo" ? AMARELO : "#3F2FA0");
+        var um = p[2] === "um";
+        (um ? [0] : [-1, 1]).forEach(function (sgn) {
+          var c = ponto(s, 0, 0, 6.5 * Math.sqrt(E), p[2] === "amarelo" || um ? AMARELO : "#3F2FA0");
           eletrons.push({ c: c, x1: A.x + ux * r - uy * 8 * E * sgn, y1: A.y + uy * r + ux * 8 * E * sgn, de: A, ox: 0, oy: 0, fase: k * 1.1 + (sgn > 0 ? 2 : 0), ordem: 0, tipo: "p" });
         });
-        A.e += 2;
+        A.e += um ? 1 : 2;
       });
       var aneis = (m.o || []).map(function (i, k) {
         var A = at[i], g = el("g", { opacity: 0 }, anel), R = dl * 1.55;
