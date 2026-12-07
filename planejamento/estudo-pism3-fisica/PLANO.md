@@ -1,6 +1,6 @@
 # Slides de Física do PISM III · estudo antes de criar (07/12/2026)
 
-Estudo pedido pelo dono em 07/12/2026 ("Agora faça a análise de física para o PISM III"), no molde da Matemática e da Química do PISM II. **Esperando aprovação**: nada criado, `cronograma.json` sem mudança. Relatórios nesta pasta:
+Estudo pedido pelo dono em 07/12/2026 ("Agora faça a análise de física para o PISM III"), no molde da Matemática e da Química do PISM II. **Aprovado pelo dono em 07/12/2026** ("aprovado, faça tudo e publique ao final"): 56 partes e 12 blocos no `cronograma.json`; arquivos, assunto, parte e h1 em `sequencia.md`. Relatórios nesta pasta:
 - `estudo-edital.md`: programa do Módulo III × AE × apostila × cronograma, medida da apostila e lista de partes (`cronograma-proposto.json`);
 - `estudo-questoes.md`: as 84 oficiais do Módulo III, blocos e sobras (lista proposta em `planejamento/questoes-pism3-fisica.md`; `questoes-cronograma.json` no formato do campo `questoes`);
 - `estudo-slides.md`: padrão da Física do PISM II, o que aproveitar e cerca de 75 animações em 10 arquivos de JS.
