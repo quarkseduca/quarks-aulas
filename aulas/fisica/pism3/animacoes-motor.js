@@ -226,7 +226,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     e.m2 = el("path", { fill: "#C9A0DC", stroke: CAR, "stroke-width": 3 }, s);
     el("rect", { x: 316, y: 228, width: 26, height: 24, rx: 4, fill: CINZA }, s);
     el("rect", { x: 418, y: 228, width: 26, height: 24, rx: 4, fill: CINZA }, s);
-    txt(s, 380, 300, "comutador", { "text-anchor": "middle", "font-size": 20, fill: CINZA });
+    txt(s, 380, 462, "no centro: o comutador e as escovas", { "text-anchor": "middle", "font-size": 20, fill: CINZA });
     e.fe = seta(s, CF, 8); e.fd = seta(s, CF, 8);
     e.sa = simbolo(s, 20, CI); e.sb = simbolo(s, 20, CI);
     e.leg = txt(s, 380, 500, "", { "text-anchor": "middle", "font-size": 26 });
@@ -270,7 +270,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     }
     e.campo = seta(s, CB, 8);
     e.rc = txt(s, 380, 40, "", { "text-anchor": "middle", fill: CB, "font-size": 26 });
-    e.leg = txt(s, 380, 470, "", { "text-anchor": "middle", "font-size": 27 });
+    e.leg = txt(s, 380, 495, "", { "text-anchor": "middle", "font-size": 27 });
     return e;
   }, function (e, t) {
     /* 0–2 s sem campo; 2–5 s campo liga e os domínios giram; 5–7 s alinhados; 7–9 s campo desliga e voltam (ferro doce). */
@@ -281,7 +281,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       var ang = a0 * (1 - al) * Math.PI / 180;
       d.setas.forEach(function (q) { q.s.poe(q.x - 20 * Math.cos(ang), q.y + 20 * Math.sin(ang), 40 * Math.cos(ang), -40 * Math.sin(ang)); });
     });
-    e.campo.poe(240, 440, 280 * (liga ? 1 : 0), 0);
+    e.campo.poe(240, 436, 280 * (liga ? 1 : 0), 0);
     e.campo.g.setAttribute("opacity", liga ? 1 : 0);
     e.rc.textContent = liga ? "campo externo ligado →" : "sem campo externo";
     e.leg.textContent = t < 2 ? "Domínios apontando para lados diferentes: efeito nulo"
