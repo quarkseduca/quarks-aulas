@@ -529,12 +529,12 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var sem = 5;
     function r() { sem = (sem * 16807) % 2147483647; return (sem % 1000) / 1000; }
     for (var i = 0; i < 16; i++) {
-      var x0 = 290 + r() * 280, y0 = 115 + r() * 190, yf = 115 + (i % 8) * 27;
-      var g = el("g", {}, svg); carga(g, 0, 0, -1, 11);
-      e.el.push({ g: g, x0: x0, y0: y0, xf: 272, yf: yf, fase: r() * 6 });
+      var x0 = 290 + r() * 280, y0 = 115 + r() * 190, yf = 116 + Math.floor(i / 2) * 27;
+      var g = el("g", {}, svg); carga(g, 0, 0, -1, 10);
+      e.el.push({ g: g, x0: x0, y0: y0, xf: 268 + (i % 2) * 24, yf: yf, fase: r() * 6 });
     }
     e.mais = el("g", { opacity: 0 }, svg);
-    for (var j = 0; j < 8; j++) carga(e.mais, 588, 115 + j * 27, 1, 11);
+    for (var j = 0; j < 16; j++) carga(e.mais, 592 - (j % 2) * 24, 116 + Math.floor(j / 2) * 27, 1, 10);
     e.zero = txt(svg, 430, 220, "E = 0 dentro", { "font-size": 30, fill: CAR, opacity: 0 });
     e.continua = true;
     return e;
