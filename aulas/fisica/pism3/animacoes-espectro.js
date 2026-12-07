@@ -200,7 +200,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     txt(svg, 170, 266, "(−)", { "text-anchor": "middle", fill: CAR, "font-size": 20 });
     el("path", { d: "M700 110 L760 110 L760 250 L650 250 Z", fill: CINZA }, svg);
     el("line", { x1: 650, y1: 250, x2: 700, y2: 110, stroke: AM, "stroke-width": 6 }, svg);
-    txt(svg, 740, 285, "alvo (+)", { "text-anchor": "middle", fill: CAR, "font-size": 20 });
+    txt(svg, 800, 330, "alvo (+)", { "text-anchor": "middle", fill: CAR, "font-size": 20 });
     for (var i = 0; i < 6; i++) e.el.push(el("circle", { r: 7, fill: D }, svg));
     for (var j = 0; j < 3; j++) e.rx.push(el("path", { fill: "none", stroke: ROXO, "stroke-width": 4 }, svg));
     txt(svg, 520, 440, "raios X", { "text-anchor": "middle", fill: RT, "font-size": 24 });

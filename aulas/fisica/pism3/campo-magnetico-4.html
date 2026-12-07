@@ -1,0 +1,399 @@
+<!--aula
+{"disciplina": "fisica", "curso": "PISM III", "assunto": "Campo magnético", "parte": "Parte 4 de 4", "titulo": "Campo de espira e de solenoide", "scripts": ["animacoes-magnetismo.js"]}
+-->
+<!-- Fonte: apostila PISM III, Física, cap. 10 (10.1 Campo magnético > Campo de espira circular: o fio dobrado em anel, os campos dos pedaços somando no centro, direção, sentido (mão direita) e intensidade, a dedução pela lei de Biot-Savart (sen α = 1, soma dos ΔL = 2πR), a bobina chata, a caixa "Centro da espira e da bobina chata", as faces e a regra do relógio (figura), a bobina como ímã e o exemplo "Espira e bobina chata"; Campo de solenoide: a bobina longa, a figura em corte, a limalha (dentro uniforme, fora fraco, polos nas pontas, mão direita), a dedução pela lei de Ampère com o retângulo, a caixa "Campo no interior do solenoide", o exemplo "Solenoide", o núcleo de ferro e o eletroímã (guindaste, campainha, relé, fechadura, trem de levitação), a atenção "Dentro e fora do solenoide" e "O essencial" de 10.1) e questões: Modelo PISM III, lotes pism3-fisica-campo-magnetico m004 (FIS-1055, figura redesenhada) e m006 (FIS-1057, discursiva) e pism3-fisica-campo-magnetico-n2-a a07 (FIS-9346). As deduções pelas leis de Biot-Savart e de Ampère vão além do programa (o edital pede as leis de forma qualitativa): ficam como apoio, com nota. Contas conferidas em Python (π·10⁻⁵ T e 2π·10⁻⁴ T; 2π·10⁻³ T, 200 vezes; 1,8, 1,2 e 0,6·10⁻⁵ T; 2,4 mT; 4,8·10⁻³ T). Animações: animacoes-magnetismo.js (mg-espira, mg-solenoide e mg-solenoide com núcleo de ferro). -->
+<style>
+.mini { font-family: Figtree, 'Segoe UI', sans-serif; }
+.questao[data-larga] .painel-questao { left: 900px; }
+.questao[data-larga]:not(.amplia) .area-resolucao { width: 860px; }
+.questao[data-larga]:not(.amplia) .pilula-pausa { left: 430px; }
+.painel-questao .figura { display: block; margin: 2px auto 0; flex-shrink: 0; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 23px; line-height: 1.35; }
+.painel-questao .alternativas.longas { gap: 8px; }
+.painel-questao .alternativas.longas li { font-size: 22px; padding: 6px 14px; line-height: 1.25; grid-template-columns: 40px 1fr; column-gap: 12px; }
+.painel-questao .alternativas.longas li > b { width: 40px; height: 40px; font-size: 23px; }
+.painel-questao .alternativas.longas li > span { padding-top: 4px; }
+.slide.ativo .mostra .gira-h { animation: mg-gira-h 20s linear infinite; transform-box: fill-box; transform-origin: center; }
+.slide.ativo .mostra .gira-ah { animation: mg-gira-ah 20s linear infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes mg-gira-h { to { transform: rotate(360deg); } }
+@keyframes mg-gira-ah { to { transform: rotate(-360deg); } }
+.resumo.compacto > div { font-size: 27px; padding: 16px 24px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Física · PISM III</span>
+    <p class="aula">Campo magnético · Parte 4 de 4</p>
+    <h1>Campo de espira e de solenoide</h1>
+    <p class="sub">O fio enrolado vira um ímã: faces, polos e o eletroímã</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <g fill="none" stroke="#FFD10C" stroke-width="10"><ellipse cx="200" cy="320" rx="40" ry="130"/><ellipse cx="280" cy="320" rx="40" ry="130"/><ellipse cx="360" cy="320" rx="40" ry="130"/><ellipse cx="440" cy="320" rx="40" ry="130"/></g>
+    <g stroke="#fff" stroke-width="6"><line x1="120" y1="290" x2="540" y2="290"/><line x1="120" y1="350" x2="540" y2="350"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Parte 4 de Campo magnético (apostila do PISM III, cap. 10, seção 10.1), a última do subcapítulo. A espira, a bobina chata e o solenoide: o fio enrolado se comporta como um ímã. Fecha com o eletroímã e o resumo de todo o Campo magnético.</p>
+  </aside>
+</section>
+
+<!-- 2. Espira circular -->
+<section class="slide" data-nome="Espira circular">
+  <div class="conteudo">
+    <p class="olho">Espira circular</p>
+    <h2 class="titulo">O fio dobrado em anel</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:150px;margin:0;font-size:28px">Cada pedacinho do anel cria um campo que, no <b>centro</b>, aponta para o mesmo lado. Os campos de todos os pedaços se somam.</p>
+    <ul class="texto" data-passo="1" style="position:absolute;left:0;width:860px;top:300px;margin:0;padding-left:34px;font-size:27px;display:flex;flex-direction:column;gap:14px">
+      <li><b>Direção:</b> perpendicular ao plano da espira.</li>
+      <li><b>Sentido:</b> curve os dedos da mão direita no sentido da corrente; o polegar dá \(\vec B\).</li>
+      <li><b>Intensidade:</b> pela lei de Biot-Savart (próxima tela).</li>
+    </ul>
+    <div data-anima="mg-espira" data-anima-passo="1" style="position:absolute;left:920px;top:120px;width:840px;height:469px"></div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: as três características do campo no centro (apostila). A animação mostra a espira em perspectiva com a corrente (bolinhas amarelas) e as linhas atravessando o centro, como num ímã curto: a face de onde as linhas saem é o polo norte.</p>
+  </aside>
+</section>
+
+<!-- 3. Campo no centro -->
+<section class="slide" data-nome="Campo no centro da espira">
+  <div class="conteudo">
+    <p class="olho">Intensidade</p>
+    <h2 class="titulo">Campo no centro</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:150px;margin:0;font-size:27px">Todo pedaço \(\Delta L\) está à distância \(R\) do centro e faz \(\alpha = 90°\) com o raio (\(\operatorname{sen}\alpha = 1\)). A soma dos \(\Delta L\) é \(2\pi R\):</p>
+    <div class="contas" style="position:absolute;left:0;top:280px;font-size:34px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(B\)</span><span>\(=\)</span><span>\(\dfrac{\mu_0\, i}{4\pi R^2} \cdot \sum \Delta L\)</span></div>
+      <div class="eq" data-passo="2"><span>\(B\)</span><span>\(=\)</span><span>\(\dfrac{\mu_0\, i}{4\pi R^2} \cdot 2\pi R\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(B\)</span><span>\(=\)</span><span>\(\dfrac{\mu_0\, i}{2R}\)</span></div>
+    </div>
+    <p class="texto" data-passo="4" style="position:absolute;left:980px;width:780px;top:150px;margin:0;font-size:27px"><b>Bobina chata:</b> \(N\) espiras iguais, bem coladas, com espessura muito menor que o diâmetro. Os campos se somam.</p>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:980px;right:0;top:290px;padding:18px 28px">
+      <span class="rotulo">Centro da espira e da bobina chata</span>
+      <div style="font-size:42px;text-align:center;margin-top:6px">\(B_{\text{espira}} = \dfrac{\mu_0\, i}{2R}\) \(\quad B_{\text{bobina}} = N \cdot \dfrac{\mu_0\, i}{2R}\)</div>
+      <div class="texto" style="font-size:24px">\(R\): raio (m); \(N\): número de espiras.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 a 3: a soma de Biot-Savart da apostila (a conta é apoio: o programa pede a lei de forma qualitativa; a fórmula final é a que cai). Clique 4: a bobina chata e a caixa da apostila. Atenção ao erro clássico: confundir μ0 i/2R (espira) com μ0 i/2πd (fio).</p>
+  </aside>
+</section>
+
+<!-- 4. Faces da espira -->
+<section class="slide" data-nome="Regra do relógio">
+  <div class="conteudo">
+    <p class="olho">Faces</p>
+    <h2 class="titulo">A regra do relógio</h2>
+    <p class="texto" style="position:absolute;left:0;width:900px;top:150px;margin:0;font-size:27px">Fora dela, o campo da espira parece o de um ímã curto. Ela tem duas <b>faces</b>: de onde as linhas saem, polo <b>norte</b>; por onde entram, polo <b>sul</b>.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:900px;top:310px;padding:18px 28px">
+      <div class="texto" style="font-size:27px">Olhando de frente para uma face: corrente <b>anti-horária</b>, face <b>norte</b> (campo saindo); corrente <b>horária</b>, face <b>sul</b> (campo entrando).</div>
+    </div>
+    <p class="texto" data-passo="2" style="position:absolute;left:0;width:900px;top:480px;margin:0;font-size:27px">A bobina se comporta como um ímã de verdade: o N de um ímã <b>repele</b> a face norte e <b>atrai</b> a face sul.</p>
+    <svg data-passo="1" class="mini" viewBox="0 0 760 420" style="position:absolute;left:1000px;top:150px;width:760px;height:420px" aria-label="Duas espiras vistas de frente: a da esquerda com corrente anti-horária e campo saindo, face norte; a da direita com corrente horária e campo entrando, face sul">
+      <g class="gira-ah"><circle cx="180" cy="190" r="130" fill="none" stroke="#B9772A" stroke-width="10" stroke-dasharray="60 26"/></g>
+      <path d="M180 60 l24 -14 v28 z" fill="#B9772A"/><path d="M180 320 l-24 -14 v28 z" fill="#B9772A"/>
+      <circle cx="180" cy="190" r="34" fill="#fff" stroke="#0F8B8D" stroke-width="6"/><circle cx="180" cy="190" r="12" fill="#0F8B8D"/>
+      <text x="180" y="370" text-anchor="middle" font-size="28" font-weight="800" fill="#E4572E">anti-horária: N</text>
+      <g class="gira-h"><circle cx="580" cy="190" r="130" fill="none" stroke="#B9772A" stroke-width="10" stroke-dasharray="60 26"/></g>
+      <path d="M580 60 l-24 -14 v28 z" fill="#B9772A"/><path d="M580 320 l24 -14 v28 z" fill="#B9772A"/>
+      <circle cx="580" cy="190" r="34" fill="#fff" stroke="#0F8B8D" stroke-width="6"/><line x1="558" y1="168" x2="602" y2="212" stroke="#0F8B8D" stroke-width="6"/><line x1="558" y1="212" x2="602" y2="168" stroke="#0F8B8D" stroke-width="6"/>
+      <text x="580" y="370" text-anchor="middle" font-size="28" font-weight="800" fill="#5E8FD6">horária: S</text>
+      <text x="380" y="414" text-anchor="middle" font-size="22" font-weight="700" fill="#5E5A70">vistas por quem olha para a face</text>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>A figura da regra do relógio (apostila): os anéis giram devagar no sentido da corrente. Truque: o N anti-horário tem as pontas da letra no sentido anti-horário; o S, no horário. Clique 2: a bobina atrai e repele ímãs como um ímã.</p>
+  </aside>
+</section>
+
+<!-- 5. Exemplo espira e bobina -->
+<section class="slide" data-nome="Exemplo: espira e bobina chata">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Espira e bobina chata</h2>
+    <p class="texto" style="position:absolute;left:0;width:1700px;top:150px;margin:0;font-size:28px">Uma espira de raio <b>10 cm</b> conduz <b>5 A</b>. Calcule o campo no centro. Depois, o de uma bobina chata com <b>20 espiras</b> iguais, mesma corrente. Deixe em função de π.</p>
+    <div class="contas" style="position:absolute;left:0;top:235px;font-size:31px;row-gap:10px">
+      <div class="eq" data-passo="1"><span>\(B_e\)</span><span>\(=\)</span><span>\(\dfrac{\mu_0\, i}{2R}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(B_e\)</span><span>\(=\)</span><span>\(\dfrac{4\pi \cdot 10^{-7} \cdot 5}{2 \cdot 0{,}1}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(B_e\)</span><span>\(=\)</span><span>\(\dfrac{20\pi \cdot 10^{-7}}{0{,}2}\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(B_e\)</span><span>\(=\)</span><span>\(\pi \cdot 10^{-5}\ \text{T}\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:700px;top:250px;font-size:34px;row-gap:12px">
+      <div class="eq" data-passo="5"><span>\(B_b\)</span><span>\(=\)</span><span>\(N \cdot \dfrac{\mu_0\, i}{2R}\)</span></div>
+      <div class="eq" data-passo="6"><span>\(B_b\)</span><span>\(=\)</span><span>\(20 \cdot \pi \cdot 10^{-5}\)</span></div>
+      <div class="eq final" data-passo="7"><span>\(B_b\)</span><span>\(=\)</span><span>\(2\pi \cdot 10^{-4}\ \text{T}\)</span></div>
+    </div>
+    <div class="caixa" data-passo="8" style="position:absolute;left:1300px;right:0;top:250px;padding:18px 26px">
+      <span class="rotulo">Repare</span>
+      <div class="texto" style="font-size:27px">A bobina é 20 vezes a espira. Enrolar mais voltas é o jeito mais simples de aumentar o campo.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Espira e bobina chata" da apostila. Cliques 1 a 4: a espira (R = 0,1 m). Cliques 5 a 7: a bobina. Clique 8: a leitura.</p>
+  </aside>
+</section>
+
+<!-- 6. Solenoide -->
+<section class="slide" data-nome="Solenoide">
+  <div class="conteudo">
+    <p class="olho">Solenoide</p>
+    <h2 class="titulo">A bobina longa</h2>
+    <p class="texto" style="position:absolute;left:0;width:840px;top:150px;margin:0;font-size:27px">Muitas espiras iguais, lado a lado, igualmente espaçadas, como uma mola comprida: o <b>solenoide</b>. Os campos se somam.</p>
+    <ul class="texto" data-passo="1" style="position:absolute;left:0;width:840px;top:280px;margin:0;padding-left:34px;font-size:26px;display:flex;flex-direction:column;gap:14px">
+      <li><b>Dentro:</b> linhas retas, paralelas ao eixo, igualmente espaçadas: campo praticamente <b>uniforme</b>.</li>
+      <li><b>Fora:</b> campo muito fraco, com linhas como as de um ímã em barra.</li>
+      <li>As pontas são os polos: <b>norte</b> onde as linhas saem.</li>
+      <li>Dedos da mão direita no sentido da corrente nas espiras: o <b>polegar aponta o polo norte</b>.</li>
+    </ul>
+    <div data-anima="mg-solenoide" style="position:absolute;left:900px;top:120px;width:860px;height:480px"></div>
+  </div>
+  <aside class="notas">
+    <p>A figura da apostila (solenoide em corte): em cima, a corrente sai do papel (⊙); embaixo, entra (⊗). Dentro, as linhas correm para a direita, uniformes; por fora, voltam fracas. O polo norte fica à direita: confira com a mão direita. Clique 1: o que a limalha mostra.</p>
+  </aside>
+</section>
+
+<!-- 7. Campo no interior -->
+<section class="slide" data-nome="Campo no interior do solenoide">
+  <div class="conteudo">
+    <p class="olho">Intensidade</p>
+    <h2 class="titulo">Campo dentro do solenoide</h2>
+    <p class="texto" style="position:absolute;left:0;width:880px;top:150px;margin:0;font-size:26px">Pela lei de Ampère, com um retângulo de lado \(L\) dentro do solenoide e o lado oposto fora: só o lado de dentro contribui. O retângulo é atravessado por \(N\) espiras com corrente \(i\).</p>
+    <div class="contas" style="position:absolute;left:0;top:300px;font-size:36px;row-gap:14px">
+      <div class="eq" data-passo="1"><span>\(B \cdot L\)</span><span>\(=\)</span><span>\(\mu_0 \cdot N\, i\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(B\)</span><span>\(=\)</span><span>\(\mu_0 \cdot \dfrac{N}{L} \cdot i\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:980px;right:0;top:150px;padding:18px 28px">
+      <span class="rotulo">Campo no interior do solenoide</span>
+      <div style="font-size:56px;text-align:center">\(B = \mu_0 \cdot \dfrac{N}{L} \cdot i\)</div>
+      <div class="texto" style="font-size:25px">\(N\): espiras no comprimento \(L\) (m); \(N/L\): espiras por metro. <b>Não depende do raio</b> do solenoide.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 e 2: a dedução da apostila pela lei de Ampère (apoio, além do programa, que pede a lei de forma qualitativa). Fora, o campo é praticamente nulo; nos lados perpendiculares ao eixo o campo não acompanha o caminho. Clique 3: a caixa da apostila.</p>
+  </aside>
+</section>
+
+<!-- 8. Exemplo solenoide -->
+<section class="slide" data-nome="Exemplo: solenoide">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Solenoide</h2>
+    <p class="texto" style="position:absolute;left:0;width:1700px;top:150px;margin:0;font-size:28px">Um solenoide de <b>20 cm</b> de comprimento tem <b>500 espiras</b> e conduz <b>2 A</b>. Calcule o campo no interior, em função de π, e compare com o da espira do exemplo anterior.</p>
+    <div class="contas" style="position:absolute;left:0;top:260px;font-size:34px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(B\)</span><span>\(=\)</span><span>\(\mu_0 \cdot \dfrac{N}{L} \cdot i\)</span></div>
+      <div class="eq" data-passo="2"><span>\(B\)</span><span>\(=\)</span><span>\(4\pi \cdot 10^{-7} \cdot \dfrac{500}{0{,}2} \cdot 2\)</span></div>
+      <div class="eq" data-passo="3"><span>\(B\)</span><span>\(=\)</span><span>\(4\pi \cdot 10^{-7} \cdot 2500 \cdot 2\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(B\)</span><span>\(=\)</span><span>\(2\pi \cdot 10^{-3}\ \text{T}\)</span></div>
+    </div>
+    <div class="caixa" data-passo="5" style="position:absolute;left:1000px;right:0;top:260px;padding:18px 26px">
+      <span class="rotulo">Repare</span>
+      <div class="texto" style="font-size:27px">É <b>200 vezes</b> o campo no centro da espira de 5 A e mais de 100 vezes o campo da Terra.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Solenoide" da apostila. 500/0,2 = 2500 espiras por metro. Clique 5: 2π · 10⁻³ dividido por π · 10⁻⁵ dá 200.</p>
+  </aside>
+</section>
+
+<!-- 9. Eletroímã -->
+<section class="slide" data-nome="Eletroímã">
+  <div class="conteudo">
+    <p class="olho">Núcleo de ferro</p>
+    <h2 class="titulo">O eletroímã</h2>
+    <p class="texto" style="position:absolute;left:0;width:840px;top:150px;margin:0;font-size:27px">Com um <b>núcleo de ferro</b> dentro do solenoide, os ímãs elementares do ferro se alinham com o campo da bobina e somam o seu campo ao dela: centenas de vezes mais intenso.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:840px;top:330px;padding:18px 28px">
+      <div class="texto" style="font-size:26px">O <b>eletroímã</b> liga e desliga com a corrente e troca de polos quando ela inverte. Com ferro doce, se desmagnetiza quase todo ao desligar; com aço, ficaria imantado.</div>
+    </div>
+    <p class="texto" data-passo="2" style="position:absolute;left:0;width:840px;top:500px;margin:0;font-size:26px">Está nos guindastes de ferro-velho, nas campainhas, nos relés, nas fechaduras elétricas e nos trens de levitação magnética.</p>
+    <div data-anima="mg-solenoide" data-ferro style="position:absolute;left:900px;top:120px;width:860px;height:480px"></div>
+  </div>
+  <aside class="notas">
+    <p>A animação alterna sem núcleo e com núcleo de ferro (linhas mais grossas e mais rápidas: campo muito mais forte). Clique 1: liga, desliga e inverte; ferro doce × aço (Parte 1). Clique 2: aplicações da apostila. A fechadura é a Questão 3.</p>
+  </aside>
+</section>
+
+<!-- 10. Atenção -->
+<section class="slide" data-nome="Atenção: dentro e fora">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Dentro e fora do solenoide</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:1300px;top:170px;padding:22px 32px">
+      <div class="texto" style="font-size:29px">Por fora, as linhas vão do polo norte ao polo sul, como num ímã. Por dentro, vão do <b>sul para o norte</b>: por isso o polegar da mão direita, que dá o sentido do campo interno, aponta para o polo norte.</div>
+      <div class="texto" data-passo="1" style="font-size:29px;margin-top:16px">\(B = \mu_0 N i / L\) vale só <b>dentro</b> do solenoide, longe das pontas.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila. Volte à animação da tela 6 se precisar: dentro, da esquerda (S) para a direita (N).</p>
+  </aside>
+</section>
+
+<!-- 11. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · duas espiras concêntricas">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:22px">Duas espiras circulares, concêntricas e no plano do papel, têm centro comum O. A espira interna tem raio de \(10\ \text{cm}\) e é percorrida por uma corrente \(i_1 = 3{,}0\ \text{A}\) no sentido anti-horário; a externa tem raio de \(30\ \text{cm}\) e é percorrida por uma corrente \(i_2 = 6{,}0\ \text{A}\) no sentido horário, como mostra a figura.</p>
+      <svg class="figura mini" viewBox="0 0 260 220" width="250" aria-label="Duas espiras concêntricas: a interna com corrente anti-horária e a externa com corrente horária, centro O">
+        <circle cx="130" cy="110" r="95" fill="none" stroke="#B9772A" stroke-width="5"/><circle cx="130" cy="110" r="38" fill="none" stroke="#B9772A" stroke-width="5"/>
+        <path d="M140 15 l-18 -10 v20 z" fill="#292B2C"/>
+        <path d="M120 72 l18 -10 v20 z" fill="#292B2C"/>
+        <circle cx="130" cy="110" r="4" fill="#292B2C"/><text x="138" y="128" font-size="18" font-weight="800" fill="#292B2C">O</text>
+        <text x="172" y="78" font-size="20" font-weight="800" fill="#292B2C">i₁</text><text x="214" y="36" font-size="20" font-weight="800" fill="#292B2C">i₂</text>
+      </svg>
+      <p class="enunciado" style="font-size:22px">Considere \(\mu_0 = 4\pi \cdot 10^{-7}\ \text{T·m/A}\) e \(\pi = 3\). O campo magnético resultante no ponto O tem módulo e sentido:</p>
+      <ol class="alternativas longas">
+        <li data-em="2:apaga"><b>A</b><span>\(2{,}0 \cdot 10^{-6}\ \text{T}\), saindo do papel.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(6{,}0 \cdot 10^{-6}\ \text{T}\), entrando no papel.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(1{,}2 \cdot 10^{-5}\ \text{T}\), saindo do papel.</span></li>
+        <li data-em="2:certo"><b>D</b><span>\(6{,}0 \cdot 10^{-6}\ \text{T}\), saindo do papel.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(3{,}0 \cdot 10^{-5}\ \text{T}\), saindo do papel.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(i_1 = 3{,}0\ \text{A}\), \(R_1 = 0{,}10\ \text{m}\) (anti-horária); \(i_2 = 6{,}0\ \text{A}\), \(R_2 = 0{,}30\ \text{m}\) (horária); \(\mu_0 = 12 \cdot 10^{-7}\).</p>
+    <ol class="passos">
+      <li>Interna anti-horária: saindo; externa: entrando</li>
+      <li>\(B_1 = 12 \cdot 10^{-7} \cdot 3{,}0/0{,}20\)</li>
+      <li>\(B_1 = 1{,}8 \cdot 10^{-5}\ \text{T}\)</li>
+      <li>\(B_2 = 12 \cdot 10^{-7} \cdot 6{,}0/0{,}60 = 1{,}2 \cdot 10^{-5}\)</li>
+      <li>\(B_O = 1{,}8 - 1{,}2 = 0{,}6 \cdot 10^{-5}\ \text{T}\)</li>
+      <li>Sentido do maior: saindo</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(6{,}0 \cdot 10^{-6}\ \text{T}\), saindo do papel. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> o que manda é \(i/R\), não só a corrente.</p>
+    <ul class="erros">
+      <li><b>A</b> Usa a fórmula do fio, μ0 i/2πR.</li>
+      <li><b>B</b> Acha que a corrente maior decide o sentido.</li>
+      <li><b>C</b> Esquece o 2 do denominador.</li>
+      <li><b>E</b> Soma os campos, que são opostos.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito D. Regra do relógio: anti-horária = saindo (⊙). Figura redesenhada da do banco.</p>
+    <p>Modelo PISM III, lote pism3-fisica-campo-magnetico, m004, FIS-1055.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · solenoide esticado">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:25px">Um solenoide longo, com \(N\) espiras e comprimento \(L\), é percorrido por uma corrente \(i\) e produz, no seu interior, um campo magnético de módulo \(2{,}4\ \text{mT}\). O solenoide é esticado como uma mola, sem mudar o número de espiras, até ter o dobro do comprimento, e ao mesmo tempo a corrente é dobrada. Continue considerando o solenoide longo.</p>
+      <p class="enunciado" style="font-size:25px">O módulo do novo campo magnético no interior do solenoide é</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(0{,}6\ \text{mT}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(1{,}2\ \text{mT}\)</span></li>
+        <li data-em="2:certo"><b>C</b><span>\(2{,}4\ \text{mT}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(4{,}8\ \text{mT}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(9{,}6\ \text{mT}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(B = 2{,}4\ \text{mT}\); \(N\) igual; \(L \to 2L\); \(i \to 2i\).</p>
+    <ol class="passos">
+      <li>\(B = \mu_0 N i/L\)</li>
+      <li>\(B' = \mu_0 N (2i)/(2L)\)</li>
+      <li>\(B' = \mu_0 N i/L = B\)</li>
+      <li>\(B' = 2{,}4\ \text{mT}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(2{,}4\ \text{mT}\). <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> conta N/L (espiras por metro), não N.</p>
+    <ul class="erros">
+      <li><b>A</b> Acha que os dois efeitos dividem por 2 cada.</li>
+      <li><b>B</b> Só o esticamento: N/L cai à metade.</li>
+      <li><b>D</b> Só a corrente dobrada.</li>
+      <li><b>E</b> Acha que esticar também dobra.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito C. Os dois efeitos se compensam.</p>
+    <p>Modelo PISM III, lote pism3-fisica-campo-magnetico-n2-a, a07, FIS-9346.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 3 (discursiva) -->
+<section class="slide questao" data-larga data-nome="Questão 3 · fechadura eletromagnética">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 3 · Modelo PISM · Discursiva</p>
+      <p class="enunciado" style="font-size:23px">Considere, quando necessário: \(\mu_0 = 4\pi \cdot 10^{-7}\ \text{T·m/A}\) e \(\pi = 3\). Muitas portas de prédios usam uma fechadura eletromagnética: uma bobina presa no batente atrai uma chapa de ferro presa na porta enquanto há corrente na bobina. Considere uma bobina (solenoide) de \(5{,}0\ \text{cm}\) de comprimento, com 400 espiras, percorrida por uma corrente contínua de \(0{,}50\ \text{A}\). Olhando a bobina pela extremidade X, a que fica voltada para a chapa da porta, a corrente circula no sentido horário.</p>
+      <ul class="itens">
+        <li><b>a)</b> Calcule o módulo do campo magnético no interior da bobina, sem núcleo.</li>
+        <li><b>b)</b> A extremidade X da bobina se comporta como polo norte ou polo sul? Justifique.</li>
+        <li><b>c)</b> Na fechadura real, a bobina é enrolada sobre um núcleo de ferro. Explique por que o núcleo é usado e por que a porta se solta quando a corrente é desligada.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) \(4{,}8 \cdot 10^{-3}\ \text{T}\) · b) polo sul · c) eletroímã; sem corrente, sem campo</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(N = 400\); \(L = 0{,}050\ \text{m}\); \(i = 0{,}50\ \text{A}\); \(\mu_0 = 12 \cdot 10^{-7}\).</p>
+    <ol class="passos">
+      <li><b>a)</b> \(B = 12 \cdot 10^{-7} \cdot 400 \cdot 0{,}50/0{,}050\)</li>
+      <li>\(B = 2{,}4 \cdot 10^{-4}/0{,}050 = 4{,}8 \cdot 10^{-3}\ \text{T}\)</li>
+      <li><b>b)</b> Horária vista de X: face sul</li>
+      <li>Linhas entram por X</li>
+      <li><b>c)</b> Ferro se alinha: campo muito maior</li>
+      <li>Sem corrente: sem campo, chapa solta</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) \(4{,}8 \cdot 10^{-3}\ \text{T}\); b) polo sul (corrente horária vista de X; as linhas entram por essa face); c) o ferro se magnetiza e aumenta muito o campo (eletroímã); sem corrente, a bobina não cria campo, o núcleo de ferro doce se desmagnetiza e a porta se solta. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> horária = S; a chapa de ferro é atraída por qualquer polo.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: L em centímetros.</li>
+      <li><b>b)</b> Não pontua: "polo norte, porque a chapa é atraída".</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: as respostas. Junta a regra do relógio (tela 4) com o eletroímã (tela 9).</p>
+    <p>Modelo PISM III, lote pism3-fisica-campo-magnetico, m006, FIS-1057. Critério sugerido pelo Quarks (do banco): três partes iguais, cada uma em duas metades; não pontua no item b dizer polo norte porque a chapa é atraída.</p>
+  </aside>
+</section>
+
+<!-- 14. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">O essencial de Campo magnético</p>
+    <h2 class="titulo">Resumo</h2>
+    <div class="resumo compacto" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Polos:</b> iguais se repelem, diferentes se atraem; inseparáveis. Só a repulsão prova ímã.</div>
+      <div><b>\(\vec B\):</b> para onde vai o N da agulha; tesla; linhas fechadas, do N ao S por fora.</div>
+      <div><b>Terra:</b> S magnético perto do norte geográfico; \(B_h = B_t \cos\theta\).</div>
+      <div><b>Fio:</b> círculos, mão direita, \(B = \dfrac{\mu_0 i}{2\pi d}\).</div>
+      <div><b>Espira:</b> \(B = \dfrac{\mu_0 i}{2R}\) (bobina: ×N); regra do relógio.</div>
+      <div><b>Solenoide:</b> uniforme dentro, \(B = \mu_0 \dfrac{N}{L} i\); com ferro, eletroímã.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>"O essencial" de 10.1, que fecha o subcapítulo. Peça para tirarem um print desta tela.</p>
+  </aside>
+</section>
+
+<!-- 15. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Física · PISM III</span>
+    <p class="aula">A seguir · Força magnética · Parte 1 de 4</p>
+    <h1>Força sobre carga em movimento</h1>
+    <p class="sub">A força que empurra para o lado: a regra da mão direita espalmada</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="#fff" fill-opacity=".5"><circle cx="160" cy="160" r="10"/><circle cx="320" cy="160" r="10"/><circle cx="480" cy="160" r="10"/><circle cx="160" cy="480" r="10"/><circle cx="320" cy="480" r="10"/><circle cx="480" cy="480" r="10"/></g>
+    <path d="M90 320 L300 320 A220 220 0 0 1 520 540" fill="none" stroke="#FFD10C" stroke-width="10"/>
+    <circle cx="300" cy="320" r="26" fill="#E4572E"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte (novo subcapítulo, Força magnética): a força de Lorentz sobre uma carga em movimento, F = |q| v B sen θ, e a regra da mão direita espalmada.</p></aside>
+</section>

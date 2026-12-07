@@ -989,6 +989,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var svg = svgBase(box, 820, 520), e = {}, g = el("g", {}, svg);
     var loop = [[120, 300], [120, 90], [700, 90], [700, 420], [120, 420], [120, 300]];
     fio(g, loop);
+    var gb = el("g", {}, svg); g = el("g", {}, svg);
     el("rect", { x: 84, y: 250, width: 72, height: 80, style: "fill:var(--lilas-fundo,#F7F5FE)" }, g);
     bateria(g, 120, 300);
     txt(g, 40, 312, "12 V", { "font-size": 26, "text-anchor": "middle", fill: CAR });
@@ -1001,7 +1002,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     no(g, 700, 150); no(g, 700, 370);
     el("rect", { x: 770, y: 236, width: 40, height: 68, style: "fill:var(--lilas-fundo,#F7F5FE)" }, g); medidor(g, 790, 270, "V", QUENTE);
     var cam = caminho(loop.slice(0, 5).concat([[120, 300]]));
-    e.b = bolinhas(svg, cam, 70);
+    e.b = bolinhas(gb, cam, 70);
     e.la = painel(svg, 210, 150, 220, "A:", ROXO);
     e.lv = painel(svg, 420, 450, 230, "V:", QUENTE);
     return e;
@@ -1015,7 +1016,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
   /* ---------- gr-ponte: ponte de Wheatstone com R2 = 8 Ω, R3 = 6 Ω e R4 = 12 Ω; o reostato R1 é ajustado de 10 Ω até 16 Ω.
      O ponteiro do galvanômetro mostra V_B − V_D e chega a zero em R1 = 16 Ω (R1·R3 = R2·R4 = 96). ---------- */
   window.QuarksAnimacoes["gr-ponte"] = laco(function (box) {
-    var svg = svgBase(box, 760, 560), e = {}, g = el("g", {}, svg);
+    var svg = svgBase(box, 760, 600), e = {}, g = el("g", {}, svg);
     var A = [140, 280], B = [380, 80], C = [620, 280], Dp = [380, 480];
     fio(g, [A, B]); fio(g, [B, C]); fio(g, [A, Dp]); fio(g, [Dp, C]);
     function ladoR(p, q, nome, val) {
@@ -1029,15 +1030,15 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     e.l1 = ladoR(A, B, "R1", "10 Ω"); ladoR(B, C, "R2", "8 Ω"); ladoR(Dp, C, "R3", "6 Ω"); ladoR(A, Dp, "R4", "12 Ω");
     fio(g, [B, [380, 240]]); fio(g, [[380, 320], Dp]);
     el("circle", { cx: 380, cy: 280, r: 40, fill: "#fff", stroke: ROXO, "stroke-width": 4 }, g);
-    txt(g, 380, 268, "G", { "font-size": 22, "text-anchor": "middle", fill: ROXO });
+    txt(g, 380, 314, "G", { "font-size": 18, "text-anchor": "middle", fill: ROXO });
     e.pont = el("line", { x1: 380, y1: 300, x2: 380, y2: 256, stroke: QUENTE, "stroke-width": 4, "stroke-linecap": "round" }, g);
     [A, B, C, Dp].forEach(function (p) { no(g, p[0], p[1]); });
     txt(g, A[0] - 18, A[1] + 8, "A", { "font-size": 28, "text-anchor": "end" });
     txt(g, B[0], B[1] - 22, "B", { "font-size": 28, "text-anchor": "middle" });
     txt(g, C[0] + 18, C[1] + 8, "C", { "font-size": 28 });
     txt(g, Dp[0], Dp[1] + 42, "D", { "font-size": 28, "text-anchor": "middle" });
-    e.vis = painel(svg, 470, 470, 280, "R1·R3 =", DF);
-    e.ok = txt(svg, 610, 556, "", { "font-size": 24, "text-anchor": "middle", fill: DF });
+    e.vis = painel(svg, 470, 500, 290, "R1·R3:", DF);
+    e.ok = txt(svg, 615, 590, "", { "font-size": 24, "text-anchor": "middle", fill: DF });
     return e;
   }, function (e, t) {
     var u = suave(Math.min(1, (t % 12) / 8)); /* 8 s ajustando, 4 s parado em equilíbrio */
@@ -1045,36 +1046,32 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var ang = Math.max(-1, Math.min(1, d / 1.3)) * 55 * Math.PI / 180;
     e.pont.setAttribute("x2", 380 + 44 * Math.sin(ang)); e.pont.setAttribute("y2", 300 - 44 * Math.cos(ang));
     e.l1.textContent = "R1 = " + fmt(R1, 1) + " Ω";
-    e.vis.textContent = fmt(R1 * 6, 0) + " (R2·R4 = 96)";
+    e.vis.textContent = fmt(R1 * 6, 0) + "  ·  R2·R4: 96";
     e.ok.textContent = Math.abs(R1 - 16) < 0.05 ? "equilíbrio: corrente nula em G" : "";
   }, 11);
 
   /* ---------- gr-potencias: gerador de 20 V e 1 Ω a 4 A. A faixa da potência total (80 W) se divide:
      64 W seguem para o circuito (útil) e 16 W viram calor dentro do gerador. As partículas mostram o fluxo de energia. ---------- */
   window.QuarksAnimacoes["gr-potencias"] = laco(function (box) {
-    var svg = svgBase(box, 820, 440), e = {};
+    var svg = svgBase(box, 820, 460), e = {};
     var g = el("g", {}, svg);
-    el("path", { d: "M20 120 L340 120 C470 120 470 60 600 60 L800 60 L800 284 L600 284 C470 284 470 270 340 280 L20 280 Z", fill: "#E0F4F4" }, g);
-    el("path", { d: "M340 280 C430 280 450 330 520 380 L560 410 L500 430 C430 380 400 300 340 300 Z", fill: "#FBD9CF" }, g);
-    el("rect", { x: 20, y: 120, width: 320, height: 160, fill: D, opacity: .25 }, g);
-    txt(g, 40, 175, "Potência total", { "font-size": 26, fill: DF });
-    txt(g, 40, 215, "ε · i = 20 · 4 = 80 W", { "font-size": 26, fill: CAR });
-    txt(g, 790, 150, "útil: U · i", { "font-size": 26, "text-anchor": "end", fill: DF });
-    txt(g, 790, 190, "16 · 4 = 64 W", { "font-size": 26, "text-anchor": "end", fill: CAR });
-    txt(g, 580, 400, "dissipada: r · i² = 16 W", { "font-size": 24, fill: QUENTE });
+    /* faixa total: 160 px de altura = 80 W; útil 128 px (64 W) segue reta; dissipada 32 px (16 W) desce e vira calor */
+    el("rect", { x: 20, y: 140, width: 320, height: 160, fill: D, opacity: .28 }, g);
+    el("rect", { x: 340, y: 140, width: 460, height: 128, fill: "#E0F4F4" }, g);
+    el("path", { d: "M340 268 L380 268 C470 268 500 330 560 410 L530 430 C470 350 440 300 380 300 L340 300 Z", fill: "#FBD9CF" }, g);
+    txt(g, 30, 110, "total: ε · i = 20 · 4 = 80 W", { "font-size": 26, fill: DF });
+    txt(g, 800, 110, "útil: U · i = 16 · 4 = 64 W", { "font-size": 26, "text-anchor": "end", fill: DF });
+    txt(g, 800, 440, "dissipada: r · i² = 16 W", { "font-size": 26, "text-anchor": "end", fill: QUENTE });
     e.p = [];
     for (var k = 0; k < 20; k++) e.p.push(el("circle", { r: 6, fill: k % 5 === 4 ? QUENTE : D }, svg));
     return e;
   }, function (e, t) {
     for (var k = 0; k < e.p.length; k++) {
-      var s = ((t * 0.22 + k / e.p.length) % 1), x, y, dentro = (k * 7) % 4; /* faixa fixa por partícula */
-      if (k % 5 === 4) { /* 1 em 5 (16 de 80 W) vai para o calor */
-        if (s < 0.5) { x = 20 + s / 0.5 * 320; y = 250 + 10 * Math.sin(k); }
-        else { var u = (s - 0.5) / 0.5; x = 340 + u * 200; y = 285 + u * 120; }
-      } else {
-        x = 20 + s * 780; y = 140 + dentro * 34;
-        if (x > 340) { var v = Math.min(1, (x - 340) / 260); y = y - 50 * suave(v) + 10 * suave(v) * dentro; }
-      }
+      var s = ((t * 0.18 + k / e.p.length) % 1), x, y, faixa = (k * 7) % 4;
+      if (k % 5 === 4) { /* 1 em 5 partículas (16 de 80 W) vai para o calor */
+        if (s < 0.45) { x = 20 + s / 0.45 * 340; y = 284; }
+        else { var u = (s - 0.45) / 0.55; x = 360 + 180 * u; y = 284 + 136 * u * u; }
+      } else { x = 20 + s * 780; y = 158 + faixa * 30; }
       e.p[k].setAttribute("cx", x); e.p[k].setAttribute("cy", y);
     }
   }, 2);
@@ -1099,7 +1096,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     txt(g, 165, Y0 + 34, "ε", { "font-size": 26, "text-anchor": "middle", fill: DF, "font-style": "italic" });
     txt(g, 260, Y0 + 34, "r", { "font-size": 26, "text-anchor": "middle", fill: DF, "font-style": "italic" });
     txt(g, 560, Y0 + 34, "R", { "font-size": 26, "text-anchor": "middle", fill: DF, "font-style": "italic" });
-    e.r1 = txt(g, 150, Y0 - 6 * H, "+12 V", { "font-size": 24, "text-anchor": "end", fill: DF });
+    e.r1 = txt(g, 182, Y0 - 6 * H, "+12 V", { "font-size": 24, fill: DF });
     e.r2 = txt(g, 270, Y0 - 12 * H - 12, "−2 V", { "font-size": 24, "text-anchor": "middle", fill: QUENTE });
     e.r3 = txt(g, 600, Y0 - 6 * H, "−10 V", { "font-size": 24, fill: QUENTE });
     e.bola = el("circle", { r: 11, fill: AM, stroke: CAR, "stroke-width": 2 }, svg);
@@ -1117,13 +1114,13 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
      retângulo U·i (potência útil) cresce e diminui. Com data-modo="receptor": ε' = 80 V, r' = 4 Ω, reta que sobe. ---------- */
   window.QuarksAnimacoes["gr-curva"] = laco(function (box) {
     var rec = box.getAttribute("data-modo") === "receptor";
-    var svg = svgBase(box, 720, 520), e = { rec: rec }, g = el("g", {}, svg);
-    var X0 = 110, Y0 = 430, W = 520, Hh = 370;
+    var svg = svgBase(box, 720, 540), e = { rec: rec }, g = el("g", {}, svg);
+    var X0 = 110, Y0 = 480, W = 520, Hh = 370;
     e.X0 = X0; e.Y0 = Y0;
     if (rec) { e.sx = W / 10; e.sy = Hh / 130; } else { e.sx = W / 11; e.sy = Hh / 34; }
     el("line", { x1: X0, y1: Y0, x2: X0 + W + 20, y2: Y0, stroke: CAR, "stroke-width": 3 }, g);
     el("line", { x1: X0, y1: Y0, x2: X0, y2: Y0 - Hh - 10, stroke: CAR, "stroke-width": 3 }, g);
-    txt(g, X0 + W + 20, Y0 + 40, "i (A)", { "font-size": 24, "text-anchor": "end", fill: CINZA });
+    txt(g, X0 + W + 30, Y0 - 12, "i (A)", { "font-size": 24, "text-anchor": "end", fill: CINZA });
     txt(g, X0 + 12, Y0 - Hh, rec ? "U' (V)" : "U (V)", { "font-size": 24, fill: CINZA });
     e.ret = el("rect", { x: X0, y: Y0, width: 0, height: 0, fill: D, opacity: .22 }, g);
     if (rec) {
@@ -1137,20 +1134,20 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     } else {
       el("line", { x1: X0, y1: Y0 - 30 * e.sy, x2: X0 + 10 * e.sx, y2: Y0, stroke: ROXO, "stroke-width": 5 }, g);
       txt(g, X0 - 10, Y0 - 30 * e.sy + 9, "30", { "font-size": 24, "text-anchor": "end", fill: CINZA });
-      txt(g, X0 + 10 * e.sx, Y0 + 32, "10", { "font-size": 24, "text-anchor": "middle", fill: CINZA });
+      var t10 = txt(g, X0 + 10 * e.sx, Y0 + 32, "10 = i", { "font-size": 24, "text-anchor": "middle", fill: CINZA });
+      var s10 = el("tspan", { "baseline-shift": "sub", "font-size": 16 }, t10); s10.textContent = "cc";
       txt(g, X0 + 16, Y0 - 30 * e.sy - 12, "ε (circuito aberto)", { "font-size": 22, fill: DF });
-      txt(g, X0 + 10 * e.sx - 10, Y0 - 16, "i_cc", { "font-size": 22, "text-anchor": "end", fill: DF });
     }
     e.pt = el("circle", { r: 11, fill: AM, stroke: CAR, "stroke-width": 2.5 }, g);
-    e.vis = painel(svg, 300, 0, 400, "", DF);
+    e.vis = painel(svg, 150, 0, 570, "", DF);
     return e;
   }, function (e, t) {
     var u = 0.5 - 0.5 * Math.cos(t / 9 * 2 * Math.PI), i, U;
-    if (e.rec) { i = 10 * u; U = 80 + 4 * i; } else { i = 0.3 + 9.4 * u; U = 30 - 3 * i; }
+    if (e.rec) { i = Math.round(100 * u) / 10; U = 80 + 4 * i; } else { i = Math.round(3 + 94 * u) / 10; U = 30 - 3 * i; }
     var x = e.X0 + i * e.sx, y = e.Y0 - U * e.sy;
     e.pt.setAttribute("cx", x); e.pt.setAttribute("cy", y);
     e.ret.setAttribute("y", y); e.ret.setAttribute("width", i * e.sx); e.ret.setAttribute("height", e.Y0 - y);
-    e.vis.textContent = (e.rec ? "i = " + fmt(i, 1) + " A · U' = " : "i = " + fmt(i, 1) + " A · U = ") + fmt(U, 1) + " V · U·i = " + fmt(U * i, 0) + " W";
+    e.vis.textContent = (e.rec ? "i = " + fmt(i, 1) + " A · U' = " : "i = " + fmt(i, 1) + " A · U = ") + fmt(U, 1) + (e.rec ? " V · U'·i = " : " V · U·i = ") + fmt(U * i, 0) + " W";
   }, 3.3);
 
   /* ---------- gr-pilhas: quatro pilhas de 1,5 V entram em série, uma a uma; a fem da associação sobe 1,5 V a cada pilha
@@ -1167,7 +1164,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       txt(gg, 14, 28, "−", { "font-size": 22, fill: CAR });
       e.p.push(gg);
     }
-    e.vis = painel(svg, 170, 250, 480, "série:", ROXO);
+    e.vis = painel(svg, 150, 250, 520, "", ROXO);
     e.vis2 = txt(svg, 410, 360, "", { "font-size": 26, "text-anchor": "middle", fill: CINZA });
     return e;
   }, function (e, t) {
@@ -1178,8 +1175,8 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       e.p[k].setAttribute("transform", "translate(" + x + " " + y + ")");
       e.p[k].setAttribute("opacity", chega);
     }
-    e.vis.textContent = "εs = " + n + " · 1,5 = " + fmt(1.5 * n, 1) + " V";
-    e.vis2.textContent = "rs = " + n + " · 0,2 = " + fmt(0.2 * n, 1) + " Ω";
+    e.vis.textContent = "ε(série) = " + n + " · 1,5 = " + fmt(1.5 * n, 1) + " V";
+    e.vis2.textContent = "r(série) = " + n + " · 0,2 = " + fmt(0.2 * n, 1) + " Ω";
   }, 11);
 
   /* ---------- gr-motor: gerador de 24 V e 1 Ω, resistor de 3 Ω e motor de 12 V e 2 Ω em série.
@@ -1189,6 +1186,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var svg = svgBase(box, 820, 520), e = {}, g = el("g", {}, svg);
     var loop = [[120, 300], [120, 90], [700, 90], [700, 420], [120, 420], [120, 300]];
     fio(g, loop);
+    var gb = el("g", {}, svg); g = el("g", {}, svg);
     el("rect", { x: 84, y: 250, width: 72, height: 80, style: "fill:var(--lilas-fundo,#F7F5FE)" }, g); bateria(g, 120, 300);
     txt(g, 40, 260, "24 V", { "font-size": 24, "text-anchor": "middle" }); txt(g, 40, 350, "1 Ω", { "font-size": 24, "text-anchor": "middle" });
     el("rect", { x: 320, y: 66, width: 180, height: 48, style: "fill:var(--lilas-fundo,#F7F5FE)" }, g);
@@ -1200,9 +1198,9 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     e.rotor = el("g", {}, g);
     for (var k = 0; k < 3; k++) el("path", { d: "M0 0 L44 -12 L44 12 Z", fill: D, transform: "rotate(" + k * 120 + ")" }, e.rotor);
     el("circle", { cx: 0, cy: 0, r: 9, fill: CAR }, e.rotor);
-    e.b = bolinhas(svg, caminho(loop.slice(0, 5).concat([[120, 300]])), 70);
-    e.vis = painel(svg, 230, 300, 360, "", ROXO);
-    e.est = txt(svg, 410, 410, "", { "font-size": 26, "text-anchor": "middle", fill: DF });
+    e.b = bolinhas(gb, caminho(loop.slice(0, 5).concat([[120, 300]])), 70);
+    e.vis = painel(svg, 230, 250, 360, "", ROXO);
+    e.est = txt(svg, 410, 370, "", { "font-size": 26, "text-anchor": "middle", fill: DF });
     e.s = 0; e.ang = 0; e.tant = 0;
     return e;
   }, function (e, t) {

@@ -650,7 +650,7 @@ Object.defineProperty(e,"__esModule",{value:!0}),e.mhchemParser=void 0;var r=fun
       <div class="texto" style="font-size:27px">Ligar à Terra (um condutor gigantesco) faz o condutor perder a eletrização. <b>Positivo:</b> elétrons <b>sobem</b> da Terra. <b>Negativo:</b> os elétrons em excesso <b>escoam</b> para a Terra.</div>
       <div class="texto" style="font-size:25px;margin-top:8px">Diz-se que o condutor "se descarregou", mas quem se move são sempre os elétrons.</div>
     </div>
-    <p class="texto" data-passo="2" style="position:absolute;left:620px;width:1100px;top:600px;margin:0;font-size:26px">Por isso a barra de metal segura com a mão não se eletriza: metal, corpo e chão formam um só condutor. O fio terra das tomadas de três pinos leva para a Terra a carga da carcaça de um aparelho.</p>
+    <p class="texto" data-passo="2" style="position:absolute;left:620px;width:1040px;top:600px;margin:0;font-size:26px">Por isso a barra de metal segura com a mão não se eletriza: metal, corpo e chão formam um só condutor. O fio terra das tomadas de três pinos leva para a Terra a carga da carcaça de um aparelho.</p>
     <div data-anima="es-aterramento" data-anima-passo="1" style="position:absolute;left:1160px;top:40px;width:560px;height:520px"></div>
   </div>
   <aside class="notas">
@@ -1074,49 +1074,51 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     e.cl.textContent = "lã: ganhou " + n + " → negativa";
   }, 5, 2.5);
 
-  /* ---------- es-contato: esferas iguais A (+6 μC) e B (−2 μC) se tocam e terminam com +2 μC cada (exemplo 9.1). */
+  /* ---------- es-contato: esferas iguais A (+6 μC) e B (−2 μC) se tocam e terminam com +2 μC cada (exemplo 9.1).
+     Desenho do saldo: A mostra 6 "+"; B mostra 2 "−". No contato, 4 elétrons vão de B para A: os 2 em excesso e mais 2,
+     que deixam à mostra 2 "+" em B; cada elétron que chega a A neutraliza um "+". */
   window.QuarksAnimacoes["es-contato"] = anima(function (box) {
     var svg = svgBase(box, 820, 440), e = {};
-    function esfera() {
+    function esfera(nome) {
       var g = el("g", {}, svg);
       el("circle", { r: 105, fill: METAL, stroke: CAR, "stroke-width": 4 }, g);
       el("rect", { x: -8, y: 105, width: 16, height: 110, fill: "#F3E3C8", stroke: CAR, "stroke-width": 3 }, g);
+      txt(g, 0, -120, nome, { "font-size": 30, "text-anchor": "middle" });
       return g;
     }
-    e.A = esfera(); e.B = esfera();
+    e.A = esfera("A"); e.B = esfera("B");
+    e.angA = [-2.1, -1.05, 0, 1.05, 2.1, 3.14];
+    e.pa = e.angA.map(function (a) { var c = carga(e.A, 1, 13); poe(c, 60 * Math.cos(a), 60 * Math.sin(a)); return c; });
+    e.pbPos = [[-35, 40], [35, 40]];
+    e.pb = e.pbPos.map(function (p) { var c = carga(e.B, 1, 13); poe(c, p[0], p[1]); return c; });
+    e.ini = [[-35, -35], [35, -35], [-35, 40], [35, 40]];
+    e.ev = e.ini.map(function () { return carga(svg, -1, 13); });
     e.qa = txt(svg, 0, 0, "", { "font-size": 30, "text-anchor": "middle" });
     e.qb = txt(svg, 0, 0, "", { "font-size": 30, "text-anchor": "middle" });
-    txt(e.A, 0, -120, "A", { "font-size": 30, "text-anchor": "middle" });
-    txt(e.B, 0, -120, "B", { "font-size": 30, "text-anchor": "middle" });
-    e.pa = []; e.eb = [];
-    for (var i = 0; i < 6; i++) e.pa.push(carga(e.A, 1, 13));
-    for (var j = 0; j < 2; j++) e.eb.push(carga(svg, -1, 13));
-    e.pb = []; /* as duas positivas que B fica tendo no fim (desenhadas em B) */
-    for (var k = 0; k < 2; k++) e.pb.push(carga(e.B, 1, 13));
-    e.ef = []; /* elétrons que passam de B para A: 2 neutralizam o excesso de B... modelo: 2 vão de B para A */
-    for (var m = 0; m < 2; m++) e.ef.push(carga(svg, -1, 13));
     return e;
   }, function (e, u) {
-    var enc = fase(u, 0.6, 1.8) - fase(u, 4.4, 5.6);
-    var ax = 230, bx = lerp(600, 440, enc), y = 170;
+    var enc = fase(u, 0.6, 1.8) - fase(u, 4.6, 5.8);
+    var ax = 230, bx = lerp(620, 440, enc), y = 170;
     poe(e.A, ax, y); poe(e.B, bx, y);
-    var ang = [0, 1.05, 2.1, 3.14, 4.19, 5.24];
-    /* troca: os 2 elétrons em excesso de B e mais 2 de B passam para A (no total 4 elétrons, de 6 cargas de A sobram 2) */
-    var s = fase(u, 2.0, 3.6);
-    e.pa.forEach(function (c, i) { poe(c, 60 * Math.cos(ang[i]), 60 * Math.sin(ang[i])); c.setAttribute("opacity", i < 4 ? (1 - s) : 1); });
-    var alvo = [[ax + 60 * Math.cos(ang[0]), y + 60 * Math.sin(ang[0])], [ax + 60 * Math.cos(ang[1]), y + 60 * Math.sin(ang[1])], [ax + 60 * Math.cos(ang[2]), y + 60 * Math.sin(ang[2])], [ax + 60 * Math.cos(ang[3]), y + 60 * Math.sin(ang[3])]];
-    e.eb.concat(e.ef).forEach(function (c, i) {
-      var x0 = bx + (i < 2 ? (i ? 40 : -40) : (i === 2 ? 0 : 0)), y0 = y + (i < 2 ? -40 : (i === 2 ? 50 : -60));
-      poe(c, lerp(x0, alvo[i][0], s), lerp(y0, alvo[i][1], s));
-      c.setAttribute("opacity", (i < 2 ? 1 : (s > 0.02 ? 1 : 0)) * (1 - fase(u, 3.6, 3.9)));
+    var cheg = 0;
+    e.ev.forEach(function (c, i) {
+      var s = fase(u, 2.0 + i * 0.3, 3.0 + i * 0.3);
+      var a = e.angA[i];
+      var x0 = bx + e.ini[i][0], y0 = y + e.ini[i][1];
+      var x1 = ax + 60 * Math.cos(a), y1 = y + 60 * Math.sin(a);
+      poe(c, lerp(x0, x1, s), lerp(y0, y1, s));
+      var fora = i >= 2 && s <= 0; /* os 2 elétrons extras só aparecem quando saem */
+      c.setAttribute("opacity", fora ? 0 : s >= 0.999 ? 0 : 1);
+      e.pa[i].setAttribute("opacity", s >= 0.999 ? 0 : 1);
+      if (i >= 2) e.pb[i - 2].setAttribute("opacity", s > 0 ? 1 : 0);
+      if (s >= 0.999) cheg++;
     });
-    e.pb.forEach(function (c, i) { poe(c, i ? 40 : -40, 50); c.setAttribute("opacity", fase(u, 2.0, 3.6)); });
-    var depois = u > 3.6;
-    e.qa.setAttribute("x", ax); e.qa.setAttribute("y", y + 250);
-    e.qb.setAttribute("x", bx); e.qb.setAttribute("y", y + 250);
+    var depois = cheg === 4;
+    e.qa.setAttribute("x", ax); e.qa.setAttribute("y", y + 255);
+    e.qb.setAttribute("x", bx); e.qb.setAttribute("y", y + 255);
     e.qa.textContent = depois ? "+2 μC" : "+6 μC"; e.qa.setAttribute("fill", POS);
     e.qb.textContent = depois ? "+2 μC" : "−2 μC"; e.qb.setAttribute("fill", depois ? POS : NEG);
-  }, 5.6, 2.4);
+  }, 5.8, 2.2);
 
   /* ---------- es-inducao: os quatro passos com bastão negativo; a esfera termina positiva. */
   window.QuarksAnimacoes["es-inducao"] = anima(function (box) {
@@ -1138,7 +1140,8 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
   }, function (e, u) {
     var cx = e.cx, cy = e.cy;
     var chega = fase(u, 0.2, 1.4), sai = fase(u, 5.2, 6.2);
-    poe(e.bastao, lerp(60, 320, chega) - 300 * sai + 240, cy);
+    poe(e.bastao, lerp(170, 320, chega) - 150 * sai, cy);
+    e.bastao.setAttribute("opacity", Math.min(chega * 1.5, 1) * (1 - sai));
     var sep = chega * (1 - fase(u, 5.6, 6.6));
     var liga = fase(u, 2.0, 2.6) - fase(u, 4.2, 4.8);
     e.fio.setAttribute("d", "M" + (cx + 118) + " " + cy + " L " + (cx + 118 + 90 * Math.max(0, liga)) + " " + cy + " L " + (cx + 118 + 90 * Math.max(0, liga)) + " " + (cy + 270 * Math.max(0, liga)));
@@ -1176,14 +1179,14 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     e.f1 = el("rect", { x: -5, y: 0, width: 10, height: 120, rx: 4, fill: AM, stroke: CAR, "stroke-width": 2 }, svg);
     e.f2 = el("rect", { x: -5, y: 0, width: 10, height: 120, rx: 4, fill: AM, stroke: CAR, "stroke-width": 2 }, svg);
     e.bastao = el("g", {}, svg);
-    el("rect", { x: -26, y: -220, width: 52, height: 220, rx: 26, fill: "#3B3A44", stroke: CAR, "stroke-width": 3 }, e.bastao);
-    for (var i = 0; i < 3; i++) poe(carga(e.bastao, -1, 11), 0, -40 - i * 55);
+    el("rect", { x: -26, y: -130, width: 52, height: 130, rx: 26, fill: "#3B3A44", stroke: CAR, "stroke-width": 3 }, e.bastao);
+    for (var i = 0; i < 2; i++) poe(carga(e.bastao, -1, 11), 0, -35 - i * 50);
     e.cs = []; e.cf = [];
     for (var j = 0; j < 2; j++) { e.cs.push(carga(svg, 1, 11)); e.cf.push(carga(svg, -1, 10)); }
     return e;
   }, function (e, u) {
     var a = fase(u, 0.3, 2.4) * (1 - fase(u, 4.0, 5.2));
-    poe(e.bastao, 280, lerp(-60, 70, a));
+    poe(e.bastao, 280, lerp(-10, 72, a));
     var ang = 4 + 26 * a;
     e.f1.setAttribute("transform", "translate(280 380) rotate(" + ang.toFixed(1) + ")");
     e.f2.setAttribute("transform", "translate(280 380) rotate(" + (-ang).toFixed(1) + ")");
@@ -1248,7 +1251,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     e.f1.set(x1 - 34, 200, x1 - 34 - L, 200);
     e.f2.set(x2 + 34, 200, x2 + 34 + L, 200);
     e.cota.setAttribute("x1", x1); e.cota.setAttribute("x2", x2); e.cota.setAttribute("y1", 255); e.cota.setAttribute("y2", 255);
-    e.dt.setAttribute("x", meio); e.dt.textContent = "d = " + fmt(d, 1) + " · d₀";
+    e.dt.setAttribute("x", meio); e.dt.textContent = "d = " + fmt(d, 2) + " · d₀";
     e.ft.textContent = "F = F₀ / " + fmt(d * d, 2);
   }, 6, 0);
 
@@ -1274,9 +1277,9 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     });
     return e;
   }, function (e, u) {
-    var dmax = lerp(0.62, 3.6, fase(u, 0, 3.2));
+    var dmax = lerp(0.95, 3.6, fase(u, 0, 3.2));
     var s = "";
-    for (var d = 0.62; d <= dmax + 1e-9; d += 0.04) s += (s ? " L" : "M") + e.sx(d).toFixed(1) + " " + e.sy(1 / (d * d) > 1.12 ? 1.12 : 1 / (d * d)).toFixed(1);
+    for (var d = 0.95; d <= dmax + 1e-9; d += 0.03) s += (s ? " L" : "M") + e.sx(d).toFixed(1) + " " + e.sy(1 / (d * d)).toFixed(1);
     e.curva.setAttribute("d", s);
     e.pts.forEach(function (p) { p.g.setAttribute("opacity", dmax >= p.d ? 1 : 0); });
   }, 3.2, 0, true);
@@ -1286,9 +1289,9 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var svg = svgBase(box, 640, 520), e = {};
     var qx = 330, qy = 380;
     el("line", { x1: 90, y1: qy, x2: qx, y2: qy, stroke: LIN, "stroke-width": 3, "stroke-dasharray": "8 8" }, svg);
-    el("line", { x1: qx, y1: qy, x2: qx, y2: 120, stroke: LIN, "stroke-width": 3, "stroke-dasharray": "8 8" }, svg);
+    el("line", { x1: qx, y1: qy, x2: qx, y2: 140, stroke: LIN, "stroke-width": 3, "stroke-dasharray": "8 8" }, svg);
     poe(carga(svg, 1, 26), 90, qy); txt(svg, 90, qy + 60, "Q₁ = +3 μC", { "font-size": 24, "text-anchor": "middle" });
-    poe(carga(svg, -1, 26), qx, 90); txt(svg, qx - 40, 60, "Q₂ = −4 μC", { "font-size": 24, "text-anchor": "end" });
+    poe(carga(svg, -1, 26), qx, 140); txt(svg, qx - 40, 128, "Q₂ = −4 μC", { "font-size": 24, "text-anchor": "end" });
     poe(carga(svg, 1, 18), qx, qy); txt(svg, qx - 30, qy + 50, "q", { "font-size": 26 });
     e.f1 = seta(svg, D, 7); e.f2 = seta(svg, D, 7); e.fr = seta(svg, POS, 8);
     e.tr1 = el("line", { stroke: CINZA, "stroke-width": 2.5, "stroke-dasharray": "6 6" }, svg);
@@ -1299,16 +1302,16 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     e.qx = qx; e.qy = qy;
     return e;
   }, function (e, u) {
-    var k = 500; /* px por newton */
+    var k = 450; /* px por newton */
     var a = fase(u, 0, 1.2), b = fase(u, 1.2, 2.4), c = fase(u, 2.6, 3.8);
     var qx = e.qx, qy = e.qy;
     e.f1.set(qx, qy, qx + 0.3 * k * a, qy);
     e.f2.set(qx, qy, qx, qy - 0.4 * k * b);
     e.l1.setAttribute("x", qx + 0.3 * k * a / 2 - 30); e.l1.setAttribute("y", qy + 40); e.l1.setAttribute("opacity", a);
     e.l2.setAttribute("x", qx + 14); e.l2.setAttribute("y", qy - 0.4 * k * b / 2); e.l2.setAttribute("opacity", b);
-    var X = qx + 150, Y = qy - 200;
-    e.tr1.setAttribute("x1", qx + 150); e.tr1.setAttribute("y1", qy); e.tr1.setAttribute("x2", X); e.tr1.setAttribute("y2", lerp(qy, Y, c));
-    e.tr2.setAttribute("x1", qx); e.tr2.setAttribute("y1", qy - 200); e.tr2.setAttribute("x2", lerp(qx, X, c)); e.tr2.setAttribute("y2", Y);
+    var X = qx + 0.3 * k, Y = qy - 0.4 * k;
+    e.tr1.setAttribute("x1", X); e.tr1.setAttribute("y1", qy); e.tr1.setAttribute("x2", X); e.tr1.setAttribute("y2", lerp(qy, Y, c));
+    e.tr2.setAttribute("x1", qx); e.tr2.setAttribute("y1", Y); e.tr2.setAttribute("x2", lerp(qx, X, c)); e.tr2.setAttribute("y2", Y);
     var r = fase(u, 3.8, 5);
     e.fr.set(qx, qy, lerp(qx, X, r), lerp(qy, Y, r));
     e.lr.setAttribute("x", X + 14); e.lr.setAttribute("y", Y + 6); e.lr.setAttribute("opacity", r);
@@ -1320,8 +1323,8 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var svg = svgBase(box, 820, 360), e = {};
     e.sx = function (x) { return 80 + x * 22; }; /* x em cm, 0 a 30 */
     el("line", { x1: e.sx(0), y1: 180, x2: e.sx(30), y2: 180, stroke: LIN, "stroke-width": 3, "stroke-dasharray": "8 8" }, svg);
-    poe(carga(svg, 1, 32), e.sx(0), 180); txt(svg, e.sx(0), 250, "Q_A = +4 μC", { "font-size": 24, "text-anchor": "middle" });
-    poe(carga(svg, 1, 20), e.sx(30), 180); txt(svg, e.sx(30), 250, "Q_B = +1 μC", { "font-size": 24, "text-anchor": "middle" });
+    poe(carga(svg, 1, 32), e.sx(0), 180); txt(svg, e.sx(0), 250, "A: +4 μC", { "font-size": 24, "text-anchor": "middle" });
+    poe(carga(svg, 1, 20), e.sx(30), 180); txt(svg, e.sx(30), 250, "B: +1 μC", { "font-size": 24, "text-anchor": "middle" });
     el("line", { x1: e.sx(20), y1: 205, x2: e.sx(20), y2: 290, stroke: AM, "stroke-width": 4 }, svg);
     txt(svg, e.sx(20), 320, "20 cm de A", { "font-size": 24, fill: CAR, "text-anchor": "middle" });
     e.q = carga(svg, 1, 16);
@@ -1337,36 +1340,36 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var K = 5200;
     e.fa.set(X + 18, 180, X + 18 + Math.min(260, FA * K), 180);
     e.fb.set(X - 18, 180, X - 18 - Math.min(260, FB * K), 180);
-    var r = FA / FB;
-    e.leg.textContent = Math.abs(x - 20) < 0.6 ? "F_A = F_B: equilíbrio" : (FA > FB ? "F_A > F_B" : "F_A < F_B");
+    e.leg.textContent = Math.abs(x - 20) < 0.6 ? "forças iguais: equilíbrio" : (FA > FB ? "a força de A vence" : "a força de B vence");
   }, 7, 0);
 
   /* ---------- es-pendulo45: a carga fixa se aproxima e a bolinha sai da vertical até 45°; o triângulo P, F, T aparece. */
   window.QuarksAnimacoes["es-pendulo45"] = anima(function (box) {
     var svg = svgBase(box, 640, 520), e = {};
-    el("line", { x1: 120, y1: 40, x2: 360, y2: 40, stroke: CAR, "stroke-width": 6, "stroke-linecap": "round" }, svg);
+    el("line", { x1: 180, y1: 40, x2: 420, y2: 40, stroke: CAR, "stroke-width": 6, "stroke-linecap": "round" }, svg);
+    el("line", { x1: 300, y1: 40, x2: 300, y2: 400, stroke: LIN, "stroke-width": 3, "stroke-dasharray": "8 8" }, svg);
     e.fio = el("line", { stroke: CINZA, "stroke-width": 3 }, svg);
     e.bola = carga(svg, 1, 22);
     e.fixa = carga(svg, 1, 22);
     e.P = seta(svg, CAR, 6); e.F = seta(svg, D, 6); e.T = seta(svg, ROXO, 6);
     e.lp = txt(svg, 0, 0, "P", { "font-size": 26 }); e.lf = txt(svg, 0, 0, "F", { "font-size": 26, fill: DF }); e.lt = txt(svg, 0, 0, "T", { "font-size": 26, fill: ROXO });
-    e.ang = txt(svg, 250, 130, "", { "font-size": 26, fill: CINZA });
+    e.ang = txt(svg, 312, 140, "", { "font-size": 26, fill: CINZA });
     return e;
   }, function (e, u) {
-    var ox = 240, oy = 40, L = 260;
+    var ox = 300, oy = 40, L = 330;
     var th = (Math.PI / 4) * fase(u, 0.3, 2.6);
     var bx = ox - L * Math.sin(th), by = oy + L * Math.cos(th);
     e.fio.setAttribute("x1", ox); e.fio.setAttribute("y1", oy); e.fio.setAttribute("x2", bx); e.fio.setAttribute("y2", by);
     poe(e.bola, bx, by);
     /* a carga fixa fica na mesma horizontal, a 10 cm (aqui 120 px) da bolinha */
     poe(e.fixa, bx + 120 + 140 * (1 - fase(u, 0.3, 2.6)), by);
-    var f = fase(u, 2.8, 3.8), s = 110;
+    var f = fase(u, 2.8, 3.8), s = 130;
     e.P.set(bx, by, bx, by + s * f);
     e.F.set(bx, by, bx - s * f, by);
     e.T.set(bx, by, bx + s * f, by - s * f);
     e.lp.setAttribute("x", bx + 10); e.lp.setAttribute("y", by + s + 10); e.lp.setAttribute("opacity", f);
     e.lf.setAttribute("x", bx - s - 10); e.lf.setAttribute("y", by - 12); e.lf.setAttribute("opacity", f);
-    e.lt.setAttribute("x", bx + s * 0.75); e.lt.setAttribute("y", by - s * 0.75 - 12); e.lt.setAttribute("opacity", f);
+    e.lt.setAttribute("x", bx + s * 0.5 + 18); e.lt.setAttribute("y", by - s * 0.5 + 10); e.lt.setAttribute("opacity", f);
     e.ang.textContent = th > 0.05 ? Math.round(th * 180 / Math.PI) + "°" : "";
   }, 3.8, 0, true);
 
