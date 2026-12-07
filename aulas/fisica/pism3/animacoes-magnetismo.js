@@ -573,7 +573,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       e.p = el("circle", { r: 13, fill: POS }, svg);
       return e;
     }
-    function ponto(s) { return [60 + s * 26, 190 - 90 * Math.cos(s * 0.9), Math.sin(s * 0.9)]; }
+    function ponto(s) { return [60 + s * 24 - 34 * Math.sin(s * 0.9), 190 - 90 * Math.cos(s * 0.9), -Math.sin(s * 0.9)]; }
     function desenha(e, t) {
       var smax = Math.min((t % 12) * 2.4, 28), dT = "", dF = "", ant = null;
       for (var s = 0; s <= smax; s += 0.08) {
