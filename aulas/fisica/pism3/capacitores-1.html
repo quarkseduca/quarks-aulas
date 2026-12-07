@@ -1,0 +1,429 @@
+<!--aula
+{"disciplina": "fisica", "curso": "PISM III", "assunto": "Capacitores", "parte": "Parte 1 de 5", "titulo": "Capacitância de um condutor", "scripts": ["animacoes-capacitores.js"]}
+-->
+<!-- Fonte: apostila PISM III, Física, cap. 9 (9.4 Capacitores), blocos "Teoria: Capacitância de um condutor" (balde e copo; Q proporcional a V; definição C = Q/V; unidades farad, μF, nF, pF; esfera C = R/k; o farad é enorme: R = 9 · 10⁹ m, cerca de 1400 raios da Terra; a Terra com C ≈ 7,1 · 10⁻⁴ F) e "Teoria: Condutores ligados" (fio entre condutores, equilíbrio elétrico; V = (Q1 + Q2)/(C1 + C2); carga em proporção às capacitâncias e aos raios; aterramento; figura das esferas R e 3R; exemplo "Esferas de tamanhos diferentes": 180 V, 2 nC e 6 nC, A estava a 720 V; atenção "O que fica igual é o potencial"). Além do programa: capacitância de condutor isolado e condutores ligados vão além da letra do descritor [66] (estudo do edital, 07/12/2026); ficam com nota. Questões: exercícios em sala do lote pism3-fisica-sala-c04 (Modelo Livros), m004 (FIS-11047), m005 (FIS-11048) e m006 (FIS-11049); são os exercícios, não as gêmeas (essas estão em gemeas/pism3/fisica e não entram). Contas conferidas em Python. Animação: animacoes-capacitores.js, cp-cap-esferas. -->
+
+<style>
+.copo-balde { display: flex; gap: 70px; align-items: flex-end; justify-content: center; }
+.copo-balde .vaso { position: relative; border: 5px solid #5E5A70; border-top: none; border-radius: 0 0 18px 18px; background: #fff; overflow: hidden; }
+.copo-balde .agua { position: absolute; left: 0; right: 0; bottom: 0; height: 70%; background: #7FB8E6; }
+.slide.ativo .mostra .copo-balde .agua { animation: cp-cap-enche 6s ease-in-out forwards; }
+@keyframes cp-cap-enche { 0% { height: 8%; } 100% { height: 70%; } }
+.copo-balde .rot { font-size: 24px; font-weight: 700; color: #5E5A70; text-align: center; margin-top: 10px; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 23px; line-height: 1.35; }
+.questao[data-larga] .painel-questao { left: 900px; }
+.questao[data-larga]:not(.amplia) .area-resolucao { width: 860px; }
+.questao[data-larga]:not(.amplia) .pilula-pausa { left: 430px; }
+.cp-cap-gota { opacity: 0; }
+.slide.ativo .mostra .cp-cap-gota { animation: cp-cap-desce 4s linear infinite; }
+@keyframes cp-cap-desce { 0% { transform: translateY(0); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(160px); opacity: 0; } }
+.slide.ativo .mostra .cp-cap-esfera-cargas { animation: cp-cap-some 7s ease-in forwards; }
+@keyframes cp-cap-some { from { opacity: 1; } to { opacity: 0.08; } }
+.resumo.compacto > div { font-size: 27px; padding: 18px 24px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Física · PISM III</span>
+    <p class="aula">Capacitores · Parte 1 de 5</p>
+    <h1>Capacitância de um condutor</h1>
+    <p class="sub">Quanta carga um condutor guarda em cada volt</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <circle cx="170" cy="330" r="60" fill="#fff" fill-opacity=".85"/>
+    <circle cx="450" cy="320" r="120" fill="#fff" fill-opacity=".85"/>
+    <line x1="230" y1="328" x2="330" y2="324" stroke="#FFD10C" stroke-width="10" stroke-linecap="round"/>
+    <g fill="#E4572E"><circle cx="150" cy="310" r="14"/><circle cx="190" cy="355" r="14"/><circle cx="410" cy="250" r="14"/><circle cx="500" cy="280" r="14"/><circle cx="430" cy="380" r="14"/><circle cx="510" cy="360" r="14"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Início de Capacitores (apostila do PISM III, cap. 9, seção 9.4). Esta parte trata da capacitância de um condutor isolado e do que acontece quando dois condutores são ligados por um fio.</p>
+    <p>Além do programa: o edital cobra a capacitância dos capacitores; a capacitância de um condutor sozinho e os condutores ligados vão além da letra do descritor, mas estão na apostila e preparam o capacitor (estudo do edital, 07/12/2026).</p>
+  </aside>
+</section>
+
+<!-- 2. Copo e balde -->
+<section class="slide" data-nome="Copo e balde">
+  <div class="conteudo">
+    <p class="olho">Capacitância</p>
+    <h2 class="titulo">Mesma altura, volumes diferentes</h2>
+    <p class="texto" style="position:absolute;left:0;width:880px;top:150px;margin:0;font-size:30px">Encha um copo e um balde até a <b>mesma altura</b>. A água sobe igual nos dois, mas o balde guarda muito mais.</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:880px;top:290px;margin:0;font-size:30px">Com cargas é parecido: dois condutores no <b>mesmo potencial</b> podem guardar quantidades de carga bem diferentes.</p>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:0;width:880px;top:440px;padding:18px 28px">
+      <div class="texto" style="font-size:28px">A grandeza que mede essa capacidade de guardar carga é a <b>capacitância</b>.</div>
+    </div>
+    <div data-passo="1" style="position:absolute;left:1000px;width:700px;top:170px">
+      <div class="copo-balde">
+        <div><div class="vaso" style="width:110px;height:300px"><div class="agua"></div></div><div class="rot">copo</div></div>
+        <div><div class="vaso" style="width:360px;height:300px"><div class="agua"></div></div><div class="rot">balde</div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a água sobe devagar nos dois até a mesma altura. Clique 2: o nome da grandeza. Na analogia da apostila, o potencial é a altura, a carga é o volume e a capacitância é a largura do recipiente.</p>
+  </aside>
+</section>
+
+<!-- 3. Definição -->
+<section class="slide" data-nome="Capacitância de um condutor">
+  <div class="conteudo">
+    <p class="olho">Definição</p>
+    <h2 class="titulo">Carga e potencial andam juntos</h2>
+    <p class="texto" style="position:absolute;left:0;width:880px;top:150px;margin:0;font-size:29px">Dê a um condutor isolado e neutro uma carga \(Q\): ele fica com um potencial \(V\). Dobre a carga e o potencial dobra.</p>
+    <table class="tabela" data-passo="1" style="position:absolute;left:0;top:290px;font-size:30px">
+      <tr><th>Carga</th><th>\(Q\)</th><th>\(2Q\)</th><th>\(3Q\)</th></tr>
+      <tr><td>Potencial</td><td>\(V\)</td><td>\(2V\)</td><td>\(3V\)</td></tr>
+    </table>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:880px;top:450px;margin:0;font-size:28px">Carga e potencial são <b>diretamente proporcionais</b>: a razão entre eles é uma constante daquele condutor.</p>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:980px;right:0;top:150px;padding:20px 30px">
+      <span class="rotulo">Capacitância de um condutor</span>
+      <div style="font-size:66px;text-align:center">\(C = \dfrac{Q}{V}\)</div>
+      <div class="texto" style="font-size:26px">Sempre positiva. Depende só da <b>forma</b>, do <b>tamanho</b> do condutor e do <b>meio</b> em volta.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:980px;right:0;top:470px;padding:18px 28px">
+      <div class="texto" style="font-size:26px">Não depende da carga, do potencial nem do metal de que o condutor é feito.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a proporção. Clique 2: a definição da apostila. Clique 3: o que a capacitância não depende. Mudar a carga muda o potencial na mesma proporção, e C não muda.</p>
+  </aside>
+</section>
+
+<!-- 4. Unidades -->
+<section class="slide" data-nome="Farad e submúltiplos">
+  <div class="conteudo">
+    <p class="olho">Unidades</p>
+    <h2 class="titulo">O farad</h2>
+    <p class="texto" style="position:absolute;left:0;width:900px;top:150px;margin:0;font-size:29px">No SI, a unidade de capacitância é o <b>farad</b> (F), em homenagem ao inglês Michael Faraday:</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:880px;top:270px;padding:18px 28px">
+      <div style="font-size:58px;text-align:center">\(1\ \text{F} = 1\ \text{C/V}\)</div>
+    </div>
+    <table class="tabela" data-passo="2" style="position:absolute;left:1000px;top:150px;font-size:30px">
+      <tr><th>Submúltiplo</th><th>Valor</th></tr>
+      <tr><td>microfarad (μF)</td><td>\(10^{-6}\ \text{F}\)</td></tr>
+      <tr><td>nanofarad (nF)</td><td>\(10^{-9}\ \text{F}\)</td></tr>
+      <tr><td>picofarad (pF)</td><td>\(10^{-12}\ \text{F}\)</td></tr>
+    </table>
+    <div class="caixa" data-passo="3" style="position:absolute;left:0;width:880px;top:410px;padding:16px 28px">
+      <span class="rotulo">Na analogia</span>
+      <div class="texto" style="font-size:27px">Potencial = altura da água · carga = volume · capacitância = largura do recipiente. No mesmo potencial, guarda mais carga o condutor de maior capacitância.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: 1 F = 1 C/V. Clique 2: como 1 F é enorme, usam-se os submúltiplos. Clique 3: a analogia do balde de volta.</p>
+  </aside>
+</section>
+
+<!-- 5. Esfera -->
+<section class="slide" data-nome="Capacitância da esfera">
+  <div class="conteudo">
+    <p class="olho">Esfera condutora</p>
+    <h2 class="titulo">\(C\) proporcional ao raio</h2>
+    <p class="texto" style="position:absolute;left:0;width:1700px;top:150px;margin:0;font-size:29px">Em Campo e potencial elétrico você viu que uma esfera condutora de raio \(R\), no vácuo ou no ar, tem potencial \(V = kQ/R\). Substitua na definição:</p>
+    <div class="contas" style="position:absolute;left:0;top:250px;font-size:33px;row-gap:8px">
+      <div class="eq" data-passo="1"><span>\(C\)</span><span>\(=\)</span><span>\(\dfrac{Q}{V}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(C\)</span><span>\(=\)</span><span>\(\dfrac{Q}{\dfrac{k\,Q}{R}}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(C\)</span><span>\(=\)</span><span>\(\dfrac{R}{k}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:980px;right:0;top:300px;padding:20px 30px">
+      <div class="texto" style="font-size:29px">A capacitância de uma esfera é <b>proporcional ao raio</b>. Esfera maior guarda mais carga com o mesmo potencial.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 a 3: a dedução da apostila (Q corta com Q). Clique 4: a conclusão. k = 9 · 10⁹ N·m²/C².</p>
+  </aside>
+</section>
+
+<!-- 6. O farad é enorme -->
+<section class="slide" data-nome="O farad é enorme">
+  <div class="conteudo">
+    <p class="olho">Ordem de grandeza</p>
+    <h2 class="titulo">Por que o farad é tão grande</h2>
+    <p class="texto" style="position:absolute;left:0;width:880px;top:150px;margin:0;font-size:28px">Para ter 1 F, uma esfera precisaria de raio \(R = k \cdot C\), ou seja, \(9 \cdot 10^{9}\ \text{m}\): cerca de <b>1400 vezes o raio da Terra</b>.</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:880px;top:330px;margin:0;font-size:28px">A própria Terra, com raio de \(6{,}4 \cdot 10^{6}\ \text{m}\), tem capacitância pequena:</p>
+    <div class="contas" style="position:absolute;left:980px;top:180px;font-size:38px;row-gap:14px">
+      <div class="eq" data-passo="2"><span>\(C\)</span><span>\(=\)</span><span>\(\dfrac{R}{k}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(C\)</span><span>\(=\)</span><span>\(\dfrac{6{,}4 \cdot 10^{6}}{9 \cdot 10^{9}}\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(C\)</span><span>\(\approx\)</span><span>\(7{,}1 \cdot 10^{-4}\ \text{F}\)</span></div>
+    </div>
+    <div class="caixa" data-passo="5" style="position:absolute;left:0;width:880px;top:470px;padding:18px 28px">
+      <div class="texto" style="font-size:27px">São cerca de <b>710 μF</b>. Um condutor sozinho guarda pouca carga: mais adiante, o capacitor resolve isso.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>9 · 10⁹ m dividido por 6,4 · 10⁶ m dá cerca de 1400. Cliques 2 a 4: a conta da Terra (6,4/9 ≈ 0,71, e 10⁶/10⁹ = 10⁻³). Clique 5: ponte para o capacitor, na Parte 2.</p>
+  </aside>
+</section>
+
+<!-- 7. Condutores ligados -->
+<section class="slide" data-nome="Condutores ligados">
+  <div class="conteudo">
+    <p class="olho">Condutores ligados</p>
+    <h2 class="titulo">Um fio entre dois condutores</h2>
+    <p class="texto" style="position:absolute;left:0;width:1700px;top:150px;margin:0;font-size:28px">Em Carga e eletrização, duas esferas <b>iguais</b> em contato dividiram a carga meio a meio. E se uma for pequena e a outra grande?</p>
+    <ol class="texto" style="position:absolute;left:0;width:1100px;top:260px;margin:0;padding-left:40px;font-size:28px;display:flex;flex-direction:column;gap:16px">
+      <li data-passo="1">Com potenciais diferentes, há ddp entre os condutores: cargas passam pelo fio.</li>
+      <li data-passo="2">Elétrons livres vão para o condutor de <b>maior potencial</b>: esse potencial baixa e o do outro sobe.</li>
+      <li data-passo="3">O movimento para quando os dois chegam ao <b>mesmo potencial</b> \(V\).</li>
+    </ol>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:1180px;right:0;top:270px;padding:18px 26px">
+      <span class="rotulo">Equilíbrio elétrico</span>
+      <div class="texto" style="font-size:27px">Os condutores ligados ficam no mesmo potencial, e a <b>carga total se conserva</b> (o fio fino guarda carga desprezível).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 a 3: o que acontece no fio. Clique 4: a situação final, o equilíbrio elétrico dos condutores. Além do programa (condutores ligados), com nota na capa.</p>
+  </aside>
+</section>
+
+<!-- 8. Potencial comum -->
+<section class="slide" data-nome="O potencial comum">
+  <div class="conteudo">
+    <p class="olho">Condutores ligados</p>
+    <h2 class="titulo">O potencial de equilíbrio</h2>
+    <p class="texto" style="position:absolute;left:0;width:900px;top:150px;margin:0;font-size:28px">No fim, cada condutor tem carga \(Q' = C \cdot V\), com o <b>mesmo</b> \(V\) para os dois. A carga total se conserva:</p>
+    <div class="contas" style="position:absolute;left:0;top:290px;font-size:36px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(Q_1' + Q_2'\)</span><span>\(=\)</span><span>\(Q_1 + Q_2\)</span></div>
+      <div class="eq" data-passo="2"><span>\(C_1 V + C_2 V\)</span><span>\(=\)</span><span>\(Q_1 + Q_2\)</span></div>
+      <div class="eq" data-passo="3"><span>\(V\,(C_1 + C_2)\)</span><span>\(=\)</span><span>\(Q_1 + Q_2\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(V\)</span><span>\(=\)</span><span>\(\dfrac{Q_1 + Q_2}{C_1 + C_2}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="5" style="position:absolute;left:1000px;right:0;top:170px;padding:18px 26px">
+      <span class="rotulo">As novas cargas</span>
+      <div style="font-size:40px;text-align:center">\(Q_1' = C_1 V\) · \(Q_2' = C_2 V\)</div>
+      <div class="texto" style="font-size:26px">A carga se reparte <b>em proporção às capacitâncias</b>: quem tem capacitância maior fica com mais carga.</div>
+    </div>
+    <div class="caixa" data-passo="6" style="position:absolute;left:1000px;right:0;top:470px;padding:18px 26px">
+      <div class="texto" style="font-size:26px">Para esferas, \(C = R/k\): a carga final é <b>proporcional ao raio</b>. Esferas iguais ficam com cargas iguais.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 a 4: a dedução da apostila. Cliques 5 e 6: as cargas finais e o caso das esferas, que recupera o "meio a meio" de Carga e eletrização.</p>
+  </aside>
+</section>
+
+<!-- 9. Aterramento -->
+<section class="slide" data-nome="Aterramento">
+  <div class="conteudo">
+    <p class="olho">Aterramento</p>
+    <h2 class="titulo">Ligar à Terra descarrega</h2>
+    <p class="texto" style="position:absolute;left:0;width:900px;top:150px;margin:0;font-size:29px">Ligue um condutor carregado à Terra. A capacitância da Terra é imensa perto da de qualquer objeto do dia a dia.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:900px;top:300px;padding:18px 28px">
+      <div class="texto" style="font-size:28px">A Terra fica com praticamente toda a carga, e o condutor se descarrega: é o <b>aterramento</b>.</div>
+    </div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:0;width:900px;top:470px;padding:18px 28px">
+      <div class="texto" style="font-size:28px">O potencial da Terra quase não muda com essas trocas: ele serve de referência, e é tomado como <b>zero</b>.</div>
+    </div>
+    <svg data-passo="1" viewBox="0 0 640 460" style="position:absolute;left:1060px;top:150px;width:640px;height:460px" aria-label="Uma esfera ligada por um fio ao chão; as cargas escoam para a Terra">
+      <circle cx="320" cy="120" r="80" fill="#EEF0F4" stroke="#8F8AA6" stroke-width="5"/>
+      <line x1="320" y1="200" x2="320" y2="380" stroke="#8F8AA6" stroke-width="6"/>
+      <g stroke="#292B2C" stroke-width="5"><line x1="250" y1="380" x2="390" y2="380"/><line x1="275" y1="400" x2="365" y2="400"/><line x1="300" y1="420" x2="340" y2="420"/></g>
+      <rect x="40" y="436" width="560" height="20" rx="10" fill="#C9C2EA"/>
+      <g fill="#E4572E" class="cp-cap-esfera-cargas"><circle cx="290" cy="80" r="11"/><circle cx="350" cy="90" r="11"/><circle cx="275" cy="140" r="11"/><circle cx="365" cy="150" r="11"/><circle cx="320" cy="170" r="11"/></g>
+      <g fill="#E4572E"><circle class="cp-cap-gota" cx="320" cy="215" r="10"/><circle class="cp-cap-gota" cx="320" cy="215" r="10" style="animation-delay:-2s"/></g>
+      <text x="420" y="330" font-size="24" font-weight="700" fill="#5E5A70">fio terra</text>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: o aterramento (a figura mostra a carga escoando devagar pelo fio terra). Clique 2: por isso o potencial da Terra é a referência zero. No exercício da tela de questões (FIS-11049), o aluno mostra isso com a fórmula das esferas.</p>
+  </aside>
+</section>
+
+<!-- 10. Exemplo -->
+<section class="slide" data-nome="Exemplo: esferas de tamanhos diferentes">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Esferas de tamanhos diferentes</h2>
+    <p class="texto" style="position:absolute;left:0;width:880px;top:140px;margin:0;font-size:26px">A esfera A, de raio <b>10 cm</b>, tem carga <b>+8 nC</b>. A esfera B, de raio <b>30 cm</b>, está neutra e bem afastada. Elas são ligadas por um fio. Calcule o potencial final e a carga de cada uma (k = 9 · 10⁹ N·m²/C²).</p>
+    <div class="contas" style="position:absolute;left:0;top:270px;font-size:29px;row-gap:6px">
+      <div class="eq" data-passo="1"><span>\(V\)</span><span>\(=\)</span><span>\(\dfrac{k\,(Q_A + Q_B)}{R_A + R_B}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(V\)</span><span>\(=\)</span><span>\(\dfrac{9 \cdot 10^9 \cdot 8 \cdot 10^{-9}}{0{,}1 + 0{,}3}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(V\)</span><span>\(=\)</span><span>\(180\ \text{V}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(Q_A'\)</span><span>\(=\)</span><span>\(\tfrac{10}{40} \cdot 8 = 2\ \text{nC}\)</span></div>
+      <div class="eq" data-passo="5"><span>\(Q_B'\)</span><span>\(=\)</span><span>\(\tfrac{30}{40} \cdot 8 = 6\ \text{nC}\)</span></div>
+    </div>
+    <div data-anima="cp-cap-esferas" data-anima-passo="6" style="position:absolute;left:960px;top:110px;width:760px;height:480px"></div>
+    <span class="pilula pilula-resposta" data-passo="7" style="position:absolute;left:960px;top:640px">180 V nas duas; antes, A estava a 720 V</span>
+  </div>
+  <aside class="notas">
+    <p>Raciocínio: troque C = R/k em V = (QA + QB)/(CA + CB); o k corta. Cliques 1 a 3: o potencial (9 · 8 = 72; 72/0,4 = 180). Cliques 4 e 5: as cargas, na proporção dos raios (10 : 30). Clique 6: a animação reparte as cargas e mostra o potencial de cada esfera chegando a 180 V. Clique 7: antes, A estava a k · 8 nC / 0,1 m = 720 V.</p>
+    <p>A animação mostra as cargas positivas mudando de esfera para facilitar a leitura; no metal, quem se move são os elétrons, de B para A.</p>
+  </aside>
+</section>
+
+<!-- 11. Atenção -->
+<section class="slide" data-nome="Atenção: o que fica igual">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">O que fica igual é o potencial</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:1100px;top:170px;padding:24px 32px">
+      <div class="texto" style="font-size:31px">Depois da ligação, os condutores ficam com o <b>mesmo potencial</b>, não com a mesma carga.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:1100px;top:400px;padding:24px 32px">
+      <div class="texto" style="font-size:31px">Cargas iguais só aparecem quando as capacitâncias são iguais, como em esferas de <b>mesmo raio</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila. No exemplo: 180 V nas duas esferas, mas 2 nC e 6 nC.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · condutor de 1 nF">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo Livros · Discursiva</p>
+      <p class="enunciado" style="font-size:28px">Um condutor isolado tem carga elétrica \(Q = 10^{-6}\ \text{C}\) e potencial elétrico \(V = 10^{3}\ \text{V}\).</p>
+      <ul class="itens" style="font-size:27px">
+        <li><b>a)</b> Qual é a capacitância desse condutor?</li>
+        <li><b>b)</b> Se a carga do condutor passar a ser \(Q' = 1{,}2\ \mu\text{C}\), qual será o seu novo potencial \(V'\)?</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) \(10^{-9}\ \text{F} = 1\ \text{nF}\) · b) \(1{,}2 \cdot 10^{3}\ \text{V}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(Q = 10^{-6}\ \text{C}\); \(V = 10^{3}\ \text{V}\); \(Q' = 1{,}2 \cdot 10^{-6}\ \text{C}\).</p>
+    <ol class="passos">
+      <li><b>a)</b> \(C = Q/V = 10^{-6}/10^{3}\)</li>
+      <li>\(C = 10^{-9}\ \text{F} = 1\ \text{nF}\)</li>
+      <li><b>b)</b> C não muda: \(V' = Q'/C\)</li>
+      <li>\(V' = 1{,}2 \cdot 10^{-6}/10^{-9}\)</li>
+      <li>\(V' = 1{,}2 \cdot 10^{3}\ \text{V}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) \(1\ \text{nF}\); b) \(1\,200\ \text{V}\). <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> a carga subiu 20% e o potencial também; a capacitância ficou.</p>
+    <ul class="erros">
+      <li><b>b)</b> Erro comum: achar que a capacitância muda com a carga e repetir 1 000 V.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: as respostas.</p>
+    <p>Exercício em sala, Modelo Livros, lote pism3-fisica-sala-c04, m004. No banco: código FIS-11047.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 2 -->
+<section class="slide questao" data-larga data-nome="Questão 2 · dois condutores ligados">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo Livros · Discursiva</p>
+      <p class="enunciado" style="font-size:24px">Dois condutores bem afastados um do outro têm capacitâncias \(C_1 = 0{,}01\ \mu\text{F}\) e \(C_2 = 0{,}04\ \mu\text{F}\) e estão eletrizados com cargas \(Q_1 = 400\ \mu\text{C}\) e \(Q_2 = 600\ \mu\text{C}\), respectivamente. Os condutores são ligados por um fio metálico.</p>
+      <p class="enunciado" style="font-size:24px">Quando dois condutores são ligados por um fio, a carga passa de um para o outro até que os dois fiquem com o mesmo potencial; a carga total se conserva. Determine:</p>
+      <ul class="itens" style="font-size:24px">
+        <li><b>a)</b> o novo potencial dos condutores;</li>
+        <li><b>b)</b> as novas cargas de cada condutor.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) \(2 \cdot 10^{4}\ \text{V}\) · b) \(200\ \mu\text{C}\) e \(800\ \mu\text{C}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(C_1 = 0{,}01\ \mu\text{F}\); \(C_2 = 0{,}04\ \mu\text{F}\); \(Q_1 = 400\ \mu\text{C}\); \(Q_2 = 600\ \mu\text{C}\).</p>
+    <ol class="passos">
+      <li><b>a)</b> \(V = (Q_1 + Q_2)/(C_1 + C_2)\)</li>
+      <li>\(V = 1\,000/0{,}05\)</li>
+      <li>\(V = 2 \cdot 10^{4}\ \text{V}\)</li>
+      <li><b>b)</b> \(Q_1' = 0{,}01 \cdot 2 \cdot 10^{4} = 200\ \mu\text{C}\)</li>
+      <li>\(Q_2' = 0{,}04 \cdot 2 \cdot 10^{4} = 800\ \mu\text{C}\)</li>
+      <li>Confere: \(200 + 800 = 1\,000\ \mu\text{C}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) \(2 \cdot 10^{4}\ \text{V}\); b) \(200\ \mu\text{C}\) e \(800\ \mu\text{C}\). <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> com μC e μF, o "micro" se cancela e V sai direto em volts.</p>
+    <ul class="erros">
+      <li><b>b)</b> Erro comum: dividir a carga total ao meio (500 μC em cada), como se as capacitâncias fossem iguais.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: as respostas. Passaram 200 μC do condutor 1 para o 2.</p>
+    <p>Exercício em sala, Modelo Livros, lote pism3-fisica-sala-c04, m005. No banco: código FIS-11048.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 3 -->
+<section class="slide questao" data-larga data-nome="Questão 3 · esferas e aterramento">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 3 · Modelo Livros · Discursiva</p>
+      <p class="enunciado" style="font-size:24px">Duas esferas condutoras de raios \(R_1\) e \(R_2\) estão no vácuo, bem afastadas uma da outra. A primeira está eletrizada com carga \(Q_1\), e a segunda está neutra. As esferas são ligadas por um fio metálico.</p>
+      <p class="enunciado" style="font-size:24px">Dados: a capacitância de uma esfera condutora de raio \(R\) é \(C = R/k\); ligados por um fio, os condutores trocam carga até ficarem com o mesmo potencial, e a carga total se conserva.</p>
+      <ul class="itens" style="font-size:24px">
+        <li><b>a)</b> Determine, em função de \(R_1\), \(R_2\) e \(Q_1\), as novas cargas \(Q_1'\) e \(Q_2'\) das esferas.</li>
+        <li><b>b)</b> O que acontece se as duas esferas tiverem o mesmo raio?</li>
+        <li><b>c)</b> O que acontece se a segunda esfera for muito maior que a primeira? Use esse resultado para explicar por que, ao ligar um condutor eletrizado à Terra, ele fica praticamente descarregado.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) \(Q_1' = \tfrac{R_1}{R_1 + R_2} Q_1\), \(Q_2' = \tfrac{R_2}{R_1 + R_2} Q_1\) · b) \(Q_1/2\) cada · c) \(Q_1' \approx 0\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> raios \(R_1\), \(R_2\); carga total \(Q_1\); \(C = R/k\).</p>
+    <ol class="passos">
+      <li><b>a)</b> \(V = Q_1/(C_1 + C_2)\)</li>
+      <li>\(Q_1' = C_1 V = \tfrac{R_1}{R_1 + R_2} \cdot Q_1\)</li>
+      <li>\(Q_2' = C_2 V = \tfrac{R_2}{R_1 + R_2} \cdot Q_1\)</li>
+      <li><b>b)</b> \(R_1 = R_2\): \(Q_1' = Q_2' = Q_1/2\)</li>
+      <li><b>c)</b> \(R_2 \gg R_1\): \(Q_1' \approx 0\), \(Q_2' \approx Q_1\)</li>
+      <li>A Terra é a "esfera" enorme: leva a carga</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) cargas na proporção dos raios; b) metade para cada; c) quase toda a carga vai para a esfera grande; ligado à Terra, o condutor fica praticamente neutro. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> o k corta; a carga se reparte na proporção dos raios.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: igualar as cargas em vez dos potenciais.</li>
+      <li><b>c)</b> Erro comum: dizer que a carga "some"; ela passa para a Terra.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: as respostas. O item c é o aterramento da tela 9; o fio terra dos aparelhos e o para-raios usam a mesma ideia.</p>
+    <p>Exercício em sala, Modelo Livros, lote pism3-fisica-sala-c04, m006. No banco: código FIS-11049.</p>
+  </aside>
+</section>
+
+<!-- 15. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">Capacitância de um condutor</h2>
+    <div class="resumo compacto" style="position:absolute;left:0;right:0;top:140px">
+      <div><b>Capacitância:</b> \(C = Q/V\), em farads (1 F = 1 C/V); depende da forma, do tamanho e do meio.</div>
+      <div><b>Esfera:</b> \(C = R/k\); o farad é enorme (a Terra tem cerca de 710 μF).</div>
+      <div><b>Condutores ligados:</b> mesmo potencial no fim; carga total conservada.</div>
+      <div><b>Potencial comum:</b> \(V = \dfrac{Q_1 + Q_2}{C_1 + C_2}\); cargas na proporção das capacitâncias (nas esferas, dos raios).</div>
+      <div><b>Aterramento:</b> a Terra fica com a carga; o potencial dela é o zero.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Resumo desta parte. Peça para tirarem um print desta tela.</p>
+  </aside>
+</section>
+
+<!-- 16. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Física · PISM III</span>
+    <p class="aula">A seguir · Capacitores · Parte 2 de 5</p>
+    <h1>O capacitor e sua carga</h1>
+    <p class="sub">Duas armaduras, uma bateria e a carga que cresce devagar</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="250" y="170" width="30" height="300" rx="8" fill="#fff"/>
+    <rect x="360" y="170" width="30" height="300" rx="8" fill="#fff"/>
+    <g fill="#E4572E"><circle cx="220" cy="230" r="14"/><circle cx="220" cy="320" r="14"/><circle cx="220" cy="410" r="14"/></g>
+    <g fill="#FFD10C"><circle cx="420" cy="230" r="14"/><circle cx="420" cy="320" r="14"/><circle cx="420" cy="410" r="14"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: o capacitor, a relação Q = C · U e como ele carrega e descarrega.</p></aside>
+</section>

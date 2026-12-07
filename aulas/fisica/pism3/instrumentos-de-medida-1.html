@@ -1,0 +1,405 @@
+<!--aula
+{"disciplina": "fisica", "curso": "PISM III", "assunto": "Instrumentos de medida", "parte": "Parte 1 de 2", "titulo": "Galvanômetro, amperímetro e voltímetro", "scripts": ["animacoes-geradores.js"]}
+-->
+<!-- Fonte: apostila PISM III, Física, cap. 9 (9.8 Instrumentos de medida), blocos "Teoria: Galvanômetro" (amperímetro, voltímetro, ohmímetro e multímetro; galvanômetro de ponteiro; definição "Fundo de escala"; o galvanômetro como resistor, U_g = R_g i_g = 0,1 V para 100 Ω e 1 mA), "Teoria: Amperímetro" (em série; resistência pequena; definição "Amperímetro ideal"; shunt em paralelo, R_g i_g = R_sh (I − i_g), fator n = 1 + R_g/R_sh, R_A = R_g R_sh/(R_g + R_sh); exemplo "Escolhendo o shunt", 18 Ω e 2 mA para 20 mA: 2 Ω e 1,8 Ω) e "Teoria: Voltímetro" (em paralelo; resistência grande; definição "Voltímetro ideal"; resistor multiplicador em série, R_V = R_g + R_M e U = (R_g + R_M) i_g; exemplo "Escolhendo o multiplicador", 50 Ω e 1 mA para 10 V: 9950 Ω; exemplo "Um voltímetro que erra", 4 V em vez de 6 V e 5,97 V com 1 MΩ). Questões Modelo PISM III: lote pism3-fisica-instrumentos-de-medida m001 (FIS-1557, A) e lote pism3-fisica-instrumentos-de-medida-n1-b b10 (FIS-9455, C) e b05 (FIS-9450, discursiva). Contas conferidas em Python (0,1 V; 2 Ω e 1,8 Ω; 9950 Ω; 4 V e 5,97 V; 30 kΩ; 0,099 V, 10 mA, 9,9 Ω e 1,0 Ω). Animações em animacoes-geradores.js: gr-galvanometro e gr-shunt. -->
+<style>
+.mini { font-family: Figtree, 'Segoe UI', sans-serif; }
+.painel-questao .figura { display: block; margin: 2px auto 0; flex-shrink: 0; }
+.questao[data-larga] .painel-questao { left: 900px; }
+.questao[data-larga]:not(.amplia) .area-resolucao { width: 860px; }
+.questao[data-larga]:not(.amplia) .pilula-pausa { left: 430px; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 23px; line-height: 1.35; }
+.trio { display: flex; gap: 26px; }
+.trio .caixa { flex: 1; padding: 18px 22px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Física · PISM III</span>
+    <p class="aula">Instrumentos de medida · Parte 1 de 2</p>
+    <h1>Galvanômetro, amperímetro e voltímetro</h1>
+    <p class="sub">Como medir corrente e tensão sem estragar o circuito</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <path d="M120 400 A200 200 0 0 1 520 400 Z" fill="#fff" fill-opacity=".88"/>
+    <g stroke="#6551D1" stroke-width="6"><line x1="170" y1="330" x2="190" y2="345"/><line x1="230" y1="260" x2="245" y2="280"/><line x1="320" y1="230" x2="320" y2="255"/><line x1="410" y1="260" x2="395" y2="280"/><line x1="470" y1="330" x2="450" y2="345"/></g>
+    <line x1="320" y1="400" x2="420" y2="270" stroke="#FFD10C" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="320" cy="400" r="22" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Parte 1 de Instrumentos de medida (apostila do PISM III, cap. 9, seção 9.8). Hoje: o galvanômetro e como ele vira amperímetro e voltímetro. Na Parte 2, os medidores dentro do circuito e a ponte de Wheatstone.</p>
+  </aside>
+</section>
+
+<!-- 2. Três medidas -->
+<section class="slide" data-nome="Três medidas">
+  <div class="conteudo">
+    <p class="olho">Na bancada</p>
+    <h2 class="titulo">Um aparelho para cada medida</h2>
+    <p class="texto" style="position:absolute;left:0;width:1700px;top:150px;margin:0;font-size:30px">Num circuito montado na bancada, você quer saber a corrente num fio, a tensão entre dois pontos e a resistência de um componente.</p>
+    <div class="trio" style="position:absolute;left:0;right:0;top:280px">
+      <div class="caixa" data-passo="1"><span class="rotulo">Corrente</span><div class="texto" style="font-size:30px"><b>Amperímetro</b> (A)</div></div>
+      <div class="caixa" data-passo="2"><span class="rotulo">Tensão</span><div class="texto" style="font-size:30px"><b>Voltímetro</b> (V)</div></div>
+      <div class="caixa" data-passo="3"><span class="rotulo">Resistência</span><div class="texto" style="font-size:30px"><b>Ohmímetro</b> (Ω)</div></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:560px;right:0;top:470px;padding:20px 30px">
+      <div class="texto" style="font-size:29px">O <b>multímetro</b> reúne os três num aparelho só: uma chave escolhe a função e a escala.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 a 3: um instrumento para cada grandeza. Clique 4: o multímetro, que a turma já viu nas mãos do eletricista.</p>
+  </aside>
+</section>
+
+<!-- 3. Galvanômetro -->
+<section class="slide" data-nome="O galvanômetro">
+  <div class="conteudo">
+    <p class="olho">Galvanômetro</p>
+    <h2 class="titulo">O medidor por dentro</h2>
+    <p class="texto" style="position:absolute;left:0;width:960px;top:150px;margin:0;font-size:29px">Por dentro dos medidores de ponteiro há o <b>galvanômetro</b>: um medidor de correntes pequenas. A corrente passa por uma bobina entre os polos de um ímã, e a força magnética gira o ponteiro. Quanto maior a corrente, maior o desvio.</p>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:0;width:960px;top:400px;padding:20px 30px">
+      <span class="rotulo">Fundo de escala</span>
+      <div class="texto" style="font-size:28px">A <b>corrente de fundo de escala</b> \(i_g\) é a maior corrente que o galvanômetro suporta: com ela, o ponteiro vai até o fim da escala. Correntes maiores danificam o aparelho.</div>
+    </div>
+    <div data-anima="gr-galvanometro" data-anima-passo="1" style="position:absolute;left:1080px;top:120px;width:640px;height:460px"></div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a escala de 0 a 50 mA da figura da apostila; o ponteiro acompanha a corrente, que sobe até o fundo de escala e volta. Como o ímã age sobre a corrente fica para Força magnética; aqui basta saber que o desvio mede a corrente. Clique 2: a definição de fundo de escala.</p>
+  </aside>
+</section>
+
+<!-- 4. Galvanômetro é um resistor -->
+<section class="slide" data-nome="O galvanômetro é um resistor">
+  <div class="conteudo">
+    <p class="olho">Galvanômetro</p>
+    <h2 class="titulo">Para o circuito, um resistor</h2>
+    <p class="texto" style="position:absolute;left:0;width:960px;top:150px;margin:0;font-size:29px">Para a eletricidade, o galvanômetro é <b>um resistor</b> de resistência \(R_g\) (a da bobina) que mostra a corrente que o atravessa. Por isso a tensão nele também é limitada.</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:960px;top:320px;margin:0;font-size:28px">Um galvanômetro de <b>100 Ω</b> e fundo de escala de <b>1 mA</b> aguenta no máximo:</p>
+    <div class="contas" style="position:absolute;left:1080px;top:170px;font-size:38px;row-gap:16px">
+      <div class="eq" data-passo="2"><span>\(U_g\)</span><span>\(=\)</span><span>\(R_g\,i_g\)</span></div>
+      <div class="eq" data-passo="3"><span>\(U_g\)</span><span>\(=\)</span><span>\(100 \cdot 0{,}001\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(U_g\)</span><span>\(=\)</span><span>\(0{,}1\ \text{V}\)</span></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="5" style="position:absolute;left:560px;right:0;top:500px;padding:18px 28px">
+      <div class="texto" style="font-size:28px">É pouco: sozinho, ele não mede a corrente de uma lâmpada nem a tensão de uma pilha. Com <b>um resistor a mais</b>, ele vira amperímetro ou voltímetro.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 a 4: a conta da apostila (1 mA = 0,001 A). Clique 5: a ponte para o resto da parte: shunt para o amperímetro, multiplicador para o voltímetro.</p>
+  </aside>
+</section>
+
+<!-- 5. Amperímetro -->
+<section class="slide" data-nome="Amperímetro">
+  <div class="conteudo">
+    <p class="olho">Amperímetro</p>
+    <h2 class="titulo">Em série, com resistência pequena</h2>
+    <p class="texto" style="position:absolute;left:0;width:960px;top:150px;margin:0;font-size:28px">Para medir a corrente num fio, ela precisa passar <b>por dentro</b> do medidor: o amperímetro vai <b>em série</b>. Você abre o circuito naquele ponto e põe o aparelho no caminho. Num trecho em série, antes ou depois do resistor, tanto faz: a corrente é a mesma.</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:960px;top:380px;margin:0;font-size:28px">Mas em série ele soma a própria resistência à do circuito. Com um resistor de 2 Ω, um amperímetro de 2 Ω reduziria a corrente à metade, só por estar ali. Por isso, sua resistência é <b>muito pequena</b>.</p>
+    <svg class="mini" data-passo="1" viewBox="0 0 560 300" width="560" style="position:absolute;left:1120px;top:120px" role="img" aria-label="Gerador ligado a um resistor com o amperímetro A em série no fio de cima">
+      <path d="M90 160 L90 50 L470 50 L470 250 L90 250 L90 160" fill="none" stroke="#292B2C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="60" y="120" width="60" height="80" style="fill:var(--lilas-fundo,#F7F5FE)"/><line x1="62" y1="152" x2="118" y2="152" stroke="#292B2C" stroke-width="4"/><rect x="75" y="164" width="30" height="10" fill="#292B2C"/><text x="128" y="150" font-size="24" font-weight="800" fill="#292B2C" text-anchor="start">+</text><text x="128" y="184" font-size="24" font-weight="800" fill="#292B2C" text-anchor="start">−</text><rect x="190" y="30" width="50" height="40" style="fill:var(--lilas-fundo,#F7F5FE)"/><circle cx="215" cy="50" r="24" fill="#fff" stroke="#6551D1" stroke-width="4"/><text x="215" y="59" font-size="26" font-weight="800" fill="#6551D1" text-anchor="middle">A</text><rect x="450" y="90" width="40" height="120" style="fill:var(--lilas-fundo,#F7F5FE)"/><path d="M470 95 L483 99.6 L457 108.8 L457 117.9 L483 127.1 L483 136.2 L457 145.4 L457 154.6 L483 163.8 L483 172.9 L457 182.1 L457 191.2 L483 200.4 L470 205" fill="none" stroke="#0B6B6D" stroke-width="4.5" stroke-linejoin="round"/><text x="505" y="160" font-size="26" font-weight="800" fill="#0B6B6D" text-anchor="start" font-style="italic">R</text><text x="215" y="112" font-size="22" font-weight="800" fill="#6551D1" text-anchor="middle">em série</text>
+    </svg>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:1080px;right:0;top:470px;padding:20px 28px">
+      <span class="rotulo">Amperímetro ideal</span>
+      <div class="texto" style="font-size:28px">Tem <b>resistência nula</b>: ligá-lo em série não muda o circuito.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: o esquema (círculo com A, em série) e o porquê da resistência pequena, com o caso dos 2 Ω da apostila. Clique 2: a definição de amperímetro ideal.</p>
+  </aside>
+</section>
+
+<!-- 6. Shunt -->
+<section class="slide" data-nome="O shunt">
+  <div class="conteudo">
+    <p class="olho">Amperímetro</p>
+    <h2 class="titulo">O shunt desvia a corrente</h2>
+    <p class="texto" style="position:absolute;left:0;width:960px;top:150px;margin:0;font-size:27px">Para medir vários ampères com um galvanômetro de miliampères, liga-se <b>em paralelo</b> com ele um resistor pequeno, o <b>shunt</b> (do inglês, "desvio"), de resistência \(R_{sh}\). Com \(I\) medida, o galvanômetro recebe \(i_g\) e o shunt, \(I - i_g\), sob a <b>mesma tensão</b>:</p>
+    <div class="contas" style="position:absolute;left:0;top:360px;font-size:34px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(R_g\,i_g\)</span><span>\(=\)</span><span>\(R_{sh}\,(I - i_g)\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\dfrac{R_g}{R_{sh}}\)</span><span>\(=\)</span><span>\(\dfrac{I}{i_g} - 1\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:1080px;right:0;top:150px;padding:20px 28px">
+      <span class="rotulo">Fator de multiplicação</span>
+      <div style="font-size:48px;text-align:center">\(n = \dfrac{I}{i_g} = 1 + \dfrac{R_g}{R_{sh}}\)</div>
+      <div class="texto" style="font-size:25px">Com \(n = 10\), o ponteiro no fim da escala vale 10 vezes \(i_g\).</div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:1080px;right:0;top:430px;padding:18px 28px">
+      <div class="texto" style="font-size:26px">Shunts diferentes, trocados por uma chave, dão escalas diferentes. A resistência do amperímetro é a do paralelo: \(R_A = \dfrac{R_g R_{sh}}{R_g + R_{sh}}\), menor que a do shunt.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: mesma tensão no galvanômetro e no shunt (estão em paralelo). Clique 2: dividindo por R_sh·i_g, como na apostila. Clique 3: o fator n. Clique 4: as escalas do multímetro e a resistência do amperímetro.</p>
+  </aside>
+</section>
+
+<!-- 7. Exemplo: escolhendo o shunt -->
+<section class="slide" data-nome="Exemplo: escolhendo o shunt">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Escolhendo o shunt</h2>
+    <p class="texto" style="position:absolute;left:0;width:960px;top:140px;margin:0;font-size:28px">Um galvanômetro tem \(R_g = 18\ \Omega\) e fundo de escala de <b>2 mA</b>. Que shunt o transforma num amperímetro de até <b>20 mA</b>?</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:960px;top:270px;margin:0;font-size:27px">Com 20 mA entrando, só 2 mA vão ao galvanômetro; os outros <b>18 mA</b> vão pelo shunt, sob a mesma tensão.</p>
+    <div class="contas" style="position:absolute;left:0;top:380px;font-size:34px;row-gap:12px">
+      <div class="eq" data-passo="2"><span>\(R_{sh}\,i_{sh}\)</span><span>\(=\)</span><span>\(R_g\,i_g\)</span></div>
+      <div class="eq" data-passo="3"><span>\(R_{sh} \cdot 18\)</span><span>\(=\)</span><span>\(18 \cdot 2\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(R_{sh}\)</span><span>\(=\)</span><span>\(2\ \Omega\)</span></div>
+    </div>
+    <div data-anima="gr-shunt" data-anima-passo="5" style="position:absolute;left:1000px;top:120px;width:760px;height:390px"></div>
+    <span class="pilula pilula-resposta" data-passo="6" style="position:absolute;left:1000px;top:560px">Confere: n = 1 + 18/2 = 10, e 10 · 2 mA = 20 mA</span>
+    <p class="texto" data-passo="7" style="position:absolute;left:1000px;width:760px;top:640px;margin:0;font-size:26px">O amperímetro todo, 18 Ω em paralelo com 2 Ω, tem <b>1,8 Ω</b>.</p>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: o raciocínio. Cliques 2 a 4: a conta; as correntes ficaram em mA dos dois lados e a unidade se cancela. Clique 5: a animação, com 1 de cada 10 cargas passando pelo galvanômetro (2 de 20 mA). Clique 6: a conferência pelo fator n. Clique 7: 18 · 2/(18 + 2) = 1,8 Ω.</p>
+  </aside>
+</section>
+
+<!-- 8. Voltímetro -->
+<section class="slide" data-nome="Voltímetro">
+  <div class="conteudo">
+    <p class="olho">Voltímetro</p>
+    <h2 class="titulo">Em paralelo, com resistência grande</h2>
+    <p class="texto" style="position:absolute;left:0;width:960px;top:150px;margin:0;font-size:28px">A tensão é uma diferença entre <b>dois pontos</b>. O voltímetro toca os dois ao mesmo tempo, sem abrir o circuito: vai <b>em paralelo</b> com o trecho medido.</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:960px;top:330px;margin:0;font-size:28px">Em paralelo, ele abre um caminho novo, e parte da corrente poderia desviar por ele, mudando o circuito e a leitura. Para evitar, sua resistência é <b>muito grande</b>.</p>
+    <svg class="mini" data-passo="1" viewBox="0 0 560 320" width="560" style="position:absolute;left:1120px;top:110px" role="img" aria-label="Gerador ligado a um resistor com o voltímetro V ligado em paralelo nos terminais do resistor">
+      <path d="M90 170 L90 50 L380 50 L380 270 L90 270 L90 170" fill="none" stroke="#292B2C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="60" y="130" width="60" height="80" style="fill:var(--lilas-fundo,#F7F5FE)"/><line x1="62" y1="162" x2="118" y2="162" stroke="#292B2C" stroke-width="4"/><rect x="75" y="174" width="30" height="10" fill="#292B2C"/><text x="128" y="160" font-size="24" font-weight="800" fill="#292B2C" text-anchor="start">+</text><text x="128" y="194" font-size="24" font-weight="800" fill="#292B2C" text-anchor="start">−</text><rect x="360" y="105" width="40" height="130" style="fill:var(--lilas-fundo,#F7F5FE)"/><path d="M380 110 L393 115.0 L367 125.0 L367 135.0 L393 145.0 L393 155.0 L367 165.0 L367 175.0 L393 185.0 L393 195.0 L367 205.0 L367 215.0 L393 225.0 L380 230" fill="none" stroke="#0B6B6D" stroke-width="4.5" stroke-linejoin="round"/><text x="345" y="178" font-size="26" font-weight="800" fill="#0B6B6D" text-anchor="end" font-style="italic">R</text><path d="M380 80 L500 80 L500 240 L380 240" fill="none" stroke="#292B2C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="380" cy="80" r="6" fill="#292B2C"/><circle cx="380" cy="240" r="6" fill="#292B2C"/><rect x="480" y="135" width="40" height="70" style="fill:var(--lilas-fundo,#F7F5FE)"/><circle cx="500" cy="170" r="24" fill="#fff" stroke="#E4572E" stroke-width="4"/><text x="500" y="179" font-size="26" font-weight="800" fill="#E4572E" text-anchor="middle">V</text><text x="500" y="300" font-size="22" font-weight="800" fill="#E4572E" text-anchor="middle">em paralelo</text>
+    </svg>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:1080px;right:0;top:480px;padding:20px 28px">
+      <span class="rotulo">Voltímetro ideal</span>
+      <div class="texto" style="font-size:28px">Tem <b>resistência infinita</b>: nenhuma corrente passa por ele, e ligá-lo em paralelo não muda o circuito.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: o esquema (círculo com V, nos terminais do resistor) e o porquê da resistência grande. Clique 2: a definição de voltímetro ideal. Compare com o amperímetro: os dois são o mesmo galvanômetro, com um resistor ligado de jeitos opostos.</p>
+  </aside>
+</section>
+
+<!-- 9. Resistor multiplicador -->
+<section class="slide" data-nome="Resistor multiplicador">
+  <div class="conteudo">
+    <p class="olho">Voltímetro</p>
+    <h2 class="titulo">O resistor multiplicador</h2>
+    <p class="texto" style="position:absolute;left:0;width:960px;top:150px;margin:0;font-size:28px">O voltímetro também nasce do galvanômetro: liga-se <b>em série</b> com ele um resistor grande, o <b>resistor multiplicador</b> \(R_M\). A tensão medida se divide entre os dois, e a corrente no galvanômetro fica pequena. A escala é graduada direto em volts.</p>
+    <svg class="mini" data-passo="1" viewBox="0 0 640 200" width="640" style="position:absolute;left:1100px;top:140px" role="img" aria-label="Galvanômetro G em série com o resistor multiplicador R_M, formando o voltímetro">
+      <rect x="90" y="40" width="460" height="120" rx="26" fill="none" stroke="#5E5A70" stroke-width="3" stroke-dasharray="10 8"/><path d="M20 100 L620 100" fill="none" stroke="#292B2C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="170" y="76" width="60" height="48" style="fill:var(--lilas-fundo,#F7F5FE)"/><circle cx="200" cy="100" r="24" fill="#fff" stroke="#6551D1" stroke-width="4"/><text x="200" y="109" font-size="26" font-weight="800" fill="#6551D1" text-anchor="middle">G</text><rect x="320" y="80" width="180" height="40" style="fill:var(--lilas-fundo,#F7F5FE)"/><path d="M330 100 L336.7 87 L350.0 113 L363.3 113 L376.7 87 L390.0 87 L403.3 113 L416.7 113 L430.0 87 L443.3 87 L456.7 113 L470.0 113 L483.3 87 L490 100" fill="none" stroke="#0B6B6D" stroke-width="4.5" stroke-linejoin="round"/><text x="410" y="70" font-size="24" font-weight="800" fill="#0B6B6D" text-anchor="middle" font-style="italic">R</text><text x="422" y="76" font-size="16" font-weight="800" fill="#0B6B6D" text-anchor="start" font-style="italic">M</text><text x="320" y="192" font-size="22" font-weight="800" fill="#5E5A70" text-anchor="middle">voltímetro</text><circle cx="20" cy="100" r="6" fill="#292B2C"/><circle cx="620" cy="100" r="6" fill="#292B2C"/>
+    </svg>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:1080px;right:0;top:400px;padding:20px 28px">
+      <div class="texto" style="font-size:27px">Em série: \(R_V = R_g + R_M\). A tensão máxima é a que faz passar \(i_g\):</div>
+      <div style="font-size:50px;text-align:center">\(U = (R_g + R_M)\,i_g\)</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: o desenho da apostila (G e R_M em série, dentro do aparelho). Clique 2: a fórmula do fundo de escala do voltímetro.</p>
+  </aside>
+</section>
+
+<!-- 10. Exemplo: escolhendo o multiplicador -->
+<section class="slide" data-nome="Exemplo: escolhendo o multiplicador">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Escolhendo o multiplicador</h2>
+    <p class="texto" style="position:absolute;left:0;width:960px;top:140px;margin:0;font-size:28px">Um galvanômetro tem \(R_g = 50\ \Omega\) e fundo de escala de <b>1 mA</b>. Que resistor multiplicador o transforma num voltímetro de até <b>10 V</b>?</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:960px;top:280px;margin:0;font-size:27px">Com 10 V nos terminais, a corrente tem de ser exatamente \(i_g = 0{,}001\ \text{A}\).</p>
+    <div class="contas" style="position:absolute;left:1080px;top:150px;font-size:36px;row-gap:14px">
+      <div class="eq" data-passo="2"><span>\(U\)</span><span>\(=\)</span><span>\((R_g + R_M)\,i_g\)</span></div>
+      <div class="eq" data-passo="3"><span>\(10\)</span><span>\(=\)</span><span>\((50 + R_M) \cdot 0{,}001\)</span></div>
+      <div class="eq" data-passo="4"><span>\(50 + R_M\)</span><span>\(=\)</span><span>\(10\,000\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(R_M\)</span><span>\(=\)</span><span>\(9950\ \Omega\)</span></div>
+    </div>
+    <div class="caixa" data-passo="6" style="position:absolute;left:1080px;right:0;top:560px;padding:16px 26px">
+      <div class="texto" style="font-size:26px">O voltímetro inteiro tem 10 000 Ω, e o galvanômetro fica com só 0,05 V.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: o raciocínio. Cliques 2 a 5: a conta (dividir 10 por 0,001 dá 10 000). Clique 6: 50 Ω · 0,001 A = 0,05 V no galvanômetro; os outros 9,95 V ficam no multiplicador.</p>
+  </aside>
+</section>
+
+<!-- 11. Exemplo: um voltímetro que erra -->
+<section class="slide" data-nome="Exemplo: um voltímetro que erra">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Um voltímetro que erra</h2>
+    <p class="texto" style="position:absolute;left:0;width:960px;top:140px;margin:0;font-size:27px">Dois resistores de <b>10 kΩ</b> estão em série com uma bateria de <b>12 V</b>: cada um tem 6 V. Um voltímetro de <b>10 kΩ</b> é ligado nos terminais de um deles. Quanto ele marca?</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:960px;top:300px;margin:0;font-size:27px">O voltímetro forma um paralelo com o resistor: dois de 10 kΩ, que equivalem a 5 kΩ. A série passa a ter 15 kΩ.</p>
+    <div class="contas" style="position:absolute;left:0;top:430px;font-size:32px;row-gap:10px">
+      <div class="eq" data-passo="2"><span>\(i\)</span><span>\(=\)</span><span>\(\dfrac{12}{15\,000} = 0{,}8 \cdot 10^{-3}\ \text{A}\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:1080px;top:170px;font-size:36px;row-gap:14px">
+      <div class="eq" data-passo="3"><span>\(U_V\)</span><span>\(=\)</span><span>\(R_p\,i\)</span></div>
+      <div class="eq" data-passo="4"><span>\(U_V\)</span><span>\(=\)</span><span>\(5000 \cdot 0{,}8 \cdot 10^{-3}\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(U_V\)</span><span>\(=\)</span><span>\(4\ \text{V}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="6" style="position:absolute;left:1080px;top:470px">4 V, e não 6 V</span>
+    <div class="caixa" data-passo="7" style="position:absolute;left:1080px;right:0;top:560px;padding:16px 26px">
+      <div class="texto" style="font-size:26px">Com um voltímetro de 1 MΩ, a leitura seria cerca de 5,97 V: quanto maior \(R_V\), mais perto do valor verdadeiro.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: o voltímetro de 10 kΩ não é "infinito" perto de 10 kΩ. Clique 2: a corrente com 15 kΩ. Cliques 3 a 5: a leitura no paralelo de 5 kΩ. Cliques 6 e 7: com 1 MΩ, o paralelo dá cerca de 9,90 kΩ e a leitura, 5,97 V.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · amperímetro na lanterna">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:26px">Uma estudante quer saber qual é a corrente elétrica no LED de uma lanterna alimentada por pilhas. Ela vai usar um multímetro na função amperímetro e quer que o aparelho, ao ser ligado, praticamente não altere o funcionamento da lanterna.</p>
+      <p class="enunciado" style="font-size:26px">Para isso, o amperímetro deve ser ligado:</p>
+      <ol class="alternativas">
+        <li data-em="2:certo"><b>A</b><span>em série com o LED, e sua resistência interna deve ser muito pequena.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>em paralelo com o LED, e sua resistência interna deve ser muito pequena.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>em série com o LED, e sua resistência interna deve ser muito grande.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>em paralelo com o LED, e sua resistência interna deve ser muito grande.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>em série ou em paralelo com o LED, tanto faz, porque a corrente é a mesma em todo o circuito.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> medir a corrente no LED sem mudar o circuito.</p>
+    <ol class="passos">
+      <li>A corrente tem de passar por ele</li>
+      <li>Logo: em série com o LED</li>
+      <li>Em série, sua R soma à do circuito</li>
+      <li>Logo: resistência muito pequena</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> em série, com resistência muito pequena. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> amperímetro: série e R ≈ 0; voltímetro: paralelo e R ≈ ∞.</p>
+    <ul class="erros">
+      <li><b>B</b> Em paralelo, com R quase nula, faz um curto no LED.</li>
+      <li><b>C</b> R grande em série diminuiria a corrente medida.</li>
+      <li><b>D</b> Paralelo e R grande descrevem o voltímetro.</li>
+      <li><b>E</b> Série ou paralelo importa: em paralelo vira curto.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito A. É a definição da tela do amperímetro; a posição dentro do trecho em série é que não importa.</p>
+    <p>Modelo PISM III, lote pism3-fisica-instrumentos-de-medida, m001, FIS-1557. No banco, a classificação é Associação de resistores › Amperímetro (decisão de 23/11/2026); no AE e nos slides, Instrumentos de medida.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · voltímetro em série com X">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:24px">Um voltímetro real se comporta como um resistor de resistência muito grande, e a sua leitura é a tensão entre os próprios terminais. Um técnico usa um voltímetro de resistência interna \(10\ \text{k}\Omega\) (\(1\ \text{k}\Omega = 10^3\ \Omega\)) e uma fonte ideal para medir a resistência \(X\) de um resistor muito grande. Ligado diretamente nos polos da fonte, o voltímetro marca \(12\ \text{V}\). Depois, o técnico liga o voltímetro em série com o resistor \(X\), e o conjunto nos mesmos polos da fonte; o voltímetro passa a marcar \(3{,}0\ \text{V}\).</p>
+      <p class="enunciado" style="font-size:24px">O valor de \(X\) é:</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(40\ \text{k}\Omega\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(2{,}5\ \text{k}\Omega\)</span></li>
+        <li data-em="2:certo"><b>C</b><span>\(30\ \text{k}\Omega\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(7{,}5\ \text{k}\Omega\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(3{,}3\ \text{k}\Omega\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(R_V = 10\ \text{k}\Omega\); fonte de 12 V; em série com \(X\), \(U_V = 3{,}0\ \text{V}\).</p>
+    <ol class="passos">
+      <li>\(i = U_V/R_V = 3{,}0/10^4\)</li>
+      <li>\(i = 3{,}0 \cdot 10^{-4}\ \text{A}\)</li>
+      <li>\(U_X = 12 - 3{,}0 = 9{,}0\ \text{V}\)</li>
+      <li>\(X = 9{,}0/(3{,}0 \cdot 10^{-4})\)</li>
+      <li>\(X = 3{,}0 \cdot 10^4\ \Omega = 30\ \text{k}\Omega\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(30\ \text{k}\Omega\). <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> em série, V e X dividem os 12 V na razão das resistências (3 : 9 = 10 : 30).</p>
+    <ul class="erros">
+      <li><b>A</b> Divide os 12 V inteiros pela corrente (40 kΩ é a série toda).</li>
+      <li><b>B</b> Faz 10 · 3/12: proporção montada errada.</li>
+      <li><b>D</b> Usa a corrente de 12/10 kΩ, que não passa na série.</li>
+      <li><b>E</b> Inverte a razão: 10 · 3/9.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito C. É o "voltímetro que erra" ao contrário: aqui a resistência do voltímetro é usada de propósito. Repare: em série, o voltímetro não marca zero.</p>
+    <p>Modelo PISM III, lote pism3-fisica-instrumentos-de-medida-n1-b, b10, FIS-9455. O banco não traz o comentário das erradas desta questão: os da resolução saem da conferência do banco (A = 12/i; B = 10 · 3/12; D = 9/(12/10 k); E = 10 · 3/9).</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 3 (discursiva) -->
+<section class="slide questao" data-larga data-nome="Questão 3 · galvanômetro com shunt">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 3 · Modelo PISM · Discursiva</p>
+      <p class="enunciado" style="font-size:23px">O galvanômetro é um medidor de corrente muito sensível: o ponteiro vai ao fim da escala com correntes pequenas. Num laboratório, um galvanômetro tem resistência interna \(R_G = 99\ \Omega\) e suporta, no máximo, uma corrente de \(1{,}0\ \text{mA}\) (\(1\ \text{mA} = 10^{-3}\ \text{A}\)). Para medir correntes maiores, um técnico liga em paralelo com ele um resistor de \(11\ \Omega\). O conjunto passa a funcionar como um amperímetro.</p>
+      <ul class="itens">
+        <li><b>a)</b> Quando o galvanômetro está no fim da escala, qual é a tensão entre os terminais do conjunto e qual é a corrente total que o atravessa?</li>
+        <li><b>b)</b> Calcule a resistência do conjunto. Por que, para funcionar como amperímetro, é melhor que o resistor fique em paralelo com o galvanômetro, e não em série?</li>
+        <li><b>c)</b> Que resistência o técnico deveria ligar em paralelo, no lugar da de \(11\ \Omega\), para que o fim da escala correspondesse a \(100\ \text{mA}\)?</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) 0,099 V e 10 mA · b) 9,9 Ω; em paralelo divide a corrente e baixa a resistência · c) 1,0 Ω</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(R_G = 99\ \Omega\); \(i_G = 1{,}0\ \text{mA}\); \(R_s = 11\ \Omega\) em paralelo.</p>
+    <ol class="passos">
+      <li><b>a)</b> \(U = 99 \cdot 10^{-3} = 0{,}099\ \text{V}\)</li>
+      <li>\(i_s = 0{,}099/11 = 9{,}0\ \text{mA}\)</li>
+      <li>\(I = 1{,}0 + 9{,}0 = 10\ \text{mA}\)</li>
+      <li><b>b)</b> \(R = 99 \cdot 11/110 = 9{,}9\ \Omega\)</li>
+      <li>Paralelo: G recebe só uma fração</li>
+      <li>Série: limite 1 mA e R = 110 Ω</li>
+      <li><b>c)</b> \(i_s = 100 - 1{,}0 = 99\ \text{mA}\)</li>
+      <li>\(R_s = 0{,}099/0{,}099 = 1{,}0\ \Omega\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) 0,099 V e 10 mA; b) 9,9 Ω: em paralelo o resistor desvia a maior parte da corrente e a resistência do conjunto fica menor; em série o limite seguiria 1,0 mA e a resistência subiria; c) 1,0 Ω. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> n = 1 + 99/11 = 10; para n = 100, R_s = 99/99 = 1 Ω.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: dar só a corrente do resistor (9 mA) como total.</li>
+      <li><b>b)</b> Erro comum: somar 99 + 11, como se fosse série.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: as respostas. É o shunt da tela 6 com números novos; o item c usa o fator n = 1 + R_G/R_s.</p>
+    <p>Modelo PISM III, lote pism3-fisica-instrumentos-de-medida-n1-b, b05, FIS-9450. Critério sugerido pelo Quarks (do banco): três partes iguais; a) 0,099 V e 10 mA; b) 9,9 Ω e a justificativa; c) 99 mA no resistor e 1,0 Ω.</p>
+  </aside>
+</section>
+
+<!-- 15. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">Galvanômetro, amperímetro e voltímetro</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Galvanômetro:</b> mede correntes pequenas, até o fundo de escala \(i_g\); para o circuito, é um resistor \(R_g\).</div>
+      <div><b>Amperímetro:</b> em série; ideal com resistência nula; galvanômetro + shunt em paralelo: \(R_g\,i_g = R_{sh}\,i_{sh}\).</div>
+      <div><b>Voltímetro:</b> em paralelo; ideal com resistência infinita; galvanômetro + multiplicador em série: \(U = (R_g + R_M)\,i_g\).</div>
+      <div><b>Voltímetro real:</b> quanto maior \(R_V\) perto do circuito, mais certa a leitura.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Resumo desta parte (os três primeiros itens do "O essencial" da apostila). Peça para tirarem um print desta tela.</p>
+  </aside>
+</section>
+
+<!-- 16. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Física · PISM III</span>
+    <p class="aula">A seguir · Instrumentos de medida · Parte 2 de 2</p>
+    <h1>Medidores no circuito e ponte de Wheatstone</h1>
+    <p class="sub">Leituras dos medidores ideais e o losango que mede resistências</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round"><path d="M150 320 L320 150 L490 320 L320 490 Z"/><line x1="320" y1="150" x2="320" y2="490"/></g>
+    <circle cx="320" cy="320" r="44" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: como resolver circuitos com medidores ideais, o que acontece quando se trocam os medidores, e a ponte de Wheatstone (além do programa, mas já caiu no PISM III).</p></aside>
+</section>

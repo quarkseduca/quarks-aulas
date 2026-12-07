@@ -1,0 +1,425 @@
+<!--aula
+{"disciplina": "fisica", "curso": "PISM III", "assunto": "Leis de Kirchhoff", "parte": "Parte 1 de 3", "titulo": "Lei dos nós e lei das malhas", "scripts": ["animacoes-kirchhoff.js"]}
+-->
+<!-- Fonte: apostila PISM III, Física, cap. 9 (9.10 Leis de Kirchhoff > Teoria: Nós, ramos e malhas (a rede de dois geradores, Kirchhoff no século XIX, a definição "Nó, ramo e malha", nós B e E e os cantos, os três ramos e as três malhas, as duas propriedades: mesma corrente no ramo e sentido escolhido à vontade); Teoria: Lei dos nós (o quadro de distribuição, a caixa "Lei dos nós", i1 + i3 = i2 em B e a mesma equação em E, n − 1 equações, o nó de quatro fios com i4 = 6 A, a atenção "O sentido escolhido não é o real"); Teoria: Lei das malhas (a trilha do Morro do Imperador, a soma telescópica na malha ABEFA, a caixa "Lei das malhas", as regras de sinal do resistor, do gerador ou receptor e do fio, a resistência interna, a figura das quatro situações, a dedução de i = (ε − ε′)/(R + r + r′) e a atenção "Quem decide o sinal da fem")). O "morro do potencial" da tela 9 usa os números do exemplo da Parte 2 (12 V; i1 = 2 A; i2 = 3 A). Questões: Modelo PISM III, lote pism3-fisica-geradores-e-receptores m005 (FIS-1441, E) e m010 (FIS-1446, discursiva), e lote pism3-fisica-geradores-e-receptores-n1-a a32 (FIS-9391, B; subcapítulo 2 Receptores: é a lei das malhas numa volta só). O banco tem só 7 Modelo de Leis de Kirchhoff (FIS-1441, 1446, 11236, 11237, 11238, 11369, 11370), todas usadas nas três partes. Contas conferidas em Python. Animações: animacoes-kirchhoff.js (kh-fluxo, kh-destaca, kh-perfil). -->
+<style>
+.mini { font-family: Figtree, 'Segoe UI', sans-serif; }
+.painel-questao .figura { display: block; margin: 2px auto 0; flex-shrink: 0; }
+.questao[data-larga] .painel-questao { left: 900px; }
+.questao[data-larga]:not(.amplia) .area-resolucao { width: 860px; }
+.questao[data-larga]:not(.amplia) .pilula-pausa { left: 430px; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 23px; line-height: 1.35; }
+.painel-questao .itens b { color: var(--roxo-titulo); }
+.kh-leg { transition: opacity .5s; }
+.lista-k { margin: 0; padding-left: 34px; display: flex; flex-direction: column; gap: 14px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Física · PISM III</span>
+    <p class="aula">Leis de Kirchhoff · Parte 1 de 3</p>
+    <h1>Lei dos nós e lei das malhas</h1>
+    <p class="sub">Conservação da carga e da energia, escritas na linguagem dos circuitos</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <rect x="150" y="190" width="340" height="260" rx="18" fill="none" stroke="#fff" stroke-width="10"/>
+    <line x1="150" y1="280" x2="150" y2="360" stroke="#0F8B8D" stroke-width="14"/>
+    <line x1="116" y1="300" x2="184" y2="300" stroke="#fff" stroke-width="8"/><line x1="132" y1="330" x2="168" y2="330" stroke="#FFD10C" stroke-width="16"/>
+    <line x1="320" y1="190" x2="320" y2="450" stroke="#fff" stroke-width="10"/>
+    <polyline points="275,450 290,430 305,470 320,430 335,470 350,430 365,450" fill="none" stroke="#FFD10C" stroke-width="9" transform="translate(0,-130)"/>
+    <circle cx="320" cy="190" r="16" fill="#FFD10C"/><circle cx="320" cy="450" r="16" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira parte de Leis de Kirchhoff (apostila do PISM III, cap. 9, seção 9.10). Até aqui, todo circuito se reduzia a um gerador e um resistor equivalente. Hoje: circuitos com dois geradores em ramos diferentes, os nomes nó, ramo e malha, a lei dos nós e a lei das malhas, com as regras de sinal.</p>
+  </aside>
+</section>
+
+<!-- 2. Quando o equivalente não basta -->
+<section class="slide" data-nome="Quando o equivalente não basta">
+  <div class="conteudo">
+    <p class="olho">Leis de Kirchhoff</p>
+    <h2 class="titulo">Dois geradores, caminhos que se cruzam</h2>
+    <p class="texto" style="position:absolute;left:0;width:760px;top:150px;margin:0;font-size:29px">Até aqui, todo circuito virava um gerador ligado a um resistor equivalente (lei de Pouillet). Ponha duas baterias em ramos diferentes: cada uma empurra corrente por um caminho, e os caminhos se cruzam. Não há mais uma resistência equivalente para calcular.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:760px;top:400px;padding:18px 28px">
+      <div class="texto" style="font-size:27px">Gustav Kirchhoff organizou, em meados do século XIX, <b>duas regras</b> que resolvem qualquer circuito de corrente contínua. Nada de física nova: são a <b>conservação da carga</b> e a <b>conservação da energia</b>.</div>
+    </div>
+    <div data-anima="kh-fluxo" data-anima-passo="2" style="position:absolute;left:860px;top:150px;width:880px"><svg class="mini" viewBox="10 10 830 400" role="img" aria-label="Rede com dois geradores: nós B e E ligam três ramos; cargas andam pelos fios" style="font-family:Figtree,'Segoe UI',sans-serif;overflow:visible"><polyline points="120,80 228,80" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="228,80 235,93 249,67 263,93 277,67 291,93 305,67 312,80" fill="none" stroke="#0B6B6D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="312,80 420,80" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="420,80 528,80" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="528,80 535,93 549,67 563,93 577,67 591,93 605,67 612,80" fill="none" stroke="#0B6B6D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="612,80 720,80" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="420,80 420,163" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="420,163 407,170 433,184 407,198 433,212 407,226 433,240 420,247" fill="none" stroke="#0B6B6D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="420,247 420,330" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="120,330 120,212" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="120,198 120,80" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><line x1="94" y1="198" x2="146" y2="198" stroke="#052E30" stroke-width="4"/><line x1="106" y1="212" x2="134" y2="212" stroke="#052E30" stroke-width="11"/><text x="160" y="194" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">+</text><text x="160" y="232" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">−</text><polyline points="720,330 720,212" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="720,198 720,80" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><line x1="694" y1="198" x2="746" y2="198" stroke="#052E30" stroke-width="4"/><line x1="706" y1="212" x2="734" y2="212" stroke="#052E30" stroke-width="11"/><text x="680" y="194" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">+</text><text x="680" y="232" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">−</text><polyline points="120,330 420,330 720,330" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="420" cy="80" r="9" fill="#292B2C"/><circle cx="420" cy="330" r="9" fill="#292B2C"/><text x="98" y="68" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="800">A</text><text x="420" y="54" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="800">B</text><text x="742" y="68" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="800">C</text><text x="742" y="364" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="800">D</text><text x="420" y="372" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="800">E</text><text x="98" y="364" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="800">F</text><text x="270" y="50" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="600" font-style="italic">R<tspan dy="7" font-size="17">1</tspan><tspan dy="-7"> </tspan></text><text x="570" y="50" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="600" font-style="italic">R<tspan dy="7" font-size="17">3</tspan><tspan dy="-7"> </tspan></text><text x="388" y="214" font-size="28" text-anchor="end" fill="#292B2C" font-weight="600" font-style="italic">R<tspan dy="7" font-size="17">2</tspan><tspan dy="-7"> </tspan></text><text x="62" y="214" font-size="30" text-anchor="end" fill="#292B2C" font-weight="600" font-style="italic">ε<tspan dy="7" font-size="17">1</tspan><tspan dy="-7"> </tspan></text><text x="778" y="214" font-size="30" text-anchor="start" fill="#292B2C" font-weight="600" font-style="italic">ε<tspan dy="7" font-size="17">2</tspan><tspan dy="-7"> </tspan></text><path d="M363 80 L342.2 69.6 L342.2 90.4 Z" fill="#0F8B8D"/><text x="350" y="120" font-size="26" text-anchor="middle" fill="#0F8B8D" font-weight="700" font-style="italic">i<tspan dy="7" font-size="17">1</tspan><tspan dy="-7"> </tspan></text><path d="M477 80 L497.8 69.6 L497.8 90.4 Z" fill="#0F8B8D"/><text x="490" y="120" font-size="26" text-anchor="middle" fill="#0F8B8D" font-weight="700" font-style="italic">i<tspan dy="7" font-size="17">3</tspan><tspan dy="-7"> </tspan></text><path d="M420 281 L409.6 260.2 L430.4 260.2 Z" fill="#0F8B8D"/><text x="444" y="286" font-size="26" text-anchor="start" fill="#0F8B8D" font-weight="700" font-style="italic">i<tspan dy="7" font-size="17">2</tspan><tspan dy="-7"> </tspan></text><polyline class="kh-trilho" data-i="1" points="120,330 120,80 420,80" fill="none" stroke="none"/><polyline class="kh-trilho" data-i="1.5" points="420,80 420,330" fill="none" stroke="none"/><polyline class="kh-trilho" data-i="0.5" points="720,330 720,80 420,80" fill="none" stroke="none"/><polyline class="kh-trilho" data-i="1" points="420,330 120,330" fill="none" stroke="none"/><polyline class="kh-trilho" data-i="0.5" points="420,330 720,330" fill="none" stroke="none"/></svg></div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a ideia de Kirchhoff. Clique 2: as cargas (no sentido convencional da corrente) andam pela rede; a velocidade de cada ramo é proporcional à corrente dele, com os valores do exemplo da Parte 2 (2 A, 3 A e 1 A). Repare que em B as correntes da esquerda e da direita se juntam e descem pelo meio.</p>
+  </aside>
+</section>
+
+<!-- 3. Nó, ramo e malha -->
+<section class="slide" data-nome="Nó, ramo e malha">
+  <div class="conteudo">
+    <p class="olho">Definição</p>
+    <h2 class="titulo">Nó, ramo e malha</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:800px;top:150px;padding:18px 28px">
+      <div class="texto" style="font-size:27px"><b>Nó:</b> ponto em que se encontram três ou mais fios: a corrente se divide ou se junta.</div>
+      <div class="texto" style="font-size:27px;margin-top:8px"><b>Ramo:</b> trecho entre dois nós vizinhos.</div>
+      <div class="texto" style="font-size:27px;margin-top:8px"><b>Malha:</b> qualquer caminho fechado formado por ramos, que sai de um ponto e volta a ele.</div>
+    </div>
+    <p class="texto" data-passo="2" style="position:absolute;left:0;width:800px;top:450px;margin:0;font-size:27px">Na rede, os nós são <b>B</b> e <b>E</b>. A, C, D e F são só cantos: chega um fio e sai outro. São <b>três ramos</b> e <b>três malhas</b>.</p>
+    <div data-anima="kh-destaca" data-anima-passo="1" style="position:absolute;left:880px;top:130px;width:860px">
+      <svg class="mini" viewBox="10 10 830 400" role="img" aria-label="Rede com dois geradores; ramos e malhas acendem um de cada vez" style="font-family:Figtree,'Segoe UI',sans-serif;overflow:visible"><polyline class="kh-real" data-k="0" points="420,80 120,80 120,330 420,330" fill="none" stroke="#FFD10C" stroke-width="18" stroke-linejoin="round" stroke-linecap="round" opacity="0"/><polyline class="kh-real" data-k="1" points="420,80 420,330" fill="none" stroke="#FFD10C" stroke-width="18" stroke-linejoin="round" stroke-linecap="round" opacity="0"/><polyline class="kh-real" data-k="2" points="420,80 720,80 720,330 420,330" fill="none" stroke="#FFD10C" stroke-width="18" stroke-linejoin="round" stroke-linecap="round" opacity="0"/><polyline class="kh-real" data-k="3" points="120,80 420,80 420,330 120,330 120,80" fill="none" stroke="#FFD10C" stroke-width="18" stroke-linejoin="round" stroke-linecap="round" opacity="0"/><polyline class="kh-real" data-k="4" points="420,80 720,80 720,330 420,330 420,80" fill="none" stroke="#FFD10C" stroke-width="18" stroke-linejoin="round" stroke-linecap="round" opacity="0"/><polyline class="kh-real" data-k="5" points="120,80 420,80 720,80 720,330 420,330 120,330 120,80" fill="none" stroke="#FFD10C" stroke-width="18" stroke-linejoin="round" stroke-linecap="round" opacity="0"/><polyline points="120,80 228,80" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="228,80 235,93 249,67 263,93 277,67 291,93 305,67 312,80" fill="none" stroke="#0B6B6D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="312,80 420,80" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="420,80 528,80" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="528,80 535,93 549,67 563,93 577,67 591,93 605,67 612,80" fill="none" stroke="#0B6B6D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="612,80 720,80" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="420,80 420,163" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="420,163 407,170 433,184 407,198 433,212 407,226 433,240 420,247" fill="none" stroke="#0B6B6D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="420,247 420,330" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="120,330 120,212" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="120,198 120,80" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><line x1="94" y1="198" x2="146" y2="198" stroke="#052E30" stroke-width="4"/><line x1="106" y1="212" x2="134" y2="212" stroke="#052E30" stroke-width="11"/><text x="160" y="194" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">+</text><text x="160" y="232" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">−</text><polyline points="720,330 720,212" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="720,198 720,80" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><line x1="694" y1="198" x2="746" y2="198" stroke="#052E30" stroke-width="4"/><line x1="706" y1="212" x2="734" y2="212" stroke="#052E30" stroke-width="11"/><text x="680" y="194" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">+</text><text x="680" y="232" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">−</text><polyline points="120,330 420,330 720,330" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="420" cy="80" r="9" fill="#292B2C"/><circle cx="420" cy="330" r="9" fill="#292B2C"/><text x="98" y="68" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="800">A</text><text x="420" y="54" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="800">B</text><text x="742" y="68" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="800">C</text><text x="742" y="364" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="800">D</text><text x="420" y="372" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="800">E</text><text x="98" y="364" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="800">F</text><text x="270" y="50" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="600" font-style="italic">R<tspan dy="7" font-size="17">1</tspan><tspan dy="-7"> </tspan></text><text x="570" y="50" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="600" font-style="italic">R<tspan dy="7" font-size="17">3</tspan><tspan dy="-7"> </tspan></text><text x="388" y="214" font-size="28" text-anchor="end" fill="#292B2C" font-weight="600" font-style="italic">R<tspan dy="7" font-size="17">2</tspan><tspan dy="-7"> </tspan></text><text x="62" y="214" font-size="30" text-anchor="end" fill="#292B2C" font-weight="600" font-style="italic">ε<tspan dy="7" font-size="17">1</tspan><tspan dy="-7"> </tspan></text><text x="778" y="214" font-size="30" text-anchor="start" fill="#292B2C" font-weight="600" font-style="italic">ε<tspan dy="7" font-size="17">2</tspan><tspan dy="-7"> </tspan></text><path d="M363 80 L342.2 69.6 L342.2 90.4 Z" fill="#0F8B8D"/><text x="350" y="120" font-size="26" text-anchor="middle" fill="#0F8B8D" font-weight="700" font-style="italic">i<tspan dy="7" font-size="17">1</tspan><tspan dy="-7"> </tspan></text><path d="M477 80 L497.8 69.6 L497.8 90.4 Z" fill="#0F8B8D"/><text x="490" y="120" font-size="26" text-anchor="middle" fill="#0F8B8D" font-weight="700" font-style="italic">i<tspan dy="7" font-size="17">3</tspan><tspan dy="-7"> </tspan></text><path d="M420 281 L409.6 260.2 L430.4 260.2 Z" fill="#0F8B8D"/><text x="444" y="286" font-size="26" text-anchor="start" fill="#0F8B8D" font-weight="700" font-style="italic">i<tspan dy="7" font-size="17">2</tspan><tspan dy="-7"> </tspan></text></svg>
+      <div style="position:relative;height:56px;margin-top:14px;font-size:30px;font-weight:700;color:var(--roxo-titulo);text-align:center">
+        <span class="kh-leg" data-k="0" style="position:absolute;left:0;right:0;opacity:0">Ramo BAFE: \(\varepsilon_1\) e \(R_1\)</span>
+        <span class="kh-leg" data-k="1" style="position:absolute;left:0;right:0;opacity:0">Ramo BE: só \(R_2\)</span>
+        <span class="kh-leg" data-k="2" style="position:absolute;left:0;right:0;opacity:0">Ramo BCDE: \(R_3\) e \(\varepsilon_2\)</span>
+        <span class="kh-leg" data-k="3" style="position:absolute;left:0;right:0;opacity:0">Malha ABEFA</span>
+        <span class="kh-leg" data-k="4" style="position:absolute;left:0;right:0;opacity:0">Malha BCDEB</span>
+        <span class="kh-leg" data-k="5" style="position:absolute;left:0;right:0;opacity:0">Malha externa ABCDEFA</span>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a figura acende, um de cada vez, os três ramos e as três malhas (4 s cada), com o nome embaixo. Clique 2: os nós são só B e E; os outros pontos são cantos.</p>
+  </aside>
+</section>
+
+<!-- 4. Duas propriedades -->
+<section class="slide" data-nome="Duas propriedades">
+  <div class="conteudo">
+    <p class="olho">Antes das leis</p>
+    <h2 class="titulo">Uma corrente por ramo</h2>
+    <div class="caixa" style="position:absolute;left:0;width:800px;top:150px;padding:18px 28px">
+      <span class="rotulo">1. Mesma corrente no ramo</span>
+      <div class="texto" style="font-size:27px">Ao longo de um ramo, os elementos estão em série: nada entra nem sai pelo caminho. Há <b>uma corrente desconhecida por ramo</b>; nesta rede, \(i_1\), \(i_2\) e \(i_3\).</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:800px;top:390px;padding:18px 28px">
+      <span class="rotulo">2. Sentido à vontade</span>
+      <div class="texto" style="font-size:27px">O sentido de cada corrente pode ser escolhido no começo. Se a escolha estiver errada, a conta avisa: <b>a corrente sai negativa</b>.</div>
+    </div>
+    <div style="position:absolute;left:880px;top:150px;width:860px"><svg class="mini" viewBox="10 10 830 400" role="img" aria-label="Rede com dois geradores e três correntes desenhadas" style="font-family:Figtree,'Segoe UI',sans-serif;overflow:visible"><polyline points="120,80 228,80" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="228,80 235,93 249,67 263,93 277,67 291,93 305,67 312,80" fill="none" stroke="#0B6B6D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="312,80 420,80" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="420,80 528,80" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="528,80 535,93 549,67 563,93 577,67 591,93 605,67 612,80" fill="none" stroke="#0B6B6D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="612,80 720,80" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="420,80 420,163" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="420,163 407,170 433,184 407,198 433,212 407,226 433,240 420,247" fill="none" stroke="#0B6B6D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="420,247 420,330" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="120,330 120,212" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="120,198 120,80" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><line x1="94" y1="198" x2="146" y2="198" stroke="#052E30" stroke-width="4"/><line x1="106" y1="212" x2="134" y2="212" stroke="#052E30" stroke-width="11"/><text x="160" y="194" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">+</text><text x="160" y="232" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">−</text><polyline points="720,330 720,212" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="720,198 720,80" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><line x1="694" y1="198" x2="746" y2="198" stroke="#052E30" stroke-width="4"/><line x1="706" y1="212" x2="734" y2="212" stroke="#052E30" stroke-width="11"/><text x="680" y="194" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">+</text><text x="680" y="232" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">−</text><polyline points="120,330 420,330 720,330" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="420" cy="80" r="9" fill="#292B2C"/><circle cx="420" cy="330" r="9" fill="#292B2C"/><text x="98" y="68" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="800">A</text><text x="420" y="54" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="800">B</text><text x="742" y="68" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="800">C</text><text x="742" y="364" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="800">D</text><text x="420" y="372" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="800">E</text><text x="98" y="364" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="800">F</text><text x="270" y="50" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="600" font-style="italic">R<tspan dy="7" font-size="17">1</tspan><tspan dy="-7"> </tspan></text><text x="570" y="50" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="600" font-style="italic">R<tspan dy="7" font-size="17">3</tspan><tspan dy="-7"> </tspan></text><text x="388" y="214" font-size="28" text-anchor="end" fill="#292B2C" font-weight="600" font-style="italic">R<tspan dy="7" font-size="17">2</tspan><tspan dy="-7"> </tspan></text><text x="62" y="214" font-size="30" text-anchor="end" fill="#292B2C" font-weight="600" font-style="italic">ε<tspan dy="7" font-size="17">1</tspan><tspan dy="-7"> </tspan></text><text x="778" y="214" font-size="30" text-anchor="start" fill="#292B2C" font-weight="600" font-style="italic">ε<tspan dy="7" font-size="17">2</tspan><tspan dy="-7"> </tspan></text><path d="M363 80 L342.2 69.6 L342.2 90.4 Z" fill="#0F8B8D"/><text x="350" y="120" font-size="26" text-anchor="middle" fill="#0F8B8D" font-weight="700" font-style="italic">i<tspan dy="7" font-size="17">1</tspan><tspan dy="-7"> </tspan></text><path d="M477 80 L497.8 69.6 L497.8 90.4 Z" fill="#0F8B8D"/><text x="490" y="120" font-size="26" text-anchor="middle" fill="#0F8B8D" font-weight="700" font-style="italic">i<tspan dy="7" font-size="17">3</tspan><tspan dy="-7"> </tspan></text><path d="M420 281 L409.6 260.2 L430.4 260.2 Z" fill="#0F8B8D"/><text x="444" y="286" font-size="26" text-anchor="start" fill="#0F8B8D" font-weight="700" font-style="italic">i<tspan dy="7" font-size="17">2</tspan><tspan dy="-7"> </tspan></text></svg></div>
+  </div>
+  <aside class="notas">
+    <p>As duas propriedades da apostila. Clique 1: o sentido é um palpite; o sinal da resposta corrige o palpite. Na figura, i1 e i3 chegam a B e i2 desce pelo meio.</p>
+  </aside>
+</section>
+
+<!-- 5. Lei dos nós -->
+<section class="slide" data-nome="Lei dos nós">
+  <div class="conteudo">
+    <p class="olho">Primeira lei</p>
+    <h2 class="titulo">Lei dos nós</h2>
+    <p class="texto" style="position:absolute;left:0;width:800px;top:150px;margin:0;font-size:28px">No quadro de distribuição de uma casa, o fio que chega da rua se divide entre o chuveiro, as tomadas e as lâmpadas. Toda a corrente que chega ao ponto de divisão sai por algum caminho: o ponto não guarda carga, nem a cria.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:800px;top:360px;padding:18px 28px">
+      <span class="rotulo">Lei dos nós</span>
+      <div style="font-size:46px;text-align:center">\(\sum i_{\text{chegam}} = \sum i_{\text{saem}}\)</div>
+      <div class="texto" style="font-size:25px">É a conservação da carga aplicada a um ponto do circuito: se chegasse mais do que sai, o nó acumularia carga sem parar.</div>
+    </div>
+    <div data-anima="kh-fluxo" data-anima-passo="2" style="position:absolute;left:960px;top:150px;width:700px"><svg class="mini" viewBox="20 0 560 400" role="img" aria-label="Nó de quatro fios: chegam 3 A e 5 A, saem 2 A e i4" style="font-family:Figtree,'Segoe UI',sans-serif;overflow:visible"><polyline points="40,200 300,200" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="300,20 300,200" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="300,200 560,200" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="300,200 300,380" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="300" cy="200" r="11" fill="#292B2C"/><path d="M163 200 L142.2 189.6 L142.2 210.4 Z" fill="#0F8B8D"/><text x="150" y="180" font-size="28" text-anchor="middle" fill="#0F8B8D" font-weight="700">3 A</text><path d="M300 113 L289.6 92.2 L310.4 92.2 Z" fill="#0F8B8D"/><text x="330" y="108" font-size="28" text-anchor="start" fill="#0F8B8D" font-weight="700">5 A</text><path d="M463 200 L442.2 189.6 L442.2 210.4 Z" fill="#0F8B8D"/><text x="450" y="180" font-size="28" text-anchor="middle" fill="#0F8B8D" font-weight="700">2 A</text><path d="M300 313 L289.6 292.2 L310.4 292.2 Z" fill="#0F8B8D"/><text x="330" y="308" font-size="28" text-anchor="start" fill="#0F8B8D" font-weight="700" font-style="italic">i<tspan dy="7" font-size="19">4</tspan><tspan dy="-7"> </tspan></text><polyline class="kh-trilho" data-i="0.9" points="40,200 300,200" fill="none" stroke="none"/><polyline class="kh-trilho" data-i="1.5" points="300,20 300,200" fill="none" stroke="none"/><polyline class="kh-trilho" data-i="0.6" points="300,200 560,200" fill="none" stroke="none"/><polyline class="kh-trilho" data-i="1.8" points="300,200 300,380" fill="none" stroke="none"/></svg></div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a caixa da apostila. Clique 2: no nó de quatro fios, as cargas chegam por dois fios (3 A e 5 A) e saem por dois (2 A e i4). A velocidade das bolinhas é proporcional à corrente: a que sai por baixo é a mais rápida. É o exemplo da próxima tela.</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo: um nó com quatro fios -->
+<section class="slide" data-nome="Exemplo: um nó com quatro fios">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Um nó com quatro fios</h2>
+    <p class="texto" style="position:absolute;left:0;width:800px;top:150px;margin:0;font-size:28px">Chegam correntes de <b>3 A</b> e <b>5 A</b>; saem uma de <b>2 A</b> e a corrente \(i_4\). Quanto vale \(i_4\)?</p>
+    <div class="contas" style="position:absolute;left:0;top:260px;font-size:38px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(\sum i_{\text{chegam}}\)</span><span>\(=\)</span><span>\(\sum i_{\text{saem}}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(3 + 5\)</span><span>\(=\)</span><span>\(2 + i_4\)</span></div>
+      <div class="eq" data-passo="3"><span>\(8\)</span><span>\(=\)</span><span>\(2 + i_4\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(i_4\)</span><span>\(=\)</span><span>\(6\ \text{A}\)</span></div>
+    </div>
+    <div style="position:absolute;left:1000px;top:130px;width:520px"><svg class="mini" viewBox="20 0 560 400" role="img" aria-label="Nó de quatro fios: chegam 3 A e 5 A, saem 2 A e i4" style="font-family:Figtree,'Segoe UI',sans-serif;overflow:visible"><polyline points="40,200 300,200" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="300,20 300,200" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="300,200 560,200" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="300,200 300,380" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="300" cy="200" r="11" fill="#292B2C"/><path d="M163 200 L142.2 189.6 L142.2 210.4 Z" fill="#0F8B8D"/><text x="150" y="180" font-size="28" text-anchor="middle" fill="#0F8B8D" font-weight="700">3 A</text><path d="M300 113 L289.6 92.2 L310.4 92.2 Z" fill="#0F8B8D"/><text x="330" y="108" font-size="28" text-anchor="start" fill="#0F8B8D" font-weight="700">5 A</text><path d="M463 200 L442.2 189.6 L442.2 210.4 Z" fill="#0F8B8D"/><text x="450" y="180" font-size="28" text-anchor="middle" fill="#0F8B8D" font-weight="700">2 A</text><path d="M300 313 L289.6 292.2 L310.4 292.2 Z" fill="#0F8B8D"/><text x="330" y="308" font-size="28" text-anchor="start" fill="#0F8B8D" font-weight="700" font-style="italic">i<tspan dy="7" font-size="19">4</tspan><tspan dy="-7"> </tspan></text></svg></div>
+    <div class="caixa" data-passo="5" style="position:absolute;left:880px;right:0;top:500px;padding:16px 26px">
+      <span class="rotulo">Na rede de abertura</span>
+      <div class="texto" style="font-size:25px">Nó B: \(i_1 + i_3 = i_2\). Nó E: \(i_2 = i_1 + i_3\), a mesma equação. Com \(n\) nós, a lei dos nós dá só \(n - 1\) equações independentes; as que faltam vêm das malhas.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 a 4: a conta da apostila. A corrente i4 vale 6 A e sai do nó; se desse negativa, estaria chegando. Clique 5: por que não basta a lei dos nós.</p>
+  </aside>
+</section>
+
+<!-- 7. Atenção: o sentido escolhido -->
+<section class="slide" data-nome="Atenção: o sentido escolhido">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">O sentido escolhido não é o real</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:1100px;top:150px;padding:22px 32px">
+      <div class="texto" style="font-size:31px">O sentido que você desenha numa corrente desconhecida é um <b>palpite</b>. Mantenha o mesmo palpite em todas as equações, do começo ao fim.</div>
+      <div class="texto" data-passo="1" style="font-size:31px;margin-top:16px">Se a resposta der \(-2\ \text{A}\), a corrente tem <b>2 A</b> e corre no sentido <b>oposto</b> ao desenhado.</div>
+      <div class="texto" data-passo="2" style="font-size:31px;margin-top:16px">Não troque o sentido no meio da conta, nem descarte o sinal.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila, em dois cliques. Vale para todas as questões de Kirchhoff: o sinal negativo é informação, não erro.</p>
+  </aside>
+</section>
+
+<!-- 8. Lei das malhas -->
+<section class="slide" data-nome="Lei das malhas">
+  <div class="conteudo">
+    <p class="olho">Segunda lei</p>
+    <h2 class="titulo">Lei das malhas</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:150px;margin:0;font-size:27px">Uma trilha sobe o Morro do Imperador, em Juiz de Fora, e desce por outro caminho até o portão de onde você saiu: houve subidas e descidas, mas a altitude final é a inicial. O <b>potencial elétrico</b> funciona como essa altitude. Na malha ABEFA, saindo de A e voltando a A:</p>
+    <div class="contas" style="position:absolute;left:0;top:360px;font-size:28px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(U_{AB} + U_{BE} + U_{EF} + U_{FA}\)</span><span>\(=\)</span><span>\((V_A - V_B) + (V_B - V_E) + (V_E - V_F) + (V_F - V_A)\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(U_{AB} + U_{BE} + U_{EF} + U_{FA}\)</span><span>\(=\)</span><span>\(0\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:960px;right:0;top:510px;padding:18px 28px">
+      <span class="rotulo">Lei das malhas</span>
+      <div style="font-size:46px;text-align:center">\(\sum U = 0\)</div>
+      <div class="texto" style="font-size:24px">Percorrendo uma malha num sentido qualquer e voltando ao ponto de partida, a soma das ddps é zero. É a <b>conservação da energia</b>: a carga termina a volta com a energia potencial com que começou.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 e 2: cada potencial intermediário aparece uma vez com + e uma vez com −, e tudo se cancela. Vale para qualquer malha de qualquer circuito. Clique 3: a caixa da apostila.</p>
+  </aside>
+</section>
+
+<!-- 9. O morro do potencial -->
+<section class="slide" data-nome="O morro do potencial">
+  <div class="conteudo">
+    <p class="olho">Lei das malhas</p>
+    <h2 class="titulo">A volta termina na mesma altura</h2>
+    <div style="position:absolute;left:0;top:150px;width:520px"><svg class="mini" viewBox="0 10 860 400" role="img" aria-label="A rede com 12 V, 9 V, 3 Ω, 2 Ω e 3 Ω e os percursos alfa e beta" style="font-family:Figtree,'Segoe UI',sans-serif;overflow:visible"><polyline points="120,80 228,80" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="228,80 235,93 249,67 263,93 277,67 291,93 305,67 312,80" fill="none" stroke="#0B6B6D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="312,80 420,80" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="420,80 528,80" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="528,80 535,93 549,67 563,93 577,67 591,93 605,67 612,80" fill="none" stroke="#0B6B6D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="612,80 720,80" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="420,80 420,163" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="420,163 407,170 433,184 407,198 433,212 407,226 433,240 420,247" fill="none" stroke="#0B6B6D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="420,247 420,330" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="120,330 120,212" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="120,198 120,80" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><line x1="94" y1="198" x2="146" y2="198" stroke="#052E30" stroke-width="4"/><line x1="106" y1="212" x2="134" y2="212" stroke="#052E30" stroke-width="11"/><text x="160" y="194" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">+</text><text x="160" y="232" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">−</text><polyline points="720,330 720,212" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="720,198 720,80" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><line x1="694" y1="198" x2="746" y2="198" stroke="#052E30" stroke-width="4"/><line x1="706" y1="212" x2="734" y2="212" stroke="#052E30" stroke-width="11"/><text x="680" y="194" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">+</text><text x="680" y="232" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">−</text><polyline points="120,330 420,330 720,330" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="420" cy="80" r="9" fill="#292B2C"/><circle cx="420" cy="330" r="9" fill="#292B2C"/><text x="98" y="68" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="800">A</text><text x="420" y="54" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="800">B</text><text x="742" y="68" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="800">C</text><text x="742" y="364" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="800">D</text><text x="420" y="372" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="800">E</text><text x="98" y="364" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="800">F</text><text x="270" y="50" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="600">3 Ω</text><text x="570" y="50" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="600">3 Ω</text><text x="388" y="214" font-size="28" text-anchor="end" fill="#292B2C" font-weight="600">2 Ω</text><text x="60" y="214" font-size="28" text-anchor="end" fill="#292B2C" font-weight="600">12 V</text><text x="780" y="214" font-size="28" text-anchor="start" fill="#292B2C" font-weight="600">9 V</text><path d="M363 80 L342.2 69.6 L342.2 90.4 Z" fill="#0F8B8D"/><text x="350" y="120" font-size="26" text-anchor="middle" fill="#0F8B8D" font-weight="700" font-style="italic">i<tspan dy="7" font-size="17">1</tspan><tspan dy="-7"> </tspan></text><path d="M477 80 L497.8 69.6 L497.8 90.4 Z" fill="#0F8B8D"/><text x="490" y="120" font-size="26" text-anchor="middle" fill="#0F8B8D" font-weight="700" font-style="italic">i<tspan dy="7" font-size="17">3</tspan><tspan dy="-7"> </tspan></text><path d="M420 281 L409.6 260.2 L430.4 260.2 Z" fill="#0F8B8D"/><text x="444" y="286" font-size="26" text-anchor="start" fill="#0F8B8D" font-weight="700" font-style="italic">i<tspan dy="7" font-size="17">2</tspan><tspan dy="-7"> </tspan></text><path d="M292 166.9 A44 44 0 1 1 248 166.9" fill="none" stroke="#0F8B8D" stroke-width="4"/><path d="M260.1 159.9 L252.5 174.7 L243.5 159.1 Z" fill="#0F8B8D"/><text x="270" y="216" font-size="32" text-anchor="middle" fill="#0F8B8D" font-weight="700" font-style="italic">α</text><path d="M548 166.9 A44 44 0 1 0 592 166.9" fill="none" stroke="#0F8B8D" stroke-width="4"/><path d="M579.9 159.9 L596.5 159.1 L587.5 174.7 Z" fill="#0F8B8D"/><text x="570" y="216" font-size="32" text-anchor="middle" fill="#0F8B8D" font-weight="700" font-style="italic">β</text></svg></div>
+    <p class="texto" style="position:absolute;left:0;width:520px;top:430px;margin:0;font-size:25px">Malha ABEFA com os números da Parte 2: \(i_1 = 2\ \text{A}\), \(i_2 = 3\ \text{A}\). Saindo de F, o gerador de 12 V <b>sobe</b> 12 V; cada resistor <b>desce</b> 6 V.</p>
+    <div data-anima="kh-perfil" data-anima-passo="1" data-perfil='{"w":900,"h":520,"v0":0,"ymin":-3,"ymax":15,"grade":3,"passos":[["12 V",12,"b"],["3 Ω",-6,"r"],["2 Ω",-6,"r"],["fio",0,"r"]],"nos":["F","A","B","E","F"],"fim":"ΣU = +12 − 6 − 6 + 0 = 0"}' style="position:absolute;left:600px;right:0;top:140px;height:560px"></div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: o gráfico do potencial ao longo da malha se desenha (gerador: degrau; resistor: rampa) e fica. Saindo de F (0 V): A está a 12 V, B a 6 V (3 Ω · 2 A = 6 V), E a 0 V (2 Ω · 3 A = 6 V) e, pelo fio, de volta a F com 0 V. A soma das ddps da volta é zero. Os valores das correntes são calculados na Parte 2.</p>
+  </aside>
+</section>
+
+<!-- 10. Os sinais -->
+<section class="slide" data-nome="Os sinais da lei das malhas">
+  <div class="conteudo">
+    <p class="olho">Lei das malhas</p>
+    <h2 class="titulo">O trabalho está nos sinais</h2>
+    <p class="texto" style="position:absolute;left:0;width:760px;top:150px;margin:0;font-size:26px">Escolha um sentido de percurso e escreva, para cada elemento, \(U = V_{\text{entrada}} - V_{\text{saída}}\):</p>
+    <ul class="texto lista-k" style="position:absolute;left:0;width:760px;top:240px;font-size:25px">
+      <li data-passo="1"><b>Resistor:</b> a favor da corrente, você desce: \(+R\,i\). Contra a corrente, sobe: \(-R\,i\).</li>
+      <li data-passo="2"><b>Gerador ou receptor:</b> entrando pelo polo −, sobe: \(-\varepsilon\). Entrando pelo +, desce: \(+\varepsilon\). É a <b>regra do sinal de entrada</b>.</li>
+      <li data-passo="3"><b>Fio de ligação:</b> \(U = 0\). A resistência interna entra como mais um resistor: \(\pm\,r\,i\).</li>
+    </ul>
+    <div data-passo="1" style="position:absolute;left:840px;right:0;top:140px"><svg class="mini" viewBox="10 0 880 440" role="img" aria-label="Quatro situações: resistor e gerador percorridos nos dois sentidos" style="font-family:Figtree,'Segoe UI',sans-serif;overflow:visible"><circle cx="30" cy="60" r="7" fill="#292B2C"/><circle cx="410" cy="60" r="7" fill="#292B2C"/><polyline points="30,60 178,60" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="178,60 185,73 199,47 213,73 227,47 241,73 255,47 262,60" fill="none" stroke="#0B6B6D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="262,60 410,60" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><text x="30" y="30" font-size="24" text-anchor="middle" fill="#292B2C" font-weight="800">A</text><text x="410" y="30" font-size="24" text-anchor="middle" fill="#292B2C" font-weight="800">B</text><text x="220" y="30" font-size="24" text-anchor="middle" fill="#292B2C" font-weight="700" font-style="italic">R</text><path d="M323 60 L302.2 49.6 L302.2 70.4 Z" fill="#0F8B8D"/><text x="310" y="96" font-size="22" text-anchor="middle" fill="#0F8B8D" font-weight="700" font-style="italic">i</text><path d="M100 122 Q220.0 148 340 122" fill="none" stroke="#0B6B6D" stroke-width="3"/><path d="M350 122 L334 114 L334 130 Z" fill="#0B6B6D"/><text x="220" y="172" font-size="26" text-anchor="middle" fill="#052E30" font-weight="700" font-style="italic">U = +R i</text><text x="220" y="200" font-size="18" text-anchor="middle" fill="#5E5A70" font-weight="600">a favor da corrente: desce</text><circle cx="30" cy="280" r="7" fill="#292B2C"/><circle cx="410" cy="280" r="7" fill="#292B2C"/><polyline points="30,280 213,280" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="227,280 410,280" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><line x1="227" y1="254" x2="227" y2="306" stroke="#052E30" stroke-width="4"/><line x1="213" y1="266" x2="213" y2="294" stroke="#052E30" stroke-width="11"/><text x="239" y="248" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">+</text><text x="201" y="248" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">−</text><text x="30" y="250" font-size="24" text-anchor="middle" fill="#292B2C" font-weight="800">A</text><text x="410" y="250" font-size="24" text-anchor="middle" fill="#292B2C" font-weight="800">B</text><text x="220" y="326" font-size="24" text-anchor="middle" fill="#292B2C" font-weight="700" font-style="italic">ε</text><path d="M100 346 Q220.0 372 340 346" fill="none" stroke="#0B6B6D" stroke-width="3"/><path d="M350 346 L334 338 L334 354 Z" fill="#0B6B6D"/><text x="220" y="396" font-size="26" text-anchor="middle" fill="#052E30" font-weight="700" font-style="italic">U = −ε</text><text x="220" y="424" font-size="18" text-anchor="middle" fill="#5E5A70" font-weight="600">entra pelo −: sobe</text><circle cx="480" cy="60" r="7" fill="#292B2C"/><circle cx="860" cy="60" r="7" fill="#292B2C"/><polyline points="480,60 628,60" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="628,60 635,73 649,47 663,73 677,47 691,73 705,47 712,60" fill="none" stroke="#0B6B6D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="712,60 860,60" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><text x="480" y="30" font-size="24" text-anchor="middle" fill="#292B2C" font-weight="800">A</text><text x="860" y="30" font-size="24" text-anchor="middle" fill="#292B2C" font-weight="800">B</text><text x="670" y="30" font-size="24" text-anchor="middle" fill="#292B2C" font-weight="700" font-style="italic">R</text><path d="M773 60 L752.2 49.6 L752.2 70.4 Z" fill="#0F8B8D"/><text x="760" y="96" font-size="22" text-anchor="middle" fill="#0F8B8D" font-weight="700" font-style="italic">i</text><path d="M790 122 Q670.0 148 550 122" fill="none" stroke="#0B6B6D" stroke-width="3"/><path d="M540 122 L556 114 L556 130 Z" fill="#0B6B6D"/><text x="670" y="172" font-size="26" text-anchor="middle" fill="#052E30" font-weight="700" font-style="italic">U = −R i</text><text x="670" y="200" font-size="18" text-anchor="middle" fill="#5E5A70" font-weight="600">contra a corrente: sobe</text><circle cx="480" cy="280" r="7" fill="#292B2C"/><circle cx="860" cy="280" r="7" fill="#292B2C"/><polyline points="480,280 663,280" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="677,280 860,280" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><line x1="677" y1="254" x2="677" y2="306" stroke="#052E30" stroke-width="4"/><line x1="663" y1="266" x2="663" y2="294" stroke="#052E30" stroke-width="11"/><text x="689" y="248" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">+</text><text x="651" y="248" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">−</text><text x="480" y="250" font-size="24" text-anchor="middle" fill="#292B2C" font-weight="800">A</text><text x="860" y="250" font-size="24" text-anchor="middle" fill="#292B2C" font-weight="800">B</text><text x="670" y="326" font-size="24" text-anchor="middle" fill="#292B2C" font-weight="700" font-style="italic">ε</text><path d="M790 346 Q670.0 372 550 346" fill="none" stroke="#0B6B6D" stroke-width="3"/><path d="M540 346 L556 338 L556 354 Z" fill="#0B6B6D"/><text x="670" y="396" font-size="26" text-anchor="middle" fill="#052E30" font-weight="700" font-style="italic">U = +ε</text><text x="670" y="424" font-size="18" text-anchor="middle" fill="#5E5A70" font-weight="600">entra pelo +: desce</text></svg></div>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 a 3: as regras da apostila, com a figura das quatro situações. O polo positivo é o de potencial maior (placa longa e fina no desenho).</p>
+  </aside>
+</section>
+
+<!-- 11. A volta única -->
+<section class="slide" data-nome="Uma volta só: a equação de sempre">
+  <div class="conteudo">
+    <p class="olho">Lei das malhas</p>
+    <h2 class="titulo">Uma volta só: a equação de sempre</h2>
+    <div data-anima="kh-fluxo" data-anima-passo="1" style="position:absolute;left:0;top:150px;width:520px"><svg class="mini" viewBox="-60 20 560 420" role="img" aria-label="Gerador, resistor e receptor numa volta só" style="font-family:Figtree,'Segoe UI',sans-serif;overflow:visible"><polyline points="80,330 80,217" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="80,203 80,90" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><line x1="54" y1="203" x2="106" y2="203" stroke="#052E30" stroke-width="4"/><line x1="66" y1="217" x2="94" y2="217" stroke="#052E30" stroke-width="11"/><text x="120" y="199" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">+</text><text x="120" y="237" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">−</text><polyline points="80,90 208,90" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="208,90 215,103 229,77 243,103 257,77 271,103 285,77 292,90" fill="none" stroke="#0B6B6D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="292,90 420,90" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="420,90 420,203" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="420,217 420,330" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><line x1="446" y1="203" x2="394" y2="203" stroke="#052E30" stroke-width="4"/><line x1="434" y1="217" x2="406" y2="217" stroke="#052E30" stroke-width="11"/><text x="460" y="199" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">+</text><text x="460" y="237" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">−</text><polyline points="420,330 80,330" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><text x="30" y="222" font-size="28" text-anchor="end" fill="#292B2C" font-weight="600" font-style="italic">ε, r</text><text x="250" y="58" font-size="28" text-anchor="middle" fill="#292B2C" font-weight="600" font-style="italic">R</text><text x="492" y="222" font-size="28" text-anchor="start" fill="#292B2C" font-weight="600" font-style="italic">ε′, r′</text><text x="80" y="386" font-size="22" text-anchor="middle" fill="#5E5A70" font-weight="700">gerador</text><text x="420" y="386" font-size="22" text-anchor="middle" fill="#5E5A70" font-weight="700">receptor</text><path d="M193 90 L172.2 79.6 L172.2 100.4 Z" fill="#0F8B8D"/><text x="180" y="126" font-size="26" text-anchor="middle" fill="#0F8B8D" font-weight="700" font-style="italic">i</text><polyline class="kh-trilho" data-i="1.4" points="80,330 80,90 420,90 420,330 80,330" fill="none" stroke="none"/></svg></div>
+    <p class="texto" style="position:absolute;left:620px;width:1100px;top:150px;margin:0;font-size:26px">Gerador (\(\varepsilon\), \(r\)), receptor (\(\varepsilon'\), \(r'\)) e resistor \(R\). Percorra a malha no sentido da corrente, começando logo antes do polo − do gerador: você entra no gerador pelo polo −, e no receptor, pelo polo +.</p>
+    <div class="contas" style="position:absolute;left:640px;top:300px;font-size:36px;row-gap:12px">
+      <div class="eq" data-passo="2"><span>\(\sum U\)</span><span>\(=\)</span><span>\(0\)</span></div>
+      <div class="eq" data-passo="3"><span>\(-\varepsilon + r\,i + R\,i + \varepsilon' + r'\,i\)</span><span>\(=\)</span><span>\(0\)</span></div>
+      <div class="eq" data-passo="4"><span>\((R + r + r')\,i\)</span><span>\(=\)</span><span>\(\varepsilon - \varepsilon'\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(i\)</span><span>\(=\)</span><span>\(\dfrac{\varepsilon - \varepsilon'}{R + r + r'}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="6" style="position:absolute;left:640px;top:690px">A expressão de Geradores e receptores, agora deduzida</span>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a corrente circula pela volta única. Cliques 2 a 5: a lei das malhas contém tudo o que já foi usado em circuito de uma volta só. Clique 6: é a fórmula de Geradores e receptores (Pouillet com receptor).</p>
+  </aside>
+</section>
+
+<!-- 12. Atenção: quem decide o sinal da fem -->
+<section class="slide" data-nome="Atenção: o sinal da fem">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Quem decide o sinal da fem</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:1100px;top:150px;padding:22px 32px">
+      <div class="texto" style="font-size:31px">O sinal de \(\varepsilon\) na equação depende só do <b>polo por onde você entra</b>: não importa se o aparelho é gerador ou receptor, nem o sentido da corrente.</div>
+      <div class="texto" data-passo="1" style="font-size:31px;margin-top:16px">Já o sinal de \(R\,i\) depende do <b>sentido da corrente</b> que você escolheu.</div>
+      <div class="texto" data-passo="2" style="font-size:31px;margin-top:16px">Confundir as duas regras é o erro mais comum nas equações de malha.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila. Peça para a turma repetir em voz alta: "fem, o polo de entrada; resistor, o sentido da corrente".</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 1 -->
+<section class="slide questao" data-larga data-nome="Questão 1 · carregador, bateria e lâmpada">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:20px">Uma luminária usa uma bateria que pode ser considerada ideal, de força eletromotriz \(\varepsilon_2 = 9{,}0\ \text{V}\). Enquanto a lâmpada, de resistência \(R = 4{,}5\ \Omega\), fica acesa, a bateria está ligada a um carregador, representado por uma fonte \(\varepsilon_1 = 12\ \text{V}\) com resistência interna \(R_1 = 1{,}0\ \Omega\), como na figura. Despreze a resistência dos fios.</p>
+      <svg class="figura mini" viewBox="0 10 640 430" width="380" role="img" aria-label="Carregador, bateria e lâmpada ligados entre os nós T e B" style="font-family:Figtree,'Segoe UI',sans-serif;overflow:visible"><polyline points="90,50 330,50 570,50" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="90,380 330,380 570,380" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="90,50 90,85" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="90,85 77,90.8 103,102.5 77,114.2 103,125.8 77,137.5 103,149.2 90,155" fill="none" stroke="#0B6B6D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="90,155 90,190" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="90,190 90,230" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="90,380 90,312" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="90,298 90,230" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><line x1="64" y1="298" x2="116" y2="298" stroke="#052E30" stroke-width="4"/><line x1="76" y1="312" x2="104" y2="312" stroke="#052E30" stroke-width="11"/><text x="130" y="294" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">+</text><text x="130" y="332" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">−</text><polyline points="330,380 330,222" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="330,208 330,50" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><line x1="304" y1="208" x2="356" y2="208" stroke="#052E30" stroke-width="4"/><line x1="316" y1="222" x2="344" y2="222" stroke="#052E30" stroke-width="11"/><text x="370" y="204" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">+</text><text x="370" y="242" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">−</text><polyline points="570,50 570,170" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="570,170 557,177.5 583,192.5 557,207.5 583,222.5 557,237.5 583,252.5 570,260" fill="none" stroke="#0B6B6D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="570,260 570,380" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="20" y="110" width="150" height="230" fill="none" stroke="#0B6B6D" stroke-width="2.5" stroke-dasharray="9 7"/><text x="36" y="160" font-size="24" text-anchor="start" fill="#292B2C" font-weight="600" font-style="italic">R<tspan dy="7" font-size="17">1</tspan><tspan dy="-7"> </tspan></text><text x="36" y="318" font-size="26" text-anchor="start" fill="#292B2C" font-weight="600" font-style="italic">ε<tspan dy="7" font-size="17">1</tspan><tspan dy="-7"> </tspan></text><text x="95" y="360" font-size="18" text-anchor="middle" fill="#0B6B6D" font-weight="700">carregador</text><text x="380" y="230" font-size="26" text-anchor="start" fill="#292B2C" font-weight="600" font-style="italic">ε<tspan dy="7" font-size="17">2</tspan><tspan dy="-7"> </tspan></text><text x="600" y="210" font-size="26" text-anchor="start" fill="#292B2C" font-weight="600" font-style="italic">R</text><text x="600" y="240" font-size="18" text-anchor="start" fill="#5E5A70" font-weight="700">(lâmpada)</text><circle cx="330" cy="50" r="8" fill="#292B2C"/><circle cx="330" cy="380" r="8" fill="#292B2C"/><text x="330" y="32" font-size="24" text-anchor="middle" fill="#292B2C" font-weight="800">T</text><text x="330" y="412" font-size="24" text-anchor="middle" fill="#292B2C" font-weight="800">B</text></svg>
+      <p class="enunciado" style="font-size:20px">Sobre a corrente na bateria \(\varepsilon_2\), é <b>CORRETO</b> afirmar que ela vale:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga" style="font-size:20px;padding:5px 14px"><b>A</b><span>3,0 A e entra na bateria pelo polo positivo: a bateria está sendo carregada.</span></li>
+        <li data-em="2:apaga" style="font-size:20px;padding:5px 14px"><b>B</b><span>2,0 A e sai da bateria pelo polo positivo: a bateria está descarregando, alimentando a lâmpada.</span></li>
+        <li data-em="2:apaga" style="font-size:20px;padding:5px 14px"><b>C</b><span>5,0 A e entra na bateria pelo polo positivo: a bateria está sendo carregada.</span></li>
+        <li data-em="2:apaga" style="font-size:20px;padding:5px 14px"><b>D</b><span>1,0 A e sai da bateria pelo polo positivo: a bateria está descarregando.</span></li>
+        <li data-em="2:certo" style="font-size:20px;padding:5px 14px"><b>E</b><span>1,0 A e entra na bateria pelo polo positivo: a bateria está sendo carregada.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(\varepsilon_1 = 12\ \text{V}\); \(R_1 = 1{,}0\ \Omega\); \(\varepsilon_2 = 9{,}0\ \text{V}\) (+ em T); \(R = 4{,}5\ \Omega\).</p>
+    <ol class="passos">
+      <li>Bateria ideal: \(U_{TB} = 9{,}0\ \text{V}\)</li>
+      <li>Carregador: \(12 - 1{,}0\,i_1 = 9{,}0\)</li>
+      <li>\(i_1 = 3{,}0\ \text{A}\), chega a T</li>
+      <li>Lâmpada: \(i_L = 9{,}0/4{,}5 = 2{,}0\ \text{A}\)</li>
+      <li>Nó T: \(3{,}0 = 2{,}0 + i_2\)</li>
+      <li>\(i_2 = 1{,}0\ \text{A}\), desce de T</li>
+      <li>Entra pelo +: receptor (carga)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 1,0 A, entrando pelo polo positivo: a bateria está sendo carregada. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> a bateria ideal fixa a ddp entre os nós; a lei dos nós diz quanto sobra para ela.</p>
+    <ul class="erros">
+      <li><b>A</b> É a corrente do carregador; esquece que 2,0 A vão para a lâmpada.</li>
+      <li><b>B</b> Toma a corrente da lâmpada como a da bateria, como se só ela alimentasse a lâmpada.</li>
+      <li><b>C</b> Soma as correntes no nó (3,0 + 2,0) em vez de "chega = sai".</li>
+      <li><b>D</b> Acerta o valor, mas supõe que bateria sempre fornece corrente.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa; E esconde o enunciado. Clique 2: gabarito E. É o caso da bateria que vira receptor, que a Parte 2 retoma com duas baterias em paralelo.</p>
+    <p>Modelo PISM III, lote pism3-fisica-geradores-e-receptores, m005, FIS-1441 (subcapítulo 2: Leis de Kirchhoff). Figura redesenhada do banco.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · o motor e o amperímetro">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:23px">No circuito da figura, um gerador de força eletromotriz \(\varepsilon = 24\ \text{V}\) e resistência interna \(r = 2{,}0\ \Omega\) alimenta um resistor \(R = 3{,}0\ \Omega\) e um motor de resistência interna \(r' = 1{,}0\ \Omega\), ligados em série. O amperímetro ideal indica \(2{,}0\ \text{A}\). Despreze a resistência dos fios.</p>
+      <svg class="figura mini" viewBox="-20 10 560 420" width="380" role="img" aria-label="Gerador, resistor, motor e amperímetro em série" style="font-family:Figtree,'Segoe UI',sans-serif;overflow:visible"><polyline points="80,340 80,272" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="80,258 80,190" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><line x1="54" y1="258" x2="106" y2="258" stroke="#052E30" stroke-width="4"/><line x1="66" y1="272" x2="94" y2="272" stroke="#052E30" stroke-width="11"/><text x="120" y="254" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">+</text><text x="120" y="292" font-size="26" text-anchor="middle" fill="#052E30" font-weight="800">−</text><polyline points="80,190 80,160" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="80,160 93,154.2 67,142.5 93,130.8 67,119.2 93,107.5 67,95.8 80,90" fill="none" stroke="#0B6B6D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="80,90 80,60" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="80,60 218,60" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="218,60 225,73 239,47 253,73 267,47 281,73 295,47 302,60" fill="none" stroke="#0B6B6D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="302,60 440,60" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="440,60 440,100" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="440,160 440,200" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="440" cy="130" r="30" fill="#E0F4F4" stroke="#292B2C" stroke-width="3.5"/><text x="440" y="139.4" font-size="26" text-anchor="middle" fill="#292B2C" font-weight="700">M</text><polyline points="440,200 440,235" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="440,235 427,240.8 453,252.5 427,264.2 453,275.8 427,287.5 453,299.2 440,305" fill="none" stroke="#0B6B6D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="440,305 440,340" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="440,340 286,340" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="234,340 80,340" fill="none" stroke="#292B2C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="260" cy="340" r="26" fill="#E0F4F4" stroke="#292B2C" stroke-width="3.5"/><text x="260" y="349.4" font-size="26" text-anchor="middle" fill="#292B2C" font-weight="700">A</text><text x="36" y="130" font-size="26" text-anchor="end" fill="#292B2C" font-weight="600" font-style="italic">r</text><text x="30" y="274" font-size="28" text-anchor="end" fill="#292B2C" font-weight="600" font-style="italic">ε</text><text x="260" y="30" font-size="26" text-anchor="middle" fill="#292B2C" font-weight="600" font-style="italic">R</text><text x="484" y="138" font-size="26" text-anchor="start" fill="#292B2C" font-weight="600" font-style="italic">ε′</text><text x="470" y="278" font-size="26" text-anchor="start" fill="#292B2C" font-weight="600" font-style="italic">r′</text><text x="80" y="392" font-size="18" text-anchor="middle" fill="#0B6B6D" font-weight="700">gerador</text><text x="440" y="392" font-size="18" text-anchor="middle" fill="#0B6B6D" font-weight="700">motor</text></svg>
+      <p class="enunciado" style="font-size:23px">A força contraeletromotriz \(\varepsilon'\) do motor vale:</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(10\ \text{V}\)</span></li>
+        <li data-em="2:certo"><b>B</b><span>\(12\ \text{V}\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(14\ \text{V}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(22\ \text{V}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(36\ \text{V}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(\varepsilon = 24\ \text{V}\); \(r = 2{,}0\ \Omega\); \(R = 3{,}0\ \Omega\); \(r' = 1{,}0\ \Omega\); \(i = 2{,}0\ \text{A}\).</p>
+    <ol class="passos">
+      <li>Malha, no sentido da corrente:</li>
+      <li>\(-24 + 2i + 3i + \varepsilon' + 1i = 0\)</li>
+      <li>\(\varepsilon' = 24 - 6 \cdot 2{,}0\)</li>
+      <li>\(\varepsilon' = 12\ \text{V}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(\varepsilon' = 12\ \text{V}\). <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> confira: o motor fica com 14 V (12 + 1,0 · 2,0), o resistor com 6,0 V, e os polos do gerador com 20 V.</p>
+    <ul class="erros">
+      <li><b>A</b> Subtrai da fem a tensão nos terminais do motor: 24 − 14.</li>
+      <li><b>C</b> É a tensão nos terminais do motor, não a fcem.</li>
+      <li><b>D</b> Desconta só a queda no próprio motor: 24 − 2,0.</li>
+      <li><b>E</b> Troca o sinal de ε′ e soma: 24 + 12.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito B. Aplicação direta da tela "Uma volta só": o receptor entra com +ε′ porque o percurso entra nele pelo polo +.</p>
+    <p>Modelo PISM III, lote pism3-fisica-geradores-e-receptores-n1-a, a32, FIS-9391 (subcapítulo 2: Receptores). Figura redesenhada do banco.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 3 (discursiva) -->
+<section class="slide questao" data-larga data-nome="Questão 3 · a chupeta">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 3 · Modelo PISM · Discursiva</p>
+      <p class="enunciado" style="font-size:22px">Para dar partida num carro com a bateria fraca, é comum fazer uma "chupeta": ligar, com dois cabos, a bateria boa de outro carro à bateria fraca, polo positivo com polo positivo e polo negativo com polo negativo. Considere um modelo simplificado, com os dois carros desligados:</p>
+      <ul class="itens" style="font-size:21px">
+        <li>bateria boa (A): \(\varepsilon_A = 12{,}6\ \text{V}\) e \(r_A = 0{,}020\ \Omega\);</li>
+        <li>bateria fraca (B): \(\varepsilon_B = 11{,}4\ \text{V}\) e \(r_B = 0{,}030\ \Omega\);</li>
+        <li>os dois cabos juntos têm resistência \(R = 0{,}050\ \Omega\).</li>
+      </ul>
+      <ul class="itens" style="font-size:21px">
+        <li><b>a)</b> Com a ligação correta, calcule a corrente no circuito e diga qual bateria funciona como gerador e qual funciona como receptor.</li>
+        <li><b>b)</b> Calcule a tensão entre os polos da bateria fraca nessa situação.</li>
+        <li><b>c)</b> Uma pessoa, por engano, liga o polo positivo de uma bateria ao polo negativo da outra, fechando o circuito com o outro cabo. Calcule a nova corrente e avalie, comparando a potência dissipada nas resistências nas duas ligações, por que esse engano é perigoso.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) 12 A; A gerador, B receptor · b) ≈ 11,8 V · c) 240 A; 14,4 W → 5760 W (400 vezes)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(\varepsilon_A = 12{,}6\ \text{V}\), \(r_A = 0{,}020\ \Omega\); \(\varepsilon_B = 11{,}4\ \text{V}\), \(r_B = 0{,}030\ \Omega\); \(R = 0{,}050\ \Omega\).</p>
+    <ol class="passos">
+      <li><b>a)</b> Fems em oposição na malha</li>
+      <li>\(i = \dfrac{12{,}6 - 11{,}4}{0{,}10} = 12\ \text{A}\)</li>
+      <li>A gerador; entra no + de B: receptor</li>
+      <li><b>b)</b> \(U_B = \varepsilon_B + r_B\,i\)</li>
+      <li>\(U_B = 11{,}4 + 0{,}36 = 11{,}76\ \text{V}\)</li>
+      <li><b>c)</b> \(i' = \dfrac{12{,}6 + 11{,}4}{0{,}10} = 240\ \text{A}\)</li>
+      <li>\(P = 0{,}10 \cdot 12^2 = 14{,}4\ \text{W}\)</li>
+      <li>\(P' = 0{,}10 \cdot 240^2 = 5760\ \text{W}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) 12 A; a bateria A é o gerador e a B, o receptor (está sendo carregada); b) cerca de 11,8 V; c) 240 A, 20 vezes mais; a potência dissipada passa de 14,4 W para 5760 W (400 vezes): aquece cabos e baterias, pode derreter o isolamento e causar incêndio. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> na ligação certa as fems se opõem; invertida, se somam.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: somar as fems na ligação correta.</li>
+      <li><b>b)</b> Erro comum: usar \(\varepsilon - r\,i\), que é a equação do gerador.</li>
+      <li><b>c)</b> Erro comum: comparar só as correntes (20 vezes) e não a potência (400 vezes).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: as respostas. É a malha única de gerador e receptor, com o sinal decidido pela polaridade.</p>
+    <p>Modelo PISM III, lote pism3-fisica-geradores-e-receptores, m010, FIS-1446 (subcapítulo 2: Leis de Kirchhoff). Critério sugerido pelo Quarks (do banco): três partes iguais; a) metade pela corrente, metade por gerador e receptor justificados; b) metade pela equação, metade por cerca de 11,8 V; c) um terço para 240 A, um terço para as potências (ou a razão 400), um terço para a avaliação do perigo.</p>
+  </aside>
+</section>
+
+<!-- 16. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">Lei dos nós e lei das malhas</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Nó:</b> onde a corrente se divide; <b>ramo:</b> trecho entre nós, com uma só corrente; <b>malha:</b> caminho fechado.</div>
+      <div><b>Lei dos nós</b> (conservação da carga): \(\sum i_{\text{chegam}} = \sum i_{\text{saem}}\), em \(n - 1\) nós.</div>
+      <div><b>Lei das malhas</b> (conservação da energia): \(\sum U = 0\) numa volta completa.</div>
+      <div><b>Resistor:</b> \(+R\,i\) a favor da corrente, \(-R\,i\) contra. <b>Gerador ou receptor:</b> o sinal do polo por onde se entra.</div>
+      <div><b>Corrente negativa:</b> o sentido real é o oposto do desenhado.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Resumo desta parte. Peça para tirarem um print desta tela.</p>
+  </aside>
+</section>
+
+<!-- 17. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Física · PISM III</span>
+    <p class="aula">A seguir · Leis de Kirchhoff · Parte 2 de 3</p>
+    <h1>Resolvendo circuitos com Kirchhoff</h1>
+    <p class="sub">O roteiro completo, a bateria que vira receptor e a ddp num trecho</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <rect x="150" y="190" width="340" height="260" rx="18" fill="none" stroke="#fff" stroke-width="10"/>
+    <line x1="150" y1="280" x2="150" y2="360" stroke="#0F8B8D" stroke-width="14"/>
+    <line x1="116" y1="300" x2="184" y2="300" stroke="#fff" stroke-width="8"/><line x1="132" y1="330" x2="168" y2="330" stroke="#FFD10C" stroke-width="16"/>
+    <line x1="320" y1="190" x2="320" y2="450" stroke="#fff" stroke-width="10"/>
+    <polyline points="275,450 290,430 305,470 320,430 335,470 350,430 365,450" fill="none" stroke="#FFD10C" stroke-width="9" transform="translate(0,-130)"/>
+    <circle cx="320" cy="190" r="16" fill="#FFD10C"/><circle cx="320" cy="450" r="16" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: o roteiro para resolver qualquer circuito (nós, malhas, sistema e conferência), as duas baterias em paralelo e a ddp entre dois pontos de um trecho.</p></aside>
+</section>

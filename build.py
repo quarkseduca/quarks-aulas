@@ -119,7 +119,7 @@ def monta(caminho, modo="offline"):
 
     def enfeita(mm):
         abre = mm.group(0)
-        if "capa" in abre:
+        if "capa" in re.match(r'<section class="([^"]*)"', abre).group(1).split():  # só a classe (o data-nome pode ter "capacitor", "Caparaó")
             return abre
         return abre + FUNDO + cabeca
     slides = re.sub(r'<section class="slide(?: [^"]*)?"[^>]*>', enfeita, slides)

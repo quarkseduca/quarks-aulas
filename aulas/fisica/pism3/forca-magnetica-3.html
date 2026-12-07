@@ -1,0 +1,496 @@
+<!--aula
+{"disciplina": "fisica", "curso": "PISM III", "assunto": "Força magnética", "parte": "Parte 3 de 4", "titulo": "Força sobre fio e entre fios", "scripts": ["animacoes-motor.js"]}
+-->
+<!-- Fonte: apostila PISM III, Física, cap. 10 (10.2 Força magnética > Força sobre fio condutor: dedução de F = B i L sen θ, caixa "Força sobre um fio reto", sentido pela mão espalmada, fio dobrado, exemplos "Fio no campo" e "Fio flutuando" com a figura mag-b-fio-equilibrio; 10.2 > Força entre fios paralelos: campo de um fio no outro, mesmo sentido atrai e opostos repelem (figura mag-b-fios-paralelos), ação e reação, fórmula F = μ0 i1 i2 L/(2π r), conta do fio de extensão (4 · 10⁻³ N/m), barramentos, definição antiga do ampère e a atenção "Aqui os iguais se atraem"). Questões: Modelo PISM III, lote pism3-fisica-forca-magnetica-n1-a, a29 (FIS-9848), a33 (FIS-9852), a31 (FIS-9850) e a38 (FIS-9857, discursiva). As oficiais de força magnética estão nos blocos "Magnetismo e eletromagnetismo · Questões do PISM"; as sobras FIS-0435 e FIS-0385 (carga em movimento) ficam nas Partes 1 e 2. Contas conferidas em Python. Animações: animacoes-motor.js (fm-fio-empurra, fm-fios-paralelos). -->
+<style>
+ul > li.texto, ol > li.texto { font-size: inherit; }
+.mini { font-family: Figtree, 'Segoe UI', sans-serif; }
+.painel-questao .figura { display: block; margin: 2px auto 0; flex-shrink: 0; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 23px; line-height: 1.35; }
+.questao[data-larga] .painel-questao { left: 900px; }
+.questao[data-larga]:not(.amplia) .area-resolucao { width: 860px; }
+.questao[data-larga]:not(.amplia) .pilula-pausa { left: 430px; }
+.slide.ativo .mostra .fm-sobe { animation: fm-sobe 5s ease-in-out infinite; }
+@keyframes fm-sobe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Física · PISM III</span>
+    <p class="aula">Força magnética · Parte 3 de 4</p>
+    <h1>Força sobre fio e entre fios</h1>
+    <p class="sub">Corrente no campo: o fio é empurrado</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="60" y="120" width="520" height="400" rx="40" fill="#fff" fill-opacity=".18"/>
+    <line x1="80" y1="380" x2="560" y2="380" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+    <path d="M480 360 L520 380 L480 400 Z" fill="#fff"/>
+    <line x1="320" y1="370" x2="320" y2="200" stroke="#FFD10C" stroke-width="16" stroke-linecap="round"/>
+    <path d="M290 220 L320 160 L350 220 Z" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Força magnética é o subcapítulo de Física que mais cai na prova do PISM III (11 oficiais). Nas Partes 1 e 2: a força sobre uma carga em movimento e o movimento no campo. Hoje: a força sobre um fio com corrente e a força entre dois fios. Na Parte 4: a espira que gira, o motor e o magnetismo nos materiais.</p>
+    <p>Relembre a mão direita espalmada da Parte 1: polegar na velocidade, dedos no campo, palma na força.</p>
+  </aside>
+</section>
+
+<!-- 2. Do elétron ao fio -->
+<section class="slide" data-nome="O fio empurrado">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Corrente no campo: o fio se mexe</h2>
+    <div style="position:absolute;left:0;width:860px;top:140px;display:flex;flex-direction:column;gap:22px">
+      <p class="texto" style="margin:0;font-size:31px">Uma corrente elétrica é um <b>fluxo de cargas em movimento</b>.</p>
+      <p class="texto" data-passo="1" style="margin:0;font-size:31px">Se cada carga que passa pelo fio sofre força magnética, o <b>fio inteiro</b> sofre a soma dessas forças.</p>
+      <p class="texto" data-passo="2" style="margin:0;font-size:31px">É essa força que faz <b>girar os motores</b> e <b>vibrar os alto-falantes</b>.</p>
+    </div>
+    <div data-anima="fm-fio-empurra" data-anima-passo="1" style="position:absolute;left:960px;top:110px;width:780px;height:534px"></div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a animação mostra um fio horizontal num campo que entra no papel (⊗). Sem corrente, nada. Com a corrente para a direita, a força aponta para cima e o fio sobe; com a corrente invertida, a força aponta para baixo. Clique 2: as aplicações, que voltam na Parte 4.</p>
+  </aside>
+</section>
+
+<!-- 3. Dedução -->
+<section class="slide" data-nome="De onde vem F = B i L sen θ">
+  <div class="conteudo">
+    <p class="olho">Dedução</p>
+    <h2 class="titulo">Da carga para o fio</h2>
+    <p class="texto" style="position:absolute;left:0;width:1700px;top:140px;margin:0;font-size:29px">Trecho reto de comprimento \(L\), corrente \(i\), campo uniforme \(\vec B\) formando \(\theta\) com o fio. Em \(\Delta t\), passa pelo trecho a carga \(\Delta q = i\,\Delta t\), que anda \(L\) com velocidade \(v = L/\Delta t\).</p>
+    <div class="contas" style="position:absolute;left:640px;top:290px;font-size:46px;row-gap:16px">
+      <div class="eq" data-passo="1"><span>\(F_m\)</span><span>\(=\)</span><span>\(|\Delta q|\, v\, B \operatorname{sen}\theta\)</span></div>
+      <div class="eq" data-passo="2"><span>\(F_m\)</span><span>\(=\)</span><span>\((i\, \Delta t) \cdot \dfrac{L}{\Delta t} \cdot B \operatorname{sen}\theta\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(F_m\)</span><span>\(=\)</span><span>\(B\, i\, L \operatorname{sen}\theta\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a força de Lorentz da Parte 1, aplicada à carga que atravessa o trecho. Clique 2: troca \(\Delta q\) e \(v\). Clique 3: o \(\Delta t\) se cancela. A força sobre a carga que atravessa o trecho é a força sobre o trecho.</p>
+  </aside>
+</section>
+
+<!-- 4. Fundamental -->
+<section class="slide" data-nome="Força sobre um fio reto">
+  <div class="conteudo">
+    <p class="olho">Fundamental</p>
+    <h2 class="titulo">Força sobre um fio reto</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:1000px;top:140px;padding:22px 32px">
+      <div style="font-size:66px;text-align:center">\(F_m = B\, i\, L \operatorname{sen}\theta\)</div>
+      <div class="texto" style="font-size:28px;margin-top:8px">\(\theta\): ângulo entre o fio (no sentido da corrente) e \(\vec B\). A força é <b>perpendicular ao fio e ao campo</b>. Unidades: T, A, m e N.</div>
+    </div>
+    <div style="position:absolute;left:0;width:1000px;top:390px;display:flex;flex-direction:column;gap:14px">
+      <p class="texto" data-passo="1" style="margin:0;font-size:29px"><b>Sentido:</b> mão direita espalmada, com o <b>polegar na corrente</b> (a corrente convencional já é de cargas positivas).</p>
+      <p class="texto" data-passo="2" style="margin:0;font-size:29px">Fio <b>paralelo</b> ao campo: \(F = 0\). Fio <b>perpendicular</b>: força máxima, \(F_m = B\,i\,L\).</p>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:1100px;width:620px;top:150px;padding:24px 30px">
+      <span class="rotulo">Fio dobrado</span>
+      <div class="texto" style="font-size:28px">Em L ou em U: calcule a força em <b>cada trecho reto</b> separadamente e <b>some os vetores</b>. Trechos paralelos a \(\vec B\) não contribuem.</div>
+    </div>
+    <svg class="mini" data-passo="1" viewBox="0 0 560 300" width="560" height="300" style="position:absolute;left:1140px;top:400px;overflow:visible" aria-hidden="true">
+      <g fill="#fff" stroke="#0F8B8D" stroke-width="3" opacity=".7">
+        <circle cx="70" cy="60" r="12"/><circle cx="210" cy="60" r="12"/><circle cx="350" cy="60" r="12"/><circle cx="490" cy="60" r="12"/>
+        <circle cx="70" cy="240" r="12"/><circle cx="210" cy="240" r="12"/><circle cx="350" cy="240" r="12"/><circle cx="490" cy="240" r="12"/></g>
+      <g stroke="#0F8B8D" stroke-width="3" opacity=".7">
+        <path d="M62 52 L78 68 M78 52 L62 68 M202 52 L218 68 M218 52 L202 68 M342 52 L358 68 M358 52 L342 68 M482 52 L498 68 M498 52 L482 68"/>
+        <path d="M62 232 L78 248 M78 232 L62 248 M202 232 L218 248 M218 232 L202 248 M342 232 L358 248 M358 232 L342 248 M482 232 L498 248 M498 232 L482 248"/></g>
+      <line x1="40" y1="150" x2="520" y2="150" stroke="#B87333" stroke-width="10" stroke-linecap="round"/>
+      <path d="M470 136 L500 150 L470 164 Z" fill="#E0701B"/>
+      <text x="440" y="190" font-size="26" font-weight="800" font-style="italic" fill="#E0701B">i</text>
+      <line x1="280" y1="140" x2="280" y2="40" stroke="#6551D1" stroke-width="8"/><path d="M262 50 L280 14 L298 50 Z" fill="#6551D1"/>
+      <text x="300" y="44" font-size="28" font-weight="800" font-style="italic" fill="#6551D1">F</text>
+      <text x="520" y="290" text-anchor="end" font-size="22" font-weight="800" fill="#0F8B8D">B entrando</text>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: o sentido. Na figura, campo entrando, corrente para a direita: polegar para a direita, dedos para dentro do papel, a palma empurra para cima. Clique 2: os dois casos extremos (sen 0° = 0 e sen 90° = 1). Clique 3: fio dobrado.</p>
+  </aside>
+</section>
+
+<!-- 5. Exemplo: fio no campo -->
+<section class="slide" data-nome="Exemplo: fio no campo">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Fio no campo</h2>
+    <p class="texto" style="position:absolute;left:0;width:1700px;top:140px;margin:0;font-size:30px">Um fio de <b>50 cm</b>, com corrente de <b>4 A</b>, está num campo uniforme de <b>0,2 T</b>. Calcule a força quando o fio é <b>perpendicular</b> ao campo e quando forma <b>30°</b> com ele.</p>
+    <div style="position:absolute;left:0;width:1500px;top:270px;display:grid;grid-template-columns:1fr 1fr;gap:60px">
+      <div>
+        <p class="texto" style="margin:0 0 8px;font-size:27px"><b>Perpendicular</b> (90°):</p>
+        <div class="contas" style="font-size:42px;row-gap:10px">
+          <div class="eq" data-passo="1"><span>\(F_1\)</span><span>\(=\)</span><span>\(0{,}2 \cdot 4 \cdot 0{,}5 \cdot \operatorname{sen} 90°\)</span></div>
+          <div class="eq" data-passo="2"><span>\(F_1\)</span><span>\(=\)</span><span>\(0{,}2 \cdot 4 \cdot 0{,}5 \cdot 1\)</span></div>
+          <div class="eq final" data-passo="3"><span>\(F_1\)</span><span>\(=\)</span><span>\(0{,}4\ \text{N}\)</span></div>
+        </div>
+      </div>
+      <div>
+        <p class="texto" style="margin:0 0 8px;font-size:27px"><b>Inclinado</b> (30°):</p>
+        <div class="contas" style="font-size:42px;row-gap:10px">
+          <div class="eq" data-passo="4"><span>\(F_2\)</span><span>\(=\)</span><span>\(0{,}2 \cdot 4 \cdot 0{,}5 \cdot \operatorname{sen} 30°\)</span></div>
+          <div class="eq" data-passo="5"><span>\(F_2\)</span><span>\(=\)</span><span>\(0{,}2 \cdot 4 \cdot 0{,}5 \cdot 0{,}5\)</span></div>
+          <div class="eq final" data-passo="6"><span>\(F_2\)</span><span>\(=\)</span><span>\(0{,}2\ \text{N}\)</span></div>
+        </div>
+      </div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="7" style="position:absolute;left:640px;top:620px">Inclinar o fio de 90° para 30° reduz a força à metade</span>
+  </div>
+  <aside class="notas">
+    <p>Dados: \(L = 0{,}5\ \text{m}\) (50 cm), \(i = 4\ \text{A}\), \(B = 0{,}2\ \text{T}\). Cliques 1 a 3: perpendicular. Cliques 4 a 6: 30°. Clique 7: a comparação (sen 30° = 0,5).</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo: fio flutuando -->
+<section class="slide" data-nome="Exemplo: fio flutuando">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Fio flutuando</h2>
+    <p class="texto" style="position:absolute;left:0;width:1060px;top:140px;margin:0;font-size:28px">Um fio reto e horizontal de <b>25 cm</b> e <b>50 g</b>, com corrente de <b>4 A</b> para a direita, está <b>parado</b> num campo horizontal que entra no papel, sob a ação só do peso e da força magnética. Use \(g = 10\ \text{m/s}^2\). Qual é o valor de \(B\)? A corrente poderia ir para a esquerda?</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:1060px;top:310px;margin:0;font-size:28px"><b>Fio parado:</b> resultante nula, \(F_m = P\).</p>
+    <div class="contas" style="position:absolute;left:640px;top:370px;font-size:42px;row-gap:10px">
+      <div class="eq" data-passo="2"><span>\(B\, i\, L\)</span><span>\(=\)</span><span>\(m\, g\)</span></div>
+      <div class="eq" data-passo="3"><span>\(B \cdot 4 \cdot 0{,}25\)</span><span>\(=\)</span><span>\(0{,}05 \cdot 10\)</span></div>
+      <div class="eq" data-passo="4"><span>\(B \cdot 1\)</span><span>\(=\)</span><span>\(0{,}5\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(B\)</span><span>\(=\)</span><span>\(0{,}5\ \text{T}\)</span></div>
+    </div>
+    <svg class="mini" viewBox="0 0 560 420" width="560" height="420" style="position:absolute;left:1160px;top:140px;overflow:visible" aria-hidden="true">
+      <rect x="10" y="10" width="540" height="380" rx="24" fill="#F2FAFA" stroke="#BFE6E6" stroke-width="3"/>
+      <g fill="#fff" stroke="#0F8B8D" stroke-width="3" opacity=".65">
+        <circle cx="70" cy="60" r="11"/><circle cx="210" cy="60" r="11"/><circle cx="350" cy="60" r="11"/><circle cx="490" cy="60" r="11"/>
+        <circle cx="70" cy="340" r="11"/><circle cx="210" cy="340" r="11"/><circle cx="350" cy="340" r="11"/><circle cx="490" cy="340" r="11"/></g>
+      <g stroke="#0F8B8D" stroke-width="3" opacity=".65">
+        <path d="M63 53 L77 67 M77 53 L63 67 M203 53 L217 67 M217 53 L203 67 M343 53 L357 67 M357 53 L343 67 M483 53 L497 67 M497 53 L483 67"/>
+        <path d="M63 333 L77 347 M77 333 L63 347 M203 333 L217 347 M217 333 L203 347 M343 333 L357 347 M357 333 L343 347 M483 333 L497 347 M497 333 L483 347"/></g>
+      <g class="fm-sobe">
+        <line x1="60" y1="200" x2="500" y2="200" stroke="#B87333" stroke-width="12" stroke-linecap="round"/>
+        <path d="M440 186 L470 200 L440 214 Z" fill="#E0701B"/>
+        <text x="420" y="240" font-size="26" font-weight="800" font-style="italic" fill="#E0701B">i</text>
+        <line x1="280" y1="188" x2="280" y2="110" stroke="#6551D1" stroke-width="8"/><path d="M262 118 L280 82 L298 118 Z" fill="#6551D1"/>
+        <text x="300" y="112" font-size="28" font-weight="800" font-style="italic" fill="#6551D1">F</text>
+        <line x1="280" y1="212" x2="280" y2="290" stroke="#292B2C" stroke-width="8"/><path d="M262 282 L280 318 L298 282 Z" fill="#292B2C"/>
+        <text x="300" y="300" font-size="28" font-weight="800" font-style="italic" fill="#292B2C">P</text>
+      </g>
+    </svg>
+    <span class="pilula pilula-resposta" data-passo="6" style="position:absolute;left:1160px;top:590px">0,5 T. Corrente para a esquerda: força para baixo, o fio cai</span>
+  </div>
+  <aside class="notas">
+    <p>Dados: \(L = 0{,}25\ \text{m}\), \(m = 0{,}05\ \text{kg}\), \(i = 4\ \text{A}\), \(\theta = 90°\). Clique 1: o raciocínio. Cliques 2 a 5: a conta. Clique 6: pela mão espalmada (polegar para a direita, dedos entrando no papel), a força sobe; com a corrente para a esquerda, desceria e o fio cairia.</p>
+  </aside>
+</section>
+
+<!-- 7. Fios paralelos -->
+<section class="slide" data-nome="Força entre fios paralelos">
+  <div class="conteudo">
+    <p class="olho">Dois fios</p>
+    <h2 class="titulo">Fios paralelos se empurram</h2>
+    <div style="position:absolute;left:0;width:880px;top:140px;display:flex;flex-direction:column;gap:20px">
+      <p class="texto" style="margin:0;font-size:29px">Dois fios longos lado a lado, com corrente em cada um: eles se mexem, <b>sem nenhum ímã à vista</b>.</p>
+      <p class="texto" data-passo="1" style="margin:0;font-size:29px">Cada fio cria um <b>campo</b> em volta de si (<b>Campo magnético</b>). No lugar do fio 2 existe o campo \(\vec B_1\) do fio 1, que faz força sobre a corrente \(i_2\); e vice-versa.</p>
+      <p class="texto" data-passo="2" style="margin:0;font-size:29px">Um fio <b>não sofre força do próprio campo</b>: cada um só sente o campo do outro.</p>
+      <p class="texto" data-passo="3" style="margin:0;font-size:29px">Mão direita <b>envolvente</b>: sentido de \(\vec B_1\) no fio 2. Mão <b>espalmada</b>: a força em \(i_2\).</p>
+    </div>
+    <div data-anima="fm-fios-paralelos" data-anima-passo="1" style="position:absolute;left:960px;top:110px;width:780px;height:534px"></div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a animação mostra os fios vistos de cima, com as correntes saindo do papel (⊙). Os círculos tracejados são as linhas de campo. Em cada fio aparece o campo do outro (\(\vec B_1\) no fio 2, \(\vec B_2\) no fio 1) e a força. Depois de 6 s, a corrente do fio 2 se inverte (⊗) e as forças trocam de sentido.</p>
+    <p>Cliques 2 e 3: as duas regras da mão direita, que já apareceram em Campo magnético (envolvente) e na Parte 1 (espalmada).</p>
+  </aside>
+</section>
+
+<!-- 8. A regra e a fórmula -->
+<section class="slide" data-nome="Atraem ou repelem">
+  <div class="conteudo">
+    <p class="olho">Fundamental</p>
+    <h2 class="titulo">Atraem ou repelem</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:860px;top:140px;padding:22px 32px">
+      <div class="texto" style="font-size:31px">Correntes no <b>mesmo sentido</b>: os fios se <b>atraem</b>.</div>
+      <div class="texto" style="font-size:31px;margin-top:10px">Correntes em <b>sentidos opostos</b>: os fios se <b>repelem</b>.</div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:860px;top:360px;margin:0;font-size:29px">As forças nos dois fios são um par de <b>ação e reação</b>: mesmo valor e sentidos opostos, <b>mesmo com correntes diferentes</b>.</p>
+    <div class="caixa" data-passo="2" style="position:absolute;left:960px;width:720px;top:140px;padding:22px 32px">
+      <span class="rotulo">Fórmula</span>
+      <div style="font-size:60px;text-align:center">\(F = \dfrac{\mu_0\, i_1\, i_2\, L}{2\pi\, r}\)</div>
+      <div class="texto" style="font-size:25px;margin-top:6px">\(r\): distância entre os fios (m); \(L\): comprimento considerado; \(\mu_0 = 4\pi \cdot 10^{-7}\ \text{T·m/A}\).</div>
+    </div>
+    <p class="texto" data-passo="3" style="position:absolute;left:960px;width:760px;top:470px;margin:0;font-size:28px">Sai de juntar o campo do fio, \(B_1 = \dfrac{\mu_0\, i_1}{2\pi\, r}\), com a força no outro fio, \(F = B_1\, i_2\, L\).</p>
+    <span class="pilula pilula-resposta" data-passo="4" style="position:absolute;left:960px;top:620px">Dobrar uma corrente dobra F; dobrar a distância reduz F à metade</span>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a terceira lei de Newton; é a pegadinha das questões (a força não é maior no fio de corrente maior). Cliques 2 e 3: a fórmula e de onde ela sai. Clique 4: as proporções.</p>
+    <p>Além do programa: o edital pede a força entre fios paralelos de forma qualitativa; a fórmula (e a de Biot-Savart para o fio) fica como apoio, como na apostila.</p>
+  </aside>
+</section>
+
+<!-- 9. Exemplo com números -->
+<section class="slide" data-nome="Exemplo: o fio de extensão">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">O fio de extensão</h2>
+    <p class="texto" style="position:absolute;left:0;width:1700px;top:140px;margin:0;font-size:29px">Um fio de extensão tem dois condutores paralelos, a cerca de <b>5 mm</b> um do outro, com a corrente indo por um e voltando pelo outro (<b>sentidos opostos</b>). Com <b>10 A</b>, qual é a força em cada metro de fio?</p>
+    <div class="contas" style="position:absolute;left:640px;top:270px;font-size:44px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(\dfrac{F}{L}\)</span><span>\(=\)</span><span>\(\dfrac{\mu_0\, i_1\, i_2}{2\pi\, r}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\dfrac{F}{L}\)</span><span>\(=\)</span><span>\(\dfrac{4\pi \cdot 10^{-7} \cdot 10 \cdot 10}{2\pi \cdot 5 \cdot 10^{-3}}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(\dfrac{F}{L}\)</span><span>\(=\)</span><span>\(\dfrac{2 \cdot 10^{-7} \cdot 100}{5 \cdot 10^{-3}}\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(\dfrac{F}{L}\)</span><span>\(=\)</span><span>\(4 \cdot 10^{-3}\ \text{N/m}\)</span></div>
+    </div>
+    <div class="caixa" data-passo="5" style="position:absolute;left:1300px;width:420px;top:280px;padding:20px 26px">
+      <div class="texto" style="font-size:26px">Repulsão de <b>4 milésimos de newton</b> por metro: pequena demais para notar. Em <b>barramentos</b> de usinas, com milhares de ampères, as forças são grandes e os condutores precisam ser bem presos.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 a 4: a conta (\(r = 5 \cdot 10^{-3}\ \text{m}\); \(4\pi/2\pi = 2\)). Clique 5: a leitura física. Sentidos opostos: repulsão.</p>
+  </aside>
+</section>
+
+<!-- 10. O ampère -->
+<section class="slide" data-nome="A força que definia o ampère">
+  <div class="conteudo">
+    <p class="olho">Curiosidade</p>
+    <h2 class="titulo">A força que definia o ampère</h2>
+    <p class="texto" style="position:absolute;left:0;width:1060px;top:150px;margin:0;font-size:31px">Durante décadas, essa força serviu para <b>definir o ampère</b>: dois fios longos e paralelos, a <b>1 m</b> um do outro, no vácuo, com a mesma corrente.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:1060px;top:330px;padding:22px 32px">
+      <div class="texto" style="font-size:31px">Se a força entre eles é de \(2 \cdot 10^{-7}\ \text{N}\) em cada metro de fio, a corrente é de <b>1 A</b>.</div>
+    </div>
+    <p class="texto" data-passo="2" style="position:absolute;left:0;width:1060px;top:500px;margin:0;font-size:29px">Desde <b>2019</b>, o SI define o ampère a partir do valor fixo da <b>carga elementar</b>; o fenômeno continua o mesmo.</p>
+    <div class="contas" data-passo="1" style="position:absolute;left:1200px;top:300px;font-size:40px;row-gap:10px">
+      <div class="eq"><span>\(\dfrac{F}{L}\)</span><span>\(=\)</span><span>\(\dfrac{4\pi \cdot 10^{-7} \cdot 1 \cdot 1}{2\pi \cdot 1}\)</span></div>
+      <div class="eq final"><span>\(\dfrac{F}{L}\)</span><span>\(=\)</span><span>\(2 \cdot 10^{-7}\ \text{N/m}\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a definição antiga e a conta que a confirma pela fórmula. Clique 2: a mudança de 2019. É um texto de cultura, não costuma cair em conta.</p>
+  </aside>
+</section>
+
+<!-- 11. Atenção -->
+<section class="slide" data-nome="Atenção: aqui os iguais se atraem">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Aqui os iguais se atraem</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:1100px;top:150px;padding:26px 34px">
+      <div class="texto" style="font-size:32px">Na eletrostática, cargas de mesmo sinal se <b>repelem</b>. Com fios paralelos é o contrário: correntes de <b>mesmo sentido se atraem</b>. Muitas alternativas erradas trocam as duas regras.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="1" style="position:absolute;left:0;width:1100px;top:420px;padding:24px 34px">
+      <div class="texto" style="font-size:31px">Os fios estão <b>eletricamente neutros</b>: a força é <b>magnética</b>, não elétrica.</div>
+    </div>
+    <svg class="mini" viewBox="0 0 520 380" width="520" height="380" style="position:absolute;left:1200px;top:150px;overflow:visible" aria-hidden="true">
+      <circle cx="110" cy="90" r="34" fill="#fff" stroke="#E0701B" stroke-width="5"/><circle cx="110" cy="90" r="10" fill="#E0701B"/>
+      <circle cx="410" cy="90" r="34" fill="#fff" stroke="#E0701B" stroke-width="5"/><circle cx="410" cy="90" r="10" fill="#E0701B"/>
+      <line x1="156" y1="90" x2="214" y2="90" stroke="#6551D1" stroke-width="7"/><path d="M210 76 L238 90 L210 104 Z" fill="#6551D1"/>
+      <line x1="364" y1="90" x2="306" y2="90" stroke="#6551D1" stroke-width="7"/><path d="M310 76 L282 90 L310 104 Z" fill="#6551D1"/>
+      <text x="260" y="160" text-anchor="middle" font-size="26" font-weight="800" fill="#6551D1">atraem</text>
+      <circle cx="110" cy="270" r="34" fill="#fff" stroke="#E0701B" stroke-width="5"/><circle cx="110" cy="270" r="10" fill="#E0701B"/>
+      <circle cx="410" cy="270" r="34" fill="#fff" stroke="#E0701B" stroke-width="5"/><path d="M388 248 L432 292 M432 248 L388 292" stroke="#E0701B" stroke-width="5"/>
+      <line x1="64" y1="270" x2="20" y2="270" stroke="#6551D1" stroke-width="7"/><path d="M26 256 L-2 270 L26 284 Z" fill="#6551D1"/>
+      <line x1="456" y1="270" x2="500" y2="270" stroke="#6551D1" stroke-width="7"/><path d="M494 256 L522 270 L494 284 Z" fill="#6551D1"/>
+      <text x="260" y="345" text-anchor="middle" font-size="26" font-weight="800" fill="#6551D1">repelem</text>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>Em cima, correntes saindo do papel nos dois fios: atraem. Embaixo, uma sai e outra entra: repelem. Clique 1: os fios não têm carga líquida; quem faz a força é o campo magnético de cada corrente.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · fio entre os polos">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:27px">Num laboratório de ensino, um trecho reto de \(15\ \text{cm}\) de fio de cobre, percorrido por uma corrente de \(6{,}0\ \text{A}\), fica entre os polos de um ímã, perpendicular a um campo magnético uniforme de \(0{,}20\ \text{T}\).</p>
+      <p class="enunciado" style="font-size:27px">O módulo da força magnética sobre esse trecho de fio é de</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(0{,}0050\ \text{N}\)</span></li>
+        <li data-em="2:certo"><b>B</b><span>\(0{,}18\ \text{N}\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(0{,}90\ \text{N}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(1{,}2\ \text{N}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(18\ \text{N}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(B = 0{,}20\ \text{T}\); \(i = 6{,}0\ \text{A}\); \(L = 0{,}15\ \text{m}\); \(\theta = 90°\).</p>
+    <ol class="passos">
+      <li>\(F = B\,i\,L\operatorname{sen}\theta\)</li>
+      <li>\(F = 0{,}20 \cdot 6{,}0 \cdot 0{,}15 \cdot 1\)</li>
+      <li>\(F = 0{,}18\ \text{N}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(0{,}18\ \text{N}\). <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> comprimento em metros: 15 cm = 0,15 m.</p>
+    <ul class="erros">
+      <li><b>A</b> Dividiu pela corrente: \(0{,}20 \cdot 0{,}15/6{,}0\).</li>
+      <li><b>C</b> Esqueceu o campo: \(6{,}0 \cdot 0{,}15\).</li>
+      <li><b>D</b> Esqueceu o comprimento: \(0{,}20 \cdot 6{,}0\).</li>
+      <li><b>E</b> Usou 15 cm sem converter.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B. Aplicação direta do exemplo "Fio no campo".</p>
+    <p>Modelo PISM III, lote pism3-fisica-forca-magnetica-n1-a, a29, FIS-9848.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · barra pendurada">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:24px">Uma barra metálica horizontal, de massa \(20\ \text{g}\) e comprimento \(25\ \text{cm}\), está pendurada por dois fios leves, flexíveis e isolantes, de mesmo comprimento, numa região de campo magnético uniforme e vertical de \(0{,}40\ \text{T}\). Quando uma corrente contínua \(i\) passa pela barra, ela se afasta da vertical e, em equilíbrio, os fios formam um ângulo de \(37°\) com a vertical. Considere \(g = 10\ \text{m/s}^2\), \(\operatorname{sen} 37° = 0{,}60\) e \(\cos 37° = 0{,}80\).</p>
+      <p class="enunciado" style="font-size:24px">A intensidade da corrente \(i\) é de</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(1{,}2\ \text{A}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(1{,}6\ \text{A}\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(2{,}0\ \text{A}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(2{,}7\ \text{A}\)</span></li>
+        <li data-em="2:certo"><b>E</b><span>\(1{,}5\ \text{A}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(m = 0{,}020\ \text{kg}\); \(L = 0{,}25\ \text{m}\); \(B = 0{,}40\ \text{T}\); \(F\) horizontal.</p>
+    <ol class="passos">
+      <li>\(T\cos 37° = m\,g\) e \(T\operatorname{sen} 37° = F\)</li>
+      <li>\(F = m\,g\operatorname{tg} 37°\)</li>
+      <li>\(F = 0{,}020 \cdot 10 \cdot 0{,}75 = 0{,}15\ \text{N}\)</li>
+      <li>\(i = \dfrac{F}{B\,L} = \dfrac{0{,}15}{0{,}40 \cdot 0{,}25}\)</li>
+      <li>\(i = 1{,}5\ \text{A}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(1{,}5\ \text{A}\). <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> campo vertical e barra horizontal: a força magnética é horizontal.</p>
+    <ul class="erros">
+      <li><b>A</b> Fez \(F = m\,g\operatorname{sen} 37° = 0{,}12\ \text{N}\).</li>
+      <li><b>B</b> Fez \(F = m\,g\cos 37° = 0{,}16\ \text{N}\).</li>
+      <li><b>C</b> Igualou a força magnética ao peso.</li>
+      <li><b>D</b> Inverteu a tangente: \(F \approx 0{,}27\ \text{N}\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito E. Diferente do "Fio flutuando": aqui a força magnética é horizontal e quem equilibra o peso é a tração. A tangente de 37° vem de sen/cos = 0,60/0,80 = 0,75.</p>
+    <p>Modelo PISM III, lote pism3-fisica-forca-magnetica-n1-a, a33, FIS-9852.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · correntes diferentes">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:26px">Dois fios retilíneos longos e paralelos, A e B, são percorridos por correntes de sentidos opostos: \(6{,}0\ \text{A}\) no fio A e \(2{,}0\ \text{A}\) no fio B.</p>
+      <p class="enunciado" style="font-size:26px">Sobre as forças magnéticas entre os fios, é correto afirmar que</p>
+      <ol class="alternativas" style="font-size:22px">
+        <li data-em="2:certo"><b>A</b><span>os fios se repelem com forças de mesmo módulo, que formam um par de ação e reação.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>os fios se repelem, e a força é maior no fio de maior corrente, o fio A, de 6,0 A.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>os fios se repelem, e a força é maior no fio de menor corrente, que está no campo mais forte.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>os fios se atraem, e as forças têm o mesmo módulo nos dois fios, como ação e reação.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>os fios se atraem, e a força é maior no fio de maior corrente, o fio A, de 6,0 A.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> correntes opostas; \(i_A = 6{,}0\ \text{A}\); \(i_B = 2{,}0\ \text{A}\).</p>
+    <ol class="passos">
+      <li>sentidos opostos: repelem</li>
+      <li>\(F = \dfrac{\mu_0\, i_A\, i_B\, L}{2\pi\, r}\) nos dois fios</li>
+      <li>ação e reação: mesmo módulo</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> repelem com forças iguais. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> o produto \(i_A\, i_B\) aparece nas duas forças.</p>
+    <ul class="erros">
+      <li><b>B</b> Esqueceu a terceira lei de Newton.</li>
+      <li><b>C</b> Campo mais forte, mas age sobre a corrente menor.</li>
+      <li><b>D</b> Correntes opostas repelem, não atraem.</li>
+      <li><b>E</b> Errou o sentido e a terceira lei.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito A. O campo de A é mais forte, mas age sobre a corrente menor de B; o de B é mais fraco, mas age sobre a corrente maior de A. Os produtos são iguais.</p>
+    <p>Modelo PISM III, lote pism3-fisica-forca-magnetica-n1-a, a31, FIS-9850.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 4 (discursiva) -->
+<section class="slide questao" data-larga data-nome="Questão 4 · dois fios na bancada">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 4 · Modelo PISM · Discursiva</p>
+      <p class="enunciado" style="font-size:21px"><b>Considere, quando necessário: \(\mu_0 = 4\pi \cdot 10^{-7}\ \text{T·m/A}\).</b></p>
+      <p class="enunciado" style="font-size:25px">Dois fios longos e paralelos, 1 e 2, são fixados a \(5{,}0\ \text{cm}\) um do outro, numa bancada. Vistos de cima, os fios aparecem como pontos: o fio 1 está à esquerda, e o fio 2, à direita. O fio 1 conduz \(10\ \text{A}\) e o fio 2, \(5{,}0\ \text{A}\), as duas correntes saindo do papel.</p>
+      <ul class="itens" style="font-size:24px">
+        <li><b>a)</b> Calcule o módulo do campo magnético criado pelo fio 1 na posição do fio 2.</li>
+        <li><b>b)</b> Calcule o módulo da força magnética sobre cada metro do fio 2.</li>
+        <li><b>c)</b> Os fios se atraem ou se repelem? Justifique com o sentido do campo do fio 1 no fio 2 e a regra da mão direita.</li>
+        <li><b>d)</b> Calcule a força magnética sobre um trecho de \(2{,}0\ \text{m}\) do fio 1 e compare com a de um trecho de mesmo comprimento do fio 2.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) \(4{,}0 \cdot 10^{-5}\ \text{T}\) · b) \(2{,}0 \cdot 10^{-4}\ \text{N}\) · c) atraem · d) \(4{,}0 \cdot 10^{-4}\ \text{N}\) nos dois</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(i_1 = 10\ \text{A}\); \(i_2 = 5{,}0\ \text{A}\); \(d = 0{,}050\ \text{m}\).</p>
+    <ol class="passos">
+      <li><b>a)</b> \(B_1 = \dfrac{4\pi \cdot 10^{-7} \cdot 10}{2\pi \cdot 0{,}050}\)</li>
+      <li>\(B_1 = 4{,}0 \cdot 10^{-5}\ \text{T}\)</li>
+      <li><b>b)</b> \(F = 4{,}0 \cdot 10^{-5} \cdot 5{,}0 \cdot 1\)</li>
+      <li>\(F = 2{,}0 \cdot 10^{-4}\ \text{N}\) por metro</li>
+      <li><b>c)</b> \(\vec B_1\) no fio 2: para cima</li>
+      <li>palma empurra o fio 2 para a esquerda: atraem</li>
+      <li><b>d)</b> \(F = 2{,}0 \cdot 10^{-4} \cdot 2{,}0 = 4{,}0 \cdot 10^{-4}\ \text{N}\)</li>
+      <li>fio 1: mesmo valor, sentido oposto</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) \(4{,}0 \cdot 10^{-5}\ \text{T}\); b) \(2{,}0 \cdot 10^{-4}\ \text{N}\) em cada metro; c) se atraem (correntes de mesmo sentido); d) \(4{,}0 \cdot 10^{-4}\ \text{N}\) em cada fio, sentidos opostos (ação e reação). <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> distância em metros; forças iguais mesmo com correntes diferentes.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: usar 5,0 cm sem converter.</li>
+      <li><b>d)</b> Erro comum: achar maior a força no fio de 10 A.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: as respostas. No item c: corrente do fio 1 saindo, linhas anti-horárias; à direita do fio 1, o campo aponta para cima. No fio 2: polegar saindo, dedos para cima, a palma empurra para a esquerda.</p>
+    <p>Modelo PISM III, lote pism3-fisica-forca-magnetica-n1-a, a38, FIS-9857. Critério sugerido pelo Quarks: quatro itens de mesmo peso; no a, distância em centímetros não pontua.</p>
+  </aside>
+</section>
+
+<!-- 16. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Fio no campo:</b> \(F_m = B\,i\,L\operatorname{sen}\theta\), perpendicular ao fio e ao campo.</div>
+      <div><b>Sentido:</b> mão espalmada com o polegar na corrente.</div>
+      <div><b>Fio paralelo</b> ao campo: \(F = 0\). <b>Perpendicular:</b> \(F = B\,i\,L\).</div>
+      <div><b>Fio dobrado:</b> força em cada trecho e soma vetorial.</div>
+      <div><b>Fios paralelos:</b> mesmo sentido atraem; opostos repelem.</div>
+      <div><b>Ação e reação:</b> \(F = \mu_0 i_1 i_2 L/(2\pi r)\) igual nos dois fios.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Peça para tirarem um print desta tela.</p>
+  </aside>
+</section>
+
+<!-- 17. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Física · PISM III</span>
+    <p class="aula">A seguir · Força magnética · Parte 4 de 4</p>
+    <h1>Espira, motor e magnetismo nos materiais</h1>
+    <p class="sub">Por que a espira gira e o motor não para</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="320" cy="320" r="200" fill="#fff" fill-opacity=".18"/>
+    <line x1="180" y1="400" x2="460" y2="240" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+    <path d="M430 150 A190 190 0 0 1 520 330" fill="none" stroke="#FFD10C" stroke-width="14" stroke-linecap="round"/>
+    <path d="M500 320 L522 360 L546 318 Z" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: a espira com corrente num campo (binário), o galvanômetro de ponteiro, o motor com comutador, o alto-falante e a origem do magnetismo nos materiais.</p></aside>
+</section>

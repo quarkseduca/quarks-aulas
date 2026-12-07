@@ -1,0 +1,384 @@
+<!--aula
+{"disciplina": "fisica", "curso": "PISM III", "assunto": "Capacitores", "parte": "Parte 4 de 5", "titulo": "Rigidez dielétrica e energia", "scripts": ["animacoes-capacitores.js"]}
+-->
+<!-- Fonte: apostila PISM III, Física, cap. 9 (9.4 Capacitores), blocos "Teoria: Polarização e rigidez dielétrica" (o balão que atrai papel; moléculas polares e não polares; alinhamento com o campo; figura da polarização; cargas de polarização nas faces e campo oposto; definição "Rigidez dielétrica", ar seco 3 · 10⁶ V/m; ddp máxima: 1 mm de ar aguenta 3000 V; o raio: nuvem e chão como armaduras; dica "Como explicar na discursiva") e "Teoria: Energia no capacitor" (o desfibrilador; carregar dá trabalho, u · Δq; gráfico ddp × carga e a área do triângulo; fórmula "Energia armazenada" Ep = QU/2 = CU²/2 = Q²/(2C); energia no campo; ligado: U fixa, dobrar U quadruplica; isolado: Q fixa; afastar as placas de um capacitor isolado dobra a energia, que vem do trabalho de quem puxa; exemplo "O desfibrilador": 200 J e 4 · 10⁴ W; capacitor carregado ligado a outro: carga conserva, energia diminui (calor e radiação); exemplo "Carga conservada, energia perdida": 40 V, 5 mJ e 4 mJ). Questões Modelo PISM III do banco: FIS-9038 (lote pism3-fisica-capacitores-n1-a, a19, A), FIS-1043 (lote pism3-fisica-capacitores, m002, C) e FIS-9079 (lote pism3-fisica-capacitores-n1-b, b21, discursiva). Contas conferidas em Python. Animações: animacoes-capacitores.js, cp-cap-polariza e cp-cap-energia. -->
+
+<style>
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 24px; line-height: 1.35; }
+.questao[data-larga] .painel-questao { left: 900px; }
+.questao[data-larga]:not(.amplia) .area-resolucao { width: 860px; }
+.questao[data-larga]:not(.amplia) .pilula-pausa { left: 430px; }
+.resumo.compacto > div { font-size: 27px; padding: 18px 24px; }
+.cp-cap-raio { opacity: 0; }
+.slide.ativo .mostra .cp-cap-raio { animation: cp-cap-pisca 6s ease-in-out infinite; }
+@keyframes cp-cap-pisca { 0%, 78%, 100% { opacity: 0; } 82%, 90% { opacity: 1; } 86% { opacity: .5; } }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Física · PISM III</span>
+    <p class="aula">Capacitores · Parte 4 de 5</p>
+    <h1>Rigidez dielétrica e energia</h1>
+    <p class="sub">Por que o isolante enfraquece o campo e quanta energia o capacitor guarda</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <path d="M360 120 L250 340 L330 340 L280 520 L420 280 L340 280 Z" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Parte 4 de Capacitores (apostila do PISM III, seção 9.4): a polarização do dielétrico, a rigidez dielétrica e a energia armazenada no capacitor.</p>
+  </aside>
+</section>
+
+<!-- 2. Polarização -->
+<section class="slide" data-nome="Polarização">
+  <div class="conteudo">
+    <p class="olho">Polarização</p>
+    <h2 class="titulo">As moléculas se alinham</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:150px;margin:0;font-size:27px">Por que um isolante reduz o campo? É o mesmo efeito que faz um balão eletrizado atrair papel picado: a <b>polarização</b>.</p>
+    <ul class="texto" style="position:absolute;left:0;width:860px;top:290px;margin:0;padding-left:36px;font-size:26px;display:flex;flex-direction:column;gap:14px">
+      <li data-passo="1">Moléculas <b>polares</b>, como as da água, têm uma ponta levemente positiva e outra levemente negativa, mesmo sem campo.</li>
+      <li data-passo="2">Moléculas <b>não polares</b> têm a carga simétrica; sob o campo, se deformam e ganham pontas com sinais opostos.</li>
+      <li data-passo="3">Sob o campo das placas, as moléculas ficam <b>alinhadas</b> com ele.</li>
+    </ul>
+    <div data-anima="cp-cap-polariza" data-anima-passo="3" style="position:absolute;left:880px;top:110px;width:880px;height:500px"></div>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 e 2: os dois tipos de molécula. Clique 3: a animação; as moléculas, ao acaso, giram e se alinham com o campo das placas (a figura da apostila, em movimento).</p>
+  </aside>
+</section>
+
+<!-- 3. Cargas de polarização -->
+<section class="slide" data-nome="Cargas de polarização">
+  <div class="conteudo">
+    <p class="olho">Polarização</p>
+    <h2 class="titulo">Um campo contra o campo</h2>
+    <ol class="texto" style="position:absolute;left:0;width:1100px;top:160px;margin:0;padding-left:40px;font-size:28px;display:flex;flex-direction:column;gap:18px">
+      <li>No interior do dielétrico, as pontas positivas e negativas vizinhas se compensam.</li>
+      <li data-passo="1">Nas faces sobram cargas: <b>negativas</b> junto à placa positiva e <b>positivas</b> junto à placa negativa.</li>
+      <li data-passo="2">Essas <b>cargas de polarização</b> criam um campo <b>oposto</b> ao das placas, e o campo resultante fica menor.</li>
+    </ol>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:0;width:1100px;top:470px;padding:18px 28px">
+      <div class="texto" style="font-size:28px">A constante dielétrica κ mede justamente quanto o material reduz o campo dentro dele.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 e 2: o texto da apostila; é o que a animação da tela anterior mostra no fim (as faixas coloridas nas faces e a seta E_p, oposta a E₀). Clique 3: o sentido de κ.</p>
+  </aside>
+</section>
+
+<!-- 4. Rigidez -->
+<section class="slide" data-nome="Rigidez dielétrica">
+  <div class="conteudo">
+    <p class="olho">Rigidez dielétrica</p>
+    <h2 class="titulo">O isolante tem limite</h2>
+    <p class="texto" style="position:absolute;left:0;width:880px;top:150px;margin:0;font-size:27px">Aumentando a ddp, o campo entre as placas cresce. Campo forte demais arranca elétrons das moléculas, e o isolante passa a conduzir: salta uma faísca, e o capacitor pode ser danificado.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:880px;top:340px;padding:18px 28px">
+      <span class="rotulo">Rigidez dielétrica</span>
+      <div class="texto" style="font-size:26px">O maior campo elétrico que um isolante suporta sem se ionizar e passar a conduzir. No ar seco, cerca de \(3 \cdot 10^{6}\ \text{V/m}\).</div>
+    </div>
+    <p class="texto" data-passo="2" style="position:absolute;left:1000px;width:720px;top:150px;margin:0;font-size:27px">Por isso todo capacitor tem uma <b>ddp máxima</b>. Com 1 mm de ar entre as placas:</p>
+    <div class="contas" style="position:absolute;left:1000px;top:260px;font-size:36px;row-gap:12px">
+      <div class="eq" data-passo="3"><span>\(U_{\text{máx}}\)</span><span>\(=\)</span><span>\(E_{\text{máx}} \cdot d\)</span></div>
+      <div class="eq" data-passo="4"><span>\(U_{\text{máx}}\)</span><span>\(=\)</span><span>\(3 \cdot 10^{6} \cdot 10^{-3}\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(U_{\text{máx}}\)</span><span>\(=\)</span><span>\(3000\ \text{V}\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a definição. Cliques 2 a 5: a ddp máxima de um capacitor com 1 mm de ar (U = E · d, campo uniforme).</p>
+  </aside>
+</section>
+
+<!-- 5. O raio -->
+<section class="slide" data-nome="O raio">
+  <div class="conteudo">
+    <p class="olho">Rigidez dielétrica</p>
+    <h2 class="titulo">O raio: um capacitor gigante</h2>
+    <p class="texto" style="position:absolute;left:0;width:880px;top:150px;margin:0;font-size:29px">A base da nuvem e o chão abaixo dela funcionam como as armaduras de um capacitor enorme, com o ar no meio.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:880px;top:330px;padding:18px 28px">
+      <div class="texto" style="font-size:28px">Quando o campo supera a rigidez do ar, ele se ioniza e a descarga acontece.</div>
+    </div>
+    <svg viewBox="0 0 640 460" style="position:absolute;left:1060px;top:130px;width:640px;height:460px" aria-label="Nuvem negativa embaixo e chão positivo, como as placas de um capacitor; um raio salta de vez em quando">
+      <path d="M80 120 Q90 50 170 60 Q200 10 280 40 Q350 0 410 50 Q500 30 530 100 Q590 110 570 160 L90 160 Q40 150 80 120 Z" fill="#DCD6F3" stroke="#8F8AA6" stroke-width="4"/>
+      <g fill="#6551D1"><circle cx="150" cy="150" r="10"/><circle cx="230" cy="150" r="10"/><circle cx="310" cy="150" r="10"/><circle cx="390" cy="150" r="10"/><circle cx="470" cy="150" r="10"/></g>
+      <rect x="40" y="400" width="560" height="22" rx="10" fill="#C9C2EA"/>
+      <g fill="#E4572E"><circle cx="150" cy="388" r="10"/><circle cx="230" cy="388" r="10"/><circle cx="310" cy="388" r="10"/><circle cx="390" cy="388" r="10"/><circle cx="470" cy="388" r="10"/></g>
+      <g stroke="#0F8B8D" stroke-width="3" opacity=".6"><line x1="190" y1="372" x2="190" y2="176"/><line x1="350" y1="372" x2="350" y2="176"/><line x1="510" y1="372" x2="510" y2="176"/></g>
+      <path class="cp-cap-raio" d="M300 165 L270 250 L310 250 L280 380" fill="none" stroke="#FFD10C" stroke-width="9" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a descarga. Na figura, a base negativa da nuvem e o chão positivo são as armaduras; o raio salta de tempos em tempos (só como desenho do fenômeno).</p>
+  </aside>
+</section>
+
+<!-- 6. Dica -->
+<section class="slide" data-nome="Dica: como explicar">
+  <div class="conteudo">
+    <p class="olho">Dica</p>
+    <h2 class="titulo">Como explicar na discursiva</h2>
+    <p class="texto" style="position:absolute;left:0;width:1700px;top:150px;margin:0;font-size:28px">Pergunta típica: "um dielétrico é inserido num capacitor carregado e isolado; o que acontece com a ddp?". Responda em cadeia:</p>
+    <ol class="texto" style="position:absolute;left:0;width:1300px;top:270px;margin:0;padding-left:40px;font-size:28px;display:flex;flex-direction:column;gap:14px">
+      <li data-passo="1">O dielétrico se polariza; as cargas de polarização criam um campo oposto ao das placas.</li>
+      <li data-passo="2">O campo entre as placas diminui e, como \(U = E \cdot d\), a ddp diminui.</li>
+      <li data-passo="3">A carga não muda, porque o capacitor está isolado.</li>
+      <li data-passo="4">Logo, \(C = Q/U\) aumenta.</li>
+    </ol>
+  </div>
+  <aside class="notas">
+    <p>A dica da apostila, em passos. É o tipo de resposta que a banca pede nas discursivas sobre dielétricos.</p>
+  </aside>
+</section>
+
+<!-- 7. Energia -->
+<section class="slide" data-nome="Energia no capacitor">
+  <div class="conteudo">
+    <p class="olho">Energia</p>
+    <h2 class="titulo">Carregar dá trabalho</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:150px;margin:0;font-size:26px">Um desfibrilador entrega ao coração, em milésimos de segundo, uma energia que nenhuma bateria pequena daria tão depressa: carrega um capacitor com calma e o descarrega de uma vez. O capacitor carregado <b>armazena energia potencial elétrica</b>.</p>
+    <ul class="texto" style="position:absolute;left:0;width:860px;top:340px;margin:0;padding-left:36px;font-size:25px;display:flex;flex-direction:column;gap:12px">
+      <li data-passo="1">No começo, a ddp é zero e levar carga é fácil. Cada porção que chega aumenta a ddp, e a próxima custa mais.</li>
+      <li data-passo="2">Levar \(\Delta q\) através de uma ddp \(u\) custa \(u \cdot \Delta q\). Como \(u = q/C\), o gráfico ddp × carga é uma <b>reta</b>.</li>
+      <li data-passo="3">Somando as faixas, a energia é a <b>área sob a reta</b>: um triângulo de base \(Q\) e altura \(U\).</li>
+    </ul>
+    <div data-anima="cp-cap-energia" data-anima-passo="2" style="position:absolute;left:900px;top:110px;width:820px;height:510px"></div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: por que custa cada vez mais. Clique 2: a animação desenha a reta e enche as faixas uma a uma (cada faixa é u · Δq). Clique 3: as faixas viram o triângulo, de área Q · U/2.</p>
+  </aside>
+</section>
+
+<!-- 8. Fórmula -->
+<section class="slide" data-nome="Energia armazenada">
+  <div class="conteudo">
+    <p class="olho">Energia</p>
+    <h2 class="titulo">Três formas da mesma conta</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:1000px;top:150px;padding:20px 30px">
+      <span class="rotulo">Energia armazenada</span>
+      <div style="font-size:60px;text-align:center">\(E_p = \dfrac{Q\,U}{2} = \dfrac{C\,U^2}{2} = \dfrac{Q^2}{2C}\)</div>
+      <div class="texto" style="font-size:25px">Em joules. As três formas são a mesma, trocando \(Q\) por \(C\,U\). A energia fica guardada no campo elétrico entre as armaduras.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:440px;top:460px;padding:16px 24px">
+      <span class="rotulo">Ligado: U fixa</span>
+      <div class="texto" style="font-size:24px">Use \(C\,U^2/2\): dobrar a ddp <b>quadruplica</b> a energia.</div>
+    </div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:530px;width:440px;top:460px;padding:16px 24px">
+      <span class="rotulo">Isolado: Q fixa</span>
+      <div class="texto" style="font-size:24px">Use \(Q^2/(2C)\).</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:1080px;right:0;top:150px;padding:18px 26px">
+      <span class="rotulo">Um caso curioso</span>
+      <div class="texto" style="font-size:25px">Afaste as placas de um capacitor <b>isolado</b> até dobrar \(d\): \(C\) cai à metade e \(Q^2/(2C)\) dobra. A energia extra vem do trabalho de quem puxou as placas, que se atraem.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A fórmula da apostila. Cliques 1 e 2: qual forma usar conforme o que fica fixo. Clique 3: o caso das placas afastadas com o capacitor isolado.</p>
+  </aside>
+</section>
+
+<!-- 9. Exemplo desfibrilador -->
+<section class="slide" data-nome="Exemplo: o desfibrilador">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">O desfibrilador</h2>
+    <p class="texto" style="position:absolute;left:0;width:1700px;top:140px;margin:0;font-size:27px">Um desfibrilador tem um capacitor de <b>100 μF</b> carregado a <b>2000 V</b>, que se descarrega em <b>5 ms</b>. a) Que energia ele armazena? b) Qual é a potência média da descarga?</p>
+    <div class="contas" style="position:absolute;left:0;top:250px;font-size:32px;row-gap:8px">
+      <div class="eq" data-passo="1"><span>\(E_p\)</span><span>\(=\)</span><span>\(\dfrac{C\,U^2}{2}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(E_p\)</span><span>\(=\)</span><span>\(\dfrac{10^{-4} \cdot (2 \cdot 10^{3})^2}{2}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(E_p\)</span><span>\(=\)</span><span>\(200\ \text{J}\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:760px;top:250px;font-size:32px;row-gap:8px">
+      <div class="eq" data-passo="4"><span>\(\text{Pot}\)</span><span>\(=\)</span><span>\(\dfrac{E_p}{\Delta t} = \dfrac{200}{5 \cdot 10^{-3}}\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(\text{Pot}\)</span><span>\(=\)</span><span>\(4 \cdot 10^{4}\ \text{W}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="6" style="position:absolute;left:760px;top:520px">A energia é modesta; impressiona a rapidez</span>
+  </div>
+  <aside class="notas">
+    <p>Dados: C = 100 μF = 10⁻⁴ F, U = 2000 V, Δt = 5 · 10⁻³ s. Cliques 1 a 3: 10⁻⁴ · 4 · 10⁶ / 2 = 200 J. Cliques 4 e 5: 40 000 W. Clique 6: o comentário da apostila.</p>
+  </aside>
+</section>
+
+<!-- 10. Energia perdida -->
+<section class="slide" data-nome="Exemplo: carga conservada, energia perdida">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Carga conservada, energia perdida</h2>
+    <p class="texto" style="position:absolute;left:0;width:1700px;top:140px;margin:0;font-size:26px">Ligue um capacitor carregado a outro descarregado: os dois terminam com a mesma ddp, e a carga total se conserva. Um capacitor de <b>4 μF</b> carregado a <b>50 V</b> é desligado da bateria e ligado a outro, de <b>1 μF</b>, descarregado. Calcule a ddp final e a energia antes e depois.</p>
+    <div class="contas" style="position:absolute;left:0;top:270px;font-size:31px;row-gap:8px">
+      <div class="eq" data-passo="1"><span>\(Q\)</span><span>\(=\)</span><span>\(C_1 U_0 = 4 \cdot 50 = 200\ \mu\text{C}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(U\)</span><span>\(=\)</span><span>\(\dfrac{Q}{C_1 + C_2} = \dfrac{200}{5}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(U\)</span><span>\(=\)</span><span>\(40\ \text{V}\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:800px;top:270px;font-size:31px;row-gap:8px">
+      <div class="eq" data-passo="4"><span>\(E_{\text{antes}}\)</span><span>\(=\)</span><span>\(\dfrac{4 \cdot 10^{-6} \cdot 50^2}{2} = 5 \cdot 10^{-3}\ \text{J}\)</span></div>
+      <div class="eq" data-passo="5"><span>\(E_{\text{depois}}\)</span><span>\(=\)</span><span>\(\dfrac{5 \cdot 10^{-6} \cdot 40^2}{2} = 4 \cdot 10^{-3}\ \text{J}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="6" style="position:absolute;left:800px;right:0;top:480px;padding:16px 26px">
+      <div class="texto" style="font-size:25px">A carga se conservou (160 μC + 40 μC = 200 μC), mas <b>1 mJ</b> não ficou nos capacitores: virou calor nos fios e radiação (a faísca e as ondas emitidas).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 a 3: a ddp final (como nos condutores ligados da Parte 1). Cliques 4 e 5: as energias. Clique 6: a energia não some; vira calor e radiação.</p>
+  </aside>
+</section>
+
+<!-- 11. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · faísca entre as placas">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:26px">Num capacitor de placas paralelas, o ar entre as placas, separadas por \(2{,}0\ \text{mm}\), perde a propriedade de isolar quando o campo elétrico entre elas passa de \(3 \cdot 10^{6}\ \text{V/m}\) (a rigidez dielétrica do ar seco): salta uma faísca. Considere o campo entre as placas uniforme.</p>
+      <p class="enunciado" style="font-size:26px">A maior ddp que se pode aplicar ao capacitor sem que a faísca salte é</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:certo"><b>A</b><span>\(6{,}0 \cdot 10^{3}\ \text{V}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(6{,}0 \cdot 10^{6}\ \text{V}\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(1{,}5 \cdot 10^{9}\ \text{V}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(1{,}5 \cdot 10^{3}\ \text{V}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(3{,}0 \cdot 10^{6}\ \text{V}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(E_{máx} = 3 \cdot 10^{6}\ \text{V/m}\); \(d = 2{,}0 \cdot 10^{-3}\ \text{m}\).</p>
+    <ol class="passos">
+      <li>\(U_{máx} = E_{máx} \cdot d\)</li>
+      <li>\(U_{máx} = 3 \cdot 10^{6} \cdot 2{,}0 \cdot 10^{-3}\)</li>
+      <li>\(U_{máx} = 6{,}0 \cdot 10^{3}\ \text{V}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(6\,000\ \text{V}\). <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> converta milímetro para metro antes.</p>
+    <ul class="erros">
+      <li><b>B</b> Não converte os milímetros.</li>
+      <li><b>C</b> Divide o campo pela distância.</li>
+      <li><b>D</b> Divide em vez de multiplicar.</li>
+      <li><b>E</b> Toma o campo como se fosse a ddp.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito A. É a conta da tela 4 com 2 mm.</p>
+    <p>Modelo PISM III, lote pism3-fisica-capacitores-n1-a, a19. No banco: código FIS-9038.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · o flash">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:26px">O flash de muitas câmeras fotográficas funciona assim: um circuito eleva a tensão das pilhas e carrega um capacitor, que depois se descarrega de uma vez na lâmpada do flash. Considere um flash cujo capacitor tem capacitância de \(150\ \mu\text{F}\) e é carregado com \(300\ \text{V}\).</p>
+      <p class="enunciado" style="font-size:26px">A energia armazenada no capacitor, pronta para o disparo, é de</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(0{,}0225\ \text{J}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(0{,}045\ \text{J}\)</span></li>
+        <li data-em="2:certo"><b>C</b><span>\(6{,}75\ \text{J}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(13{,}5\ \text{J}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(6\,750\ \text{J}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(C = 150 \cdot 10^{-6}\ \text{F}\); \(U = 300\ \text{V}\).</p>
+    <ol class="passos">
+      <li>\(E_p = C\,U^2/2\)</li>
+      <li>\(E_p = 150 \cdot 10^{-6} \cdot 9 \cdot 10^{4}/2\)</li>
+      <li>\(E_p = 13{,}5/2 = 6{,}75\ \text{J}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(6{,}75\ \text{J}\). <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> a ddp vai ao quadrado; não esqueça o 1/2.</p>
+    <ul class="erros">
+      <li><b>A</b> Não eleva a ddp ao quadrado.</li>
+      <li><b>B</b> Calcula a carga, CU = 0,045 C.</li>
+      <li><b>D</b> Esquece a divisão por 2.</li>
+      <li><b>E</b> Lê micro como mili.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito C.</p>
+    <p>Modelo PISM III, lote pism3-fisica-capacitores, m002. No banco: código FIS-1043.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 3 -->
+<section class="slide questao" data-larga data-nome="Questão 3 · dois capacitores ligados">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 3 · Modelo PISM · Discursiva</p>
+      <p class="enunciado" style="font-size:22px">Um capacitor \(C_1 = 30\ \mu\text{F}\), carregado com \(100\ \text{V}\), é desligado da fonte. Em seguida, os seus terminais são ligados aos de um capacitor \(C_2 = 20\ \mu\text{F}\), inicialmente descarregado, positivo com um terminal de \(C_2\) e negativo com o outro, de modo que os dois fiquem em paralelo. Depois de alguns instantes, a carga para de se mover. Os fios têm resistência pequena, mas não nula.</p>
+      <ul class="itens" style="font-size:22px">
+        <li><b>a)</b> CALCULE a ddp final comum aos dois capacitores e a carga final de cada um.</li>
+        <li><b>b)</b> CALCULE a energia armazenada antes da ligação e a energia total armazenada depois que a carga para de se mover.</li>
+        <li><b>c)</b> CALCULE a porcentagem da energia inicial que deixou de estar armazenada. Um colega diz que isso contraria a conservação da energia. AVALIE a afirmação, dizendo para onde foi essa energia, e MOSTRE que a fração perdida é igual a \(\dfrac{C_2}{C_1 + C_2}\).</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) 60 V; 1 800 μC e 1 200 μC · b) 0,15 J e 0,090 J · c) 40%; virou calor nos fios</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(C_1 = 30\ \mu\text{F}\), \(U_0 = 100\ \text{V}\); \(C_2 = 20\ \mu\text{F}\), descarregado.</p>
+    <ol class="passos">
+      <li><b>a)</b> \(Q = 30 \cdot 100 = 3\,000\ \mu\text{C}\)</li>
+      <li>\(U = 3\,000/50 = 60\ \text{V}\)</li>
+      <li>\(Q_1 = 1\,800\ \mu\text{C}\); \(Q_2 = 1\,200\ \mu\text{C}\)</li>
+      <li><b>b)</b> \(E_0 = 30 \cdot 10^{-6} \cdot 100^2/2 = 0{,}15\ \text{J}\)</li>
+      <li>\(E = 50 \cdot 10^{-6} \cdot 60^2/2 = 0{,}090\ \text{J}\)</li>
+      <li><b>c)</b> \((0{,}15 - 0{,}090)/0{,}15 = 40\%\)</li>
+      <li>\(E/E_0 = C_1/(C_1 + C_2)\) (mesma Q)</li>
+      <li>Perdida: \(C_2/(C_1 + C_2) = 20/50\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) 60 V; 1 800 μC e 1 200 μC; b) 0,15 J e 0,090 J; c) 40%; o colega está errado: a energia virou calor nos fios (efeito Joule) e radiação. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> a carga se conserva; a energia armazenada, não.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: 50 V, dividindo a ddp ao meio.</li>
+      <li><b>c)</b> Erro comum: dizer que a energia "sumiu".</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: as respostas. É o exemplo da tela 10 com outros números. Na demonstração: E = Q²/[2(C1 + C2)] e E0 = Q²/(2C1). O efeito Joule aparece em Potência e energia elétrica; aqui basta "calor nos fios".</p>
+    <p>Modelo PISM III, lote pism3-fisica-capacitores-n1-b, b21. No banco: código FIS-9079. Critério sugerido pelo Quarks (do banco): a) 30%, b) 30%, c) 40%; não pontua 50 V no item a.</p>
+  </aside>
+</section>
+
+<!-- 14. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">Rigidez dielétrica e energia</h2>
+    <div class="resumo compacto" style="position:absolute;left:0;right:0;top:140px">
+      <div><b>Polarização:</b> as moléculas se alinham; as cargas das faces criam um campo oposto e reduzem o campo.</div>
+      <div><b>Rigidez dielétrica:</b> o maior campo que o isolante suporta (ar seco: \(3 \cdot 10^{6}\ \text{V/m}\)); \(U_{máx} = E_{máx} \cdot d\).</div>
+      <div><b>Energia:</b> \(E_p = QU/2 = CU^2/2 = Q^2/(2C)\), a área sob o gráfico ddp × carga.</div>
+      <div><b>Qual forma:</b> ligado, \(CU^2/2\); isolado, \(Q^2/(2C)\).</div>
+      <div><b>Capacitores ligados entre si:</b> a carga se conserva; parte da energia vira calor e radiação.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Resumo desta parte. Peça para tirarem um print desta tela.</p>
+  </aside>
+</section>
+
+<!-- 15. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Física · PISM III</span>
+    <p class="aula">A seguir · Capacitores · Parte 5 de 5</p>
+    <h1>Associação de capacitores</h1>
+    <p class="sub">Em série, em paralelo e misturados</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="#fff"><rect x="120" y="230" width="20" height="180" rx="6"/><rect x="160" y="230" width="20" height="180" rx="6"/><rect x="290" y="230" width="20" height="180" rx="6"/><rect x="330" y="230" width="20" height="180" rx="6"/><rect x="460" y="230" width="20" height="180" rx="6"/><rect x="500" y="230" width="20" height="180" rx="6"/></g>
+    <g stroke="#FFD10C" stroke-width="10" stroke-linecap="round"><line x1="60" y1="320" x2="120" y2="320"/><line x1="180" y1="320" x2="290" y2="320"/><line x1="350" y1="320" x2="460" y2="320"/><line x1="520" y1="320" x2="580" y2="320"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte, a última de Capacitores: as associações em série, em paralelo e mista.</p></aside>
+</section>
