@@ -70,7 +70,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     e.cE = el("path", { fill: "none", stroke: D, "stroke-width": 5 }, svg);
     e.cB = el("path", { fill: "none", stroke: ROXO, "stroke-width": 5 }, svg);
     txt(svg, 60, 70, "campo elétrico E", { fill: DF, "font-size": 24 });
-    txt(svg, 60, 410, "campo magnético B", { fill: RT, "font-size": 24 });
+    txt(svg, 60, 380, "campo magnético B", { fill: RT, "font-size": 24 });
     return e;
   }, function (e, t) {
     if (t === undefined) t = 0.6;

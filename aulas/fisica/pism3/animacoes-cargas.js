@@ -445,8 +445,8 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var svg = svgBase(box, 820, 360), e = {};
     e.sx = function (x) { return 80 + x * 22; }; /* x em cm, 0 a 30 */
     el("line", { x1: e.sx(0), y1: 180, x2: e.sx(30), y2: 180, stroke: LIN, "stroke-width": 3, "stroke-dasharray": "8 8" }, svg);
-    poe(carga(svg, 1, 32), e.sx(0), 180); txt(svg, e.sx(0), 250, "Q_A = +4 μC", { "font-size": 24, "text-anchor": "middle" });
-    poe(carga(svg, 1, 20), e.sx(30), 180); txt(svg, e.sx(30), 250, "Q_B = +1 μC", { "font-size": 24, "text-anchor": "middle" });
+    poe(carga(svg, 1, 32), e.sx(0), 180); txt(svg, e.sx(0), 250, "A: +4 μC", { "font-size": 24, "text-anchor": "middle" });
+    poe(carga(svg, 1, 20), e.sx(30), 180); txt(svg, e.sx(30), 250, "B: +1 μC", { "font-size": 24, "text-anchor": "middle" });
     el("line", { x1: e.sx(20), y1: 205, x2: e.sx(20), y2: 290, stroke: AM, "stroke-width": 4 }, svg);
     txt(svg, e.sx(20), 320, "20 cm de A", { "font-size": 24, fill: CAR, "text-anchor": "middle" });
     e.q = carga(svg, 1, 16);
@@ -462,8 +462,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var K = 5200;
     e.fa.set(X + 18, 180, X + 18 + Math.min(260, FA * K), 180);
     e.fb.set(X - 18, 180, X - 18 - Math.min(260, FB * K), 180);
-    var r = FA / FB;
-    e.leg.textContent = Math.abs(x - 20) < 0.6 ? "F_A = F_B: equilíbrio" : (FA > FB ? "F_A > F_B" : "F_A < F_B");
+    e.leg.textContent = Math.abs(x - 20) < 0.6 ? "forças iguais: equilíbrio" : (FA > FB ? "a força de A vence" : "a força de B vence");
   }, 7, 0);
 
   /* ---------- es-pendulo45: a carga fixa se aproxima e a bolinha sai da vertical até 45°; o triângulo P, F, T aparece. */
