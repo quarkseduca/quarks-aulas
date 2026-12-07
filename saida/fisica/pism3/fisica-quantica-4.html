@@ -1251,14 +1251,14 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     txt(s, 260, 238, "+", { "font-size": 26, "text-anchor": "middle", fill: "#fff" });
     e.rastro = el("path", { fill: "none", stroke: NEG, "stroke-width": 2, opacity: 0.5 }, s);
     e.e = eletron(s, 0, 0, 12);
-    e.x = txt(s, 260, 450, "", { "font-size": 26, "text-anchor": "middle", fill: "#C0392B" });
+    e.x = txt(s, 260, 455, "", { "font-size": 24, "text-anchor": "middle", fill: "#C0392B" });
     return e;
   }, function (e, t) {
     var c = t % 7, u = lim(c / 5.5), d = "", th = 0, r = 200;
     for (var k = 0; k <= u; k += 0.004) { th = 30 * k; r = 200 * (1 - k) + 22 * k; d += (d ? "L" : "M") + (260 + r * Math.cos(th)).toFixed(1) + " " + (230 + r * Math.sin(th)).toFixed(1); }
     e.rastro.setAttribute("d", d);
     move(e.e, 260 + r * Math.cos(th), 230 + r * Math.sin(th));
-    e.x.textContent = u >= 1 ? "cairia no núcleo: não acontece" : "a carga acelerada irradia e perde energia";
+    e.x.textContent = u >= 1 ? "cairia no núcleo" : "irradia e perde energia";
   }, 0, 6.9);
 
   /* ---------- Órbitas de Bohr e o salto 3 → 2 ---------- */
@@ -1290,14 +1290,16 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
   /* ---------- Escada de níveis do hidrogênio ---------- */
   function niveis(s, x0, x1, Ytop, Ybot) {
     var E = [null, -13.6, -3.4, -1.51, -0.85, -0.54], y = {};
-    var Y = function (v) { return Ytop + (Ybot - Ytop) * (v / -13.6); };
+    /* fora de escala: a ordem e o aperto dos níveis de cima ficam, mas com espaço para os rótulos */
+    var F = [0.02, 1, 0.62, 0.38, 0.22, 0.11];
+    var Y = function (fr) { return Ytop + (Ybot - Ytop) * fr; };
     for (var n = 1; n <= 5; n++) {
-      y[n] = Y(E[n]);
+      y[n] = Y(F[n]);
       el("line", { x1: x0, y1: y[n], x2: x1, y2: y[n], stroke: n === 1 ? RT : ROXO, "stroke-width": n === 1 ? 5 : 3 }, s);
       txt(s, x0 - 12, y[n] + 8, "n = " + n, { "font-size": 20, "text-anchor": "end", fill: CAR });
       txt(s, x1 + 12, y[n] + 8, (E[n] + "").replace(".", ",") + " eV", { "font-size": 20, fill: CINZA });
     }
-    y[0] = Y(0);
+    y[0] = Y(F[0]);
     el("line", { x1: x0, y1: y[0], x2: x1, y2: y[0], stroke: CINZA, "stroke-width": 2, "stroke-dasharray": "8 6" }, s);
     txt(s, x0 - 12, y[0] + 8, "n → ∞", { "font-size": 20, "text-anchor": "end", fill: CINZA });
     txt(s, x1 + 12, y[0] + 8, "0", { "font-size": 20, fill: CINZA });
@@ -1421,10 +1423,14 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     while (e.n < alvo) {
       var y = e.amostra();
       el("circle", { cx: 726 + 28 * e.rnd(), cy: y, r: 3, fill: NEG }, e.pontos);
+      e.ultimoY = y;
       e.n++;
     }
-    var u = (t * 9) % 1;
-    if (!parado && e.n < 260) move(e.voo, 90 + 630 * u, 215 + (u > 0.42 ? (e.rnd() - 0.5) * 0 : 0)); else move(e.voo, -40, -40);
+    var u = (t * 9) % 1, fenda = (Math.floor(t * 9) % 2) ? 190 : 240, alvo = e.ultimoY || 220;
+    if (!parado && e.n < 260) {
+      if (u < 0.45) move(e.voo, 90 + 257 * (u / 0.45), 215 + (fenda - 215) * (u / 0.45));
+      else move(e.voo, 347 + 373 * ((u - 0.45) / 0.55), fenda + (alvo - fenda) * ((u - 0.45) / 0.55));
+    } else move(e.voo, -40, -40);
     e.rot.textContent = e.n < 40 ? "cada elétron chega num ponto" : "com muitos, aparecem franjas: interferência";
   }, 0, 99);
 

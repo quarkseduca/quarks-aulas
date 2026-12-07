@@ -334,7 +334,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var x = e.X0 + i * e.sx, y = e.Y0 - U * e.sy;
     e.pt.setAttribute("cx", x); e.pt.setAttribute("cy", y);
     e.ret.setAttribute("y", y); e.ret.setAttribute("width", i * e.sx); e.ret.setAttribute("height", e.Y0 - y);
-    e.vis.textContent = (e.rec ? "i = " + fmt(i, 1) + " A · U' = " : "i = " + fmt(i, 1) + " A · U = ") + fmt(U, 1) + " V · U·i = " + fmt(U * i, 0) + " W";
+    e.vis.textContent = (e.rec ? "i = " + fmt(i, 1) + " A · U' = " : "i = " + fmt(i, 1) + " A · U = ") + fmt(U, 1) + (e.rec ? " V · U'·i = " : " V · U·i = ") + fmt(U * i, 0) + " W";
   }, 3.3);
 
   /* ---------- gr-pilhas: quatro pilhas de 1,5 V entram em série, uma a uma; a fem da associação sobe 1,5 V a cada pilha
@@ -351,7 +351,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       txt(gg, 14, 28, "−", { "font-size": 22, fill: CAR });
       e.p.push(gg);
     }
-    e.vis = painel(svg, 170, 250, 480, "série:", ROXO);
+    e.vis = painel(svg, 150, 250, 520, "", ROXO);
     e.vis2 = txt(svg, 410, 360, "", { "font-size": 26, "text-anchor": "middle", fill: CINZA });
     return e;
   }, function (e, t) {
@@ -362,8 +362,8 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       e.p[k].setAttribute("transform", "translate(" + x + " " + y + ")");
       e.p[k].setAttribute("opacity", chega);
     }
-    e.vis.textContent = "εs = " + n + " · 1,5 = " + fmt(1.5 * n, 1) + " V";
-    e.vis2.textContent = "rs = " + n + " · 0,2 = " + fmt(0.2 * n, 1) + " Ω";
+    e.vis.textContent = "ε(série) = " + n + " · 1,5 = " + fmt(1.5 * n, 1) + " V";
+    e.vis2.textContent = "r(série) = " + n + " · 0,2 = " + fmt(0.2 * n, 1) + " Ω";
   }, 11);
 
   /* ---------- gr-motor: gerador de 24 V e 1 Ω, resistor de 3 Ω e motor de 12 V e 2 Ω em série.

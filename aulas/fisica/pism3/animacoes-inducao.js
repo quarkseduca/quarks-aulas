@@ -193,18 +193,18 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       [0.1, 0.2, 0.3, 0.4, 0.5, 0.6].forEach(function (v) {
         var x = 90 + v * 1000;
         el("line", { x1: x, y1: y0 - 6, x2: x, y2: y0 + 6, stroke: CAR, "stroke-width": 2 }, s);
-        if (rotX) txt(s, x, y0 + 28, fmt(v, 1), { "text-anchor": "middle", "font-size": 19 });
+        txt(s, x, rotX, fmt(v, 1), { "text-anchor": "middle", "font-size": 19, fill: CINZA });
       });
       marcas.forEach(function (m) {
         el("line", { x1: 84, y1: m[0], x2: 720, y2: m[0], stroke: LIN, "stroke-width": 2 }, s);
         txt(s, 80, m[0] + 7, m[1], { "text-anchor": "end", "font-size": 19 });
       });
     }
-    eixos(230, 170, "Φ (Wb)", [[90, "0,04"]], false);
-    eixos(470, 120, "ε (V)", [[350, "8"], [470, "0"], [530, "−4"]], true);
+    eixos(230, 170, "Φ (Wb)", [[90, "0,04"]], 256);
+    eixos(470, 120, "ε (V)", [[350, "8"], [470, "0"], [530, "−4"]], 562);
     /* no gráfico de baixo, o zero fica em y = 470; desenhamos a parte negativa abaixo */
     el("line", { x1: 90, y1: 470, x2: 90, y2: 540, stroke: CAR, "stroke-width": 3 }, s);
-    txt(s, 720, 500, "t (s)", { "text-anchor": "end", "font-size": 20 });
+    txt(s, 726, 238, "t (s)", { "font-size": 20 }); txt(s, 726, 478, "t (s)", { "font-size": 20 });
     e.phi = el("polyline", { fill: "none", stroke: CB, "stroke-width": 6, "stroke-linejoin": "round" }, s);
     e.fem = el("polyline", { fill: "none", stroke: CF, "stroke-width": 6, "stroke-linejoin": "round" }, s);
     e.cursor = el("line", { y1: 50, y2: 540, stroke: CI, "stroke-width": 2, "stroke-dasharray": "6 6" }, s);
@@ -238,11 +238,24 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     e.rbi = txt(s, 0, 0, "B induzido", { fill: CI, "font-size": 22, "text-anchor": "middle" });
     e.forca = seta(s, CF, 8);
     /* detalhe: a espira vista por quem está no lugar do ímã */
-    el("rect", { x: 600, y: 20, width: 150, height: 170, rx: 18, fill: "#fff", stroke: LIN, "stroke-width": 3 }, s);
+    el("rect", { x: 590, y: 14, width: 170, height: 190, rx: 18, fill: "#fff", stroke: LIN, "stroke-width": 3 }, s);
     el("circle", { cx: 675, cy: 95, r: 46, fill: "none", stroke: COBRE, "stroke-width": 7 }, s);
-    e.giro = el("path", { fill: CI }, s);
+    /* setas de giro em arco: anti-horária (face norte) e horária (face sul), vistas por quem está no ímã */
+    function arcoSeta(ccw) {
+      var g = el("g", {}, s), cx = 675, cy = 95, R = 60, a0 = ccw ? 200 : 340, a1 = ccw ? 420 : 120, n = 30, d = "";
+      for (var k = 0; k <= n; k++) {
+        var th = (a0 + (a1 - a0) * k / n) * Math.PI / 180;
+        d += (k ? " L" : "M") + (cx + R * Math.cos(th)).toFixed(1) + " " + (cy - R * Math.sin(th)).toFixed(1);
+      }
+      el("path", { d: d, fill: "none", stroke: CI, "stroke-width": 5 }, g);
+      var t = a1 * Math.PI / 180, px = cx + R * Math.cos(t), py = cy - R * Math.sin(t);
+      var sx = ccw ? -Math.sin(t) : Math.sin(t), sy = ccw ? -Math.cos(t) : Math.cos(t);
+      el("path", { d: "M" + (px + 14 * sx) + " " + (py + 14 * sy) + " L" + (px - 6 * sx - 10 * sy) + " " + (py - 6 * sy + 10 * sx) + " L" + (px - 6 * sx + 10 * sy) + " " + (py - 6 * sy - 10 * sx) + " Z", fill: CI }, g);
+      return g;
+    }
+    e.ccw = arcoSeta(true); e.cw = arcoSeta(false);
     e.rface = txt(s, 675, 107, "", { "text-anchor": "middle", "font-size": 32 });
-    txt(s, 675, 176, "visto do ímã", { "text-anchor": "middle", "font-size": 18, fill: CINZA });
+    txt(s, 675, 192, "visto do ímã", { "text-anchor": "middle", "font-size": 18, fill: CINZA });
     e.leg = txt(s, 380, 505, "", { "text-anchor": "middle", "font-size": 26 });
     return e;
   }, function (e, t) {
@@ -258,15 +271,11 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     /* campo induzido dentro da espira: aproximando, aponta para o ímã (oposto ao do ímã); afastando, para longe dele */
     if (ativo) {
       e.bi.poe(520, 240, ap ? -110 : 110, 0);
-      e.rbi.setAttribute("x", ap ? 470 : 580); e.rbi.setAttribute("y", 290); e.rbi.setAttribute("opacity", 1);
+      e.rbi.setAttribute("x", ap ? 440 : 600); e.rbi.setAttribute("y", 222); e.rbi.setAttribute("opacity", 1);
       e.forca.poe(x + 120, 196, ap ? -70 : 70, 0);
     } else { e.bi.poe(0, 0, 0, 0); e.forca.poe(0, 0, 0, 0); e.rbi.setAttribute("opacity", 0); }
-    /* seta de giro no detalhe: anti-horário (face norte) ou horário (face sul) */
-    var cx = 675, cy = 95, R = 46, a = (ap ? 30 : 150) * Math.PI / 180;
-    var px = cx + R * Math.cos(a), py = cy - R * Math.sin(a);
-    var tx = ap ? -Math.sin(a) : Math.sin(a), ty = ap ? -Math.cos(a) : Math.cos(a);
-    e.giro.setAttribute("d", "M" + (px + 16 * tx) + " " + (py + 16 * ty) + " L" + (px - 8 * tx - 10 * ty) + " " + (py - 8 * ty + 10 * tx) + " L" + (px - 8 * tx + 10 * ty) + " " + (py - 8 * ty - 10 * tx) + " Z");
-    e.giro.setAttribute("opacity", ativo ? 1 : 0);
+    e.ccw.setAttribute("opacity", ap ? 1 : 0);
+    e.cw.setAttribute("opacity", af ? 1 : 0);
     e.leg.textContent = ap ? "Aproximando: a face vira norte e repele o ímã"
       : af ? "Afastando: a face vira sul e atrai o ímã" : "Ímã parado: nenhuma corrente";
   }, 9, 1.2);

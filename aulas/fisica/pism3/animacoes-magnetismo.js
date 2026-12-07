@@ -343,7 +343,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       });
       for (var i = 0; i < 7; i++) e.cargas.push(el("circle", { cx: FX, cy: 0, r: 6, fill: AM, stroke: CAR, "stroke-width": 2 }, svg));
       txt(svg, FX + 16, 48, "i", { fill: CAR, "font-size": 32, "font-style": "italic" });
-      e.mao = maoEnvolvente(svg, FX - 12, 420, 0.55);
+      e.mao = maoEnvolvente(svg, FX - 8, 230, 0.85);
       e.mao.setAttribute("opacity", 0);
       /* vista de cima */
       var CX = 720, CY = 240;
