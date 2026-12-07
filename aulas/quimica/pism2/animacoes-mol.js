@@ -388,7 +388,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       var g = el("g", { opacity: 0 }, svg);
       pos(atomo(g, "N", false, 15), -14, 0); pos(atomo(g, "N", false, 15), 14, 0);
       var a = sorteio(k + 3) * 6.283;
-      mols.push({ g: g, x: 510, y: 210, vx: 70 * Math.cos(a), vy: 70 * Math.sin(a), rot: sorteio(k + 9) * 180, vr: 40 * (sorteio(k + 1) - .5), k: k });
+      mols.push({ g: g, x: 510 + 20 * Math.cos(a), y: 210 + 14 * Math.sin(a), vx: 120 * Math.cos(a), vy: 120 * Math.sin(a), rot: sorteio(k + 9) * 180, vr: 40 * (sorteio(k + 1) - .5), k: k });
     }
     var rot = txt(svg, 510, 405, "3 mol de N₂ = 67,2 L", { "text-anchor": "middle", "font-weight": 800, "font-size": 30, fill: "#D9402B", opacity: 0 });
     return { past: past, saco: saco, mols: mols, rot: rot, t: 0 };

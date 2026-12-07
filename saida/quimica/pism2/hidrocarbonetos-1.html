@@ -944,6 +944,42 @@ window.QuarksMolHc = window.QuarksMolHc || (function () {
     }
     return { a: A, l: L };
   }
+  /* cadeia de n carbonos que se curva: cada ligação gira phi (graus) em relação à anterior; phi = 60 com n = 6
+     dá o hexágono aberto. Os H giram para fora conforme a curva (s de 0 a 1). Mesmos ids da cadeia. */
+  function curva(n, phi, cx, cy, L, s, fechado) {
+    var P = [[0, 0]], dx = 1, dy = 0, i, A = {}, Lg = [], f = phi * Math.PI / 180;
+    for (i = 1; i < n; i++) {
+      P.push([P[i - 1][0] + L * dx, P[i - 1][1] + L * dy]);
+      var nx = dx * Math.cos(f) - dy * Math.sin(f), ny = dx * Math.sin(f) + dy * Math.cos(f); dx = nx; dy = ny;
+    }
+    var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, gx = 0, gy = 0;
+    P.forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); gx += q[0] / n; gy += q[1] / n; });
+    var ox0 = (x0 + x1) / 2, oy0 = (y0 + y1) / 2, k = Math.min(1, 560 / Math.max(1, x1 - x0), 220 / Math.max(1, y1 - y0));
+    P = P.map(function (q) { return [(q[0] - ox0) * k + cx, (q[1] - oy0) * k + cy]; });
+    gx = (gx - ox0) * k + cx; gy = (gy - oy0) * k + cy;
+    var d = 68, ab = 35 * Math.PI / 180;
+    for (i = 0; i < n; i++) {
+      var a = P[Math.max(0, i - 1)], b = P[Math.min(n - 1, i + 1)], tx = b[0] - a[0], ty = b[1] - a[1], tt = Math.sqrt(tx * tx + ty * ty);
+      tx /= tt; ty /= tt;
+      var nx = ty, ny = -tx;                                   /* normal "para cima" */
+      if (s > 0 && (P[i][0] - gx) * nx + (P[i][1] - gy) * ny < 0) { nx = -nx; ny = -ny; } /* para fora da curva */
+      var base = Math.atan2(ny, nx), id = "C" + (i + 1);
+      var sa = Math.min(1, s * 2.5), angA = base - ab * sa, angB = base + Math.PI - (Math.PI - ab) * sa;
+      A[id] = ["C", P[i][0], P[i][1]];
+      A["H" + (i + 1) + "_a"] = ["H", P[i][0] + d * Math.cos(angA), P[i][1] + d * Math.sin(angA)];
+      A["H" + (i + 1) + "_b"] = ["H", P[i][0] + d * Math.cos(angB), P[i][1] + d * Math.sin(angB)];
+      Lg.push([id, "H" + (i + 1) + "_a", 1], [id, "H" + (i + 1) + "_b", 1]);
+      if (i < n - 1) Lg.push([id, "C" + (i + 2), 1]);
+    }
+    if (fechado) Lg.push(["C1", "C" + n, 1]);
+    else {
+      var t0x = P[1][0] - P[0][0], t0y = P[1][1] - P[0][1], t0 = Math.sqrt(t0x * t0x + t0y * t0y);
+      var t1x = P[n - 1][0] - P[n - 2][0], t1y = P[n - 1][1] - P[n - 2][1], t1 = Math.sqrt(t1x * t1x + t1y * t1y);
+      A.H1_c = ["H", P[0][0] - d * t0x / t0, P[0][1] - d * t0y / t0]; Lg.push(["C1", "H1_c", 1]);
+      A["H" + n + "_r"] = ["H", P[n - 1][0] + d * t1x / t1, P[n - 1][1] + d * t1y / t1]; Lg.push(["C" + n, "H" + n + "_r", 1]);
+    }
+    return { a: A, l: Lg };
+  }
   function junta() { var A = {}, L = []; for (var i = 0; i < arguments.length; i++) { var m = arguments[i]; for (var k in m.a) A[k] = m.a[k]; L = L.concat(m.l); } return { a: A, l: L }; }
 
   /* config das três linhas de uma ligação para uma ordem inteira: [opacidade, deslocamento] de meio, cima, baixo */
@@ -1043,15 +1079,21 @@ window.QuarksMolHc = window.QuarksMolHc || (function () {
     M.rot[1].setAttribute("opacity", ri === rj ? 0 : Math.max(0, f * 2 - 1).toFixed(2));
   }
 
-  /* linha do tempo: cada estado fica "pausa" s e passa ao seguinte em "trans" s; com ciclo, volta ao primeiro */
+  /* linha do tempo: cada estado fica "pausa" s (ou o seu p) e passa ao seguinte em "trans" s (ou o seu t);
+     com ciclo, o último volta ao primeiro */
   function quadro(M, t) {
-    var s = M.spec, n = s.est.length, p = s.pausa || 2.6, tr = s.trans || 1.8, passo = p + tr;
-    var total = s.ciclo ? n * passo : (n - 1) * passo;
-    var u = s.ciclo ? t % total : Math.min(t, total);
-    var i = Math.min(n - 1, Math.floor(u / passo)), r = u - i * passo;
-    if (!s.ciclo && i >= n - 1) { desenha(M, n - 1, n - 1, 0, t); return; }
-    var j = (i + 1) % n;
-    desenha(M, i, j, r < p ? 0 : suave((r - p) / tr), t);
+    var s = M.spec, n = s.est.length, P = s.pausa || 2.6, TR = s.trans || 1.8, k, total = 0;
+    var dur = s.est.map(function (e) { return [e.p == null ? P : e.p, e.t == null ? TR : e.t]; });
+    var m = s.ciclo ? n : n - 1;
+    for (k = 0; k < m; k++) total += dur[k][0] + dur[k][1];
+    var u = s.ciclo ? t % total : t;
+    if (!s.ciclo && u >= total) { desenha(M, n - 1, n - 1, 0, t); return; }
+    for (k = 0; k < m; k++) {
+      var d = dur[k][0] + dur[k][1];
+      if (u < d) { var r = u; desenha(M, k, (k + 1) % n, r < dur[k][0] ? 0 : (s.est[k].lin ? (r - dur[k][0]) / dur[k][1] : suave((r - dur[k][0]) / dur[k][1])), t); return; }
+      u -= d;
+    }
+    desenha(M, n - 1, n - 1, 0, t);
   }
 
   function registra(nome, fazSpec) {
@@ -1076,7 +1118,7 @@ window.QuarksMolHc = window.QuarksMolHc || (function () {
       document.querySelectorAll('[data-anima="' + nome + '"]').forEach(function (b) { window.QuarksAnimacoes[nome].inicia(b); });
     });
   }
-  return { registra: registra, cadeia: cadeia, anel: anel, junta: junta, reduz: reduz, el: el, suave: suave };
+  return { registra: registra, cadeia: cadeia, anel: anel, curva: curva, junta: junta, reduz: reduz, el: el, suave: suave };
 })();
 
 (function () {
@@ -1104,11 +1146,16 @@ window.QuarksMolHc = window.QuarksMolHc || (function () {
 
   /* ---------- a cadeia fecha o anel ---------- */
   Mol.registra("hc-anel", function () {
-    var aberto = cadeia(6, [], 400, 200, 112), fechado = Mol.anel(6, 400, 190, 120);
-    return {
-      w: 800, h: 430, pausa: 2.8, trans: 2.4, ciclo: true, ry: 410, rf: 30,
-      est: [com(aberto, { r: "hexano · C₆H₁₄ (cadeia aberta)" }), com(fechado, { r: "ciclo-hexano · C₆H₁₂ (o anel tira 2 H)" })]
-    };
+    var est = [], k, passos = [0, .25, .5, .75, 1];
+    for (k = 0; k < passos.length; k++) {
+      var e = Mol.curva(6, 60 * passos[k], 400, 200, 110, passos[k]);
+      e.r = "hexano · C₆H₁₄ (cadeia aberta)"; e.p = k === 0 ? 2.6 : 0; e.t = .8; e.lin = k > 0 && k < passos.length - 1;
+      est.push(e);
+    }
+    est[0].lin = true;
+    var f = Mol.curva(6, 60, 400, 200, 110, 1, true); f.r = "ciclo-hexano · C₆H₁₂ (o anel tira 2 H)"; f.p = 3; f.t = 2.2;
+    est.push(f);
+    return { w: 800, h: 430, ciclo: true, ry: 410, rf: 30, est: est };
   });
 
   /* ---------- benzeno: duplas que se espalham pelo anel ---------- */
