@@ -365,15 +365,15 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var f = final ? 1 : suave((t - .8) / 3);
     E.cis.forEach(function (p, i) {
       var vib = final ? 0 : Math.sin(t * .9 + i * 1.7) * 10;
-      var x = 60 + (i % 2) * 210 + vib, y = 90 + Math.floor(i / 2) * 150 + (final ? 0 : Math.cos(t * .7 + i) * 8);
-      var P = cadeiaPts(x, y, 0.9 + (i % 2) * .2, 17);
+      var x = 50 + (i % 2) * 240 + vib, y = 60 + Math.floor(i / 2) * 140 + (final ? 0 : Math.cos(t * .7 + i) * 8);
+      var P = cadeiaPts(x, y, 0.8 + (i % 2) * .15, 11);
       p.setAttribute("points", P.map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" "));
     });
     E.trans.forEach(function (p, i) {
       // começam espalhadas e se juntam numa pilha
-      var y0 = 60 + i * 80, y1 = 120 + i * 34, x0 = 600 + (i % 2) * 60, x1 = 610;
+      var y0 = 60 + i * 80, y1 = 110 + i * 40, x0 = 600 + (i % 2) * 60, x1 = 640;
       var vib = final ? 0 : Math.sin(t * 2 + i) * 1;
-      var P = cadeiaPts(lerp(x0, x1, f), lerp(y0, y1, f) + vib, 0, 17);
+      var P = cadeiaPts(lerp(x0, x1, f), lerp(y0, y1, f) + vib, 0, 15);
       p.setAttribute("points", P.map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" "));
     });
   });
@@ -394,8 +394,8 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     E.saida = el("line", { stroke: "#D9A400", "stroke-width": 7, "stroke-linecap": "round" }, svg);
     E.olho = txt(svg, 1120, 60, "", { "text-anchor": "middle", "font-weight": 800, "font-size": 26, fill: "#3F2FA0" });
     txt(svg, 200, 340, "luz comum", { "text-anchor": "middle", "font-weight": 800, "font-size": 26, fill: "#5E5A70" });
-    txt(svg, 620, 340, "luz polarizada: um plano só", { "text-anchor": "middle", "font-weight": 800, "font-size": 26, fill: "#B88A00" });
-    E.lab2 = txt(svg, 940, 340, "", { "text-anchor": "middle", "font-weight": 800, "font-size": 26, fill: "#6551D1" });
+    txt(svg, 620, 340, "um plano só", { "text-anchor": "middle", "font-weight": 800, "font-size": 26, fill: "#B88A00" });
+    E.lab2 = txt(svg, 960, 340, "", { "text-anchor": "middle", "font-weight": 800, "font-size": 26, fill: "#6551D1" });
     return E;
   }, function (E, t, final) {
     // luz comum: traços em vários ângulos vibrando
@@ -415,7 +415,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var passa = Math.cos(ang * Math.PI / 180);
     setL(E.saida, 1000, 180 - amp * passa, 1000, 180 + amp * passa);
     E.saida.setAttribute("opacity", passa.toFixed(2));
-    E.lab2.textContent = ang > 80 ? "2º polarizador a 90°: escuro" : "2º polarizador alinhado: passa";
+    E.lab2.textContent = ang > 80 ? "2º a 90°: escuro" : "2º alinhado: passa";
   });
 
   /* ---------- is-polarimetro: a amostra gira o plano em α ---------- */

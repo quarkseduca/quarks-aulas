@@ -331,7 +331,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     E.err = el("polygon", { points: "0,-50 50,40 -50,40", fill: "#9FE0B5", stroke: "#2E8B57", "stroke-width": 4 }, svg);
     E.rotS = txt(svg, 500, 40, "substrato", { "text-anchor": "middle", "font-size": 26, "font-weight": 800, fill: "#B88A00" });
     E.rotP = txt(svg, 500, 40, "produtos", { "text-anchor": "middle", "font-size": 26, "font-weight": 800, fill: "#B88A00" });
-    E.rotE = txt(svg, 880, 70, "outra forma: não encaixa", { "text-anchor": "middle", "font-size": 24, "font-weight": 800, fill: "#2E8B57" });
+    E.rotE = txt(svg, 900, 34, "outra forma: não encaixa", { "text-anchor": "middle", "font-size": 24, "font-weight": 800, fill: "#2E8B57" });
     return E;
   }, function (E, t, final) {
     var c = final ? 4.2 : t % 9;
