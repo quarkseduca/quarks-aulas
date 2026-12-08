@@ -273,6 +273,7 @@
     txt(svg, x0, 40, "log 3 ≈ 0,48", { "font-size": 28, "font-weight": 800, fill: COR.titulo });
     el("rect", { x: x0, y: 56, width: 0.48 * esc, height: h, rx: 12, fill: COR.clara, stroke: COR.d, "stroke-width": 4 }, svg);
     txt(svg, x0, 190, "log 2 ≈ 0,30", { "font-size": 28, "font-weight": 800, fill: COR.titulo });
+    el("rect", { x: x0, y: 206, width: 0.30 * esc, height: h, rx: 12, fill: "none", stroke: COR.cinza, "stroke-width": 3, "stroke-dasharray": "8 6" }, svg);
     var b1 = el("rect", { x: x0, y: 206, width: 0.30 * esc, height: h, rx: 12, fill: COR.amarelo, stroke: COR.carvao, "stroke-width": 3 }, svg);
     var b2 = el("rect", { x: x0 + 0.30 * esc, y: 206, width: 0.18 * esc, height: h, rx: 12, fill: COR.amarelo, stroke: COR.carvao, "stroke-width": 3, "stroke-dasharray": "10 7" }, svg);
     var c1 = txt(svg, x0 + 0.15 * esc, 250, "1", { "font-size": 30, "font-weight": 800, fill: COR.carvao, "text-anchor": "middle" });
@@ -299,33 +300,33 @@
       el("line", { x1: x0 - 10, y1: y, x2: x1 + 10, y2: y, stroke: COR.eixo, "stroke-width": 3.5 }, svg);
       for (var v = a; v <= b; v++) { el("line", { x1: X(v), y1: y - 8, x2: X(v), y2: y + 8, stroke: COR.eixo, "stroke-width": 3 }, svg); }
       [-2, 0, 2, 4].forEach(function (v) { txt(svg, X(v), y + 38, fmt(v), { "font-size": 24, "font-weight": 700, fill: COR.cinza, "text-anchor": "middle" }); });
-      txt(svg, x0 - 10, y - 26, rot, { "font-size": 24, "font-weight": 800, fill: COR.titulo });
+      txt(svg, x0 - 10, y - 40, rot, { "font-size": 24, "font-weight": 800, fill: COR.titulo });
     }
     var lista = [];
     if (modo === "eq") {
       reta(110, "condição: x > 2");
       var cond = el("line", { x1: X(2), y1: 110, x2: X(7), y2: 110, stroke: COR.d, "stroke-width": 10, "stroke-linecap": "round" }, svg);
       var aberto = el("circle", { cx: X(2), cy: 110, r: 11, fill: "#fff", stroke: COR.d, "stroke-width": 5 }, svg);
-      reta(260, "raízes da equação do 2º grau");
-      var rm = ponto(svg, X(-2), 260, COR.erro, 12), r4 = ponto(svg, X(4), 260, COR.certo, 12);
-      var xis = el("path", { d: "M" + (X(-2) - 24) + " 236 L" + (X(-2) + 24) + " 284 M" + (X(-2) + 24) + " 236 L" + (X(-2) - 24) + " 284", stroke: COR.erro, "stroke-width": 7, "stroke-linecap": "round" }, svg);
-      var ok = txt(svg, X(4), 220, "S = {4}", { "font-size": 30, "font-weight": 800, fill: COR.certo, "text-anchor": "middle" });
+      reta(280, "raízes da equação do 2º grau");
+      var rm = ponto(svg, X(-2), 280, COR.erro, 12), r4 = ponto(svg, X(4), 280, COR.certo, 12);
+      var xis = el("path", { d: "M" + (X(-2) - 18) + " 262 L" + (X(-2) + 18) + " 298 M" + (X(-2) + 18) + " 262 L" + (X(-2) - 18) + " 298", stroke: COR.erro, "stroke-width": 7, "stroke-linecap": "round" }, svg);
+      var ok = txt(svg, X(4) + 60, 240, "S = {4}", { "font-size": 30, "font-weight": 800, fill: COR.certo, "text-anchor": "middle" });
       lista = [function (p) { cond.setAttribute("opacity", p); aberto.setAttribute("opacity", p); },
         function (p) { rm.setAttribute("opacity", p); r4.setAttribute("opacity", p); },
         function (p) { xis.setAttribute("opacity", p); ok.setAttribute("opacity", p); }];
     } else {
-      reta(90, "condição: x > 2");
-      var c1 = el("line", { x1: X(2), y1: 90, x2: X(7), y2: 90, stroke: COR.d, "stroke-width": 10, "stroke-linecap": "round" }, svg);
-      var o1 = el("circle", { cx: X(2), cy: 90, r: 11, fill: "#fff", stroke: COR.d, "stroke-width": 5 }, svg);
+      reta(70, "condição: x > 2");
+      var c1 = el("line", { x1: X(2), y1: 70, x2: X(7), y2: 70, stroke: COR.d, "stroke-width": 10, "stroke-linecap": "round" }, svg);
+      var o1 = el("circle", { cx: X(2), cy: 70, r: 11, fill: "#fff", stroke: COR.d, "stroke-width": 5 }, svg);
       reta(220, "desigualdade: −2 ≤ x ≤ 4");
       var c2 = el("line", { x1: X(-2), y1: 220, x2: X(4), y2: 220, stroke: COR.lilas, "stroke-width": 10, "stroke-linecap": "round" }, svg);
       var f2a = el("circle", { cx: X(-2), cy: 220, r: 11, fill: COR.lilas, stroke: COR.lilas, "stroke-width": 5 }, svg);
       var f2b = el("circle", { cx: X(4), cy: 220, r: 11, fill: COR.lilas, stroke: COR.lilas, "stroke-width": 5 }, svg);
-      reta(350, "interseção");
-      var c3 = el("line", { x1: X(2), y1: 350, x2: X(4), y2: 350, stroke: COR.certo, "stroke-width": 12, "stroke-linecap": "round" }, svg);
-      var a3 = el("circle", { cx: X(2), cy: 350, r: 11, fill: "#fff", stroke: COR.certo, "stroke-width": 5 }, svg);
-      var b3 = el("circle", { cx: X(4), cy: 350, r: 11, fill: COR.certo, stroke: COR.certo, "stroke-width": 5 }, svg);
-      var tr = txt(svg, X(3), 312, "]2, 4]", { "font-size": 30, "font-weight": 800, fill: COR.certo, "text-anchor": "middle" });
+      reta(360, "interseção");
+      var c3 = el("line", { x1: X(2), y1: 360, x2: X(4), y2: 360, stroke: COR.certo, "stroke-width": 12, "stroke-linecap": "round" }, svg);
+      var a3 = el("circle", { cx: X(2), cy: 360, r: 11, fill: "#fff", stroke: COR.certo, "stroke-width": 5 }, svg);
+      var b3 = el("circle", { cx: X(4), cy: 360, r: 11, fill: COR.certo, stroke: COR.certo, "stroke-width": 5 }, svg);
+      var tr = txt(svg, X(4) + 70, 342, "]2, 4]", { "font-size": 30, "font-weight": 800, fill: COR.certo, "text-anchor": "middle" });
       lista = [function (p) { [c1, o1].forEach(function (n) { n.setAttribute("opacity", p); }); },
         function (p) { [c2, f2a, f2b].forEach(function (n) { n.setAttribute("opacity", p); }); },
         function (p) { [c3, a3, b3, tr].forEach(function (n) { n.setAttribute("opacity", p); }); }];

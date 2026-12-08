@@ -1,0 +1,454 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM III", "assunto": "Sistemas lineares", "parte": "Parte 1 de 2", "titulo": "Sistemas lineares e sistemas escalonados", "scripts": ["animacoes-sistemas.js"]}
+-->
+<!-- Fonte: apostila PISM III, Matemática, cap. 4, 4.3 Sistemas lineares, blocos "Teoria: Equação linear e solução" (o campeonato: 3v + e = 10 com (0, 10), (1, 7), (2, 4) e (3, 1); definição de equação linear com n incógnitas; lineares 2x − y + 3z = 7, x + y − z = 0 e as de coeficientes nulos; não lineares x² + 3y = 1, xy + z = 2, 1/x + y = 2; ênupla, par e terno; (1, 1, 2) e (2, 0, 1) em 2x − y + 3z = 7; infinitas soluções; 0x + 0y = 3 impossível e 0x + 0y + 0z = 0; definição de equação homogênea e solução trivial; atenção "Linear não é só ter letras"), "Teoria: Sistema linear e classificação" (definição; coeficiente zero em 2y + 3z = 10; (1, 2, 2) serve e (3, 2, 0) não; x + y = 5 e x + y = 4 com S vazio; definição SPD, SPI e SI; sem quarta opção; saiba "Duas soluções puxam infinitas"; sistema homogêneo: SPD ou SPI, soluções próprias; x + 2y = 0 e 3y = 0; x − 3y = 0 e 2x − 6y = 0) e "Teoria: Sistemas escalonados" (x + 2y − z = 3, 3y + 2z = 13, 4z = 8: S = {(−1, 3, 2)}; definição de sistema escalonado; exemplos e não exemplos; os dois tipos; exemplo "Uma variável livre", (−1 + 3t, 5 − 2t, t); grau de indeterminação; atenção "Livre não é qualquer terno"). Questões: Modelo PISM III, lote pism3-matematica-sistemas-lineares-n1-a, a03 (MAT-13986, gabarito E) e a15 (MAT-13998, C); oficial PISM III 2022, discursiva 4 (MAT-0189), sobra de Sistemas lineares (planejamento/questoes-pism3-matematica.md); textos iguais aos do banco. Contas conferidas num script de Python (/tmp/claude-0/s/833791140277/scratchpad/mat3/contas_sl.py). Animações: sl3-escada e sl3-livre em animacoes-sistemas.js. -->
+<style>
+  .pequeno { font-size: 30px; line-height: 1.35; }
+  .sistema { font-size: 40px; }
+  .painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 24px; line-height: 1.35; }
+  .painel-questao .itens b { color: var(--roxo-titulo); }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM III</span>
+    <p class="aula">Sistemas lineares · Parte 1 de 2</p>
+    <h1 style="font-size:96px;line-height:1.02">Sistemas lineares e sistemas escalonados</h1>
+    <p class="sub">Três incógnitas, ternos e a escada que se resolve de baixo para cima</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".6" stroke-width="3">
+      <rect x="100" y="140" width="440" height="90" rx="14"/>
+      <rect x="240" y="270" width="300" height="90" rx="14"/>
+    </g>
+    <rect x="380" y="400" width="160" height="90" rx="14" fill="#FFD10C" fill-opacity=".85" stroke="#fff" stroke-width="3"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira das duas partes de Sistemas lineares: equação linear com qualquer número de incógnitas, sistema linear e a classificação SPD, SPI e SI, sistemas escalonados e a variável livre. Na Parte 2: o escalonamento e a discussão com parâmetro.</p>
+    <p>O emblema é a escada do sistema escalonado: cada equação tem uma incógnita a menos que a de cima.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar: o campeonato">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Vitória vale 3, empate vale 1: 10 pontos</h2>
+    <div class="sistema" style="position:absolute;left:0;top:160px;font-size:48px">\(3v + e = 10\)</div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:900px;top:280px;padding:20px 32px">
+      <div class="texto pequeno">Em números naturais: \((0, 10)\), \((1, 7)\), \((2, 4)\), \((3, 1)\). Qual é a certa? <b>Falta informação.</b></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:1000px;right:0;top:160px;padding:20px 32px">
+      <div class="texto pequeno">Em <b>Sistemas lineares 2x2</b> foram duas incógnitas. Agora a ideia vale para <b>três</b> (ou mais).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila: v vitórias e e empates. A equação sozinha tem quatro respostas em números naturais; para decidir, falta outra informação, como na lanchonete do 2×2.</p>
+    <p>Clique 2: agora com três incógnitas, x, y e z, e qualquer número de equações.</p>
+  </aside>
+</section>
+
+<!-- 3. Equação linear -->
+<section class="slide" data-nome="Equação linear com n incógnitas">
+  <div class="conteudo">
+    <p class="olho">Definição</p>
+    <h2 class="titulo">Equação linear</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:1000px;top:150px;padding:20px 32px">
+      <div style="font-size:42px;margin-bottom:10px">\(a_1x_1 + a_2x_2 + \cdots + a_nx_n = b\)</div>
+      <div class="texto pequeno">\(a_1, \ldots, a_n\): <b>coeficientes</b>; \(b\): <b>termo independente</b>.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:1100px;right:0;top:150px;padding:18px 30px">
+      <span class="rotulo">São lineares</span>
+      <div class="texto pequeno">\(2x - y + 3z = 7\)<br>\(x + y - z = 0\)<br>\(0x + 0y + 0z = 3\)</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:1100px;right:0;top:420px;padding:18px 30px">
+      <span class="rotulo">Não são</span>
+      <div class="texto pequeno">\(x^2 + 3y = 1\), \(xy + z = 2\), \(\dfrac{1}{x} + y = 2\)</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:0;width:1000px;top:360px;padding:18px 30px">
+      <span class="rotulo">Linear não é só ter letras</span>
+      <div class="texto pequeno">"Linear" fala da <b>forma</b>: \(2xy = 6\) tem duas letras e não é; \(x + y + z = 0\) tem três e é.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A definição da apostila. Na prática, as incógnitas se chamam x, y e z. As equações de coeficientes nulos também são lineares e aparecem no meio dos escalonamentos.</p>
+    <p>Clique 2: em todas as não lineares, alguma incógnita tem expoente diferente de 1 ou multiplica outra. Clique 3: a atenção da apostila.</p>
+  </aside>
+</section>
+
+<!-- 4. Solução: terno -->
+<section class="slide" data-nome="Solução: o terno">
+  <div class="conteudo">
+    <p class="olho">Solução</p>
+    <h2 class="titulo">Com três incógnitas, um terno \((x, y, z)\)</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:1700px;top:150px;margin:0">Solução: uma <b>ênupla</b> na ordem das incógnitas. Duas, par; três, <b>terno</b>. Em \(2x - y + 3z = 7\):</p>
+    <div class="contas" style="position:absolute;left:0;top:250px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\((1, 1, 2)\):</span><span></span><span>\(2 - 1 + 6 = 7\)</span></div>
+      <div class="eq" data-passo="2"><span>\((2, 0, 1)\):</span><span></span><span>\(4 - 0 + 3 = 7\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:0;width:900px;top:440px;padding:18px 30px">
+      <div class="texto pequeno">Escolha \(y\) e \(z\) à vontade e ache o \(x\): <b>infinitas soluções</b>.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="4" style="position:absolute;left:1000px;right:0;top:250px;padding:18px 30px">
+      <div class="texto pequeno">\(0x + 0y = 3\): o lado esquerdo vale sempre 0. <b>Impossível</b>.</div>
+    </div>
+    <div class="caixa" data-passo="5" style="position:absolute;left:1000px;right:0;top:420px;padding:18px 30px">
+      <div class="texto pequeno">\(0x + 0y + 0z = 0\): <b>qualquer</b> terno serve.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os dois ternos da apostila, conferidos na equação. Toda equação linear com pelo menos duas incógnitas e algum coeficiente diferente de zero tem infinitas soluções.</p>
+    <p>Cliques 4 e 5: os casos com todos os coeficientes nulos; eles decidem a classificação na Parte 2.</p>
+  </aside>
+</section>
+
+<!-- 5. Homogênea -->
+<section class="slide" data-nome="Equação homogênea e solução trivial">
+  <div class="conteudo">
+    <p class="olho">Definição</p>
+    <h2 class="titulo">Equação linear homogênea</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:1100px;top:160px;padding:22px 34px">
+      <div class="texto pequeno">Termo independente <b>zero</b>: \(5x + 4y = 0\), \(3x + 7y + z = 0\).</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:1100px;top:320px;padding:22px 34px">
+      <div class="texto pequeno">Sempre admite todas as incógnitas iguais a zero: a <b>solução trivial</b> (ou nula).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A definição da apostila. A solução trivial vai garantir, logo adiante, que um sistema homogêneo nunca é impossível.</p>
+  </aside>
+</section>
+
+<!-- 6. Sistema linear -->
+<section class="slide" data-nome="Sistema linear e sua solução">
+  <div class="conteudo">
+    <p class="olho">Sistema linear</p>
+    <h2 class="titulo">A solução serve em todas as equações</h2>
+    <div class="sistema" style="position:absolute;left:0;top:150px">\(\begin{cases} x + 2y + z = 7 \\ 3x - y + 2z = 5 \\ 2y + 3z = 10 \end{cases}\)</div>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:0;width:880px;top:380px;margin:0">Falta o \(x\) na última? Coeficiente <b>zero</b>: \(0x + 2y + 3z = 10\).</p>
+    <div class="contas" style="position:absolute;left:1000px;top:150px;font-size:36px">
+      <div class="eq" data-passo="2"><span>\((1, 2, 2)\):</span><span></span><span>\(1 + 4 + 2 = 7\) ✓</span></div>
+      <div class="eq" data-passo="3"><span></span><span></span><span>\(3 - 2 + 4 = 5\) ✓</span></div>
+      <div class="eq" data-passo="4"><span></span><span></span><span>\(4 + 6 = 10\) ✓</span></div>
+      <div class="eq" data-passo="5"><span>\((3, 2, 0)\):</span><span></span><span>\(9 - 2 + 0 = 7 \neq 5\) ✗</span></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="6" style="position:absolute;left:1000px;right:0;top:500px;padding:16px 28px">
+      <div class="texto pequeno">\(x + y = 5\) e \(x + y = 4\): nenhum par. \(S = \varnothing\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Sistema linear: equações lineares nas mesmas incógnitas, com qualquer número de equações e de incógnitas. Solução do sistema: ênupla que serve em todas ao mesmo tempo; o conjunto solução S reúne todas.</p>
+    <p>Clique 5: (3, 2, 0) serve na primeira (3 + 4 + 0 = 7), mas não na segunda. Clique 6: há sistemas sem solução nenhuma.</p>
+  </aside>
+</section>
+
+<!-- 7. SPD, SPI, SI -->
+<section class="slide" data-nome="SPD, SPI e SI">
+  <div class="conteudo">
+    <p class="olho">Classificação</p>
+    <h2 class="titulo">Uma, infinitas ou nenhuma</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:1000px;top:150px;padding:20px 32px">
+      <div class="texto pequeno"><b>SPD</b>, possível e determinado: <b>uma</b> solução.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:1000px;top:280px;padding:20px 32px">
+      <div class="texto pequeno"><b>SPI</b>, possível e indeterminado: <b>infinitas</b>.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:0;width:1000px;top:410px;padding:20px 32px">
+      <div class="texto pequeno"><b>SI</b>, impossível: <b>nenhuma</b>.</div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:1100px;right:0;top:150px;padding:20px 30px">
+      <span class="rotulo">Saiba</span>
+      <div class="texto pequeno">Duas soluções \(P\) e \(Q\)? Então todo \(P + t(Q - P)\), com \(t\) real, também serve: <b>infinitas</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A definição da apostila. Não existe uma quarta opção: um sistema com duas soluções diferentes tem infinitas, como as retas coincidentes do 2×2.</p>
+    <p>Clique 3: o "saiba" da apostila. Substituindo P + t(Q − P) numa equação ax + by + cz = d, o primeiro membro dá d + t(d − d) = d; isso vale em cada equação.</p>
+  </aside>
+</section>
+
+<!-- 8. Sistema homogêneo -->
+<section class="slide" data-nome="Sistema homogêneo">
+  <div class="conteudo">
+    <p class="olho">Sistema homogêneo</p>
+    <h2 class="titulo">Nunca é impossível</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:1700px;top:150px;padding:20px 32px">
+      <div class="texto pequeno">Todos os termos independentes zero: a trivial sempre serve. Só pode ser <b>SPD</b> (só a trivial) ou <b>SPI</b> (também <b>soluções próprias</b>).</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:800px;top:330px;padding:20px 30px">
+      <span class="rotulo">SPD</span>
+      <div class="texto pequeno">\(x + 2y = 0\) e \(3y = 0\): \(y = 0\), \(x = 0\).</div>
+    </div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:900px;right:0;top:330px;padding:20px 30px">
+      <span class="rotulo">SPI</span>
+      <div class="texto pequeno">\(x - 3y = 0\) e \(2x - 6y = 0\): \((0, 0)\), \((3, 1)\), \((6, 2)\), \((-3, -1)\)…</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Sistema linear homogêneo: a solução trivial garante que ele é possível. Clique 2: a segunda equação é a primeira vezes 2; por isso há soluções além da trivial.</p>
+  </aside>
+</section>
+
+<!-- 9. Sistemas escalonados: exemplo -->
+<section class="slide" data-nome="Sistema em escada">
+  <div class="conteudo">
+    <p class="olho">Sistemas escalonados</p>
+    <h2 class="titulo">Começando de baixo, uma incógnita por vez</h2>
+    <div class="sistema" style="position:absolute;left:0;top:150px">\(\begin{cases} x + 2y - z = 3 \\ \phantom{x + {}} 3y + 2z = 13 \\ \phantom{x + 3y + {}} 4z = 8 \end{cases}\)</div>
+    <div class="contas" style="position:absolute;left:0;top:380px;font-size:36px">
+      <div class="eq" data-passo="1"><span>\(4z = 8\)</span><span>\(\Rightarrow\)</span><span>\(z = 2\)</span></div>
+      <div class="eq" data-passo="2"><span>\(3y + 4 = 13\)</span><span>\(\Rightarrow\)</span><span>\(y = 3\)</span></div>
+      <div class="eq" data-passo="3"><span>\(x + 6 - 2 = 3\)</span><span>\(\Rightarrow\)</span><span>\(x = -1\)</span></div>
+    </div>
+    <div data-anima="sl3-escada" data-anima-passo="4" data-passo="4" role="img" aria-label="O sistema escrito em escada: os zeros antes do primeiro coeficiente pintam os degraus; a volta sobe de baixo para cima com z = 2, y = 3 e x = −1, e aparece S = {(−1, 3, 2)}" style="position:absolute;left:1000px;right:0;top:130px;height:480px"></div>
+  </div>
+  <aside class="notas">
+    <p>O sistema da apostila. A última equação só tem z, a do meio só y e z, a primeira tem as três: começando de baixo, cada uma entrega uma incógnita nova.</p>
+    <p>Clique 4: a animação mostra a escada (os zeros pintam os degraus) e a volta de baixo para cima. S = {(−1, 3, 2)}. O formato em escada é o que tornou tudo fácil.</p>
+  </aside>
+</section>
+
+<!-- 10. Definição de escalonado -->
+<section class="slide" data-nome="O que é sistema escalonado">
+  <div class="conteudo">
+    <p class="olho">Definição</p>
+    <h2 class="titulo">Sistema escalonado</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:1000px;top:150px;padding:20px 32px">
+      <div class="texto pequeno">• Incógnitas na mesma ordem em todas as equações.<br>• Cada equação com pelo menos um coeficiente \(\neq 0\).<br>• Os zeros antes do primeiro coeficiente <b>aumentam</b> de uma equação para a seguinte.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:1100px;right:0;top:150px;padding:18px 30px">
+      <span class="rotulo">São</span>
+      <div class="texto pequeno">\(2x + 3y - z = 2\), \(5y + 4z = 8\), \(3z = 6\)<br>\(4x + 2y = 3\), \(-5y = 1\)</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:1100px;right:0;top:420px;padding:18px 30px">
+      <span class="rotulo">Não são</span>
+      <div class="texto pequeno">Duas seguidas começando pela mesma incógnita; ou uma equação com todos os coeficientes nulos.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A definição da apostila, com os exemplos e os não exemplos. No não exemplo da apostila, 2y − 2z = 1 e 4y + 2z = 3 começam as duas por y, logo abaixo de uma equação que começa por x.</p>
+  </aside>
+</section>
+
+<!-- 11. Dois tipos -->
+<section class="slide" data-nome="Os dois tipos de escalonado">
+  <div class="conteudo">
+    <p class="olho">Dois tipos</p>
+    <h2 class="titulo">Contando equações e incógnitas</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:820px;top:150px;padding:20px 32px">
+      <span class="rotulo">Equações = incógnitas</span>
+      <div class="texto pequeno">A última dá uma incógnita; a volta dá as outras. Uma solução: <b>SPD</b>.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:920px;right:0;top:150px;padding:20px 32px">
+      <span class="rotulo">Menos equações</span>
+      <div class="texto pequeno">Sobra uma incógnita sem equação própria: a <b>variável livre</b>. Infinitas soluções: <b>SPI</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os dois tipos da apostila. O primeiro é o sistema que acabamos de resolver. No segundo, a variável livre pode assumir qualquer valor real, e as outras são escritas em função dela.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · escalonado: valor de x">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Um sistema linear foi escalonado e ficou assim:</p>
+      <p class="enunciado" style="text-align:center;font-size:30px">\(\begin{cases} x - y + 2z = 7 \\ y + 3z = 14 \\ 2z = 8 \end{cases}\)</p>
+      <p class="enunciado">O valor de \(x\) é</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(x = -3\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(x = 2\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(x = 4\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(x = 17\)</span></li>
+        <li data-em="2:certo"><b>E</b><span>\(x = 1\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> sistema escalonado; resolva de baixo para cima.</p>
+    <ol class="passos">
+      <li>\(2z = 8 \Rightarrow z = 4\)</li>
+      <li>\(y + 12 = 14 \Rightarrow y = 2\)</li>
+      <li>\(x - 2 + 8 = 7\)</li>
+      <li>\(x = 1\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(x = 1\). <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Uma substituição por vez, de baixo para cima.</p>
+    <ul class="erros">
+      <li><b>A</b> Troca o sinal de \(y\): \(x = 7 - 2 - 8\).</li>
+      <li><b>B</b> Dá o valor de \(y\).</li>
+      <li><b>C</b> Dá o valor de \(z\).</li>
+      <li><b>D</b> Troca o sinal de \(2z\): \(x = 7 + 2 + 8\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito E. Mesmo caminho do sistema em escada da tela anterior.</p>
+    <p>Modelo PISM III, lote pism3-matematica-sistemas-lineares-n1-a, a03, MAT-13986. O banco não traz o comentário das erradas; os da resolução saem dos distratores da conferência.</p>
+  </aside>
+</section>
+
+<!-- 13. Exemplo: uma variável livre -->
+<section class="slide" data-nome="Exemplo: uma variável livre">
+  <div class="conteudo">
+    <p class="olho">Exemplo · uma variável livre</p>
+    <h2 class="titulo">2 equações, 3 incógnitas: \(z = t\)</h2>
+    <div class="sistema" style="position:absolute;left:0;top:150px">\(\begin{cases} x + y - z = 4 \\ \phantom{x + {}} y + 2z = 5 \end{cases}\)</div>
+    <div class="contas" style="position:absolute;left:0;top:320px;font-size:36px">
+      <div class="eq" data-passo="1"><span>\(y + 2t\)</span><span>\(=\)</span><span>\(5\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(y\)</span><span>\(=\)</span><span>\(5 - 2t\)</span></div>
+      <div class="eq" data-passo="3"><span>\(x + (5 - 2t) - t\)</span><span>\(=\)</span><span>\(4\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(x\)</span><span>\(=\)</span><span>\(-1 + 3t\)</span></div>
+    </div>
+    <div data-anima="sl3-livre" data-anima-passo="5" data-passo="5" role="img" aria-label="Solução geral (−1 + 3t, 5 − 2t, t): o cursor passa por t = −1, 0, 1 e 2; para cada t aparece o terno e a conferência nas duas equações, sempre certa" style="position:absolute;left:1000px;right:0;top:150px;height:420px"></div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Uma variável livre" da apostila. Escolha a última incógnita, z, como livre: z = t, com t real. Volte de baixo para cima com tudo em função de t.</p>
+    <p>Clique 5: a animação passa por vários valores de t. Com t = 0 sai (−1, 5, 0); com t = 1 sai (2, 3, 1). Cada terno confere nas duas equações.</p>
+  </aside>
+</section>
+
+<!-- 14. Grau de indeterminação e atenção -->
+<section class="slide" data-nome="Grau de indeterminação">
+  <div class="conteudo">
+    <p class="olho">Grau de indeterminação</p>
+    <h2 class="titulo">Incógnitas menos equações</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:860px;top:150px;padding:20px 32px">
+      <div class="texto pequeno">É o número de variáveis livres. No exemplo: \(3 - 2 = 1\).</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:860px;top:300px;padding:20px 32px">
+      <div class="texto pequeno">Escolher \(z\) como livre é convenção. Com \(x\) ou \(y\), a cara muda, mas o <b>conjunto de ternos é o mesmo</b>.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:960px;right:0;top:150px;padding:20px 30px">
+      <span class="rotulo">Livre não é qualquer terno</span>
+      <div class="texto pequeno">Só a livre é escolhida à vontade. \((0, 0, 0)\) <b>não</b> serve no exemplo. Escreva a solução geral e teste um ou dois valores de \(t\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O grau de indeterminação da apostila. Clique 2: a atenção da apostila; no SPI, as outras incógnitas ficam presas à livre.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · solução geral">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Um sistema linear foi escalonado e ficou assim:</p>
+      <p class="enunciado" style="text-align:center;font-size:30px">\(\begin{cases} x + y + z = 7 \\ y - 2z = 1 \\ 0 \cdot z = 0 \end{cases}\)</p>
+      <p class="enunciado">Fazendo \(z = t\), com \(t\) real, a solução geral do sistema é</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>\((6 - 3t,\ 1 - 2t,\ t)\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\((6 - t,\ 1 + 2t,\ t)\)</span></li>
+        <li data-em="2:certo"><b>C</b><span>\((6 - 3t,\ 1 + 2t,\ t)\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\((7 - t,\ 1 + 2t,\ t)\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\((6 - 2t,\ 1 + t,\ t)\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(0 \cdot z = 0\) some: \(z = t\) livre (SPI).</p>
+    <ol class="passos">
+      <li>\(y - 2t = 1\)</li>
+      <li>\(y = 1 + 2t\)</li>
+      <li>\(x + (1 + 2t) + t = 7\)</li>
+      <li>\(x = 6 - 3t\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \((6 - 3t,\ 1 + 2t,\ t)\). <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Teste: \(t = 0\) dá \((6, 1, 0)\), que serve.</p>
+    <ul class="erros">
+      <li><b>A</b> Troca o sinal de \(2t\) no \(y\).</li>
+      <li><b>B</b> Esquece o \(2t\) do \(y\) na primeira.</li>
+      <li><b>D</b> Tira só o \(z\) da primeira, sem o \(y\).</li>
+      <li><b>E</b> Esquece os coeficientes 2: só serve com \(t = 0\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C. É o exemplo "Uma variável livre" com outros números.</p>
+    <p>Modelo PISM III, lote pism3-matematica-sistemas-lineares-n1-a, a15, MAT-13998. O banco não traz o comentário das erradas; os da resolução saem dos distratores da conferência.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 3 · oficial discursiva -->
+<section class="slide questao" data-nome="PISM III 2022 · Discursiva 4">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:14px">
+      <p class="olho">Questão 3 · PISM III 2022 · Discursiva</p>
+      <p class="enunciado" style="font-size:26px">A soma das idades das irmãs Ana, Bianca e Carla é 90 anos. A diferença entre as idades de Ana, a irmã mais velha, e de Bianca, a irmã do meio, é a mesma que a diferença entre as idades de Bianca e de Carla. Ana tem o dobro da idade de Carla.</p>
+      <p class="enunciado" style="font-size:26px">Quais são as idades das três irmãs?</p>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>Ana 40, Bianca 30 e Carla 20 anos</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(a\), \(b\), \(c\): idades de Ana, Bianca e Carla.</p>
+    <ol class="passos">
+      <li>\(a + b + c = 90\)</li>
+      <li>\(a - b = b - c\)</li>
+      <li>\(a = 2c\)</li>
+      <li>Da 2ª: \(a + c = 2b\)</li>
+      <li>Na 1ª: \(3b = 90\), \(b = 30\)</li>
+      <li>\(a + c = 60\), \(3c = 60\)</li>
+      <li>\(c = 20\), \(a = 40\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> Ana tem 40 anos, Bianca 30 e Carla 20. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Cada frase do texto vira uma equação.</p>
+    <ul class="erros">
+      <li><b>Erro 1</b> Escrever \(a - b = c - b\).</li>
+      <li><b>Erro 2</b> Escrever \(c = 2a\) (inverter "o dobro").</li>
+      <li><b>Erro 3</b> Não conferir a ordem \(c < b < a\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: a resposta final. Discursiva: monte as três equações e mostre a resolução. Critério sugerido pelo Quarks (a UFJF não publicou a pontuação por partes): um terço para as três equações, um terço para resolver, um terço para concluir. Também dá para escalonar o sistema a + b + c = 90, a − 2b + c = 0, a − 2c = 0 (escalonamento na Parte 2).</p>
+    <p>Conferência: 40 + 30 + 20 = 90; 40 − 30 = 30 − 20 = 10; 40 = 2 · 20. Questão oficial do PISM III 2022, discursiva 4, MAT-0189: sobra de Sistemas lineares fora dos blocos (planejamento/questoes-pism3-matematica.md).</p>
+  </aside>
+</section>
+
+<!-- 17. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:140px;gap:18px 28px">
+      <div style="padding:16px 26px;font-size:29px"><b>Equação linear:</b> \(a_1x_1 + \cdots + a_nx_n = b\); solução é uma ênupla (par, terno…).</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Homogênea:</b> \(b = 0\), sempre com a solução trivial.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Sistema:</b> SPD (uma), SPI (infinitas) ou SI (nenhuma). Homogêneo é SPD ou SPI.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Escalonado:</b> escada de zeros. Equações = incógnitas, SPD; menos equações, SPI, com variável livre.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os três primeiros itens do resumo da apostila. O escalonamento e a discussão ficam para a Parte 2. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 18. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM III</span>
+    <p class="aula">A seguir · Sistemas lineares · Parte 2 de 2</p>
+    <h1>Escalonamento e discussão</h1>
+    <p class="sub">Operações elementares, a última equação e o parâmetro</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" font-size="52" fill="#fff" text-anchor="middle">
+      <text x="320" y="220">L₂ − L₁</text>
+      <text x="320" y="330" fill-opacity=".7">L₃ − 2L₁</text>
+      <text x="320" y="460" fill="#FFD10C">0 = 0 ?</text>
+    </g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: Sistemas lineares · Parte 2 de 2 (sistemas equivalentes e operações elementares, a cantina escalonada, classificação pelo escalonamento e discussão com parâmetros).</p></aside>
+</section>

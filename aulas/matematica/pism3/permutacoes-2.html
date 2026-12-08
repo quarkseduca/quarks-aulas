@@ -1,0 +1,357 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM III", "assunto": "Permutações", "parte": "Parte 2 de 2", "titulo": "Anagramas e permutação com repetição", "scripts": ["animacoes-contagem.js"]}
+-->
+<!-- Fonte: apostila PISM III, Matemática, cap. 5, 5.2 Permutações, blocos "Teoria: Anagramas" (definição; AMOR 24 e LIVRO 120; fixar: começam por L, 24; colar nessa ordem: LI, 24; em qualquer ordem: 48; exemplo "Anagramas de LIVRO": a) vogais nas pontas 12, b) L e I não juntas 120 − 48 = 72; atenção "Nessa ordem ou em qualquer ordem") e "Teoria: Permutação com repetição" (BALA: 4!/2! = 12; BATATA: 6!/(3! · 2!) = 60; fórmula Pn^(a,b,…) = n!/(a! · b! · …); ARARA 10 e BANANA 60; atenção "Fixar uma letra repetida": BANANA começando por A, 30; exemplo "Caminhos na malha": DDDCC, 10; moeda com 3 caras e 2 coroas, 10; "O essencial" de 5.2). Questões: Modelo PISM III, lote pism3-matematica-permutacoes-n1-a, a17 (MAT-13860, gabarito B) e a29 (MAT-13872, D); oficial PISM III 2018, discursiva 2 (MAT-0262), sobra do subcapítulo em planejamento/questoes-pism3-matematica.md (no enunciado da prova a palavra vem em itálico, sublinhada e em minúsculas: "paralela"). Textos iguais aos do banco. Contas conferidas num script de Python (/tmp/claude-0/s/833791140277/scratchpad/mat3/contas_ct3.py). Animações: ct3-bala e ct3-malha em animacoes-contagem.js. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .pequeno { font-size: 30px; line-height: 1.35; }
+  .pal { font-weight: 800; letter-spacing: 3px; color: var(--d-forte); }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM III</span>
+    <p class="aula">Permutações · Parte 2 de 2</p>
+    <h1 style="font-size:92px;line-height:1.02">Anagramas e permutação com repetição</h1>
+    <p class="sub">Fixar, colar e dividir pelas letras repetidas</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" text-anchor="middle">
+      <text x="320" y="250" font-size="90" fill="#fff" letter-spacing="8">AMOR</text>
+      <text x="320" y="360" font-size="90" fill="#fff" fill-opacity=".55" letter-spacing="8">ROMA</text>
+      <text x="320" y="470" font-size="90" fill="#FFD10C" letter-spacing="8">MORA</text>
+    </g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda e última parte de Permutações: anagramas (fixar e colar letras), permutação com repetição e os caminhos na malha, que são anagramas disfarçados.</p>
+  </aside>
+</section>
+
+<!-- 2. Anagramas -->
+<section class="slide" data-nome="O que é anagrama">
+  <div class="conteudo">
+    <p class="olho">Anagramas</p>
+    <h2 class="titulo">Todas as letras, em qualquer ordem</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:900px;top:150px;padding:20px 32px">
+      <span class="rotulo">Anagrama</span>
+      <div class="texto pequeno">Qualquer fila com <b>todas</b> as letras da palavra, tenha ou não sentido. <span class="pal">AMOR, ROMA, MORA, RMAO</span> (a própria palavra conta).</div>
+    </div>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:0;width:900px;top:400px;margin:0">Letras distintas: contar anagramas é contar <b>permutações</b>.</p>
+    <div class="contas" style="position:absolute;left:1000px;top:170px;font-size:40px">
+      <div class="eq" data-passo="2"><span>\(\text{AMOR}\)</span><span>\(:\)</span><span>\(P_4 = 4! = 24\)</span></div>
+      <div class="eq" data-passo="3"><span>\(\text{LIVRO}\)</span><span>\(:\)</span><span>\(P_5 = 5! = 120\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A definição da apostila. O ponto-chave: a fila usa todas as letras, então é permutação simples quando as letras são diferentes.</p>
+  </aside>
+</section>
+
+<!-- 3. Fixar e colar -->
+<section class="slide" data-nome="Fixar e colar letras">
+  <div class="conteudo">
+    <p class="olho">Os dois truques</p>
+    <h2 class="titulo">Fixar e colar (em <span class="pal">LIVRO</span>)</h2>
+    <div class="caixa" style="position:absolute;left:0;width:1700px;top:150px;padding:18px 30px">
+      <div class="texto pequeno"><b>Fixar:</b> começam por L. O L fica parado na 1ª casa; as outras 4 permutam: \(P_4 = 24\).</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:1700px;top:290px;padding:18px 30px">
+      <div class="texto pequeno"><b>Colar, nessa ordem:</b> LI juntas e nessa ordem. O bloco <b>LI</b> vira uma letra: LI, V, R, O permutam: \(P_4 = 24\).</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:0;width:1700px;top:430px;padding:18px 30px">
+      <div class="texto pequeno"><b>Colar, em qualquer ordem:</b> LI ou IL. Multiplique pelas \(P_2 = 2\) ordens do bloco: \(24 \cdot 2 = 48\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os dois truques principais da apostila para anagramas com restrição: fixar as letras de lugar marcado e colar as que ficam juntas.</p>
+  </aside>
+</section>
+
+<!-- 4. Exemplo LIVRO -->
+<section class="slide" data-nome="Exemplo: anagramas de LIVRO">
+  <div class="conteudo">
+    <p class="olho">Exemplo · anagramas de <span class="pal">LIVRO</span></p>
+    <h2 class="titulo">Vogais nas pontas; L e I separadas</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:780px;top:150px;margin:0"><b>a)</b> Começam e terminam por vogal: I e O nas pontas (2 ordens); 3 consoantes no meio.</p>
+    <div class="contas" style="position:absolute;left:0;top:290px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(n\)</span><span>\(=\)</span><span>\(P_2 \cdot P_3\)</span></div>
+      <div class="eq" data-passo="2"><span>\(n\)</span><span>\(=\)</span><span>\(2 \cdot 6\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(n\)</span><span>\(=\)</span><span>\(12\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="4" style="position:absolute;left:900px;right:0;top:150px;margin:0"><b>b)</b> L e I <b>não</b> juntas: total menos as juntas (48).</p>
+    <div class="contas" style="position:absolute;left:900px;top:290px;font-size:40px">
+      <div class="eq" data-passo="5"><span>\(n\)</span><span>\(=\)</span><span>\(P_5 - P_4 \cdot P_2\)</span></div>
+      <div class="eq" data-passo="6"><span>\(n\)</span><span>\(=\)</span><span>\(120 - 48\)</span></div>
+      <div class="eq final" data-passo="7"><span>\(n\)</span><span>\(=\)</span><span>\(72\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Anagramas de LIVRO" da apostila, um clique por linha. No item b, contar o contrário, como as senhas com repetição do Princípio fundamental.</p>
+  </aside>
+</section>
+
+<!-- 5. Atenção -->
+<section class="slide" data-nome="Atenção: nessa ordem ou em qualquer ordem">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Nessa ordem ou em qualquer ordem?</h2>
+    <div class="caixa" style="position:absolute;left:0;width:820px;top:160px;padding:20px 32px">
+      <span class="rotulo">"Juntas e nessa ordem"</span>
+      <div class="texto pequeno">Um bloco só, que <b>não se mexe</b> por dentro.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:920px;right:0;top:160px;padding:20px 32px">
+      <span class="rotulo">"Juntas"</span>
+      <div class="texto pequeno">Qualquer ordem dentro do bloco: multiplique pelo <b>fatorial</b> do número de letras do bloco.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:0;right:0;top:400px;padding:18px 30px">
+      <div class="texto pequeno">Esquecer esse fator no LIVRO dá 24 em vez de 48.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila. Leia o enunciado procurando "nessa ordem": é ele que decide se entra o fatorial do bloco.</p>
+  </aside>
+</section>
+
+<!-- 6. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · ESTUDO com S e T juntas">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Um anagrama de uma palavra é qualquer sequência formada com todas as suas letras, tenha ou não sentido.</p>
+      <p class="enunciado">Em quantos anagramas da palavra <b>ESTUDO</b> as letras S e T aparecem juntas, em qualquer ordem entre elas?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(120\)</span></li>
+        <li data-em="2:certo"><b>B</b><span>\(240\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(720\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(480\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(1\,440\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> ESTUDO, 6 letras distintas; S e T juntas, qualquer ordem.</p>
+    <ol class="passos">
+      <li>Cole S e T: 5 "letras"</li>
+      <li>\(P_5 = 120\)</li>
+      <li>Bloco ST ou TS: \(P_2 = 2\)</li>
+      <li>\(n = 120 \cdot 2 = 240\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 240 anagramas. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> "Em qualquer ordem": multiplique por \(2!\).</p>
+    <ul class="erros">
+      <li><b>A</b> Esqueceu o \(2!\) do bloco.</li>
+      <li><b>C</b> Todos os anagramas, \(6!\).</li>
+      <li><b>D</b> As separadas: \(720 - 240\).</li>
+      <li><b>E</b> \(6! \cdot 2!\), sem colar o bloco.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B. A alternativa A é o erro da atenção anterior.</p>
+    <p>Modelo PISM III, lote pism3-matematica-permutacoes-n1-a, a17, MAT-13860.</p>
+  </aside>
+</section>
+
+<!-- 7. BALA -->
+<section class="slide" data-nome="Letras repetidas: BALA">
+  <div class="conteudo">
+    <p class="olho">Permutação com repetição</p>
+    <h2 class="titulo">Quantos anagramas tem <span class="pal">BALA</span>?</h2>
+    <div data-anima="ct3-bala" role="img" aria-label="BA1LA2 e BA2LA1: apagando os números, as duas filas viram a mesma palavra BALA; cada anagrama foi contado 2 vezes" style="position:absolute;left:0;top:130px;width:820px;height:380px"></div>
+    <p class="texto pequeno" style="position:absolute;left:960px;right:0;top:150px;margin:0">Numere os A: \(A_1\) e \(A_2\). Agora são \(4! = 24\) filas.</p>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:960px;right:0;top:250px;margin:0">Apagando os números, as filas se juntam <b>em pares</b>: cada anagrama foi contado \(2! = 2\) vezes.</p>
+    <div class="contas" style="position:absolute;left:960px;top:400px;font-size:40px">
+      <div class="eq" data-passo="2"><span>\(n\)</span><span>\(=\)</span><span>\(\dfrac{4!}{2!} = \dfrac{24}{2}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(n\)</span><span>\(=\)</span><span>\(12\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O raciocínio da apostila: pintar as letras repetidas para torná-las distintas e depois descontar. A animação apaga os números e junta BA₁LA₂ com BA₂LA₁ numa palavra só.</p>
+  </aside>
+</section>
+
+<!-- 8. BATATA e fórmula -->
+<section class="slide" data-nome="BATATA e a fórmula">
+  <div class="conteudo">
+    <p class="olho">Fórmula</p>
+    <h2 class="titulo">Divida pelo fatorial de cada repetição</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:820px;top:150px;margin:0"><span class="pal">BATATA</span>: 3 A, 2 T e 1 B. Cada grupo junta as trocas dos A (\(3!\)) e dos T (\(2!\)).</p>
+    <div class="contas" style="position:absolute;left:0;top:300px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(n\)</span><span>\(=\)</span><span>\(\dfrac{6!}{3! \cdot 2!}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(n\)</span><span>\(=\)</span><span>\(\dfrac{720}{12}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(n\)</span><span>\(=\)</span><span>\(60\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:960px;right:0;top:150px;padding:20px 32px">
+      <span class="rotulo">Permutação com repetição</span>
+      <div style="font-size:46px;text-align:center;margin:6px 0">\(P_n^{\,a,\,b,\,\ldots} = \dfrac{n!}{a! \cdot b! \cdots}\)</div>
+      <div class="texto pequeno">\(n\): total; \(a\), \(b\)…: quantas vezes cada elemento se repete. Letra que aparece uma vez não precisa entrar.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>BATATA da apostila: as 720 filas com letras "pintadas" se juntam em grupos de 3! · 2! = 12. Depois, a fórmula.</p>
+    <p>Dividir por 1! = 1 não muda nada: por isso o B não aparece no denominador.</p>
+  </aside>
+</section>
+
+<!-- 9. ARARA e BANANA + atenção -->
+<section class="slide" data-nome="ARARA, BANANA e a letra repetida fixa">
+  <div class="conteudo">
+    <p class="olho">Aplicando</p>
+    <h2 class="titulo"><span class="pal">ARARA</span> e <span class="pal">BANANA</span></h2>
+    <div class="contas" style="position:absolute;left:0;top:170px;font-size:38px">
+      <div class="eq"><span>\(P_5^{\,3,\,2}\)</span><span>\(=\)</span><span>\(\dfrac{5!}{3! \cdot 2!} = \dfrac{120}{12} = 10\)</span></div>
+      <div class="eq" data-passo="1"><span>\(P_6^{\,3,\,2}\)</span><span>\(=\)</span><span>\(\dfrac{6!}{3! \cdot 2!} = \dfrac{720}{12} = 60\)</span></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:960px;right:0;top:150px;padding:20px 32px">
+      <span class="rotulo">Fixar uma letra repetida</span>
+      <div class="texto pequeno">BANANA começando por A: fixe um A e permute B, N, A, N, A.</div>
+      <div style="font-size:38px;text-align:center;margin-top:8px" data-passo="3">\(P_5^{\,2,\,2} = \dfrac{5!}{2! \cdot 2!} = 30\)</div>
+    </div>
+    <p class="texto pequeno" data-passo="4" style="position:absolute;left:960px;right:0;top:470px;margin:0"><b>Não</b> multiplique por 3: trocar um A pelo outro dá os mesmos anagramas.</p>
+  </div>
+  <aside class="notas">
+    <p>ARARA (3 A e 2 R) e BANANA (3 A, 2 N e 1 B), da apostila.</p>
+    <p>Cliques 2 a 4: a atenção "Fixar uma letra repetida". Na Questão 3 (PISM III 2018) aparece exatamente isso: fixar letras repetidas nas pontas.</p>
+  </aside>
+</section>
+
+<!-- 10. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · caixas de giz">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Na secretaria de uma escola, uma prateleira receberá, em fila, 7 caixas de giz: 4 caixas de giz branco e 3 caixas de giz colorido. As caixas do mesmo tipo são idênticas, e duas filas só são diferentes se a sequência de tipos mudar.</p>
+      <p class="enunciado">Quantas filas diferentes podem ser formadas com essas 7 caixas?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(5\,040\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(210\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(840\)</span></li>
+        <li data-em="2:certo"><b>D</b><span>\(35\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(12\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 7 caixas: 4 brancas e 3 coloridas iguais.</p>
+    <ol class="passos">
+      <li>Repetições: 4 e 3</li>
+      <li>\(\dfrac{7!}{4! \cdot 3!}\)</li>
+      <li>\(\dfrac{7 \cdot 6 \cdot 5}{6} = 35\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 35 filas. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Divida pelo fatorial de <b>cada</b> repetição.</p>
+    <ul class="erros">
+      <li><b>A</b> \(7!\) sem descontar.</li>
+      <li><b>B</b> Dividiu só por \(4!\).</li>
+      <li><b>C</b> Dividiu só por \(3!\).</li>
+      <li><b>E</b> Multiplicou \(4 \cdot 3\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito D. É "anagrama de BBBBCCC".</p>
+    <p>Modelo PISM III, lote pism3-matematica-permutacoes-n1-a, a29, MAT-13872.</p>
+  </aside>
+</section>
+
+<!-- 11. Malha -->
+<section class="slide" data-nome="Exemplo: caminhos na malha">
+  <div class="conteudo">
+    <p class="olho">Exemplo · caminhos na malha</p>
+    <h2 class="titulo">Só para a direita (D) ou para cima (C)</h2>
+    <div data-anima="ct3-malha" role="img" aria-label="Malha de 3 quadras por 2; o caminho de A até B se desenha passo a passo: D, C, D, D, C; a palavra DCDDC aparece embaixo" style="position:absolute;left:0;top:130px;width:620px;height:430px"></div>
+    <p class="texto pequeno" style="position:absolute;left:760px;right:0;top:150px;margin:0">Todo caminho mínimo tem <b>3 D e 2 C</b>. O da figura é a "palavra" <span class="pal">DCDDC</span>.</p>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:760px;right:0;top:260px;margin:0">Contar caminhos = contar <b>anagramas</b> de DDDCC:</p>
+    <div class="contas" style="position:absolute;left:760px;top:350px;font-size:40px">
+      <div class="eq" data-passo="2"><span>\(n\)</span><span>\(=\)</span><span>\(P_5^{\,3,\,2} = \dfrac{5!}{3! \cdot 2!}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(n\)</span><span>\(=\)</span><span>\(10\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="4" style="position:absolute;left:760px;right:0;top:540px;margin:0">5 lançamentos de moeda com 3 caras e 2 coroas: também 10 (CCCKK).</p>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Caminhos na malha" da apostila. A animação desenha o caminho D, C, D, D, C e escreve a palavra.</p>
+    <p>Clique 4: o "Repare" da apostila: o modelo é o mesmo das sequências de cara e coroa.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 3 · oficial -->
+<section class="slide questao" data-nome="Questão 3 · anagramas de PARALELA">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · PISM III 2018 · Discursiva</p>
+      <p class="enunciado">Anagrama é a reordenação de letras de uma palavra para formar outras palavras.</p>
+      <p class="enunciado">a) Quantos são os anagramas da palavra <b><i><u>paralela</u></i></b>?</p>
+      <p class="enunciado">b) Quantos são os anagramas da palavra <b><i><u>paralela</u></i></b> que começam e terminam com a mesma letra?</p>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) \(3\,360\); b) \(360 + 120 = 480\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> PARALELA: 8 letras; A 3 vezes, L 2 vezes.</p>
+    <ol class="passos">
+      <li>a) \(\dfrac{8!}{3! \cdot 2!} = \dfrac{40\,320}{12}\)</li>
+      <li>\(= 3\,360\)</li>
+      <li>b) Pontas iguais: só A ou L</li>
+      <li>A…A: \(\dfrac{6!}{2!} = 360\)</li>
+      <li>L…L: \(\dfrac{6!}{3!} = 120\)</li>
+      <li>\(360 + 120 = 480\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) 3 360 anagramas; b) 480 anagramas. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Fixe as pontas e veja quais letras sobram repetidas.</p>
+    <ul class="erros">
+      <li><b>Erro 1</b> No a), \(8! = 40\,320\), sem descontar as repetições.</li>
+      <li><b>Erro 2</b> No b), esquecer o caso L…L.</li>
+      <li><b>Erro 3</b> No caso A…A, dividir ainda por \(3!\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: a resposta final. No caso A…A sobram P, R, A, L, E, L (só o L repete); no L…L sobram P, A, R, A, E, A (o A repete 3 vezes). Os dois casos são disjuntos: princípio aditivo.</p>
+    <p>Critério sugerido pelo Quarks (a UFJF não publicou a pontuação por item): a) 1/4 identificar as repetições, 1/4 chegar a 3 360; b) 1/4 separar os casos (360 e 120), 1/4 somar e concluir 480. Oficial PISM III 2018, discursiva 2, MAT-0262 (sobra do subcapítulo, fora dos blocos).</p>
+  </aside>
+</section>
+
+<!-- 13. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:140px;gap:18px 28px">
+      <div style="padding:16px 26px;font-size:29px">\(n! = n \cdot (n - 1)!\), com \(1! = 0! = 1\); fatorial não se distribui.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Permutação simples:</b> \(P_n = n!\); grupos juntos viram blocos.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Anagramas:</b> fixe as letras de lugar marcado; cole as que ficam juntas.</div>
+      <div style="padding:16px 26px;font-size:29px">"Não juntas" = <b>total − juntas</b>.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Com repetição:</b> \(P_n^{\,a,\,b} = \dfrac{n!}{a! \cdot b!}\).</div>
+      <div style="padding:16px 26px;font-size:29px">Malha e cara ou coroa são <b>anagramas</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O "O essencial" inteiro de 5.2 da apostila, que fecha Permutações. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 14. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM III</span>
+    <p class="aula">A seguir · Arranjos e combinações · Parte 1 de 2</p>
+    <h1>Arranjo ou combinação</h1>
+    <p class="sub">A ordem importa ou não? O teste da troca</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" text-anchor="middle">
+      <text x="320" y="270" font-size="80" fill="#fff">246 ≠ 426</text>
+      <circle cx="250" cy="410" r="60" fill="#D62839" fill-opacity=".85"/><circle cx="390" cy="410" r="60" fill="#2F6BFF" fill-opacity=".85"/>
+    </g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: Arranjos e combinações · Parte 1 de 2 (o teste da troca, arranjo simples e combinação simples).</p></aside>
+</section>

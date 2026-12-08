@@ -1,0 +1,484 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM III", "assunto": "Logaritmos", "parte": "Parte 2 de 2", "titulo": "Mudança de base, equações e inequações", "scripts": ["animacoes-logaritmos.js"]}
+-->
+<!-- Fonte: apostila PISM III, Matemática, cap. 2, 2.6 Logaritmos, blocos "Teoria: Mudança de base" (como calcular log₂ 3; dedução; fundamental "Mudança de base"; c = 10 na prática; 2^x = 3; exemplo "Exponencial sem base comum" (2^x = 3: x ≈ 1,6; 2^x = 6: x ≈ 2,6; diferem em 1); log₃ 5 · log₅ 9 = 2; log_b a = 1/log_a b (log₂ 4 = 2 e log₄ 2 = 1/2); atenção "Divisão, não subtração" (log 3 − log 2 ≈ 0,18)), "Teoria: Equações logarítmicas" (as duas formas; condições primeiro; log₂(x − 1) = 3 → 9 e log₃(2x − 1) = log₃(x + 4) → 5; exemplo "Juntando com a propriedade" (S = {4}); incógnita na base log_x(x + 6) = 2 → S = {3}; exemplo "Trocando a incógnita" (S = {1/2, 4}); atenção "Raiz que não serve") e "Teoria: Inequações logarítmicas" (colônia que dobra; definição "Comparando logaritmos"; 2^t > 3 → t > log₂ 3 ≈ 1,6; roteiro em quatro passos; exemplo "Base maior e base menor que 1" (1/2 < x < 5 e 3 < x ≤ 7); exemplo "Com propriedade e 2º grau" (S = ]2, 4]); figura log-inequacao redesenhada como animação; atenção "Base entre 0 e 1 vira o sinal"; dica "Resolução discursiva"); "O essencial" de 2.6 (dois últimos itens). Além do programa (nota): inequações logarítmicas (o plano da apostila ainda as lista como fora do programa; estão na apostila e entram com nota). Questões: Modelo PISM III do banco, lote pism3-matematica-logaritmos-n1-a, a29 (MAT-13732, gabarito B); lote pism3-matematica-logaritmos-n2-a, a04 (MAT-13607, E); lote pism3-matematica-logaritmos-n2-b, b05 (MAT-13621, discursiva); o banco não tem Modelo de inequações logarítmicas. Textos iguais aos do banco; contas conferidas num script de Python (/tmp/claude-0/s/833791140277/scratchpad/mat3/contas_log.py). Animações (animacoes-logaritmos.js, prefixo lg-): lg-barras, lg-reta (modo eq e modo ineq) e lg-sentido. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .pequeno { font-size: 30px; line-height: 1.35; }
+  .lista-lg { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; font-size: 30px; line-height: 1.35; }
+  .lista-lg li { padding-left: 34px; position: relative; }
+  .lista-lg li::before { content: ""; position: absolute; left: 6px; top: 14px; width: 14px; height: 14px; border-radius: 50%; background: var(--d); }
+  .painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 25px; line-height: 1.35; }
+  .painel-questao .itens b { color: var(--roxo-titulo); }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM III</span>
+    <p class="aula">Logaritmos · Parte 2 de 2</p>
+    <h1 style="font-size:88px;line-height:1.02">Mudança de base, equações e inequações</h1>
+    <p class="sub">Achar o \(x\) que está dentro do logaritmo</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <line x1="70" y1="360" x2="570" y2="360" stroke="#fff" stroke-opacity=".7" stroke-width="6" stroke-linecap="round"/>
+    <line x1="320" y1="360" x2="560" y2="360" stroke="#FFD10C" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="320" cy="360" r="16" fill="#3F2FA0" stroke="#FFD10C" stroke-width="6"/>
+    <circle cx="180" cy="360" r="16" fill="#fff"/>
+    <path d="M160 340 L200 380 M200 340 L160 380" stroke="#C2384F" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="440" cy="360" r="16" fill="#1F9D62"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda parte de Logaritmos (apostila 2.6): mudança de base, equações e inequações logarítmicas.</p>
+    <p>O emblema resume a parte: a condição de existência (faixa amarela) aceita uma raiz e recusa a outra.</p>
+  </aside>
+</section>
+
+<!-- 2. Mudança de base: de onde vem -->
+<section class="slide" data-nome="Mudança de base: de onde vem">
+  <div class="conteudo">
+    <p class="olho">Mudança de base</p>
+    <h2 class="titulo">Como calcular \(\log_2 3\)?</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:900px;top:140px;margin:0">Calculadoras e tabelas trazem a <b>base 10</b>. Escreva tudo com uma base só.</p>
+    <div class="contas" style="position:absolute;left:0;top:230px;font-size:36px">
+      <div class="eq"><span>\(\log_b a\)</span><span>\(=\)</span><span>\(x\)</span></div>
+      <div class="eq" data-passo="1"><span>\(b^x\)</span><span>\(=\)</span><span>\(a\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\log_c b^x\)</span><span>\(=\)</span><span>\(\log_c a\)</span></div>
+      <div class="eq" data-passo="3"><span>\(x \cdot \log_c b\)</span><span>\(=\)</span><span>\(\log_c a\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(x\)</span><span>\(=\)</span><span>\(\dfrac{\log_c a}{\log_c b}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="5" style="position:absolute;left:960px;right:0;top:200px;padding:22px 32px">
+      <span class="rotulo">Mudança de base</span>
+      <div style="font-size:46px;text-align:center;margin:8px 0">\(\log_b a = \dfrac{\log_c a}{\log_c b}\)</div>
+      <div class="texto pequeno">\(c > 0\), \(c \neq 1\). Na prática, \(c = 10\): log do logaritmando sobre log da base.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A dedução da apostila, um clique por linha: passe para potência, aplique o logaritmo de base c aos dois lados e use a propriedade da potência.</p>
+    <p>Clique 5: o bloco fundamental, para o print.</p>
+  </aside>
+</section>
+
+<!-- 3. Exemplo: exponencial sem base comum -->
+<section class="slide" data-nome="Exemplo: exponencial sem base comum">
+  <div class="conteudo">
+    <p class="olho">Exemplo · exponencial sem base comum</p>
+    <h2 class="titulo">\(2^x = 3\)&nbsp; e &nbsp;\(2^x = 6\)</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:1300px;top:140px;margin:0">\(\log 2 \approx 0{,}30\), \(\log 3 \approx 0{,}48\), \(\log 6 = \log 2 + \log 3 \approx 0{,}78\)</p>
+    <div class="contas" style="position:absolute;left:0;top:220px;font-size:36px">
+      <div class="eq"><span>\(x\)</span><span>\(=\)</span><span>\(\log_2 3\)</span></div>
+      <div class="eq" data-passo="1"><span>\(x\)</span><span>\(=\)</span><span>\(\dfrac{\log 3}{\log 2}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(x\)</span><span>\(\approx\)</span><span>\(\dfrac{0{,}48}{0{,}30}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(x\)</span><span>\(\approx\)</span><span>\(1{,}6\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:520px;top:220px;font-size:36px">
+      <div class="eq" data-passo="4"><span>\(x\)</span><span>\(=\)</span><span>\(\log_2 6\)</span></div>
+      <div class="eq" data-passo="5"><span>\(x\)</span><span>\(=\)</span><span>\(\dfrac{\log 6}{\log 2}\)</span></div>
+      <div class="eq" data-passo="6"><span>\(x\)</span><span>\(\approx\)</span><span>\(\dfrac{0{,}78}{0{,}30}\)</span></div>
+      <div class="eq final" data-passo="7"><span>\(x\)</span><span>\(\approx\)</span><span>\(2{,}6\)</span></div>
+    </div>
+    <div data-anima="lg-barras" data-anima-passo="3" role="img" aria-label="A barra de log 3, 0,48, medida com barras de log 2, 0,30: cabe uma barra inteira e mais 0,6 de outra, ou seja, log na base 2 de 3 é cerca de 1,6" style="position:absolute;left:1020px;right:0;top:200px;height:360px"></div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Exponencial sem base comum" da apostila: pela definição, x é o logaritmo na base 2; depois, mude para a base 10.</p>
+    <p>A animação mostra o que é a divisão 0,48/0,30: quantas barras de log 2 cabem na de log 3 (1,6). Repare (apostila): log₂ 6 = log₂ 2 + log₂ 3 = 1 + log₂ 3, por isso as respostas diferem exatamente em 1.</p>
+  </aside>
+</section>
+
+<!-- 4. Produtos e o caso particular -->
+<section class="slide" data-nome="Produto de logaritmos e o caso particular">
+  <div class="conteudo">
+    <p class="olho">Bases diferentes num produto</p>
+    <h2 class="titulo">Passe para a base 10 e cancele</h2>
+    <div class="contas" style="position:absolute;left:0;top:160px;font-size:36px">
+      <div class="eq"><span>\(\log_3 5 \cdot \log_5 9\)</span><span>\(=\)</span><span>\(\dfrac{\log 5}{\log 3} \cdot \dfrac{\log 9}{\log 5}\)</span></div>
+      <div class="eq" data-passo="1"><span>\(\log_3 5 \cdot \log_5 9\)</span><span>\(=\)</span><span>\(\dfrac{\log 9}{\log 3}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\log_3 5 \cdot \log_5 9\)</span><span>\(=\)</span><span>\(\dfrac{2 \log 3}{\log 3}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(\log_3 5 \cdot \log_5 9\)</span><span>\(=\)</span><span>\(2\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:1000px;right:0;top:160px;padding:20px 30px">
+      <div class="texto pequeno">Trocando base e logaritmando: \(\log_b a = \dfrac{1}{\log_a b}\).<br>\(\log_2 4 = 2\) e \(\log_4 2 = \tfrac12\).</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="5" style="position:absolute;left:1000px;right:0;top:400px;padding:18px 30px">
+      <span class="rotulo">Divisão, não subtração</span>
+      <div class="texto pequeno">\(\dfrac{\log 3}{\log 2} \neq \log 3 - \log 2\) (esse é \(\log \tfrac32 \approx 0{,}18\)).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O produto da apostila, um clique por linha: o log 5 aparece em cima e embaixo e se cancela; log 9 = 2 log 3.</p>
+    <p>Clique 4: o caso particular. Clique 5: a atenção "Divisão, não subtração": escreva a fração antes de substituir os valores.</p>
+  </aside>
+</section>
+
+<!-- 5. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · log na base 4 de 32">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">O valor de \(\log_4 32\) é</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(\dfrac{2}{5}\)</span></li>
+        <li data-em="2:certo"><b>B</b><span>\(\dfrac{5}{2}\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(5\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(8\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(28\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 4 e 32 são potências de 2.</p>
+    <ol class="passos">
+      <li>\(\log_4 32 = \dfrac{\log_2 32}{\log_2 4}\)</li>
+      <li>\(\log_4 32 = \dfrac{5}{2}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(\tfrac52\). <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Mude para a base em que os dois são potências: aqui, a base 2.</p>
+    <ul class="erros">
+      <li><b>A</b> Inverteu a divisão: \(\tfrac{\log_2 4}{\log_2 32}\).</li>
+      <li><b>C</b> Só calculou \(\log_2 32\) e não dividiu.</li>
+      <li><b>D</b> Dividiu 32 por 4.</li>
+      <li><b>E</b> Subtraiu 32 − 4.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B. Também sai pela definição: 4^x = 32, 2^(2x) = 2^5, x = 5/2.</p>
+    <p>Modelo PISM III, lote pism3-matematica-logaritmos-n1-a, a29, MAT-13732.</p>
+  </aside>
+</section>
+
+<!-- 6. Equações: as duas formas -->
+<section class="slide" data-nome="Equações logarítmicas: as duas formas">
+  <div class="conteudo">
+    <p class="olho">Equações logarítmicas</p>
+    <h2 class="titulo">Chegar a uma de duas formas</h2>
+    <ul class="lista-lg" style="position:absolute;left:0;width:880px;top:150px">
+      <li>\(\log_b f(x) = k\): pela definição, \(f(x) = b^k\).</li>
+      <li data-passo="1">\(\log_b f(x) = \log_b g(x)\): \(f(x) = g(x)\).</li>
+    </ul>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:0;width:880px;top:330px;padding:18px 30px">
+      <div class="texto pequeno"><b>Antes</b>: condições de existência. <b>No fim</b>: teste cada raiz nelas.</div>
+    </div>
+    <div class="contas" style="position:absolute;left:960px;top:150px;font-size:34px">
+      <div class="eq" data-passo="3"><span>\(\log_2(x - 1)\)</span><span>\(=\)</span><span>\(3\)</span></div>
+      <div class="eq" data-passo="4"><span>\(x - 1\)</span><span>\(=\)</span><span>\(2^3\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(x\)</span><span>\(=\)</span><span>\(9\)</span></div>
+      <div class="eq" data-passo="6"><span>\(\log_3(2x - 1)\)</span><span>\(=\)</span><span>\(\log_3(x + 4)\)</span></div>
+      <div class="eq" data-passo="7"><span>\(2x - 1\)</span><span>\(=\)</span><span>\(x + 4\)</span></div>
+      <div class="eq final" data-passo="8"><span>\(x\)</span><span>\(=\)</span><span>\(5\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A estratégia da apostila: usar as propriedades até chegar a uma das duas formas e então sair do logaritmo.</p>
+    <p>Os dois casos simples, um clique por linha. Condições: na primeira, x > 1; na segunda, 2x − 1 > 0 e x + 4 > 0 dão x > 1/2. As duas raízes cumprem: S = {9} e S = {5}.</p>
+  </aside>
+</section>
+
+<!-- 7. Exemplo: juntando com a propriedade -->
+<section class="slide" data-nome="Exemplo: juntando com a propriedade">
+  <div class="conteudo">
+    <p class="olho">Exemplo · juntando com a propriedade</p>
+    <h2 class="titulo">\(\log_2 x + \log_2(x - 2) = 3\)</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:900px;top:140px;margin:0"><b>Condição:</b> \(x > 0\) e \(x - 2 > 0\): juntas, \(x > 2\).</p>
+    <div class="contas" style="position:absolute;left:0;top:220px;font-size:36px">
+      <div class="eq" data-passo="1"><span>\(\log_2 [x(x - 2)]\)</span><span>\(=\)</span><span>\(3\)</span></div>
+      <div class="eq" data-passo="2"><span>\(x(x - 2)\)</span><span>\(=\)</span><span>\(2^3\)</span></div>
+      <div class="eq" data-passo="3"><span>\(x^2 - 2x - 8\)</span><span>\(=\)</span><span>\(0\)</span></div>
+      <div class="eq" data-passo="4"><span>\(x = 4\)</span><span>ou</span><span>\(x = -2\)</span></div>
+    </div>
+    <div data-anima="lg-reta" data-modo="eq" data-anima-passo="5" role="img" aria-label="Reta numérica: a condição x maior que 2 aparece em azul; as raízes −2 e 4 aparecem; a −2 é riscada em vermelho e fica S = {4}" style="position:absolute;left:880px;right:0;top:170px;height:330px"></div>
+    <div class="caixa caixa-fundamental" data-passo="6" style="position:absolute;left:880px;right:0;top:500px;padding:14px 26px">
+      <div class="texto pequeno">\(-2\) daria \(\log_2(-2)\): não existe. \(S = \{4\}\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Juntando com a propriedade" da apostila. A soma de logaritmos de mesma base vira o logaritmo do produto. As raízes saem por soma e produto (soma 2, produto −8).</p>
+    <p>Clique 5: a reta numérica testa as raízes na condição. Confira: log₂ 4 + log₂ 2 = 2 + 1 = 3.</p>
+  </aside>
+</section>
+
+<!-- 8. Incógnita na base e troca de incógnita -->
+<section class="slide" data-nome="Incógnita na base e troca de incógnita">
+  <div class="conteudo">
+    <p class="olho">Incógnita na base</p>
+    <h2 class="titulo">\(\log_x(x + 6) = 2\)</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:760px;top:140px;margin:0"><b>Condição:</b> \(x > 0\), \(x \neq 1\), \(x + 6 > 0\).</p>
+    <div class="contas" style="position:absolute;left:0;top:230px;font-size:36px">
+      <div class="eq" data-passo="1"><span>\(x^2\)</span><span>\(=\)</span><span>\(x + 6\)</span></div>
+      <div class="eq" data-passo="2"><span>\(x^2 - x - 6\)</span><span>\(=\)</span><span>\(0\)</span></div>
+      <div class="eq" data-passo="3"><span>\(x = 3\)</span><span>ou</span><span>\(x = -2\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(S\)</span><span>\(=\)</span><span>\(\{3\}\)</span></div>
+    </div>
+    <div class="caixa" data-passo="5" style="position:absolute;left:820px;right:0;top:150px;padding:18px 28px">
+      <span class="rotulo">Exemplo · trocando a incógnita</span>
+      <div class="texto pequeno">\((\log_2 x)^2 - \log_2 x - 2 = 0\), com \(x > 0\). Chame \(\log_2 x = y\).</div>
+    </div>
+    <div class="contas" style="position:absolute;left:820px;top:330px;font-size:34px">
+      <div class="eq" data-passo="6"><span>\(y^2 - y - 2\)</span><span>\(=\)</span><span>\(0\)</span></div>
+      <div class="eq" data-passo="7"><span>\(y = 2\)</span><span>ou</span><span>\(y = -1\)</span></div>
+      <div class="eq" data-passo="8"><span>\(x = 2^2 = 4\)</span><span>ou</span><span>\(x = 2^{-1} = \tfrac12\)</span></div>
+      <div class="eq final" data-passo="9"><span>\(S\)</span><span>\(=\)</span><span>\(\left\{\tfrac12, 4\right\}\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Com a incógnita na base, a condição muda: base positiva e diferente de 1. A base −2 não serve (apostila).</p>
+    <p>Clique 5 a 9: exemplo "Trocando a incógnita" da apostila. O mesmo logaritmo aparece duas vezes; com y = log₂ x vira uma equação do 2º grau, (y − 2)(y + 1) = 0. Os dois valores de x são positivos e servem.</p>
+  </aside>
+</section>
+
+<!-- 9. Atenção: raiz que não serve -->
+<section class="slide" data-nome="Atenção: raiz que não serve">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Raiz que não serve</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:160px;padding:22px 32px">
+      <div class="texto" style="font-size:34px">A equação do 2º grau não sabe que veio de um logaritmo: devolve as <b>duas</b> raízes. Quem descarta a falsa é <b>você</b>, pela condição.</div>
+    </div>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:660px;right:0;top:400px;margin:0">Marcar \(\{4, -2\}\) no exemplo da propriedade é exatamente a <b>alternativa errada</b>.</p>
+  </div>
+  <aside class="notas">
+    <p>A atenção "Raiz que não serve" da apostila. O teste final na condição separa a resposta certa da errada.</p>
+  </aside>
+</section>
+
+<!-- 10. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · equação de Marina">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Marina propôs a seus colegas de turma a equação</p>
+      <p class="enunciado" style="text-align:center">\(\log_2 (x + 10) - \log_2 (x - 2) = 2,\)</p>
+      <p class="enunciado">para ser resolvida no conjunto dos números reais. O valor de \(x\) que é solução da equação é</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(14\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(\dfrac{2}{3}\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(4\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(-14\)</span></li>
+        <li data-em="2:certo"><b>E</b><span>\(6\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> condição \(x > 2\).</p>
+    <ol class="passos">
+      <li>\(\log_2 \dfrac{x + 10}{x - 2} = 2\)</li>
+      <li>\(\dfrac{x + 10}{x - 2} = 4\)</li>
+      <li>\(x + 10 = 4x - 8\)</li>
+      <li>\(18 = 3x \Rightarrow x = 6\)</li>
+      <li>\(6 > 2\): serve</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 6. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Diferença de logaritmos = logaritmo do quociente.</p>
+    <ul class="erros">
+      <li><b>A</b> Igualou o quociente a 2, não a \(2^2\).</li>
+      <li><b>B</b> Errou o sinal: \(4(x - 2) = 4x + 8\).</li>
+      <li><b>C</b> Multiplicou o 4 só pelo \(x\): \(4x - 2\).</li>
+      <li><b>D</b> Erro de sinal; e \(-14\) nem cumpre \(x > 2\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito E. Confira: log₂ 16 − log₂ 4 = 4 − 2 = 2.</p>
+    <p>Modelo PISM III, lote pism3-matematica-logaritmos-n2-a, a04, MAT-13607.</p>
+  </aside>
+</section>
+
+<!-- 11. Inequações: comparar logaritmos -->
+<section class="slide" data-nome="Inequações: comparando logaritmos">
+  <div class="conteudo">
+    <p class="olho">Inequações logarítmicas</p>
+    <h2 class="titulo">O logaritmo sobe ou desce?</h2>
+    <div data-anima="lg-sentido" role="img" aria-label="Gráficos de log na base 2 e de log na base 1/2. Em x = 4 e x = 8, log na base 2 vale 2 e 3 (sobe) e log na base 1/2 vale −2 e −3 (desce)" style="position:absolute;left:0;width:860px;top:120px;height:470px"></div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:940px;right:0;top:150px;padding:20px 30px">
+      <span class="rotulo">Comparando logaritmos</span>
+      <div class="texto pequeno">\(b > 1\): \(\log_b x_2 > \log_b x_1 \iff x_2 > x_1\) (<b>mantém</b>).<br>\(0 < b < 1\): \(\log_b x_2 > \log_b x_1 \iff x_2 < x_1\) (<b>inverte</b>).</div>
+    </div>
+    <p class="texto pequeno" data-passo="2" style="position:absolute;left:940px;right:0;top:430px;margin:0">Com \(b > 1\), número maior precisa de expoente maior.</p>
+  </div>
+  <aside class="notas">
+    <p>Além do programa: o plano da apostila ainda lista inequações logarítmicas como fora do programa; elas estão na apostila (2.6) e entram com esta nota.</p>
+    <p>A animação repete os números da apostila: log₂ 4 = 2 e log₂ 8 = 3 (logaritmando maior, logaritmo maior); log₁/₂ 4 = −2 e log₁/₂ 8 = −3 (logaritmando maior, logaritmo menor). Clique 1: a definição "Comparando logaritmos".</p>
+  </aside>
+</section>
+
+<!-- 12. A colônia e o roteiro -->
+<section class="slide" data-nome="A colônia que dobra e o roteiro">
+  <div class="conteudo">
+    <p class="olho">A colônia que dobra a cada hora</p>
+    <h2 class="titulo">Quando passa do triplo?</h2>
+    <div class="contas" style="position:absolute;left:0;top:160px;font-size:36px">
+      <div class="eq"><span>\(2^t\)</span><span>\(>\)</span><span>\(3\)</span></div>
+      <div class="eq" data-passo="1"><span>\(t\)</span><span>\(>\)</span><span>\(\log_2 3\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\log_2 3\)</span><span>\(\approx\)</span><span>\(\dfrac{0{,}48}{0{,}30}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(\log_2 3\)</span><span>\(\approx\)</span><span>\(1{,}6\)</span></div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:820px;right:0;top:150px;padding:18px 28px">
+      <span class="rotulo">Roteiro</span>
+      <ul class="lista-lg" style="font-size:28px;gap:8px">
+        <li>condições de existência;</li>
+        <li>um logaritmo de cada lado, mesma base (\(k = \log_b b^k\));</li>
+        <li>tire os logaritmos: <b>mantém</b> se \(b > 1\), <b>inverte</b> se \(0 < b < 1\);</li>
+        <li>interseção com as condições.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O exemplo de abertura da apostila: depois de t horas a colônia está multiplicada por 2^t. A base 2 é maior que 1, então o sentido se mantém. Passa do triplo depois de cerca de 1,6 hora.</p>
+    <p>Clique 4: o roteiro, igual ao das equações com um cuidado a mais (o sentido).</p>
+  </aside>
+</section>
+
+<!-- 13. Exemplo: base maior e base menor que 1 -->
+<section class="slide" data-nome="Exemplo: base maior e base menor que 1">
+  <div class="conteudo">
+    <p class="olho">Exemplo · base maior e base menor que 1</p>
+    <h2 class="titulo">Duas inequações</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:1700px;top:140px;margin:0"><b>Condições:</b> \(x > \tfrac12\); \(x > 3\). <b>Bases:</b> \(2 = \log_3 9\) (3 mantém); \(-2 = \log_{1/2} 4\) (\(\tfrac12\) inverte).</p>
+    <div class="contas" style="position:absolute;left:0;top:220px;font-size:36px">
+      <div class="eq"><span>\(\log_3(2x - 1)\)</span><span>\(<\)</span><span>\(2\)</span></div>
+      <div class="eq" data-passo="1"><span>\(\log_3(2x - 1)\)</span><span>\(<\)</span><span>\(\log_3 9\)</span></div>
+      <div class="eq" data-passo="2"><span>\(2x - 1\)</span><span>\(<\)</span><span>\(9\)</span></div>
+      <div class="eq" data-passo="3"><span>\(x\)</span><span>\(<\)</span><span>\(5\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:760px;top:220px;font-size:36px">
+      <div class="eq"><span>\(\log_{1/2}(x - 3)\)</span><span>\(\ge\)</span><span>\(-2\)</span></div>
+      <div class="eq" data-passo="4"><span>\(\log_{1/2}(x - 3)\)</span><span>\(\ge\)</span><span>\(\log_{1/2} 4\)</span></div>
+      <div class="eq" data-passo="5"><span>\(x - 3\)</span><span>\(\le\)</span><span>\(4\)</span></div>
+      <div class="eq" data-passo="6"><span>\(x\)</span><span>\(\le\)</span><span>\(7\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="7" style="position:absolute;left:660px;right:0;top:500px;padding:16px 28px">
+      <div class="texto pequeno">Com as condições: \(\tfrac12 < x < 5\) e \(3 < x \le 7\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Base maior e base menor que 1" da apostila. Na segunda, a base 1/2 inverte o ≥ para ≤ (clique 5).</p>
+    <p>Clique 7: as respostas já com a interseção com as condições.</p>
+  </aside>
+</section>
+
+<!-- 14. Exemplo: com propriedade e 2º grau -->
+<section class="slide" data-nome="Exemplo: com propriedade e 2º grau">
+  <div class="conteudo">
+    <p class="olho">Exemplo · com propriedade e 2º grau</p>
+    <h2 class="titulo">\(\log_2 x + \log_2(x - 2) \le 3\)</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:800px;top:140px;margin:0"><b>Condição:</b> \(x > 2\).</p>
+    <div class="contas" style="position:absolute;left:0;top:220px;font-size:36px">
+      <div class="eq" data-passo="1"><span>\(\log_2 [x(x - 2)]\)</span><span>\(\le\)</span><span>\(\log_2 8\)</span></div>
+      <div class="eq" data-passo="2"><span>\(x(x - 2)\)</span><span>\(\le\)</span><span>\(8\)</span></div>
+      <div class="eq" data-passo="3"><span>\(x^2 - 2x - 8\)</span><span>\(\le\)</span><span>\(0\)</span></div>
+      <div class="eq" data-passo="4"><span>\(-2\)</span><span>\(\le x \le\)</span><span>\(4\)</span></div>
+    </div>
+    <div data-anima="lg-reta" data-modo="ineq" data-anima-passo="5" role="img" aria-label="Três retas numéricas: a condição x maior que 2; a desigualdade de −2 a 4; e a interseção, de 2 (aberto) a 4 (fechado)" style="position:absolute;left:860px;right:0;top:130px;height:420px"></div>
+    <div class="caixa caixa-fundamental" data-passo="6" style="position:absolute;left:860px;right:0;top:540px;padding:14px 26px">
+      <div class="texto pequeno">\(S = \mathopen{]}2, 4]\)</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Com propriedade e 2º grau" da apostila. As raízes são −2 e 4; a parábola tem concavidade para cima e fica abaixo do eixo (ou nele) entre as raízes.</p>
+    <p>Clique 5: a figura da apostila, animada: condição, desigualdade e interseção.</p>
+  </aside>
+</section>
+
+<!-- 15. Atenção e dica -->
+<section class="slide" data-nome="Atenção: a base entre 0 e 1 vira o sinal">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Base entre 0 e 1 vira o sinal</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:880px;top:160px;padding:22px 32px">
+      <div class="texto pequeno">Com \(0 < b < 1\), tirar o logaritmo <b>inverte</b> a desigualdade. Em qualquer base, a resposta é a <b>interseção</b> com as condições.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:960px;right:0;top:160px;padding:22px 32px">
+      <span class="rotulo">Resolução discursiva</span>
+      <div class="texto pequeno">Condições primeiro; cada passagem com o nome da propriedade; diga se o sentido <b>mantém</b> ou <b>inverte</b> e por quê; termine com o conjunto solução.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção "Base entre 0 e 1 vira o sinal" e a dica "Resolução discursiva" da apostila. Esquecer o sentido ou a interseção é o erro que as alternativas exploram.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 3 (discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · o erro do estudante">
+  <div class="conteudo compacta">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM · Discursiva</p>
+      <p class="enunciado" style="font-size:25px">Ao resolver, no conjunto dos números reais, a equação \(\log_2 (x + 3) + \log_2 (x - 3) = 4\), um estudante escreveu:</p>
+      <p class="enunciado" style="font-size:24px;text-align:center">\(\log_2 [(x + 3) + (x - 3)] = 4 \Rightarrow 2x = 2^4\)<br>\(\Rightarrow 2x = 16 \Rightarrow x = 8\)</p>
+      <ul class="itens">
+        <li><b>(A)</b> Identifique o erro cometido pelo estudante. Justifique sua resposta.</li>
+        <li><b>(B)</b> Resolva corretamente a equação, indicando as condições de existência.</li>
+        <li><b>(C)</b> Mostre, por substituição na equação original, que \(x = 8\) não é solução.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>A) somou os logaritmandos · B) \(S = \{5\}\) · C) \(\log_2 55 \neq 4\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(\log_2 M + \log_2 N = \log_2 (M \cdot N)\).</p>
+    <ol class="passos">
+      <li><b>A)</b> Soma de logs é log do <b>produto</b></li>
+      <li><b>B)</b> Condição: \(x > 3\)</li>
+      <li>\((x + 3)(x - 3) = 2^4\)</li>
+      <li>\(x^2 - 9 = 16 \Rightarrow x = \pm 5\)</li>
+      <li>\(-5\) não serve: \(S = \{5\}\)</li>
+      <li><b>C)</b> \(\log_2 11 + \log_2 5 = \log_2 55\)</li>
+      <li>\(2^4 = 16 \neq 55\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> A) trocou o produto pela soma; B) \(S = \{5\}\); C) dá \(\log_2 55\), não 4. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Não existe propriedade para \(\log(M + N)\).</p>
+    <ul class="erros">
+      <li><b>B)</b> Erro comum: deixar \(-5\) na resposta, sem testar a condição.</li>
+      <li><b>C)</b> Erro comum: calcular \(\log_2 16\) e não substituir \(x = 8\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os itens na área. Clique 2: as respostas finais. Confira x = 5: log₂ 8 + log₂ 2 = 3 + 1 = 4. Para x = 8, log₂ 55 fica entre 5 e 6 (32 &lt; 55 &lt; 64).</p>
+    <p>Critério sugerido pelo Quarks (banco): três partes iguais; em cada uma, metade pela ideia (propriedade correta; condição e equação; substituição) e metade pela conclusão.</p>
+    <p>Modelo PISM III, lote pism3-matematica-logaritmos-n2-b, b05, MAT-13621.</p>
+  </aside>
+</section>
+
+<!-- 17. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:140px;gap:18px 28px">
+      <div style="padding:16px 26px;font-size:29px">\(\log_b a = \dfrac{\log a}{\log b}\): resolve \(b^x = a\) sem base comum.</div>
+      <div style="padding:16px 26px;font-size:29px">\(\log_b a = \dfrac{1}{\log_a b}\); divisão de logs não é subtração.</div>
+      <div style="padding:16px 26px;font-size:29px">Equação: chegue a \(\log_b f = k\) ou \(\log_b f = \log_b g\).</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Condições primeiro</b>; teste cada raiz no fim.</div>
+      <div style="padding:16px 26px;font-size:29px">Inequação: base entre 0 e 1 <b>inverte</b> o sentido.</div>
+      <div style="padding:16px 26px;font-size:29px">Resposta = <b>interseção</b> com as condições.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os dois últimos itens do "O essencial" da apostila (2.6), abertos em seis. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 18. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM III</span>
+    <p class="aula">A seguir · Função logarítmica · Parte 1 de 2</p>
+    <h1>Gráfico e inversa da exponencial</h1>
+    <p class="sub">A curva que cresce sem limite, mas devagar</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M80 560 L80 80 M80 560 L560 560" stroke="#fff" stroke-opacity=".6" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M80 560 L560 80" stroke="#fff" stroke-opacity=".4" stroke-width="4" stroke-dasharray="14 12"/>
+    <path d="M120 540 C 200 520, 300 460, 340 360 S 390 140, 400 80" fill="none" stroke="#C7BEF5" stroke-width="7" stroke-linecap="round"/>
+    <path d="M100 520 C 120 440, 180 340, 280 290 S 460 230, 560 210" fill="none" stroke="#FFD10C" stroke-width="8" stroke-linecap="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: Função logarítmica · Parte 1 de 2 (Gráfico da função logarítmica; Crescimento e decrescimento; Inversa da função exponencial).</p></aside>
+</section>

@@ -129,7 +129,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var e = { P: P };
     e.r1 = reta(svg, P, corta(1, 1, 12, 0, 16, -1, 14), COR.d, 6);
     e.r2 = reta(svg, P, corta(2, 1, 19, 0, 16, -1, 14), COR.ouro, 6);
-    e.t1 = txt(svg, P.px(11.6), P.py(-0.3) - 12, "x + y = 12", { "font-size": "24", fill: COR.forte, "text-anchor": "start" });
+    e.t1 = txt(svg, P.px(1.2), P.py(11.6), "x + y = 12", { "font-size": "24", fill: COR.forte, "text-anchor": "start", transform: "rotate(45 " + P.px(1.2) + " " + P.py(11.6) + ")" });
     e.t2 = txt(svg, P.px(2.3), P.py(14.1), "2x + y = 19", { "font-size": "24", fill: "#8A6A00" });
     e.gx = el("line", { x1: P.px(7), y1: P.py(5), x2: P.px(7), y2: P.y0, stroke: COR.vermelho, "stroke-width": "2.5", "stroke-dasharray": "7 6" }, svg);
     e.gy = el("line", { x1: P.px(7), y1: P.py(5), x2: P.x0, y2: P.py(5), stroke: COR.vermelho, "stroke-width": "2.5", "stroke-dasharray": "7 6" }, svg);
