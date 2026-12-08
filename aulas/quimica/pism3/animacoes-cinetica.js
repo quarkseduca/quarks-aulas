@@ -248,12 +248,12 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       if (num) gl.push(txt(svg, x0 - 10, q[0] + 8, String(q[1]).replace(".", ","), { "text-anchor": "end", "font-weight": 700, "font-size": 22, fill: CARVAO }));
     });
     var c1 = cam(yk, ROXO, 6), c2 = cat !== null ? cam(Y(cat), VERDE, 6, "14 10") : null;
-    var lr = txt(svg, x0 + 12, yr - 14, d.lr || "reagentes", { "font-weight": 800, "font-size": 23, fill: ROXO_T });
+    var lr = txt(svg, x0 + 12, yr + 32, d.lr || "reagentes", { "font-weight": 800, "font-size": 23, fill: ROXO_T });
     var lp = txt(svg, x1 - 20, yp + (p < r ? 34 : -14), d.lp || "produtos", { "text-anchor": "end", "font-weight": 800, "font-size": 23, fill: ROXO_T });
     var lk = txt(svg, xb, yk - 16, "complexo ativado", { "text-anchor": "middle", "font-weight": 800, "font-size": 22, fill: ROXO_T });
     var xe = xa - 40, ea = el("g", {}, svg);
     seta(ea, xe, yr, xe, yk, QUENTE, 5);
-    txt(ea, xe - 12, (yr + yk) / 2 + 8, sub("E_a"), { "text-anchor": "end", "font-weight": 800, "font-size": 26, fill: QUENTE });
+    txt(ea, xe - 12, (yr + yk) / 2 + 8, "E<tspan baseline-shift='sub' font-size='70%'>a</tspan>", { "text-anchor": "end", "font-weight": 800, "font-size": 26, fill: QUENTE });
     var ecat = el("g", {}, svg);
     if (cat !== null) { seta(ecat, xb + 26, yr, xb + 26, Y(cat), VERDE, 5); txt(ecat, xb + 40, (yr + Y(cat)) / 2 + 8, "E<tspan baseline-shift='sub' font-size='70%'>a</tspan> com catalisador", { "font-weight": 800, "font-size": 22, fill: VERDE }); }
     var xs = x1 + 6, dh = el("g", {}, svg);
@@ -261,7 +261,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     el("line", { x1: x1 - 20, y1: yr, x2: xs + 12, y2: yr, stroke: FRIO, "stroke-width": 2.5, "stroke-dasharray": "6 6" }, dh);
     txt(dh, xs - 12, (yr + yp) / 2 + 8, "ΔH", { "text-anchor": "end", "font-weight": 800, "font-size": 26, fill: FRIO });
     var inv = el("g", {}, svg);
-    if (d.inv === "1") { seta(inv, xc - 30, yp, xc - 30, yk, "#B5651D", 5); txt(inv, xc - 18, (yp + yk) / 2 + 30, "E<tspan baseline-shift='sub' font-size='70%'>a</tspan> da inversa", { "font-weight": 800, "font-size": 22, fill: "#B5651D" }); }
+    if (d.inv === "1") { seta(inv, xc + 50, yp, xc + 50, yk, "#B5651D", 5); txt(inv, xc + 62, (yp + yk) / 2, "E<tspan baseline-shift='sub' font-size='70%'>a</tspan> da inversa", { "font-weight": 800, "font-size": 22, fill: "#B5651D" }); }
     return { c1: c1, c2: c2, gl: gl, lr: lr, lp: lp, lk: lk, ea: ea, ecat: ecat, dh: dh, inv: inv };
   }, function (E, t, final) {
     var c = final ? 99 : t;
@@ -294,10 +294,10 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var aq = area(2.4, QUENTE), af = area(1.4, FRIO);
     var cf = curva(1.4, FRIO), cq = curva(2.4, QUENTE);
     var lf = txt(svg, X(2.9), Y(f(2.8, 1.4)) - 14, "T menor", { "font-weight": 800, "font-size": 24, fill: FRIO });
-    var lq = txt(svg, X(5.6), Y(f(4.8, 2.4)) - 10, "T maior", { "font-weight": 800, "font-size": 24, fill: QUENTE });
+    var lq = txt(svg, X(4.8), Y(f(4.8, 2.4)) - 16, "T maior", { "text-anchor": "middle", "font-weight": 800, "font-size": 24, fill: QUENTE });
     var linha = el("g", {}, svg);
     el("line", { x1: xea, y1: y0, x2: xea, y2: yT + 40, stroke: CARVAO, "stroke-width": 4, "stroke-dasharray": "10 8" }, linha);
-    txt(linha, xea + 10, yT + 60, sub("E_a"), { "font-weight": 800, "font-size": 28, fill: CARVAO });
+    txt(linha, xea + 10, yT + 60, "E<tspan baseline-shift='sub' font-size='70%'>a</tspan>", { "font-weight": 800, "font-size": 28, fill: CARVAO });
     txt(linha, xea + 10, yT + 92, "só estas reagem", { "font-weight": 700, "font-size": 21, fill: CARVAO });
     return { cf: cf, cq: cq, af: af, aq: aq, lf: lf, lq: lq, linha: linha };
   }, function (E, t, final) {
@@ -386,19 +386,20 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       el("path", { d: "M" + (x + a) + " " + y + " l" + dx + " " + -dy + " v" + -a + " l" + -dx + " " + dy + " Z", fill: "#C9C0F5", stroke: ROXO_T, "stroke-width": 3 }, g);
       return g;
     }
-    var grande = cubo(150, 330, 200);
+    var grande = cubo(120, 380, 180);
     var peq = [];
-    var ordem = [[0, 1, 0], [1, 1, 0], [0, 1, 1], [1, 1, 1], [0, 0, 0], [1, 0, 0], [0, 0, 1], [1, 0, 1]];
-    ordem.forEach(function (o) { peq.push({ g: cubo(0, 0, 100), o: o }); });
-    var t1 = txt(svg, 250, 410, "1 cubo de 2 cm: 24 cm²", { "text-anchor": "middle", "font-weight": 800, "font-size": 26, fill: ROXO_T });
-    var t2 = txt(svg, 250, 410, "8 cubinhos de 1 cm: 48 cm²", { "text-anchor": "middle", "font-weight": 800, "font-size": 26, fill: QUENTE });
+    var ordem = []; // do fundo para a frente, de baixo para cima, da esquerda para a direita: quem vem depois cobre quem está atrás
+    [1, 0].forEach(function (z) { [0, 1].forEach(function (yy) { [0, 1].forEach(function (xx) { ordem.push([xx, yy, z]); }); }); });
+    ordem.forEach(function (o) { peq.push({ g: cubo(0, 0, 90), o: o }); });
+    var t1 = txt(svg, 230, 430, "1 cubo de 2 cm: 24 cm²", { "text-anchor": "middle", "font-weight": 800, "font-size": 26, fill: ROXO_T });
+    var t2 = txt(svg, 230, 430, "8 cubinhos de 1 cm: 48 cm²", { "text-anchor": "middle", "font-weight": 800, "font-size": 26, fill: QUENTE });
     return { grande: grande, peq: peq, t1: t1, t2: t2 };
   }, function (E, t, final) {
     var c = final ? 99 : t, u = suave((c - 1.5) / 2);
     op(E.grande, c < 1.5 ? 1 : 0); op(E.t1, 1 - u * 2); op(E.t2, (u - .5) * 2);
     E.peq.forEach(function (P) {
-      var o = P.o, ex = 1 + 1.1 * u;
-      var x = 150 + o[0] * 100 * ex + o[2] * 50 * ex, y = 330 - o[1] * 100 * ex - o[2] * 30 * ex;
+      var o = P.o, ex = 1 + .35 * u;
+      var x = 120 + o[0] * 90 * ex + o[2] * 45 * ex, y = 380 - o[1] * 90 * ex - o[2] * 27 * ex;
       P.g.setAttribute("transform", "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ")");
       op(P.g, c < 1.5 ? 0 : 1);
     });

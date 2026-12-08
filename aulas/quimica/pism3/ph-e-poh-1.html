@@ -1,0 +1,438 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM III", "assunto": "pH e pOH", "parte": "Parte 1 de 3", "titulo": "Ka, Kb e grau de ionização", "scripts": ["animacoes-ph.js"]}
+-->
+<!-- Fonte: apostila PISM III, Química, cap. 9 Equilíbrio químico, 9.3 pH e pOH (cap09-equilibrio-quimico.md, versão de 23/11/2026): blocos "Teoria: Ionização e as constantes Ka e Kb" (vinagre e ácido muriático no circuito com lâmpada; ionização como equilíbrio iônico; forma simplificada com H+; definição "Constante de ionização"; exemplo "Escrevendo Ka e Kb"; HCN e metilamina; hidróxidos se dissociam, seta simples; poliácidos: H3PO4 com Ka1 ≈ 7 · 10⁻³, Ka2 ≈ 6 · 10⁻⁸, Ka3 ≈ 5 · 10⁻¹³; ácido carbônico) e "Teoria: Força e grau de ionização" (maior Ka, mais forte; Ka só muda com a temperatura; tabela HF 6,8 · 10⁻⁴, HCOOH 1,8 · 10⁻⁴, CH3COOH 1,8 · 10⁻⁵, HCN 6,2 · 10⁻¹⁰; ácidos e bases fortes; amônia Kb 1,8 · 10⁻⁵; fórmula do grau de ionização; classificação por α; regras de hidrácidos e oxiácidos, H2CO3 exceção; exemplo "Do grau de ionização ao Ka"; atenção "Forte não é concentrado").
+     Questões: Modelo PISM III, lote pism3-quimica-ph-e-poh-n1-a: a01 (QUI-8211, gabarito C) e a18 (QUI-8228, gabarito E); oficial PISM III 2019, discursiva 5 (QUI-0220), sobra do subcapítulo (planejamento/questoes-pism3-quimica.md). Contas conferidas em Python (/tmp/claude-0/s/833791140277/scratchpad/qui3/lcph/contas.py).
+     Animações (animacoes-ph.js): ph3-lampada e ph3-forca. -->
+<style>
+.ph-cartoes { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.ph-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px; font-size: 28px; line-height: 1.32; }
+.ph-cartoes h3 { margin: 0 0 6px; font: 800 32px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.ph-cartoes b { color: var(--roxo-titulo); }
+.ph-cartoes p { margin: 0; }
+.ph-eq { font-size: 34px; text-align: center; }
+.ph-lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 29px; line-height: 1.3; }
+.ph-lista b { color: var(--roxo-titulo); }
+.compacta .painel-questao { gap: 10px; }
+.compacta .painel-questao .alternativas { gap: 6px; }
+.compacta .painel-questao .alternativas li { font-size: 22px; line-height: 1.25; padding: 6px 14px; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 22px; line-height: 1.35; }
+.painel-questao .itens b { color: var(--roxo-titulo); }
+.questao .conteudo.larga .painel-questao { left: 900px; }
+.questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+.questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">pH e pOH · Parte 1 de 3</p>
+    <h1>Ka, Kb e grau de ionização</h1>
+    <p class="sub">Por que um ácido é mais forte que outro?</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <circle cx="320" cy="190" r="80" fill="#FFD10C"/>
+    <path d="M280 280 H360 V320 H280 Z" fill="#fff"/>
+    <path d="M170 380 V560 H470 V380" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>
+    <text x="230" y="500" font-size="60" font-weight="800" fill="#fff" font-family="Figtree,sans-serif">+  −  +</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira das três partes de pH e pOH. Aqui: a ionização de ácidos e bases como equilíbrio (Ka e Kb), os poliácidos, a força e o grau de ionização. Na Parte 2: diluição, íon comum e o produto iônico da água. Na Parte 3: o cálculo de pH e os indicadores.</p>
+    <p>pH e pOH tem 9 oficiais do PISM III; uma está nesta parte (Questão 3).</p>
+  </aside>
+</section>
+
+<!-- 2. A lâmpada -->
+<section class="slide" data-nome="Vinagre e ácido muriático na lâmpada">
+  <div class="conteudo">
+    <p class="olho">Ionização e as constantes Ka e Kb</p>
+    <h2 class="titulo">Os dois são ácidos, mas…</h2>
+    <div data-anima="ph3-lampada" data-anima-passo="0" role="img" aria-label="Dois copos com a mesma concentração: o ácido clorídrico tem só íons e acende forte a lâmpada; o ácido acético tem quase só moléculas e acende fraco" style="position:absolute;left:640px;top:130px;width:860px;height:460px"></div>
+    <p class="texto" style="position:absolute;left:0;width:560px;top:150px;margin:0;font-size:28px">Na mesma concentração, o <b>ácido clorídrico</b> (muriático) acende a lâmpada <b>forte</b>; o <b>ácido acético</b> (do vinagre), <b>fraquinha</b>.</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:560px;top:340px;margin:0;font-size:28px">A luz mostra quantos <b>íons</b> há: o HCl se ioniza quase todo; o ácido acético, só uma pequena parte.</p>
+  </div>
+  <aside class="notas">
+    <p>A experiência que abre 9.3. Na animação: no HCl, só íons (+ e −); no ácido acético, quase só moléculas inteiras e um par de íons. Clique 1: a explicação. A quantidade de partículas é de ilustração.</p>
+  </aside>
+</section>
+
+<!-- 3. Equilíbrio iônico -->
+<section class="slide" data-nome="A ionização é um equilíbrio">
+  <div class="conteudo">
+    <p class="olho">Ionização e as constantes Ka e Kb</p>
+    <h2 class="titulo">A ionização é um equilíbrio</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:29px">No ácido fraco, íons se formam e se juntam de novo o tempo todo, nos dois sentidos. Equilíbrios com íons em solução são <b>equilíbrios iônicos</b>.</p>
+    <div class="ph-eq" data-passo="1" style="position:absolute;left:0;right:0;top:290px">\(\ce{CH3COOH(aq) + H2O(l) <=> H3O+(aq) + CH3COO-(aq)}\)</div>
+    <div class="ph-eq" data-passo="2" style="position:absolute;left:0;right:0;top:380px">\(\ce{CH3COOH(aq) <=> H+(aq) + CH3COO-(aq)}\)</div>
+    <p class="texto" data-passo="2" style="position:absolute;left:600px;right:0;top:470px;margin:0;font-size:27px">A forma simplificada, com \(\ce{H+}\) no lugar de \(\ce{H3O+}\) e sem a água, diz a mesma coisa.</p>
+  </div>
+  <aside class="notas">
+    <p>Em Teorias ácido-base os alunos escreveram com o íon hidrônio (Brönsted-Lowry). Clique 1: essa forma. Clique 2: a forma simplificada, a mais usada em equilíbrio iônico.</p>
+  </aside>
+</section>
+
+<!-- 4. Ka e Kb -->
+<section class="slide" data-nome="Constante de ionização">
+  <div class="conteudo">
+    <p class="olho">Ionização e as constantes Ka e Kb</p>
+    <h2 class="titulo">Ka e Kb</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:150px;padding:22px 34px">
+      <span class="rotulo">Constante de ionização</span>
+      <div class="texto" style="font-size:30px">A constante da ionização de um ácido é a <b>constante de acidez</b> \(K_a\); a da reação de uma base com a água, a <b>constante de basicidade</b> \(K_b\). Produtos sobre reagentes, cada concentração elevada ao seu coeficiente. A <b>água</b>, que é o solvente, <b>não entra</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A mesma regra de qualquer Kc (Constante de equilíbrio). O exemplo vem na próxima tela.</p>
+  </aside>
+</section>
+
+<!-- 5. Exemplo: escrevendo Ka e Kb -->
+<section class="slide" data-nome="Exemplo: escrevendo Ka e Kb">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Escrevendo Ka e Kb</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:130px;margin:0;font-size:28px">Escreva a constante da ionização do ácido acético e da reação da amônia com a água.</p>
+    <div class="ph-eq" style="position:absolute;left:0;width:780px;top:220px;font-size:30px">\(\ce{CH3COOH <=> H+ + CH3COO-}\)</div>
+    <div class="ph-eq" data-passo="1" style="position:absolute;left:0;width:780px;top:300px;font-size:36px">\(K_a = \dfrac{[\ce{H+}]\,[\ce{CH3COO-}]}{[\ce{CH3COOH}]}\)</div>
+    <div class="ph-eq" data-passo="2" style="position:absolute;left:860px;right:0;top:220px;font-size:30px">\(\ce{NH3 + H2O <=> NH4+ + OH-}\)</div>
+    <div class="ph-eq" data-passo="3" style="position:absolute;left:860px;right:0;top:300px;font-size:36px">\(K_b = \dfrac{[\ce{NH4+}]\,[\ce{OH-}]}{[\ce{NH3}]}\)</div>
+    <p class="texto" data-passo="3" style="position:absolute;left:860px;right:0;top:470px;margin:0;font-size:26px">A água fica de fora nas duas.</p>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Escrevendo Ka e Kb" da apostila. Cliques 1 e 3: as expressões; clique 2: a equação da amônia.</p>
+  </aside>
+</section>
+
+<!-- 6. Outros ácidos, bases e hidróxidos -->
+<section class="slide" data-nome="HCN, metilamina e hidróxidos">
+  <div class="conteudo">
+    <p class="olho">Ionização e as constantes Ka e Kb</p>
+    <h2 class="titulo">Orgânicos, inorgânicos e hidróxidos</h2>
+    <div class="ph-cartoes" style="position:absolute;left:0;right:0;top:150px">
+      <div>
+        <h3>Mesma regra para todos</h3>
+        <p>\(\ce{HCN <=> H+ + CN-}\), inorgânico. A <b>metilamina</b>, \(\ce{CH3NH2}\), segue a amônia: recebe um próton da água e forma \(\ce{CH3NH3+}\) e \(\ce{OH-}\).</p>
+      </div>
+      <div data-passo="1">
+        <h3>Hidróxidos se dissociam</h3>
+        <p>No \(\ce{NaOH}\), os íons já existem no sólido. Em água, a dissociação é praticamente total, com <b>seta simples</b>: \(\ce{NaOH(s) -> Na+(aq) + OH-(aq)}\).</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Ionização (o ácido forma os íons ao reagir com a água) contra dissociação (os íons já estavam no hidróxido), como no PISM I. Clique 1: o hidróxido.</p>
+  </aside>
+</section>
+
+<!-- 7. Poliácidos -->
+<section class="slide" data-nome="Poliácidos se ionizam em etapas">
+  <div class="conteudo">
+    <p class="olho">Ionização e as constantes Ka e Kb</p>
+    <h2 class="titulo">Um próton por vez</h2>
+    <table class="tabela" style="position:absolute;left:0;top:150px;font-size:30px">
+      <tr><th>Etapa do \(\ce{H3PO4}\) (25 °C)</th><th>Constante</th></tr>
+      <tr><td>\(\ce{H3PO4 <=> H+ + H2PO4-}\)</td><td>\(K_{a1} \approx 7 \cdot 10^{-3}\)</td></tr>
+      <tr data-passo="1"><td>\(\ce{H2PO4- <=> H+ + HPO4^2-}\)</td><td>\(K_{a2} \approx 6 \cdot 10^{-8}\)</td></tr>
+      <tr data-passo="1"><td>\(\ce{HPO4^2- <=> H+ + PO4^3-}\)</td><td>\(K_{a3} \approx 5 \cdot 10^{-13}\)</td></tr>
+    </table>
+    <div class="caixa" data-passo="2" style="position:absolute;left:600px;right:0;top:460px;padding:16px 30px">
+      <div class="texto" style="font-size:26px">A 1ª é sempre a maior: tirar \(\ce{H+}\) de um íon negativo é mais difícil. No pH de um poliácido fraco, só a 1ª etapa conta. O \(\ce{H2CO3}\) faz o mesmo em duas etapas.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Poliácidos (mais de um hidrogênio ionizável) se ionizam em etapas, cada uma com a sua constante; valores aproximados da apostila. Clique 1: as outras duas etapas. Clique 2: o porquê (a carga negativa atrai o H⁺) e a consequência para o cálculo.</p>
+  </aside>
+</section>
+
+<!-- 8. Força pelo Ka -->
+<section class="slide" data-nome="Força e Ka">
+  <div class="conteudo">
+    <p class="olho">Força e grau de ionização</p>
+    <h2 class="titulo">Maior Ka, mais forte</h2>
+    <div data-anima="ph3-forca" data-anima-passo="0" role="img" aria-label="Barras do Ka de quatro ácidos em potências de 10: HF 6,8 · 10⁻⁴, HCOOH 1,8 · 10⁻⁴, CH3COOH 1,8 · 10⁻⁵ e HCN 6,2 · 10⁻¹⁰" style="position:absolute;left:840px;top:140px;width:760px;height:380px"></div>
+    <ul class="ph-lista" style="position:absolute;left:0;width:760px;top:150px">
+      <li>A <b>força</b> é a tendência a doar o próton. Quanto maior o \(K_a\), mais o equilíbrio está deslocado para a direita.</li>
+      <li data-passo="1">Na mesma concentração, o \(\ce{HF}\) tem mais \(\ce{H+}\), conduz melhor e tem o <b>menor pH</b>.</li>
+      <li data-passo="2">\(K_a\) e \(K_b\) só mudam com a <b>temperatura</b>: diluir não altera.</li>
+    </ul>
+  </div>
+  <aside class="notas">
+    <p>A tabela de Ka da apostila (25 °C), desenhada como barras em escala de potências de 10: HF 6,8 · 10⁻⁴; fórmico 1,8 · 10⁻⁴; acético 1,8 · 10⁻⁵; cianídrico 6,2 · 10⁻¹⁰. O mesmo vale para as bases com o Kb.</p>
+  </aside>
+</section>
+
+<!-- 9. Fortes -->
+<section class="slide" data-nome="Ácidos e bases fortes">
+  <div class="conteudo">
+    <p class="olho">Força e grau de ionização</p>
+    <h2 class="titulo">Os fortes e os fracos</h2>
+    <div class="ph-cartoes" style="position:absolute;left:0;right:0;top:150px">
+      <div>
+        <h3>Ácidos fortes</h3>
+        <p>\(\ce{HCl}\), \(\ce{HNO3}\) e \(\ce{H2SO4}\) (na 1ª etapa) se ionizam quase totalmente: o \(K_a\) é tão maior que 1 que nem se tabela.</p>
+      </div>
+      <div data-passo="1">
+        <h3>Bases</h3>
+        <p>A <b>amônia</b> é fraca (\(K_b = 1{,}8 \cdot 10^{-5}\)), assim como as aminas. Os hidróxidos solúveis do grupo 1 e de Ca, Sr e Ba são <b>fortes</b>: se dissociam por completo.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: as bases. Os hidróxidos fortes são os que o aluno usa no cálculo de pH da Parte 3.</p>
+  </aside>
+</section>
+
+<!-- 10. Grau de ionização -->
+<section class="slide" data-nome="Grau de ionização">
+  <div class="conteudo">
+    <p class="olho">Força e grau de ionização</p>
+    <h2 class="titulo">O grau de ionização α</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:860px;top:150px;padding:22px 34px">
+      <span class="rotulo">Grau de ionização</span>
+      <div class="ph-eq" style="font-size:40px">\(\alpha = \dfrac{n_{\text{ionizadas}}}{n_{\text{dissolvidas}}}\)</div>
+      <div class="texto" style="font-size:27px">Entre 0 e 1, quase sempre em porcentagem. Para HA de concentração \(\mathfrak{M}\): \([\ce{H+}] = \alpha \cdot \mathfrak{M}\).</div>
+    </div>
+    <table class="tabela" data-passo="1" style="position:absolute;left:960px;top:160px;font-size:28px">
+      <tr><th>α (perto de 0,1 mol/L)</th><th>Ácido</th></tr>
+      <tr><td>acima de 50%</td><td><b>forte</b></td></tr>
+      <tr><td>de 5% a 50%</td><td>moderado</td></tr>
+      <tr><td>abaixo de 5%</td><td><b>fraco</b></td></tr>
+    </table>
+  </div>
+  <aside class="notas">
+    <p>A fração das moléculas dissolvidas que se ionizaram. Clique 1: a classificação prática da apostila, válida para soluções diluídas (perto de 0,1 mol/L).</p>
+    <p>𝔐 é a concentração em mol/L, a notação da apostila (M "manuscrito", para não confundir com a massa molar).</p>
+  </aside>
+</section>
+
+<!-- 11. Regras práticas -->
+<section class="slide" data-nome="Força sem a tabela">
+  <div class="conteudo">
+    <p class="olho">Força e grau de ionização</p>
+    <h2 class="titulo">Sem a tabela de Ka</h2>
+    <div class="ph-cartoes" style="position:absolute;left:0;right:0;top:150px">
+      <div>
+        <h3>Hidrácidos (sem O)</h3>
+        <p>\(\ce{HCl}\), \(\ce{HBr}\) e \(\ce{HI}\): <b>fortes</b>. \(\ce{HF}\): moderado. Os demais, como \(\ce{H2S}\) e \(\ce{HCN}\): fracos.</p>
+      </div>
+      <div data-passo="1">
+        <h3>Oxiácidos: O − H</h3>
+        <p>Oxigênios menos hidrogênios ionizáveis. <b>3 ou 2</b>: forte (\(\ce{HClO4}\), \(\ce{H2SO4}\), \(\ce{HNO3}\)). <b>1</b>: moderado (\(\ce{H3PO4}\), \(\ce{HNO2}\)). <b>0</b>: fraco (\(\ce{HClO}\), \(\ce{H3BO3}\)).</p>
+      </div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:600px;right:0;top:480px;padding:16px 30px">
+      <div class="texto" style="font-size:27px">Exceção: o \(\ce{H2CO3}\) dá 1 pela regra, mas é <b>fraco</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As duas regras práticas da apostila. Contas conferidas: HClO₄ 4 − 1 = 3; H₂SO₄ 4 − 2 = 2; HNO₃ 3 − 1 = 2; H₃PO₄ 4 − 3 = 1; HNO₂ 2 − 1 = 1; HClO 1 − 1 = 0; H₃BO₃ 3 − 3 = 0; H₂CO₃ 3 − 2 = 1.</p>
+  </aside>
+</section>
+
+<!-- 12. Exemplo: do alfa ao Ka -->
+<section class="slide" data-nome="Exemplo: do grau de ionização ao Ka">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Do grau de ionização ao Ka</h2>
+    <p class="texto" style="position:absolute;left:0;width:760px;top:140px;margin:0;font-size:28px">Um ácido fraco HA, em solução <b>0,1 mol/L</b>, está <b>1%</b> ionizado. Calcule a \([\ce{H+}]\) e o \(K_a\).</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:520px;top:300px;margin:0;font-size:26px"><b>Raciocínio:</b> cada HA ionizado forma um \(\ce{H+}\) e um \(\ce{A-}\); como só 1% se ionizou, o HA que sobra é praticamente 0,1 mol/L.</p>
+    <div class="contas" style="position:absolute;left:860px;top:140px;font-size:36px;row-gap:12px">
+      <div class="eq" data-passo="2"><span>\([\ce{H+}]\)</span><span>\(=\)</span><span>\(\alpha \cdot \mathfrak{M} = 0{,}01 \cdot 0{,}1\)</span></div>
+      <div class="eq" data-passo="3"><span>\([\ce{H+}]\)</span><span>\(=\)</span><span>\(10^{-3}\ \text{mol/L}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(K_a\)</span><span>\(=\)</span><span>\(\dfrac{10^{-3} \cdot 10^{-3}}{0{,}1}\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(K_a\)</span><span>\(=\)</span><span>\(10^{-5}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="6" style="position:absolute;right:0;top:600px">[H⁺] = 10⁻³ mol/L e Ka = 10⁻⁵</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Do grau de ionização ao Ka" da apostila, uma linha por clique. Conferido: 0,01 · 0,1 = 10⁻³; 10⁻⁶/10⁻¹ = 10⁻⁵. Como [A⁻] = [H⁺], o numerador é 10⁻³ · 10⁻³.</p>
+  </aside>
+</section>
+
+<!-- 13. Atenção -->
+<section class="slide" data-nome="Forte não é concentrado">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Forte não é concentrado</h2>
+    <div class="ph-cartoes" style="position:absolute;left:0;right:0;top:150px">
+      <div>
+        <h3>Forte</h3>
+        <p>Se ioniza quase todo, <b>mesmo muito diluído</b>. Quem mede é o \(K_a\), que não muda com a diluição.</p>
+      </div>
+      <div data-passo="1">
+        <h3>Concentrado</h3>
+        <p>Tem muito soluto por litro e pode ser fraco, como o ácido acético quase puro do laboratório.</p>
+      </div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:600px;right:0;top:450px;padding:16px 30px">
+      <div class="texto" style="font-size:27px">O \(\alpha\) de um ácido fraco <b>muda</b>: aumenta quando ele é diluído (Parte 2).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila. Clique 2 prepara a lei da diluição de Ostwald, na Parte 2.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 1 -->
+<section class="slide questao compacta" data-nome="Questão 1 · o Ka do ácido fórmico">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM III</p>
+      <p class="enunciado" style="font-size:22px">O ácido fórmico, HCOOH, é o ácido responsável pela ardência da picada de algumas formigas. Ele é um ácido fraco e, em água, se ioniza só em parte, num equilíbrio:</p>
+      <p class="enunciado" style="font-size:23px;text-align:center">\(\ce{HCOOH(aq) <=> H+(aq) + HCOO-(aq)}\)</p>
+      <p class="enunciado" style="font-size:22px">A expressão da constante de acidez, K<sub>a</sub>, desse equilíbrio é</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>\(K_a = \dfrac{[\ce{HCOOH}]}{[\ce{H+}]\,[\ce{HCOO-}]}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(K_a = \dfrac{[\ce{H+}]\,[\ce{HCOO-}]}{[\ce{HCOOH}]\,[\ce{H2O}]}\)</span></li>
+        <li data-em="2:certo"><b>C</b><span>\(K_a = \dfrac{[\ce{H+}]\,[\ce{HCOO-}]}{[\ce{HCOOH}]}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(K_a = [\ce{H+}]\,[\ce{HCOO-}]\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(K_a = \dfrac{[\ce{H+}]}{[\ce{HCOOH}]}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(\ce{HCOOH <=> H+ + HCOO-}\); coeficientes 1.</p>
+    <ol class="passos">
+      <li>Produtos no numerador</li>
+      <li>Reagente no denominador</li>
+      <li>A água fica de fora</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(K_a = [\ce{H+}][\ce{HCOO-}]/[\ce{HCOOH}]\). <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Solvente não entra na constante.</p>
+    <ul class="erros">
+      <li><b>A</b> Inverteu a fração.</li>
+      <li><b>B</b> Incluiu a água, que é o solvente.</li>
+      <li><b>D</b> Esqueceu o HCOOH no denominador.</li>
+      <li><b>E</b> Esqueceu o HCOO⁻ no numerador.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito C. É o exemplo da tela 5 com outro ácido.</p>
+    <p>Modelo PISM III, lote pism3-quimica-ph-e-poh-n1-a, a01. No banco: código QUI-8211.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 2 -->
+<section class="slide questao compacta" data-nome="Questão 2 · o Ka pelo grau de ionização">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM III</p>
+      <p class="enunciado" style="font-size:23px">A 25 °C, uma solução 0,25 mol/L de um ácido monoprótico fraco, HA, tem grau de ionização igual a 4%. Considere que a concentração do ácido que não se ionizou é praticamente 0,25 mol/L. A constante de acidez, K<sub>a</sub>, desse ácido vale</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>\(4{,}0 \cdot 10^{-2}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(1{,}0 \cdot 10^{-4}\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(1{,}0 \cdot 10^{-2}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(2{,}5 \cdot 10^{3}\)</span></li>
+        <li data-em="2:certo"><b>E</b><span>\(4{,}0 \cdot 10^{-4}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(\mathfrak{M} = 0{,}25\) mol/L; \(\alpha = 0{,}04\).</p>
+    <ol class="passos">
+      <li>\([\ce{H+}] = 0{,}04 \cdot 0{,}25\)</li>
+      <li>\([\ce{H+}] = 10^{-2}\) = \([\ce{A-}]\)</li>
+      <li>\(K_a = \dfrac{10^{-2} \cdot 10^{-2}}{0{,}25}\)</li>
+      <li>\(K_a = 4{,}0 \cdot 10^{-4}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(K_a = 4{,}0 \cdot 10^{-4}\). <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Primeiro o [H⁺]; depois o Ka.</p>
+    <ul class="erros">
+      <li><b>A</b> É o α, não o Ka.</li>
+      <li><b>B</b> Fez só o numerador, sem dividir por 0,25.</li>
+      <li><b>C</b> É a [H⁺], não o Ka.</li>
+      <li><b>D</b> Inverteu a fração.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito E. O mesmo caminho do exemplo da tela 12. Conferido em Python: 0,04 · 0,25 = 0,01 e 10⁻⁴/0,25 = 4 · 10⁻⁴.</p>
+    <p>Modelo PISM III, lote pism3-quimica-ph-e-poh-n1-a, a18. No banco: código QUI-8228.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 3 (oficial, discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · o vinagre">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 3 · PISM III 2019 · discursiva</p>
+      <p class="enunciado" style="font-size:21px">O vinagre utilizado em preparações culinárias é uma solução aquosa diluída de ácido acético (CH<sub>3</sub>COOH), mas também pode conter outras substâncias, como aromatizantes, pigmentos, entre outras. Considere uma amostra de vinagre na qual a concentração de ácido acético seja igual a 0,02 mol/L. Sabendo que a constante de dissociação do ácido acético é K<sub>a</sub> = 1,8 × 10<sup>−5</sup> a 25 °C, e considerando que o ácido acético seja a única fonte de íons H<sup>+</sup> no vinagre, responda às seguintes questões:</p>
+      <ul class="itens">
+        <li><b>A)</b> Escreva a expressão da constante de equilíbrio para a dissociação do ácido acético e calcule a concentração, em mol/L, de íons H<sup>+</sup> presentes no vinagre examinado.</li>
+        <li><b>B)</b> Por quê, ao indicarmos o valor da constante de ionização ácida, é necessário especificarmos o valor da temperatura?</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>A) K<sub>a</sub> = [CH<sub>3</sub>COO<sup>−</sup>][H<sup>+</sup>]/[CH<sub>3</sub>COOH]; [H<sup>+</sup>] = 6,0 · 10<sup>−4</sup> mol/L · B) K<sub>a</sub> é constante de equilíbrio: muda com a temperatura</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(K_a = 1{,}8 \cdot 10^{-5}\); \([\ce{CH3COOH}] \approx 0{,}02\) mol/L.</p>
+    <ol class="passos">
+      <li><b>A)</b> \(K_a = \dfrac{[\ce{CH3COO-}][\ce{H+}]}{[\ce{CH3COOH}]}\)</li>
+      <li>\([\ce{H+}] = [\ce{CH3COO-}] = x\)</li>
+      <li>\(1{,}8 \cdot 10^{-5} = x^2/0{,}02\)</li>
+      <li>\(x^2 = 3{,}6 \cdot 10^{-7} = 36 \cdot 10^{-8}\)</li>
+      <li>\(x = 6{,}0 \cdot 10^{-4}\ \text{mol/L}\)</li>
+      <li><b>B)</b> Ka é constante de equilíbrio</li>
+      <li>A temperatura desloca: Ka muda</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> A) a expressão e [H<sup>+</sup>] = 6,0 · 10<sup>−4</sup> mol/L; B) a ionização é um equilíbrio, e toda constante de equilíbrio muda com a temperatura. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Ácido fraco: o HA que sobra ≈ o inicial.</p>
+    <ul class="erros">
+      <li><b>A)</b> Erro comum: usar [H⁺] = 0,02 mol/L, como se o ácido fosse forte.</li>
+      <li><b>A)</b> Erro comum: esquecer a raiz e responder 3,6 · 10⁻⁷.</li>
+      <li><b>B)</b> Erro comum: dizer só "porque muda", sem citar o equilíbrio.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os dois itens. Clique 2: as respostas. A aproximação vale: só 3% se ionizou (6 · 10⁻⁴ de 0,02); isso dá pH perto de 3,2 (conferido em Python). A prova escreve "constante de dissociação" e a resposta oficial usa seta simples; a ionização do ácido fraco é equilíbrio (dupla seta).</p>
+    <p>Critério sugerido pelo Quarks (do banco; a UFJF não divulgou a pontuação): A vale dois terços (metade pela expressão, metade por 6,0 · 10⁻⁴ mol/L); B vale um terço (a ionização é um equilíbrio e Ka depende da temperatura).</p>
+    <p>Oficial PISM III 2019, discursiva 5 (sobra de pH e pOH; não está nos blocos do capítulo). No banco: código QUI-0220.</p>
+  </aside>
+</section>
+
+<!-- 17. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Ionização</b> de ácido e reação de base com a água são equilíbrios: \(K_a\) e \(K_b\), sem a água na expressão.</div>
+      <div><b>Poliácidos</b> se ionizam em etapas: \(K_{a1} > K_{a2} > K_{a3}\).</div>
+      <div><b>Maior \(K_a\)</b> (ou \(K_b\)), mais forte; \(K_a\) só muda com a temperatura.</div>
+      <div><b>\(\alpha\)</b> é a fração ionizada: \([\ce{H+}] = \alpha \cdot \mathfrak{M}\).</div>
+      <div><b>Forte</b> não é concentrado: força é \(K_a\); concentração é soluto por litro.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os dois primeiros itens do "O essencial" de 9.3, abertos em cinco linhas.</p>
+  </aside>
+</section>
+
+<!-- 18. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">A seguir · pH e pOH · Parte 2 de 3</p>
+    <h1>Diluição, íon comum e a água</h1>
+    <p class="sub">Diluir aumenta o α; um íon comum diminui; e a água tem os dois íons</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M200 150 V480 C200 540 440 540 440 480 V150" fill="none" stroke="#fff" stroke-width="10"/>
+    <path d="M205 300 H435 V480 C435 532 205 532 205 480 Z" fill="#FFD10C" opacity=".85"/>
+    <text x="250" y="440" font-size="56" font-weight="800" fill="#292B2C" font-family="Figtree,sans-serif">H⁺ OH⁻</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: a lei da diluição de Ostwald, o efeito do íon comum e o produto iônico da água.</p></aside>
+</section>

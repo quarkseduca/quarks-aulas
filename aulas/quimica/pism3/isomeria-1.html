@@ -1,0 +1,390 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM III", "assunto": "Isomeria", "parte": "Parte 1 de 4", "titulo": "Isomeria plana", "scripts": ["animacoes-isomeria.js"]}
+-->
+<!-- Fonte: apostila PISM III, Química, cap. 11 Química orgânica, 11.4 Isomeria, blocos "Teoria: Isômeros" (os dois frascos de C2H6O; definição "Isômeros"; quadro C5H12 3, C10H22 75, C20H42 366 319; isomerização de Wöhler e do petróleo; plana × espacial, figura v-isomeria-tipos.png refeita em HTML; atenção "Isômero ou a mesma molécula?") e "Teoria: Isomeria plana" (de cadeia com três exemplos; os três C5H12 e os pontos de ebulição 36, 28 e 9,5 °C, figura v-isomeria-pentanos.png refeita como animação; de posição; metameria; atenção "Metameria ou posição?"). O bloco não tem exemplo resolvido na apostila. Questões: Modelo PISM III, lote pism3-quimica-isomeria-n1-a, a01 (QUI-8691, gabarito D), a03 (QUI-8693, gabarito C) e a05 (QUI-8695, gabarito B). Contas conferidas em Python (/tmp/claude-0/s/833791140277/scratchpad/qui3/iso/contas.py). Animações (animacoes-isomeria.js): is-rearranja (etanol ⇄ metoximetano), is-pentanos (barras do PE), is-move (posição e metameria). -->
+<style>
+.is-f { font-weight: 700; color: var(--carvao); white-space: nowrap; }
+.texto sub, .caixa sub, .enunciado sub, .alternativas sub, .is-cartoes sub, .resumo sub, .tabela sub, .pilula sub, .is-f sub, .itens sub, .is-lista sub { font-size: .62em; }
+.is-cartoes { display: grid; gap: 22px; }
+.is-cartoes > div { box-sizing: border-box; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 14px 22px 18px; font-size: 29px; line-height: 1.3; }
+.is-cartoes h3 { margin: 0 0 6px; font: 800 34px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.is-cartoes p { margin: 0; }
+.is-cartoes p + p { margin-top: 6px; }
+.is-cartoes b { color: var(--roxo-titulo); }
+.is-cartoes > div > svg { display: block; margin: 4px auto 0; width: 100%; height: auto; max-height: 300px; }
+.is-fig > svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+.is-lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; }
+.is-lista li { font-size: 30px; line-height: 1.32; padding-left: 30px; position: relative; }
+.is-lista li::before { content: ""; position: absolute; left: 0; top: 13px; width: 14px; height: 14px; border-radius: 50%; background: var(--d); }
+.is-lista b { color: var(--roxo-titulo); }
+.tabela.is-tab { font-size: 30px; }
+.tabela.is-tab th, .tabela.is-tab td { padding: 9px 26px; }
+.is-passos { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.is-passos li { font-size: 31px; line-height: 1.3; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 20px; padding: 10px 22px; }
+.is-passos b { color: var(--roxo-titulo); }
+.is-resumo > div { font-size: 30px; padding: 18px 26px; line-height: 1.32; }
+.painel-questao .is-figq { display: block; margin: 0 auto; flex-shrink: 0; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 23px; line-height: 1.32; }
+.painel-questao .itens b { color: var(--roxo-titulo); }
+.questao .conteudo.larga .painel-questao { left: 900px; }
+.questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+.questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+@keyframes isPulsa { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.capa .is-pulsa { animation: isPulsa 6s ease-in-out infinite; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">Isomeria · Parte 1 de 4</p>
+    <h1>Isomeria plana</h1>
+    <p class="sub">Mesma fórmula, outra estrutura: cadeia, posição e metameria</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none"><path d="M100 250 L190 200 L280 250 L370 200 L460 250"/><path d="M140 470 L230 420 L320 470 L410 420 M230 420 V330"/></g>
+    <text x="320" y="130" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="70" fill="#FFD10C">C₅H₁₂</text>
+    <text x="320" y="580" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="48" fill="#fff" fill-opacity=".8">= C₅H₁₂</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Primeira das quatro partes de Isomeria: o que são isômeros, os dois grandes grupos (plana e espacial) e três casos de isomeria plana. Na Parte 2, função, tautomeria e geométrica; na 3, gorduras trans e luz polarizada; na 4, isomeria óptica.</p><p>Isomeria cai todo ano no PISM III (11 oficiais): é um dos assuntos mais cobrados da orgânica.</p></aside>
+</section>
+
+<!-- 2. Para começar: dois frascos -->
+<section class="slide" data-nome="Para começar: dois frascos">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Dois frascos de C<sub>2</sub>H<sub>6</sub>O</h2>
+    <div class="is-cartoes" style="position:absolute;left:0;width:860px;top:150px;grid-template-columns:1fr 1fr">
+      <div><h3>Frasco 1</h3><p>Líquido incolor, ferve a <b>78,5 °C</b> e reage com sódio metálico.</p></div>
+      <div><h3>Frasco 2</h3><p>Gás que só vira líquido abaixo de <b>−24 °C</b> e quase não reage.</p></div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:860px;top:420px;margin:0;font-size:32px">A <b>mesma fórmula</b> dá substâncias tão diferentes porque os átomos estão ligados em <b>outra ordem</b>, como as letras de AMOR e ROMA.</p>
+    <div data-anima="is-rearranja" data-anima-passo="2" style="position:absolute;left:900px;top:130px;width:780px;height:312px" role="img" aria-label="Os mesmos 2 carbonos, 1 oxigênio e 6 hidrogênios: no etanol o oxigênio fica na ponta com um H; no metoximetano fica entre os dois carbonos"></div>
+  </div>
+  <aside class="notas"><p>Gancho da apostila. Leia os dois frascos e pergunte: como a mesma fórmula pode dar uma substância que ferve a 78,5 °C e outra que é gás?</p><p>Clique 1: a ideia das letras. Clique 2 (animação): os mesmos 9 átomos passam do etanol (álcool) para o metoximetano (éter) e voltam. Repare no H do OH: no éter ele vai para um carbono.</p></aside>
+</section>
+
+<!-- 3. Isômeros -->
+<section class="slide" data-nome="Isômeros">
+  <div class="conteudo">
+    <p class="olho">Definição</p>
+    <h2 class="titulo">Isômeros</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:150px;padding:26px 36px">
+      <div class="texto" style="font-size:34px"><b>Isômeros</b> são compostos <b>diferentes</b> que têm a <b>mesma fórmula molecular</b>.</div>
+    </div>
+    <div class="is-cartoes" style="position:absolute;left:0;right:0;top:320px;grid-template-columns:1fr 1fr">
+      <div data-passo="1"><h3>Onde está a diferença</h3><p>Na <b>estrutura</b>: em como os átomos estão ligados ou arrumados no espaço. Por isso as <b>propriedades mudam</b>.</p></div>
+      <div data-passo="2"><h3>Isomeria</h3><p>O nome do fenômeno, do grego <i>isos</i>, <b>igual</b>, e <i>meros</i>, <b>parte</b>.</p></div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:600px;right:0;top:580px;padding:18px 30px">
+      <div class="texto" style="font-size:29px">Etanol e metoximetano: os dois \(\ce{C2H6O}\), um álcool e um éter.</div>
+    </div>
+  </div>
+  <aside class="notas"><p>A definição da apostila. Destaque as duas palavras: compostos DIFERENTES e MESMA fórmula molecular. A mesma substância escrita de outro jeito não conta (tela da atenção, adiante).</p></aside>
+</section>
+
+<!-- 4. Quanto maior a molécula -->
+<section class="slide" data-nome="Quanto maior a molécula">
+  <div class="conteudo">
+    <p class="olho">Isômeros</p>
+    <h2 class="titulo">A isomeria é a regra</h2>
+    <table class="tabela is-tab" style="position:absolute;left:0;top:150px">
+      <tr><th>Fórmula</th><th>Número de isômeros</th></tr>
+      <tr><td>\(\ce{C5H12}\)</td><td>3</td></tr>
+      <tr data-passo="1"><td>\(\ce{C10H22}\)</td><td>75</td></tr>
+      <tr data-passo="2"><td>\(\ce{C20H42}\)</td><td>366 319</td></tr>
+    </table>
+    <div class="is-cartoes" style="position:absolute;left:640px;right:0;top:150px;grid-template-columns:1fr">
+      <div data-passo="3"><h3>Wöhler, 1828: uma isomerização</h3><p>O cianato de amônio vira ureia, com a mesma fórmula, \(\ce{CH4N2O}\):</p><p style="text-align:center;font-size:31px">\(\ce{NH4OCN ->[calor] CO(NH2)2}\)</p></div>
+      <div data-passo="4"><h3>No petróleo</h3><p>O hexano (cadeia reta) vira <b>2-metilpentano</b> (ramificado), que resiste melhor à compressão no motor e <b>melhora a gasolina</b>.</p></div>
+    </div>
+  </div>
+  <aside class="notas"><p>O carbono forma cadeias retas, ramificadas e fechadas, e cada arranjo é uma substância nova. Cliques 1 e 2: o número de isômeros explode com o tamanho.</p><p>Clique 3: a síntese da ureia, que a turma viu em Introdução à química orgânica (PISM II), foi uma isomerização: converter um isômero em outro. Clique 4: a mesma ideia na refinaria.</p></aside>
+</section>
+
+<!-- 5. Plana e espacial -->
+<section class="slide" data-nome="Plana e espacial">
+  <div class="conteudo">
+    <p class="olho">Os tipos</p>
+    <h2 class="titulo">Dois grandes grupos</h2>
+    <div class="is-cartoes" style="position:absolute;left:0;right:0;top:150px;grid-template-columns:1fr 1fr">
+      <div><h3>Isomeria plana</h3><p>A diferença aparece na <b>fórmula estrutural plana</b>: os átomos estão ligados em ordem diferente.</p>
+        <p style="margin-top:12px"><b>de cadeia · de posição · metameria</b> (esta parte)</p><p><b>de função · tautomeria</b> (Parte 2)</p></div>
+      <div data-passo="1"><h3>Isomeria espacial</h3><p>A fórmula plana é a <b>mesma</b>; a diferença só aparece com a molécula em <b>três dimensões</b> (estereoisomeria, do grego <i>stereos</i>, sólido).</p>
+        <p style="margin-top:12px"><b>geométrica, cis e trans</b> (Partes 2 e 3)</p><p><b>óptica</b> (Partes 3 e 4)</p></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:600px;right:0;top:560px;padding:18px 30px">
+      <div class="texto" style="font-size:29px">Na plana, basta <b>desenhar</b>. Na espacial, é preciso <b>olhar o espaço</b>.</div>
+    </div>
+  </div>
+  <aside class="notas"><p>A figura dos tipos de isomeria (v-isomeria-tipos), em cartões, com a parte em que cada tipo aparece. É o mapa do subcapítulo inteiro: deixe a turma copiar.</p><p>A plana também é chamada de constitucional, e a espacial, de estereoisomeria.</p></aside>
+</section>
+
+<!-- 6. Atenção: isômero ou a mesma molécula -->
+<section class="slide" data-nome="Atenção: isômero ou a mesma molécula">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Isômero ou a mesma molécula?</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:150px;padding:22px 32px">
+      <div class="texto" style="font-size:30px">Confira primeiro a <b>fórmula molecular</b>: tem de ser <b>idêntica</b>. Depois confira se as estruturas são <b>de fato diferentes</b>.</div>
+    </div>
+    <div class="is-cartoes" style="position:absolute;left:600px;right:0;top:340px;grid-template-columns:1fr 1fr">
+      <div data-passo="1"><p style="font-size:33px;text-align:center">\(\ce{CH3-CH2-CH2-OH}\)</p></div>
+      <div data-passo="1"><p style="font-size:33px;text-align:center">\(\ce{HO-CH2-CH2-CH3}\)</p></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="2" style="position:absolute;left:600px;top:520px">o mesmo propan-1-ol, escrito de dois jeitos</span>
+    <div class="caixa" data-passo="3" style="position:absolute;left:600px;right:0;top:620px;padding:16px 28px">
+      <div class="texto" style="font-size:28px">Molécula <b>virada</b> ou com a cadeia <b>dobrada</b> no papel não é isômero: é o mesmo composto.</div>
+    </div>
+  </div>
+  <aside class="notas"><p>A atenção da apostila. Clique 1: os dois desenhos. Pergunte se são isômeros antes do clique 2.</p><p>Truque para a turma: dê o nome. Se os dois nomes forem iguais (propan-1-ol), é a mesma substância.</p></aside>
+</section>
+
+<!-- 7. Isomeria de cadeia -->
+<section class="slide" data-nome="Isomeria de cadeia">
+  <div class="conteudo">
+    <p class="olho">Isomeria plana</p>
+    <h2 class="titulo">De cadeia</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:140px;padding:20px 32px">
+      <div class="texto" style="font-size:31px">Mesma função, <b>cadeias diferentes</b>: uma reta e a outra ramificada, ou uma aberta e a outra fechada.</div>
+    </div>
+    <table class="tabela is-tab" style="position:absolute;left:0;right:0;top:290px">
+      <tr><th>Fórmula</th><th>Um isômero</th><th>O outro</th></tr>
+      <tr data-passo="1"><td>\(\ce{C4H10}\)</td><td>butano, \(\ce{CH3-CH2-CH2-CH3}\)</td><td>metilpropano, \(\ce{CH3-CH(CH3)-CH3}\)</td></tr>
+      <tr data-passo="2"><td>\(\ce{C5H10}\)</td><td>pent-1-eno, \(\ce{CH2=CH-CH2-CH2-CH3}\)</td><td>ciclopentano (fechada)</td></tr>
+      <tr data-passo="3"><td>\(\ce{C4H8O2}\)</td><td>ácido butanoico</td><td>ácido metilpropanoico</td></tr>
+    </table>
+    <div class="caixa" data-passo="4" style="position:absolute;left:600px;right:0;top:620px;padding:16px 28px">
+      <div class="texto" style="font-size:28px">A cadeia principal <b>encurta</b> e a diferença vira <b>ramificação</b>.</div>
+    </div>
+  </div>
+  <aside class="notas"><p>Os três exemplos de cadeia da apostila, um por clique. No terceiro, os dois são ácidos carboxílicos: a função é a mesma, muda a cadeia (\(\ce{CH3-CH2-CH2-COOH}\) e \(\ce{CH3-CH(CH3)-COOH}\)).</p><p>No par aberta × fechada (pent-1-eno e ciclopentano), a apostila classifica como de cadeia.</p></aside>
+</section>
+
+<!-- 8. Os três isômeros de C5H12 -->
+<section class="slide" data-nome="Os três isômeros de C5H12">
+  <div class="conteudo">
+    <p class="olho">Isomeria de cadeia</p>
+    <h2 class="titulo">Mais ramificada, ferve mais baixo</h2>
+    <div data-anima="is-pentanos" data-anima-passo="1" style="position:absolute;left:640px;top:120px;width:1000px;height:470px" role="img" aria-label="Pentano, metilbutano e dimetilpropano, com os pontos de ebulição 36, 28 e 9,5 graus Celsius"></div>
+    <ol class="is-passos" style="position:absolute;left:0;width:580px;top:140px">
+      <li data-passo="2">Mais <b>ramificada</b></li>
+      <li data-passo="2">→ menor <b>superfície de contato</b> entre as moléculas</li>
+      <li data-passo="2">→ forças intermoleculares mais <b>fracas</b></li>
+      <li data-passo="2">→ <b>menor</b> ponto de ebulição</li>
+    </ol>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:640px;right:0;top:620px;padding:16px 28px">
+      <div class="texto" style="font-size:28px">Mesma fórmula, mesma massa, mesmo tipo de força: só a <b>forma</b> muda o PE.</div>
+    </div>
+  </div>
+  <aside class="notas"><p>A figura dos pentanos (v-isomeria-pentanos), como animação: as barras do PE crescem uma a uma (36, 28 e 9,5 °C). Clique 1 dispara a animação; clique 2, a cadeia de causas; clique 3, a conclusão.</p><p>Comparação do dia a dia: espaguete cru (reto) se encosta muito; bolinhas se encostam pouco. A turma viu forças intermoleculares no PISM II; isso volta em Propriedades dos compostos orgânicos.</p></aside>
+</section>
+
+<!-- 9. Isomeria de posição -->
+<section class="slide" data-nome="Isomeria de posição">
+  <div class="conteudo">
+    <p class="olho">Isomeria plana</p>
+    <h2 class="titulo">De posição</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:140px;padding:20px 32px">
+      <div class="texto" style="font-size:30px">Mesma cadeia, mesma função; muda a <b>posição</b> de um grupo funcional, de uma ramificação ou de uma <b>dupla ou tripla</b>.</div>
+    </div>
+    <ul class="is-lista" style="position:absolute;left:0;width:860px;top:290px">
+      <li data-passo="1">\(\ce{C3H8O}\): <b>propan-1-ol</b> e <b>propan-2-ol</b></li>
+      <li data-passo="2">\(\ce{C4H8}\): <b>but-1-eno</b> e <b>but-2-eno</b></li>
+      <li data-passo="3">\(\ce{C6H14}\): <b>2-metilpentano</b> e <b>3-metilpentano</b></li>
+    </ul>
+    <div data-anima="is-move" data-modo="posicao" data-anima-passo="1" style="position:absolute;left:900px;top:270px;width:780px;height:286px" role="img" aria-label="O grupo OH passa do carbono 1 para o carbono 2 da cadeia de três carbonos"></div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:600px;right:0;top:620px;padding:16px 28px">
+      <div class="texto" style="font-size:28px">O nome entrega a isomeria de posição: muda <b>só o número</b>.</div>
+    </div>
+  </div>
+  <aside class="notas"><p>Os três exemplos de posição da apostila. Clique 1 (animação): o OH anda do carbono 1 para o carbono 2 e volta. Escreva no quadro: \(\ce{CH3-CH2-CH2-OH}\) e \(\ce{CH3-CH(OH)-CH3}\).</p><p>Clique 2: no but-2-eno, a dupla está no meio: \(\ce{CH3-CH=CH-CH3}\). Clique 3: o metil muda de carbono.</p></aside>
+</section>
+
+<!-- 10. Metameria -->
+<section class="slide" data-nome="Metameria">
+  <div class="conteudo">
+    <p class="olho">Isomeria plana</p>
+    <h2 class="titulo">Metameria</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:140px;padding:20px 32px">
+      <div class="texto" style="font-size:30px">Muda a <b>posição de um heteroátomo</b> (O, N, S) dentro da cadeia: de um lado ela encurta, do outro alonga, <b>compensando</b>.</div>
+    </div>
+    <ul class="is-lista" style="position:absolute;left:0;width:900px;top:290px">
+      <li data-passo="1">\(\ce{C4H10O}\): <b>metoxipropano</b> e <b>etoxietano</b></li>
+      <li data-passo="2">\(\ce{C4H11N}\): N-metilpropan-1-amina e N-etiletanamina</li>
+      <li data-passo="3">\(\ce{C3H6O2}\): metanoato de etila e etanoato de metila</li>
+    </ul>
+    <div data-anima="is-move" data-modo="metameria" data-anima-passo="1" style="position:absolute;left:940px;top:290px;width:740px;height:247px" role="img" aria-label="O oxigênio passa da segunda para a terceira posição da cadeia: metoxipropano vira etoxietano"></div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:600px;right:0;top:620px;padding:16px 28px">
+      <div class="texto" style="font-size:28px">A função é <b>sempre a mesma</b>: éter com éter, amina com amina, éster com éster.</div>
+    </div>
+  </div>
+  <aside class="notas"><p>Os três exemplos de metameria (ou isomeria de compensação) da apostila. Clique 1 (animação): o O anda uma casa: \(\ce{CH3-O-CH2-CH2-CH3}\) vira \(\ce{CH3-CH2-O-CH2-CH3}\).</p><p>Cliques 2 e 3: \(\ce{CH3-NH-CH2-CH2-CH3}\) e \(\ce{CH3-CH2-NH-CH2-CH3}\); \(\ce{HCOO-CH2-CH3}\) e \(\ce{CH3-COO-CH3}\).</p></aside>
+</section>
+
+<!-- 11. Atenção: metameria ou posição -->
+<section class="slide" data-nome="Atenção: metameria ou posição">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Metameria ou posição?</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:140px;padding:22px 32px">
+      <div class="texto" style="font-size:31px">Nos dois casos a função não muda. A pergunta que separa um do outro: <b>o que mudou de lugar?</b></div>
+    </div>
+    <div class="is-cartoes" style="position:absolute;left:0;right:0;top:320px;grid-template-columns:1fr 1fr">
+      <div data-passo="1"><h3>Posição</h3><p>Mudou um grupo <b>preso</b> à cadeia: o OH, o Cl, o metil, a dupla.</p></div>
+      <div data-passo="2"><h3>Metameria</h3><p>Mudou o heteroátomo <b>dentro</b> da cadeia, entre carbonos: o O do éter, o NH da amina, o O do éster.</p></div>
+    </div>
+  </div>
+  <aside class="notas"><p>A atenção da apostila. Teste rápido para a turma: propan-1-ol × propan-2-ol (posição: o OH é preso à cadeia); metoxipropano × etoxietano (metameria: o O está dentro da cadeia).</p></aside>
+</section>
+
+<!-- 12. Questão 1 · butano e metilpropano -->
+<section class="slide questao" data-nome="Questão 1 · butano e metilpropano">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM III</p>
+      <p class="enunciado">O butano, \(\ce{CH3-CH2-CH2-CH3}\), é usado como combustível em isqueiros e fogareiros de camping. O metilpropano, \(\ce{CH3-CH(CH3)-CH3}\), tem a mesma fórmula molecular, \(\ce{C4H10}\), mas os carbonos formam uma cadeia ramificada.</p>
+      <p class="enunciado">O tipo de isomeria plana entre o butano e o metilpropano é a isomeria</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>de posição.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>de função.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>metameria.</span></li>
+        <li data-em="2:certo"><b>D</b><span>de cadeia.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>tautomeria.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> butano e metilpropano, os dois C₄H₁₀.</p>
+    <ol class="passos">
+      <li>Mesma fórmula, estruturas diferentes</li>
+      <li>Os dois são alcanos: mesma função</li>
+      <li>Sem heteroátomo, nada muda de lugar</li>
+      <li>Reta × ramificada: muda a cadeia</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> isomeria de cadeia. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Reta × ramificada (ou aberta × fechada) = de cadeia.</p>
+    <ul class="erros">
+      <li><b>A</b> Posição exige a mesma cadeia com um grupo em outro carbono.</li>
+      <li><b>B</b> Os dois são hidrocarbonetos: mesma função.</li>
+      <li><b>C</b> Não há heteroátomo para mudar de lugar.</li>
+      <li><b>E</b> Tautomeria é aldeído ou cetona ⇌ enol (Parte 2).</li>
+    </ul>
+  </aside>
+  <aside class="notas"><p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito D. Questão de entrada: confere a definição de cada tipo.</p><p>A alternativa E (tautomeria) só aparece na Parte 2; diga que é outro caso, entre aldeído ou cetona e enol.</p><p>Modelo PISM III, lote pism3-quimica-isomeria-n1-a, a01. No banco: código QUI-8691.</p></aside>
+</section>
+
+<!-- 13. Questão 2 · o isômero do etoxipropano -->
+<section class="slide questao" data-nome="Questão 2 · o isômero do etoxipropano">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM III</p>
+      <p class="enunciado">Os éteres são muito usados como solventes. O etoxipropano, \(\ce{CH3-CH2-O-CH2-CH2-CH3}\), tem fórmula molecular \(\ce{C5H12O}\).</p>
+      <p class="enunciado">Um isômero do etoxipropano por <b>metameria</b>, isto é, que só muda a posição do oxigênio entre os carbonos, é o</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>pentan-1-ol, \(\ce{CH3-CH2-CH2-CH2-CH2-OH}\).</span></li>
+        <li data-em="2:apaga"><b>B</b><span>metoxipropano, \(\ce{CH3-O-CH2-CH2-CH3}\).</span></li>
+        <li data-em="2:certo"><b>C</b><span>metoxibutano, \(\ce{CH3-O-CH2-CH2-CH2-CH3}\).</span></li>
+        <li data-em="2:apaga"><b>D</b><span>etoxietano, \(\ce{CH3-CH2-O-CH2-CH3}\).</span></li>
+        <li data-em="2:apaga"><b>E</b><span>pentano, \(\ce{CH3-CH2-CH2-CH2-CH3}\).</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> etoxipropano, C₅H₁₂O (2 + 3 carbonos no O).</p>
+    <ol class="passos">
+      <li>Metameria: outro éter, mesma fórmula</li>
+      <li>Éter de 5 C: o O com 1 + 4 carbonos</li>
+      <li>Metoxibutano: C₅H₁₂O</li>
+      <li>B e D: só 4 C (C₄H₁₀O)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> metoxibutano. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Conte os carbonos dos dois lados do O: 2 + 3 = 1 + 4.</p>
+    <ul class="erros">
+      <li><b>A</b> Pentan-1-ol é álcool: isomeria de função.</li>
+      <li><b>B</b> Éter, mas com 4 carbonos (C₄H₁₀O).</li>
+      <li><b>D</b> Éter, mas com 4 carbonos (C₄H₁₀O).</li>
+      <li><b>E</b> O pentano não tem oxigênio (C₅H₁₂).</li>
+    </ul>
+  </aside>
+  <aside class="notas"><p>Clique 1 tira o aviso de pausa. Clique 2: gabarito C. A armadilha é escolher qualquer éter: confira a fórmula, que tem de ser idêntica.</p><p>Modelo PISM III, lote pism3-quimica-isomeria-n1-a, a03. No banco: código QUI-8693.</p></aside>
+</section>
+
+<!-- 14. Questão 3 · quantos C5H12 -->
+<section class="slide questao" data-nome="Questão 3 · quantos C5H12">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM III</p>
+      <p class="enunciado">O pentano, \(\ce{CH3-CH2-CH2-CH2-CH3}\), é um dos componentes da gasolina. Sua fórmula molecular é \(\ce{C5H12}\), e ele é um alcano de cadeia normal. Há outros alcanos de cadeia aberta com a mesma fórmula, mas com cadeias ramificadas.</p>
+      <p class="enunciado">Incluindo o pentano, o número de substâncias diferentes de fórmula molecular \(\ce{C5H12}\) é</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>2.</span></li>
+        <li data-em="2:certo"><b>B</b><span>3.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>4.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>5.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>6.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> C₅H₁₂, alcanos de cadeia aberta.</p>
+    <ol class="passos">
+      <li>5 C em fila: pentano</li>
+      <li>4 C + metil no C2: metilbutano</li>
+      <li>Metil no C3: o mesmo, virado</li>
+      <li>3 C + 2 metis: dimetilpropano</li>
+      <li>Total: 3 substâncias</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 3. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Encurte a cadeia principal um carbono de cada vez, sem repetir.</p>
+    <ul class="erros">
+      <li><b>A</b> Esqueceu o dimetilpropano.</li>
+      <li><b>C</b> Contou o metil no C3 como composto novo.</li>
+      <li><b>D</b> Contou ainda o etilpropano, que é o metilbutano.</li>
+      <li><b>E</b> Incluiu cadeias fechadas, que são C₅H₁₀.</li>
+    </ul>
+  </aside>
+  <aside class="notas"><p>Clique 1 tira o aviso de pausa. Clique 2: gabarito B. São os três pentanos da animação; desenhe os três no quadro.</p><p>Para a armadilha da C e da D: numere a cadeia pelo outro lado e mostre que "3-metilbutano" e "etilpropano" são o mesmo metilbutano.</p><p>Modelo PISM III, lote pism3-quimica-isomeria-n1-a, a05. No banco: código QUI-8695.</p></aside>
+</section>
+
+<!-- 15. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo is-resumo" style="position:absolute;left:0;right:0;top:130px">
+      <div><b>Isômeros:</b> mesma fórmula molecular, estruturas diferentes, propriedades diferentes.</div>
+      <div><b>Plana × espacial:</b> na plana, a diferença aparece no desenho plano; na espacial, só em 3D.</div>
+      <div><b>De cadeia:</b> reta × ramificada, aberta × fechada. Mais ramificada, menor PE.</div>
+      <div><b>De posição:</b> muda o lugar de um grupo, ramificação ou insaturação (muda o número do nome).</div>
+      <div><b>Metameria:</b> o heteroátomo (O, N, S) muda de lugar dentro da cadeia; a função é a mesma.</div>
+      <div><b>Cuidado:</b> a mesma molécula virada no papel não é isômero.</div>
+    </div>
+  </div>
+  <aside class="notas"><p>O "O essencial" desta parte (o da apostila inteira de Isomeria fecha a Parte 4). Peça o print.</p></aside>
+</section>
+
+<!-- 16. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">A seguir · Isomeria · Parte 2 de 4</p>
+    <h1 style="font-size:80px;line-height:1">Isomeria de função, tautomeria e geométrica</h1>
+    <p class="sub">Funções diferentes, o equilíbrio enol ⇌ aldeído e o cis e trans</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none"><path d="M200 320 H440" /><path d="M200 300 H440" stroke-opacity=".7"/><path d="M200 310 L130 200 M200 310 L130 420 M440 310 L510 200 M440 310 L510 420"/></g>
+    <circle cx="130" cy="200" r="40" fill="#FFD10C"/><circle cx="510" cy="200" r="40" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>A seguir, a Parte 2 de Isomeria: a isomeria de função, a tautomeria (um caso especial dela) e a primeira isomeria espacial, a geométrica (cis e trans).</p></aside>
+</section>

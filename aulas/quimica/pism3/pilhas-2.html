@@ -1,0 +1,427 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM III", "assunto": "Pilhas", "parte": "Parte 2 de 3", "titulo": "Diferença de potencial e espontaneidade", "scripts": ["animacoes-pilhas.js"]}
+-->
+<!-- Fonte: apostila do PISM III (cérebro, apostilas/pism3/quimica/cap10-eletroquimica.md, 10.2 Pilhas), blocos "Teoria: Diferença de potencial da pilha" (escala vertical, figura v-pilhas-escala; fórmula ΔE° = E°maior − E°menor; exemplo "A ddp da pilha de Daniell"; multiplicar semirreações sem multiplicar o potencial; exemplo "Alumínio e ferro"; Zn e Ag 1,56 V, Cu e Ag 0,46 V, o lítio) e "Teoria: Espontaneidade das reações de oxirredução" (fundamental "Reação espontânea"; quem está acima reduz quem está abaixo; Zn + FeCl2, 0,32 V; exemplo "Ferro e prata no sulfato de cobre"; halogênios: Cl2 + 2Br−, Br2 + 2Cl−, Cl2 + 2KI; metais e ácidos, Fe + 2HCl, Cu + 2H+ com −0,34 V; HNO3 ataca o cobre com NO ou NO2; prata escurecida com papel-alumínio; espontânea não quer dizer rápida; dica "Resposta discursiva").
+     Questões: Modelo PISM III, lote pism3-quimica-pilhas, m003 (QUI-0517, gabarito D); lote pism3-quimica-pilhas-n1-a, a29 (QUI-8439, gabarito D) e a35 (QUI-8445, discursiva). Contas conferidas num script de Python (/tmp/claude-0/s/833791140277/scratchpad/qui3/pl/contas_pilhas.py).
+     Animações (animacoes-pilhas.js): pl-escala (os potenciais na escala vertical e a seta da ddp) e pl-lamina (fio de ferro e fio de prata no sulfato de cobre: só o ferro recebe cobre). -->
+<style>
+  .caixa, .card, .linha-ex { box-sizing: border-box; }
+  .slide sub { font-size: .6em; vertical-align: -.24em; line-height: 0; }
+  .slide sup { font-size: .6em; vertical-align: .62em; line-height: 0; }
+  .linha-ex { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 14px 26px; font-size: 29px; line-height: 1.3; }
+  .linha-ex b { color: var(--roxo-titulo); }
+  .card { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 28px; padding: 20px 28px; font-size: 28px; line-height: 1.32; color: var(--carvao); }
+  .card h3 { margin: 0 0 6px; font: 800 34px var(--fonte-titulo); letter-spacing: -.02em; color: var(--roxo-titulo); }
+  .card b { color: var(--roxo-titulo); }
+  .tabela td, .tabela th { padding: 9px 26px; }
+  .tabela td.esq, .tabela th.esq { text-align: left; }
+  .reacao { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 14px 30px; font: 800 38px var(--fonte-titulo); color: var(--roxo-titulo); white-space: nowrap; display: inline-block; }
+  .reacao small { display: block; font: 600 23px var(--fonte-texto); color: var(--cinza); margin-top: 4px; white-space: normal; }
+  .passos-pl { margin: 0; padding: 0; list-style: none; counter-reset: p; display: flex; flex-direction: column; gap: 14px; }
+  .passos-pl li { counter-increment: p; position: relative; padding: 14px 24px 14px 76px; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; font-size: 29px; line-height: 1.3; }
+  .passos-pl li::before { content: counter(p); position: absolute; left: 18px; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border-radius: 50%; background: var(--d); color: #fff; font: 800 26px/42px var(--fonte-titulo); text-align: center; }
+  .passos-pl b { color: var(--roxo-titulo); }
+  .painel-questao .figura { display: block; margin: 2px auto 0; flex-shrink: 0; }
+  .conteudo.compacta .painel-questao { gap: 10px; }
+  .conteudo.compacta .painel-questao .enunciado { font-size: 23px; line-height: 1.3; }
+  .conteudo.compacta .painel-questao .alternativas { gap: 7px; }
+  .conteudo.compacta .painel-questao .alternativas li { font-size: 22px; padding: 5px 14px; line-height: 1.25; }
+  .questao .conteudo.larga .painel-questao { left: 900px; }
+  .questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+  .questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+  .eq-centro { text-align: center; font-weight: 800; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">Pilhas · Parte 2 de 3</p>
+    <h1 style="font-size:100px;line-height:1">Diferença de potencial e espontaneidade</h1>
+    <p class="sub">A tabela calcula a pilha sem montá-la</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <line x1="320" y1="110" x2="320" y2="530" stroke="#fff" stroke-opacity=".7" stroke-width="8"/>
+    <circle cx="320" cy="220" r="26" fill="#F5B08A"/>
+    <circle cx="320" cy="430" r="26" fill="#D9D9E3"/>
+    <path d="M230 420 V240 M214 262 L230 236 L246 262" fill="none" stroke="#FFD10C" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda parte de Pilhas (10.2): calcular a ddp com a tabela e decidir se uma oxirredução é espontânea. Usa a tabela de potenciais da Parte 1.</p>
+  </aside>
+</section>
+
+<!-- 2. A escala -->
+<section class="slide" data-nome="A ddp na escala de potenciais">
+  <div class="conteudo">
+    <p class="olho">Diferença de potencial da pilha</p>
+    <h2 class="titulo">A distância na escala</h2>
+    <div style="position:absolute;left:0;width:900px;top:150px;display:flex;flex-direction:column;gap:14px">
+      <div class="linha-ex">Ponha os dois potenciais numa escala vertical.</div>
+      <div class="linha-ex" data-passo="1">O de cima (<b>maior</b>) é o <b>cátodo</b>; o de baixo (<b>menor</b>), o <b>ânodo</b>.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:560px;width:500px;top:400px;padding:18px 30px">
+      <span class="rotulo">Diferença de potencial</span>
+      <div class="texto" style="font-size:34px;font-weight:800;color:var(--roxo-titulo)">ΔE° = E°<sub>maior</sub> − E°<sub>menor</sub></div>
+      <div class="texto" style="font-size:24px">Numa pilha, ΔE° é sempre <b>positivo</b>, em volts.</div>
+    </div>
+    <div data-passo="2" style="position:absolute;left:1180px;right:0;top:120px">
+      <div data-anima="pl-escala" data-anima-passo="2" data-pts='[["Cu²⁺/Cu",0.34],["Zn²⁺/Zn",-0.76]]' data-ddp="1,10 V" role="img" aria-label="Escala vertical de potenciais: o cobre em +0,34 V em cima e o zinco em −0,76 V embaixo; a seta da ddp sobe do zinco ao cobre: 1,10 V" style="height:600px"></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A figura v-pilhas-escala da teoria, animada (clique 2): os dois pontos aparecem e a seta mede a distância entre eles.</p>
+    <p>Clique 3: a fórmula. E°maior é o potencial de redução do cátodo; E°menor, o do ânodo.</p>
+  </aside>
+</section>
+
+<!-- 3. Exemplo Daniell -->
+<section class="slide" data-nome="Exemplo: a ddp da pilha de Daniell">
+  <div class="conteudo">
+    <p class="olho">Exemplo · a ddp da pilha de Daniell</p>
+    <h2 class="titulo">1,10 V sem montar a pilha</h2>
+    <div class="linha-ex" style="position:absolute;left:0;width:1100px;top:150px"><b>Dados:</b> E°(Cu) = +0,34 V (maior: cátodo); E°(Zn) = −0,76 V (menor: ânodo).</div>
+    <div class="contas" style="position:absolute;left:640px;top:280px;font-size:42px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(\Delta E^\circ\)</span><span>\(=\)</span><span>\(E^\circ_{\text{maior}} - E^\circ_{\text{menor}}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\Delta E^\circ\)</span><span>\(=\)</span><span>\(0{,}34 - (-0{,}76)\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(\Delta E^\circ\)</span><span>\(=\)</span><span>\(1{,}10\ \text{V}\)</span></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="4" style="position:absolute;left:640px;right:0;top:580px;padding:16px 30px">
+      <div class="texto" style="font-size:28px">Cuidado com o sinal: subtrair um número negativo é <b>somar</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "A ddp da pilha de Daniell" da teoria, uma linha por clique. Conta conferida em Python.</p>
+  </aside>
+</section>
+
+<!-- 4. Exemplo Al e Fe -->
+<section class="slide" data-nome="Exemplo: alumínio e ferro">
+  <div class="conteudo">
+    <p class="olho">Exemplo · alumínio e ferro</p>
+    <h2 class="titulo">Multiplica a reação, não o E°</h2>
+    <div class="reacao" style="position:absolute;left:0;top:150px;font-size:34px">Al | Al<sup>3+</sup> ‖ Fe<sup>2+</sup> | Fe</div>
+    <div class="linha-ex" data-passo="1" style="position:absolute;left:0;width:1100px;top:270px;font-size:27px">Fe (−0,44 V) é o cátodo; Al (−1,66 V), o ânodo. Al cede 3 e<sup>−</sup>, Fe<sup>2+</sup> recebe 2: mínimo múltiplo comum <b>6</b>.</div>
+    <div style="position:absolute;left:560px;width:620px;top:380px;display:flex;flex-direction:column;gap:10px">
+      <div class="linha-ex" data-passo="2" style="font-size:27px">Ânodo: 2Al → 2Al<sup>3+</sup> + 6e<sup>−</sup></div>
+      <div class="linha-ex" data-passo="3" style="font-size:27px">Cátodo: 3Fe<sup>2+</sup> + 6e<sup>−</sup> → 3Fe</div>
+      <div class="linha-ex" data-passo="4" style="font-size:27px"><b>Global:</b> 2Al + 3Fe<sup>2+</sup> → 2Al<sup>3+</sup> + 3Fe</div>
+    </div>
+    <div class="contas" style="position:absolute;left:1240px;top:390px;font-size:36px;row-gap:10px">
+      <div class="eq" data-passo="5"><span>\(\Delta E^\circ\)</span><span>\(=\)</span><span>\(-0{,}44 - (-1{,}66)\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(\Delta E^\circ\)</span><span>\(=\)</span><span>\(1{,}22\ \text{V}\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Alumínio e ferro" da teoria. Cliques 2 a 4: as semirreações multiplicadas por 2 e por 3 para igualar os 6 elétrons, como no balanceamento por oxirredução.</p>
+    <p>Cliques 5 e 6: 1,22 V, sem multiplicar os potenciais por 2 ou por 3. Contas conferidas em Python.</p>
+  </aside>
+</section>
+
+<!-- 5. Quanto mais afastados -->
+<section class="slide" data-nome="Quanto mais afastados, maior a ddp">
+  <div class="conteudo">
+    <p class="olho">Diferença de potencial da pilha</p>
+    <h2 class="titulo">Quanto mais afastados, maior a ddp</h2>
+    <div style="position:absolute;left:0;width:860px;top:150px;display:flex;flex-direction:column;gap:14px">
+      <div class="linha-ex"><b>Zinco e prata:</b> 0,80 − (−0,76) = <b>1,56 V</b>, mais que a de Daniell.</div>
+      <div class="linha-ex" data-passo="1"><b>Cobre e prata</b>, mais próximos: 0,80 − 0,34 = <b>0,46 V</b>.</div>
+      <div class="linha-ex" data-passo="2">Por isso as baterias de alta voltagem usam o <b>lítio</b>, o redutor mais forte da tabela.</div>
+    </div>
+    <div data-passo="1" style="position:absolute;left:1000px;right:0;top:120px">
+      <div data-anima="pl-escala" data-anima-passo="1" data-pts='[["Ag⁺/Ag",0.80],["Cu²⁺/Cu",0.34],["Zn²⁺/Zn",-0.76]]' data-ddp="1,56 V" role="img" aria-label="Escala com prata em +0,80 V, cobre em +0,34 V e zinco em −0,76 V; a seta do zinco até a prata mede 1,56 V" style="height:600px"></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Da teoria: comparação de pares. Na animação (clique 1), a seta liga os dois extremos, zinco e prata: 1,56 V. Cobre e prata ficam a 0,46 V. Contas conferidas em Python.</p>
+  </aside>
+</section>
+
+<!-- 6. Espontaneidade -->
+<section class="slide" data-nome="Reação espontânea">
+  <div class="conteudo">
+    <p class="olho">Espontaneidade das reações de oxirredução</p>
+    <h2 class="titulo">Acontece sozinha?</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:150px;padding:22px 34px">
+      <span class="rotulo">Reação espontânea</span>
+      <div class="texto" style="font-size:30px">Para a reação <b>como está escrita</b>: ΔE° = E°<sub>reduz</sub> − E°<sub>oxida</sub>. Se <b>ΔE° &gt; 0</b>, é espontânea. Se <b>ΔE° &lt; 0</b>, não ocorre sozinha: só forçada, por eletrólise.</div>
+    </div>
+    <div style="position:absolute;left:560px;right:0;top:400px;display:flex;flex-direction:column;gap:12px">
+      <div class="linha-ex" data-passo="1">Quem está <b>mais acima</b> (menor E°) reduz quem está <b>mais abaixo</b>.</div>
+      <div class="linha-ex" data-passo="2">Zn + FeCl<sub>2</sub> → ZnCl<sub>2</sub> + Fe: −0,44 − (−0,76) = <b>+0,32 V</b>, ocorre.</div>
+      <div class="linha-ex" data-passo="3">É o "o mais reativo desloca o menos reativo" do PISM I, agora <b>com números</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Fundamental "Reação espontânea" da teoria. Toda pilha é uma reação espontânea, e o raciocínio é o mesmo. Conta conferida em Python.</p>
+  </aside>
+</section>
+
+<!-- 7. Exemplo Fe e Ag -->
+<section class="slide" data-nome="Exemplo: ferro e prata no sulfato de cobre">
+  <div class="conteudo">
+    <p class="olho">Exemplo · ferro e prata no sulfato de cobre</p>
+    <h2 class="titulo">Em qual fio se deposita cobre?</h2>
+    <div class="linha-ex" style="position:absolute;left:0;width:900px;top:150px;font-size:27px">Nos dois casos o Cu<sup>2+</sup> se reduziria e o fio se oxidaria.</div>
+    <div class="contas" style="position:absolute;left:560px;top:260px;font-size:32px;row-gap:8px">
+      <div class="eq" data-passo="1"><span>\(\text{Fe:}\ \Delta E^\circ\)</span><span>\(=\)</span><span>\(0{,}34 - (-0{,}44)\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(\Delta E^\circ\)</span><span>\(=\)</span><span>\(+0{,}78\ \text{V}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(\text{Ag:}\ \Delta E^\circ\)</span><span>\(=\)</span><span>\(0{,}34 - 0{,}80\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(\Delta E^\circ\)</span><span>\(=\)</span><span>\(-0{,}46\ \text{V}\)</span></div>
+    </div>
+    <div class="linha-ex" data-passo="5" style="position:absolute;left:560px;width:600px;top:590px;font-size:26px">O <b>ferro</b> se cobre de cobre; a prata não reage. Um fio de cobre em Ag<sup>+</sup> se cobre de prata (+0,46 V).</div>
+    <div data-passo="5" style="position:absolute;left:1220px;right:0;top:150px">
+      <div data-anima="pl-lamina" data-anima-passo="5" data-placas='["Fe","Ag"]' role="img" aria-label="Fio de ferro e fio de prata na solução azul de sulfato de cobre: o cobre avermelhado se deposita só no ferro; na prata nada acontece" style="height:460px"></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Ferro e prata no sulfato de cobre" da teoria. Equações: Fe + Cu²⁺ → Fe²⁺ + Cu e 2Ag + Cu²⁺ → 2Ag⁺ + Cu.</p>
+    <p>Cliques 1 a 4: os dois ΔE°. Clique 5 (animação): só o ferro recebe cobre. Contas conferidas em Python.</p>
+  </aside>
+</section>
+
+<!-- 8. Halogênios -->
+<section class="slide" data-nome="Os halogênios">
+  <div class="conteudo">
+    <p class="olho">Espontaneidade das reações de oxirredução</p>
+    <h2 class="titulo">Os halogênios são oxidantes</h2>
+    <div class="linha-ex" style="position:absolute;left:0;width:1200px;top:150px">Um halogênio <b>mais abaixo</b> na tabela oxida o ânion de um halogênio mais acima.</div>
+    <div style="position:absolute;left:560px;right:0;top:280px;display:flex;flex-direction:column;gap:14px">
+      <div class="linha-ex" data-passo="1">Cl<sub>2</sub> + 2Br<sup>−</sup> → 2Cl<sup>−</sup> + Br<sub>2</sub>: 1,36 − 1,07 = <b>+0,29 V</b>, ocorre.</div>
+      <div class="linha-ex" data-passo="2">Br<sub>2</sub> + 2Cl<sup>−</sup> → 2Br<sup>−</sup> + Cl<sub>2</sub>: <b>−0,29 V</b>, não ocorre.</div>
+      <div class="linha-ex" data-passo="3">Do mesmo jeito, o cloro libera iodo: Cl<sub>2</sub> + 2KI → 2KCl + I<sub>2</sub>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Da teoria: os não metais seguem a mesma lógica, como oxidantes. Contas conferidas em Python.</p>
+  </aside>
+</section>
+
+<!-- 9. Metais e ácidos -->
+<section class="slide" data-nome="Metais e ácidos">
+  <div class="conteudo">
+    <p class="olho">Espontaneidade das reações de oxirredução</p>
+    <h2 class="titulo">Metais e ácidos</h2>
+    <div style="position:absolute;left:0;width:1150px;top:150px;display:flex;flex-direction:column;gap:14px">
+      <div class="linha-ex">O hidrogênio (0,00 V) está no meio. Metais <b>acima</b> dele reduzem o H<sup>+</sup>: Fe + 2HCl → FeCl<sub>2</sub> + H<sub>2</sub>.</div>
+      <div class="linha-ex" data-passo="1">Cobre, prata e ouro, <b>abaixo</b>, não reagem com HCl: Cu + 2H<sup>+</sup> dá <b>−0,34 V</b>.</div>
+    </div>
+    <div class="card" data-passo="2" style="position:absolute;left:600px;right:0;top:420px">
+      <h3>Mas o ácido nítrico ataca o cobre</h3>
+      <p style="margin:0">O nitrato é um oxidante mais forte que o H<sup>+</sup>. Não sai H<sub>2</sub>: com o ácido diluído sai <b>NO</b> (a equação de Casos especiais de balanceamento); concentrado, sai <b>NO<sub>2</sub></b>, gás castanho.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Da teoria: a posição do hidrogênio decide quais metais reagem com ácido. Clique 2: a exceção do ácido nítrico, que liga com a Oxirredução.</p>
+  </aside>
+</section>
+
+<!-- 10. Prata escurecida e velocidade -->
+<section class="slide" data-nome="Prata escurecida e velocidade">
+  <div class="conteudo">
+    <p class="olho">Espontaneidade das reações de oxirredução</p>
+    <h2 class="titulo">Da prata escurecida à velocidade</h2>
+    <div class="card" style="position:absolute;left:0;width:860px;top:150px">
+      <h3>Limpar a prata</h3>
+      <p style="margin:0">A camada preta é sulfeto de prata (Ag<sup>+</sup>). Envolva a peça em <b>papel-alumínio</b>, em solução quente de bicarbonato: o alumínio (−1,66 V) reduz o Ag<sup>+</sup> de volta a prata.</p>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="1" style="position:absolute;left:600px;right:0;top:450px;padding:20px 32px">
+      <span class="rotulo">Espontânea não quer dizer rápida</span>
+      <div class="texto" style="font-size:28px">ΔE° diz se a reação <b>pode</b> acontecer, não com que velocidade (Velocidade das reações). O alumínio, ótimo redutor, dura anos ao ar livre (Metalurgia).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Da teoria: a aplicação da prata escurecida (o bicarbonato só conduz os íons) e o aviso sobre velocidade.</p>
+  </aside>
+</section>
+
+<!-- 11. Dica discursiva -->
+<section class="slide" data-nome="Resposta discursiva">
+  <div class="conteudo">
+    <p class="olho">Dica · resposta discursiva</p>
+    <h2 class="titulo">Justificar por escrito</h2>
+    <ol class="passos-pl" style="position:absolute;left:0;right:0;top:150px">
+      <li>Diga quem <b>se reduz</b> e quem <b>se oxida</b> na equação dada.</li>
+      <li data-passo="1">Compare os potenciais: "o Cu<sup>2+</sup> tem E° maior que o Fe<sup>2+</sup>, tem mais tendência a se reduzir".</li>
+      <li data-passo="2">Dê o <b>ΔE° com sinal</b> e a conclusão.</li>
+      <li data-passo="3">Numa pilha: cátodo (maior E°, polo +), ânodo (menor E°, polo −), o sentido dos elétrons e o papel da ponte.</li>
+    </ol>
+  </div>
+  <aside class="notas">
+    <p>A dica "Resposta discursiva" da teoria. É o roteiro da questão 3 desta parte.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · pilha de alumínio e prata">
+  <div class="conteudo larga compacta">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Uma pilha foi montada com uma placa de alumínio numa solução de Al<sup>3+</sup> 1 mol/L e uma placa de prata numa solução de Ag<sup>+</sup> 1 mol/L, a 25 °C, ligadas por um fio e por uma ponte salina.</p>
+      <table class="tabela" style="font-size:21px;margin:0 auto">
+        <tr><th>Semirreação</th><th>E° (V)</th></tr>
+        <tr><td>Al<sup>3+</sup>(aq) + 3e<sup>−</sup> ⇌ Al(s)</td><td>−1,66</td></tr>
+        <tr><td>Ag<sup>+</sup>(aq) + e<sup>−</sup> ⇌ Ag(s)</td><td>+0,80</td></tr>
+      </table>
+      <p class="enunciado">A diferença de potencial dessa pilha, em volts, é:</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>0,86</span></li>
+        <li data-em="2:apaga"><b>B</b><span>4,06</span></li>
+        <li data-em="2:apaga"><b>C</b><span>−2,46</span></li>
+        <li data-em="2:certo"><b>D</b><span>2,46</span></li>
+        <li data-em="2:apaga"><b>E</b><span>5,72</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> Ag +0,80 (cátodo); Al −1,66 (ânodo).</p>
+    <ol class="passos">
+      <li>ΔE° = E°maior − E°menor</li>
+      <li>ΔE° = 0,80 − (−1,66)</li>
+      <li>ΔE° = 2,46 V</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 2,46 V. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> O E° não se multiplica pelos elétrons.</p>
+    <ul class="erros">
+      <li><b>A</b> Subtraiu os módulos: 1,66 − 0,80.</li>
+      <li><b>B</b> Multiplicou o E° da prata por 3.</li>
+      <li><b>C</b> Fez menor − maior: ddp de pilha é positiva.</li>
+      <li><b>E</b> Multiplicou os potenciais: 3 · 0,80 + 2 · 1,66.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito D. Conta conferida em Python.</p>
+    <p>Modelo PISM III, lote pism3-quimica-pilhas, m003. No banco: código QUI-0517.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · prata e íon ferro(II)">
+  <div class="conteudo larga compacta">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Um aluno propôs que a prata metálica poderia reduzir o íon ferro(II), segundo a equação:</p>
+      <p class="enunciado eq-centro">2Ag + Fe<sup>2+</sup> → 2Ag<sup>+</sup> + Fe</p>
+      <table class="tabela" style="font-size:21px;margin:0 auto">
+        <tr><th>Semirreação</th><th>E° (V)</th></tr>
+        <tr><td>Fe<sup>2+</sup> + 2e<sup>−</sup> ⇌ Fe</td><td>−0,44</td></tr>
+        <tr><td>Ag<sup>+</sup> + e<sup>−</sup> ⇌ Ag</td><td>+0,80</td></tr>
+      </table>
+      <p class="enunciado">Usando ΔE° = E°<sub>reduz</sub> − E°<sub>oxida</sub>, conclui-se que:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>ΔE° = +1,24 V; a reação é espontânea.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>ΔE° = +0,36 V; a reação é espontânea.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>ΔE° = −0,36 V; a reação não é espontânea.</span></li>
+        <li data-em="2:certo"><b>D</b><span>ΔE° = −1,24 V; a reação não é espontânea.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>ΔE° = −2,04 V; a reação não é espontânea.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> reduz: Fe<sup>2+</sup> (−0,44); oxida: Ag (+0,80).</p>
+    <ol class="passos">
+      <li>ΔE° = E°reduz − E°oxida</li>
+      <li>ΔE° = −0,44 − 0,80</li>
+      <li>ΔE° = −1,24 V</li>
+      <li>Negativo: não é espontânea</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> ΔE° = −1,24 V; não é espontânea. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Leia a equação como está escrita.</p>
+    <ul class="erros">
+      <li><b>A</b> Calcula a reação inversa, a espontânea.</li>
+      <li><b>B</b> Fez 0,80 − 0,44, sem o sinal do ferro.</li>
+      <li><b>C</b> Mesmo erro de sinal, com a conclusão certa.</li>
+      <li><b>E</b> Multiplicou o E° da prata por 2.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito D. O inverso (Fe + 2Ag⁺) é que é espontâneo, +1,24 V. Conta conferida em Python.</p>
+    <p>Modelo PISM III, lote pism3-quimica-pilhas-n1-a, a29. No banco: código QUI-8439. Comentário das erradas escrito a partir da conferência do banco.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 3 (discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · zinco, ferro e as duas reações">
+  <div class="conteudo larga compacta">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM · discursiva</p>
+      <p class="enunciado">Considere os potenciais padrão de redução a 25 °C: E°(Zn<sup>2+</sup>/Zn) = −0,76 V e E°(Fe<sup>2+</sup>/Fe) = −0,44 V. Duas reações foram propostas:</p>
+      <p class="enunciado" style="text-align:center"><b>I.</b> Zn + Fe<sup>2+</sup> → Zn<sup>2+</sup> + Fe &nbsp;&nbsp; <b>II.</b> Fe + Zn<sup>2+</sup> → Fe<sup>2+</sup> + Zn</p>
+      <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:22px;line-height:1.35">
+        <li><b>a)</b> Calcule ΔE° da reação I e diga se ela é espontânea.</li>
+        <li><b>b)</b> Calcule ΔE° da reação II e diga se ela é espontânea.</li>
+        <li><b>c)</b> Que relação existe entre os dois resultados? O que se espera ao mergulhar uma lâmina de ferro numa solução de Zn<sup>2+</sup>?</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) +0,32 V, espontânea · b) −0,32 V, não · c) sinais opostos; nada acontece</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> Zn −0,76 V; Fe −0,44 V.</p>
+    <ol class="passos">
+      <li><b>a)</b> I: reduz Fe<sup>2+</sup>, oxida Zn</li>
+      <li>ΔE° = −0,44 − (−0,76) = +0,32 V</li>
+      <li>Positivo: espontânea</li>
+      <li><b>b)</b> II: reduz Zn<sup>2+</sup>, oxida Fe</li>
+      <li>ΔE° = −0,76 − (−0,44) = −0,32 V</li>
+      <li><b>c)</b> Mesmo valor, sinal trocado</li>
+      <li>Ferro em Zn<sup>2+</sup>: nada acontece</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) +0,32 V, espontânea; b) −0,32 V, não espontânea; c) uma é a inversa da outra (mesmo módulo, sinais opostos); a lâmina de ferro não reage com Zn<sup>2+</sup>. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Inverter a reação troca o sinal do ΔE°.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: −0,76 − (−0,44) para a reação I.</li>
+      <li><b>b)</b> Erro comum: dizer que as duas ocorrem.</li>
+      <li><b>c)</b> Erro comum: esperar depósito de zinco no ferro.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os três itens na área seguindo a dica da resposta discursiva. Clique 2: as respostas. Contas conferidas em Python.</p>
+    <p>Modelo PISM III, lote pism3-quimica-pilhas-n1-a, a35. No banco: código QUI-8445. Critério sugerido pelo Quarks: cada item vale um terço.</p>
+  </aside>
+</section>
+
+<!-- 15. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>ddp:</b> ΔE° = E°maior − E°menor (cátodo − ânodo), sempre positiva numa pilha.</div>
+      <div><b>Semirreações</b> se multiplicam para igualar elétrons; os <b>potenciais não</b>.</div>
+      <div><b>Espontânea</b> se E°reduz − E°oxida &gt; 0; negativa, só por eletrólise.</div>
+      <div><b>Quem está acima</b> na tabela reduz quem está abaixo; espontânea não quer dizer rápida.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O terceiro item do "O essencial" de 10.2, desdobrado. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 16. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:200px">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">A seguir · Pilhas · Parte 3 de 3</p>
+    <h1 style="font-size:100px;line-height:1">Pilhas e baterias do cotidiano</h1>
+    <p class="sub">Do controle remoto ao carro elétrico</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="230" y="160" width="180" height="340" rx="30" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".7" stroke-width="6"/>
+    <rect x="285" y="125" width="70" height="40" rx="10" fill="#fff" fill-opacity=".7"/>
+    <rect x="260" y="330" width="120" height="140" rx="16" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próximo arquivo: Pilhas · Parte 3 de 3, Pilhas e baterias do cotidiano.</p></aside>
+</section>

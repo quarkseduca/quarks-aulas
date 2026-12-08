@@ -1,0 +1,462 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM III", "assunto": "pH e pOH", "parte": "Parte 2 de 3", "titulo": "Diluição, íon comum e a água", "scripts": ["animacoes-ph.js"]}
+-->
+<!-- Fonte: apostila PISM III, Química, cap. 9 Equilíbrio químico, 9.3 pH e pOH (cap09-equilibrio-quimico.md, versão de 23/11/2026): blocos "Teoria: Diluição e efeito do íon comum" (três perturbações; tabela de equilíbrio de HA; dedução de Ka = α²𝔐/(1 − α); fórmula "Lei da diluição de Ostwald" e a forma simplificada; diluir aumenta o α; explicação pelas colisões; figura v-ph-diluicao refeita como animação com Ka = 1,8 · 10⁻⁵; exemplo "O grau de ionização pelo Ka", 0,18 mol/L, α = 1%, [H+] = 1,8 · 10⁻³ mol/L; diluir 100 vezes: α perto de 10% e [H+] perto de 1,8 · 10⁻⁴; efeito do íon comum com acetato de sódio e cloreto de amônio; definição "Efeito do íon comum"; retirada de íons; dica "Como responder por escrito") e "Teoria: Produto iônico da água" (a água pura conduz um pouquíssimo; autoionização; 1 em cerca de 550 milhões; 55,5 mol/L; fundamental "Produto iônico da água"; HCl 10⁻² → OH⁻ 10⁻¹²; tabela ácida, neutra e básica; figura v-ph-ions refeita como animação; exemplo "Achando o OH⁻"; tabela do Kw com a temperatura; autoionização endotérmica; atenção "Neutro nem sempre é pH 7").
+     Questões: Modelo PISM III, lote pism3-quimica-ph-e-poh-n1-a: a19 (QUI-8229, gabarito B) e a31 (QUI-8241, gabarito D); lote pism3-quimica-principio-de-le-chatelier-n1-a, a09 (QUI-8359, discursiva; no banco em pH e pOH › Força e grau de ionização). Contas conferidas em Python (/tmp/claude-0/s/833791140277/scratchpad/qui3/lcph/contas.py).
+     Animações (animacoes-ph.js): ph3-diluicao, ph3-ioncomum e ph3-kw. -->
+<style>
+.ph-cartoes { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.ph-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px; font-size: 28px; line-height: 1.32; }
+.ph-cartoes h3 { margin: 0 0 6px; font: 800 32px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.ph-cartoes b { color: var(--roxo-titulo); }
+.ph-cartoes p { margin: 0; }
+.ph-eq { font-size: 34px; text-align: center; }
+.ph-lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 29px; line-height: 1.3; }
+.ph-lista b { color: var(--roxo-titulo); }
+.compacta .painel-questao { gap: 10px; }
+.compacta .painel-questao .alternativas { gap: 6px; }
+.compacta .painel-questao .alternativas li { font-size: 22px; line-height: 1.25; padding: 6px 14px; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 22px; line-height: 1.35; }
+.painel-questao .itens b { color: var(--roxo-titulo); }
+.questao .conteudo.larga .painel-questao { left: 900px; }
+.questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+.questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">pH e pOH · Parte 2 de 3</p>
+    <h1>Diluição, íon comum e a água</h1>
+    <p class="sub">Le Chatelier nos equilíbrios iônicos</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <path d="M200 150 V480 C200 540 440 540 440 480 V150" fill="none" stroke="#fff" stroke-width="10"/>
+    <path d="M205 300 H435 V480 C435 532 205 532 205 480 Z" fill="#FFD10C" opacity=".85"/>
+    <text x="250" y="440" font-size="56" font-weight="800" fill="#292B2C" font-family="Figtree,sans-serif">H⁺ OH⁻</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda das três partes de pH e pOH: a lei da diluição de Ostwald, o efeito do íon comum, a retirada de íons e o produto iônico da água (Kw). Ostwald e íon comum vão além do edital (que pede K, Ka, Kb, pH e pOH); a apostila manteve.</p>
+  </aside>
+</section>
+
+<!-- 2. Três perturbações -->
+<section class="slide" data-nome="Três perturbações">
+  <div class="conteudo">
+    <p class="olho">Diluição e efeito do íon comum</p>
+    <h2 class="titulo">Le Chatelier de novo</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:30px">Um equilíbrio iônico obedece a Le Chatelier como qualquer outro. Três perturbações:</p>
+    <div class="ph-cartoes" style="position:absolute;left:0;right:0;top:240px;grid-template-columns:1fr 1fr 1fr">
+      <div><h3>Água</h3><p>Diluir a solução.</p></div>
+      <div data-passo="1"><h3>Íon comum</h3><p>Acrescentar um íon que já participa do equilíbrio.</p></div>
+      <div data-passo="2"><h3>Retirar íons</h3><p>Acrescentar algo que consome um dos íons.</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O roteiro desta primeira metade, como na apostila. Uma por clique.</p>
+  </aside>
+</section>
+
+<!-- 3. Tabela e dedução -->
+<section class="slide" data-nome="Diluição: a tabela de equilíbrio">
+  <div class="conteudo">
+    <p class="olho">Diluição</p>
+    <h2 class="titulo">Do α ao Ka</h2>
+    <table class="tabela" style="position:absolute;left:0;top:150px;font-size:30px">
+      <tr><th></th><th>HA</th><th>\(\ce{H+}\)</th><th>\(\ce{A-}\)</th></tr>
+      <tr><td>início</td><td>\(\mathfrak{M}\)</td><td>0</td><td>0</td></tr>
+      <tr><td>ioniza ou forma</td><td>\(\alpha\mathfrak{M}\)</td><td>\(\alpha\mathfrak{M}\)</td><td>\(\alpha\mathfrak{M}\)</td></tr>
+      <tr><td>equilíbrio</td><td>\(\mathfrak{M} - \alpha\mathfrak{M}\)</td><td>\(\alpha\mathfrak{M}\)</td><td>\(\alpha\mathfrak{M}\)</td></tr>
+    </table>
+    <div class="contas" style="position:absolute;left:1000px;top:150px;font-size:38px;row-gap:14px">
+      <div class="eq" data-passo="1"><span>\(K_a\)</span><span>\(=\)</span><span>\(\dfrac{[\ce{H+}]\,[\ce{A-}]}{[\ce{HA}]}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(K_a\)</span><span>\(=\)</span><span>\(\dfrac{\alpha\mathfrak{M} \cdot \alpha\mathfrak{M}}{\mathfrak{M}(1 - \alpha)}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(K_a\)</span><span>\(=\)</span><span>\(\dfrac{\alpha^2\,\mathfrak{M}}{1 - \alpha}\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A tabela de equilíbrio da apostila para um ácido fraco HA de concentração 𝔐 e grau de ionização α (a mesma tabela de Constante de equilíbrio). Cliques 1 a 3: os valores do equilíbrio levados para a expressão de Ka; um 𝔐 se cancela.</p>
+  </aside>
+</section>
+
+<!-- 4. Ostwald -->
+<section class="slide" data-nome="Lei da diluição de Ostwald">
+  <div class="conteudo">
+    <p class="olho">Diluição</p>
+    <h2 class="titulo">Diluir aumenta o α</h2>
+    <div data-anima="ph3-diluicao" data-anima-passo="1" role="img" aria-label="Gráfico do grau de ionização do ácido acético contra a concentração: quanto mais diluída a solução, maior o grau de ionização" style="position:absolute;left:880px;top:140px;width:720px;height:420px"></div>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:800px;top:150px;padding:20px 30px">
+      <span class="rotulo">Lei da diluição de Ostwald</span>
+      <div class="ph-eq" style="font-size:36px">\(K_a = \dfrac{\alpha^2\,\mathfrak{M}}{1 - \alpha} \qquad K_a \approx \alpha^2\,\mathfrak{M}\)</div>
+      <div class="texto" style="font-size:25px">A forma simplificada vale quando \(\alpha\) é menor que cerca de 5%. Vale também para base fraca, com \(K_b\).</div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:800px;top:440px;margin:0;font-size:27px">Como \(K_a\) é constante, se \(\mathfrak{M}\) diminui, \(\alpha\) tem de <b>aumentar</b>: na diluição muito grande, tende a 100%.</p>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a consequência e o gráfico da apostila (figura v-ph-diluicao), refeito como animação: α do ácido acético (Ka = 1,8 · 10⁻⁵) calculado pela fórmula completa em cada concentração. O ponto amarelo é o exemplo da próxima tela (0,18 mol/L, 1%).</p>
+    <p>Pelas colisões: muito diluídos, H⁺ e A⁻ ficam longe e se reencontram menos para refazer a molécula. Além do programa: a lei de Ostwald não está no edital; a apostila manteve.</p>
+  </aside>
+</section>
+
+<!-- 5. Exemplo: alfa pelo Ka -->
+<section class="slide" data-nome="Exemplo: o grau de ionização pelo Ka">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">O grau de ionização pelo Ka</h2>
+    <p class="texto" style="position:absolute;left:0;width:780px;top:140px;margin:0;font-size:27px">Calcule o grau de ionização e a \([\ce{H+}]\) numa solução de ácido acético <b>0,18 mol/L</b>, a 25 °C. \(K_a = 1{,}8 \cdot 10^{-5}\).</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:520px;top:320px;margin:0;font-size:26px"><b>Raciocínio:</b> ácido fraco, \(\alpha\) pequeno: use a forma simplificada e confira no fim.</p>
+    <div class="contas" style="position:absolute;left:860px;top:140px;font-size:34px;row-gap:10px">
+      <div class="eq" data-passo="2"><span>\(1{,}8 \cdot 10^{-5}\)</span><span>\(=\)</span><span>\(\alpha^2 \cdot 0{,}18\)</span></div>
+      <div class="eq" data-passo="3"><span>\(\alpha^2\)</span><span>\(=\)</span><span>\(10^{-4}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(\alpha\)</span><span>\(=\)</span><span>\(10^{-2} = 1\%\)</span></div>
+      <div class="eq" data-passo="5"><span>\([\ce{H+}]\)</span><span>\(=\)</span><span>\(0{,}01 \cdot 0{,}18\)</span></div>
+      <div class="eq final" data-passo="6"><span>\([\ce{H+}]\)</span><span>\(=\)</span><span>\(1{,}8 \cdot 10^{-3}\ \text{mol/L}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="7" style="position:absolute;right:0;top:600px">α = 1% (pequeno: a simplificação vale)</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "O grau de ionização pelo Ka" da apostila, uma linha por clique. Conferido em Python: 1,8 · 10⁻⁵/0,18 = 10⁻⁴; raiz = 10⁻²; 0,01 · 0,18 = 1,8 · 10⁻³.</p>
+  </aside>
+</section>
+
+<!-- 6. Diluir 100 vezes -->
+<section class="slide" data-nome="Diluir não aumenta o H+">
+  <div class="conteudo">
+    <p class="olho">Diluição</p>
+    <h2 class="titulo">Mais ionizado, menos H⁺</h2>
+    <div class="ph-cartoes" style="position:absolute;left:0;right:0;top:150px">
+      <div>
+        <h3>0,18 mol/L</h3>
+        <p>\(\alpha = 1\%\) e \([\ce{H+}] = 1{,}8 \cdot 10^{-3}\) mol/L.</p>
+      </div>
+      <div data-passo="1">
+        <h3>Diluída 100 vezes</h3>
+        <p>\(\alpha\) sobe para cerca de <b>10%</b>, mas a \([\ce{H+}]\) cai para perto de <b>\(1{,}8 \cdot 10^{-4}\)</b> mol/L.</p>
+      </div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:600px;right:0;top:420px;padding:18px 30px">
+      <div class="texto" style="font-size:28px">Ionizar uma fração maior <b>não compensa</b> ter 100 vezes menos ácido por litro.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O fecho do exemplo da apostila. Conta exata (fórmula completa, em Python): diluída a 0,0018 mol/L, α ≈ 9,5% e [H⁺] ≈ 1,7 · 10⁻⁴ mol/L; a apostila arredonda para "cerca de 10%" e "perto de 1,8 · 10⁻⁴". Pegadinha frequente: confundir α maior com solução mais ácida.</p>
+  </aside>
+</section>
+
+<!-- 7. Íon comum -->
+<section class="slide" data-nome="Efeito do íon comum">
+  <div class="conteudo">
+    <p class="olho">Efeito do íon comum</p>
+    <h2 class="titulo">Acetato de sódio no vinagre</h2>
+    <div data-anima="ph3-ioncomum" data-anima-passo="1" role="img" aria-label="Barras de ácido acético, H+ e acetato: entra acetato de sódio, o acetato salta, o H+ cai e o ácido não ionizado aumenta" style="position:absolute;left:880px;top:140px;width:720px;height:400px"></div>
+    <div class="ph-eq" style="position:absolute;left:0;width:800px;top:150px;font-size:30px">\(\ce{CH3COONa -> Na+ + CH3COO-}\)<br>\(\ce{CH3COOH <=> H+ + CH3COO-}\)</div>
+    <ul class="ph-lista" style="position:absolute;left:0;width:800px;top:300px;font-size:27px">
+      <li data-passo="1">O acetato é <b>comum</b> aos dois: com mais \(\ce{CH3COO-}\), o equilíbrio vai para a <b>esquerda</b>.</li>
+      <li data-passo="2">O ácido se ioniza menos: a \([\ce{H+}]\) <b>diminui</b> e o pH sobe.</li>
+      <li data-passo="3">Na base fraca é igual: o \(\ce{NH4Cl}\) libera \(\ce{NH4+}\) e diminui a \([\ce{OH-}]\) da amônia.</li>
+    </ul>
+  </div>
+  <aside class="notas">
+    <p>O sal se dissocia por completo e entrega o íon que já estava no equilíbrio. Clique 1: a animação (alturas de ilustração, sem escala): o acetato salta, depois o H⁺ cai e o ácido inteiro aumenta. Além do programa: o efeito do íon comum não está no edital; a apostila manteve (e a Questão 3 cobra).</p>
+  </aside>
+</section>
+
+<!-- 8. Definição e retirada -->
+<section class="slide" data-nome="Íon comum e retirada de íons">
+  <div class="conteudo">
+    <p class="olho">Efeito do íon comum</p>
+    <h2 class="titulo">Acrescentar e retirar íons</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:150px;padding:20px 32px">
+      <span class="rotulo">Efeito do íon comum</span>
+      <div class="texto" style="font-size:28px">Deslocamento de um equilíbrio iônico pela adição de um eletrólito, em geral forte, que tem um íon em comum com ele. O caso mais cobrado: o <b>sal</b> de um ácido fraco (ou de uma base fraca) <b>diminui a ionização</b> dele.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;right:0;top:390px;padding:18px 30px">
+      <span class="rotulo">Retirada de íons</span>
+      <div class="texto" style="font-size:28px">Uma base forte no ácido acético consome \(\ce{H+}\) (\(\ce{H+ + OH- -> H2O}\)): o equilíbrio vai para a <b>direita</b> e mais ácido se ioniza. Em nenhum caso o \(K_a\) muda.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A definição da apostila e a perturbação oposta. Clique 1: retirada de íons. O Ka não muda porque a temperatura não mudou.</p>
+  </aside>
+</section>
+
+<!-- 9. Dica -->
+<section class="slide" data-nome="Dica: como responder por escrito">
+  <div class="conteudo">
+    <p class="olho">Dica de prova</p>
+    <h2 class="titulo">Quatro partes na discursiva</h2>
+    <div class="ph-cartoes" style="position:absolute;left:0;right:0;top:150px">
+      <div><h3>1. O íon</h3><p>Qual íon aumenta ou diminui.</p></div>
+      <div data-passo="1"><h3>2. O sentido</h3><p>Para que lado o equilíbrio vai, citando Le Chatelier.</p></div>
+      <div data-passo="2"><h3>3. O H⁺ (ou o OH⁻)</h3><p>O que acontece com a concentração dele.</p></div>
+      <div data-passo="3"><h3>4. O pH</h3><p>O efeito no pH. E diga que o \(K_a\) não muda.</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A dica "Como responder por escrito" da apostila: as discursivas dão um equilíbrio iônico e uma substância acrescentada e pedem o efeito no pH. Use na Questão 3.</p>
+  </aside>
+</section>
+
+<!-- 10. Autoionização -->
+<section class="slide" data-nome="A água também tem íons">
+  <div class="conteudo">
+    <p class="olho">Produto iônico da água</p>
+    <h2 class="titulo">A água também tem íons</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:29px">Até a água mais pura conduz um pouquíssimo: no circuito com lâmpada nada acende, mas aparelhos sensíveis medem a corrente.</p>
+    <div class="ph-eq" data-passo="1" style="position:absolute;left:0;right:0;top:250px">\(\ce{H2O(l) + H2O(l) <=> H3O+(aq) + OH-(aq)}\)</div>
+    <ul class="ph-lista" style="position:absolute;left:600px;right:0;top:340px;font-size:28px">
+      <li data-passo="2">É a <b>autoionização da água</b>, muito deslocada para a esquerda: a 25 °C, só <b>1 molécula em cerca de 550 milhões</b> se ioniza.</li>
+      <li data-passo="3">A concentração da própria água quase não muda (cerca de 55,5 mol/L) e vai para dentro da constante.</li>
+    </ul>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: uma molécula de água doa um próton para outra (Teorias ácido-base); forma simplificada H₂O ⇌ H⁺ + OH⁻. Conferido em Python: 1000 g/18 g/mol ≈ 55,5 mol em 1 L; 55,5/10⁻⁷ ≈ 5,6 · 10⁸, uma em cerca de 550 milhões.</p>
+  </aside>
+</section>
+
+<!-- 11. Kw -->
+<section class="slide" data-nome="Produto iônico da água">
+  <div class="conteudo">
+    <p class="olho">Produto iônico da água</p>
+    <h2 class="titulo">Kw: um sobe, o outro desce</h2>
+    <div data-anima="ph3-kw" data-anima-passo="1" role="img" aria-label="Barras de H+ e OH- em potências de 10: quando uma sobe, a outra desce, e o produto fica 10 elevado a menos 14" style="position:absolute;left:1000px;top:130px;width:600px;height:420px"></div>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:880px;top:150px;padding:20px 30px">
+      <span class="rotulo">Produto iônico da água</span>
+      <div class="ph-eq" style="font-size:38px">\(K_w = [\ce{H+}] \cdot [\ce{OH-}] = 10^{-14}\)</div>
+      <div class="texto" style="font-size:26px">Em qualquer solução aquosa a 25 °C. Na água pura, \([\ce{H+}] = [\ce{OH-}] = 10^{-7}\) mol/L.</div>
+    </div>
+    <table class="tabela" data-passo="2" style="position:absolute;left:0;top:410px;font-size:24px">
+      <tr><th style="padding:10px 24px">ácida</th><th style="padding:10px 24px">neutra</th><th style="padding:10px 24px">básica</th></tr>
+      <tr><td style="padding:10px 18px">\([\ce{H+}] > 10^{-7} > [\ce{OH-}]\)</td><td style="padding:10px 18px">\([\ce{H+}] = [\ce{OH-}] = 10^{-7}\)</td><td style="padding:10px 18px">\([\ce{OH-}] > 10^{-7} > [\ce{H+}]\)</td></tr>
+    </table>
+  </div>
+  <aside class="notas">
+    <p>O índice w vem de water. Clique 1: a animação da figura v-ph-ions (o pH vai e volta entre 3 e 11: as barras sobem e descem juntas, e o produto fica 10⁻¹⁴). Clique 2: a tabela da apostila.</p>
+    <p>Na tabela, as concentrações em mol/L, a 25 °C.</p>
+  </aside>
+</section>
+
+<!-- 12. Toda solução tem os dois -->
+<section class="slide" data-nome="Toda solução tem H+ e OH-">
+  <div class="conteudo">
+    <p class="olho">Produto iônico da água</p>
+    <h2 class="titulo">Toda solução tem os dois íons</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:29px">Ponha ácido clorídrico na água: os muitos \(\ce{H+}\) deslocam a autoionização para a esquerda (íon comum) e consomem \(\ce{OH-}\).</p>
+    <div class="contas" data-passo="1" style="position:absolute;left:600px;top:280px;font-size:36px;row-gap:10px">
+      <div class="eq"><span>\([\ce{H+}] = 10^{-2}\)</span><span>\(\Rightarrow\)</span><span>\([\ce{OH-}] = 10^{-12}\ \text{mol/L}\)</span></div>
+    </div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:600px;right:0;top:400px;padding:18px 30px">
+      <div class="texto" style="font-size:28px">Com uma base, o inverso. O que define o caráter é <b>qual dos dois íons está em maior concentração</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Por causa do Kw, toda solução aquosa tem H⁺ e OH⁻ ao mesmo tempo. Conferido: 10⁻¹⁴/10⁻² = 10⁻¹².</p>
+  </aside>
+</section>
+
+<!-- 13. Exemplo: OH- -->
+<section class="slide" data-nome="Exemplo: achando o OH-">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Achando o OH⁻</h2>
+    <p class="texto" style="position:absolute;left:0;width:760px;top:140px;margin:0;font-size:28px">Uma solução tem \([\ce{H+}] = 10^{-3}\) mol/L, a 25 °C. Qual é a \([\ce{OH-}]\)?</p>
+    <div class="contas" style="position:absolute;left:860px;top:140px;font-size:38px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\([\ce{H+}] \cdot [\ce{OH-}]\)</span><span>\(=\)</span><span>\(K_w\)</span></div>
+      <div class="eq" data-passo="2"><span>\(10^{-3} \cdot [\ce{OH-}]\)</span><span>\(=\)</span><span>\(10^{-14}\)</span></div>
+      <div class="eq" data-passo="3"><span>\([\ce{OH-}]\)</span><span>\(=\)</span><span>\(\dfrac{10^{-14}}{10^{-3}}\)</span></div>
+      <div class="eq final" data-passo="4"><span>\([\ce{OH-}]\)</span><span>\(=\)</span><span>\(10^{-11}\ \text{mol/L}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="5" style="position:absolute;right:0;top:600px">Ácida, mas ainda com um pouco de OH⁻</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Achando o OH⁻" da apostila, uma linha por clique.</p>
+  </aside>
+</section>
+
+<!-- 14. Kw e temperatura -->
+<section class="slide" data-nome="Kw e a temperatura">
+  <div class="conteudo">
+    <p class="olho">Produto iônico da água</p>
+    <h2 class="titulo">O Kw muda com a temperatura</h2>
+    <table class="tabela" style="position:absolute;left:0;top:150px;font-size:28px">
+      <tr><th>Temperatura</th><th>\(K_w\) (aproximado)</th></tr>
+      <tr><td>0 °C</td><td>\(1{,}1 \cdot 10^{-15}\)</td></tr>
+      <tr><td>25 °C</td><td>\(1{,}0 \cdot 10^{-14}\)</td></tr>
+      <tr><td>40 °C</td><td>\(2{,}9 \cdot 10^{-14}\)</td></tr>
+      <tr><td>100 °C</td><td>\(5 \cdot 10^{-13}\)</td></tr>
+    </table>
+    <p class="texto" data-passo="1" style="position:absolute;left:760px;right:0;top:160px;margin:0;font-size:28px">O \(K_w\) cresce com o aquecimento: pela regra de Le Chatelier, a autoionização é <b>endotérmica</b>.</p>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:760px;right:0;top:330px;padding:18px 30px">
+      <span class="rotulo">Neutro nem sempre é pH 7</span>
+      <div class="texto" style="font-size:26px">Neutra é \([\ce{H+}] = [\ce{OH-}]\). Só a 25 °C isso dá pH 7. Fervendo, a água pura tem pH perto de <b>6,1</b> e continua neutra; a 0 °C, perto de <b>7,5</b>. Sem a temperatura na questão, use 25 °C.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Tabela da apostila. Conferido em Python: pH da água pura = −log √Kw: a 0 °C, 7,48; a 100 °C, 6,15 (a apostila arredonda para 7,5 e 6,1). O pH aparece de verdade na Parte 3; aqui basta a ideia.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 1 -->
+<section class="slide questao compacta" data-nome="Questão 1 · do Ka ao grau de ionização">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM III</p>
+      <p class="enunciado" style="font-size:23px">Um ácido monoprótico fraco, HA, tem K<sub>a</sub> = 4,0 · 10<sup>−6</sup> a 25 °C. Em uma solução 0,010 mol/L desse ácido, considere [H<sup>+</sup>] = [A<sup>−</sup>] e a concentração de HA que não se ionizou praticamente igual a 0,010 mol/L. O grau de ionização do ácido nessa solução é</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>0,02%</span></li>
+        <li data-em="2:certo"><b>B</b><span>2%</span></li>
+        <li data-em="2:apaga"><b>C</b><span>0,04%</span></li>
+        <li data-em="2:apaga"><b>D</b><span>20%</span></li>
+        <li data-em="2:apaga"><b>E</b><span>98%</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(K_a = 4{,}0 \cdot 10^{-6}\); \(\mathfrak{M} = 10^{-2}\) mol/L.</p>
+    <ol class="passos">
+      <li>\(4{,}0 \cdot 10^{-6} = x^2/10^{-2}\)</li>
+      <li>\(x^2 = 4{,}0 \cdot 10^{-8}\)</li>
+      <li>\(x = 2{,}0 \cdot 10^{-4}\ \text{mol/L}\)</li>
+      <li>\(\alpha = 2{,}0 \cdot 10^{-4}/10^{-2} = 2\%\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(\alpha = 2\%\). <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Ostwald: \(K_a \approx \alpha^2\mathfrak{M}\).</p>
+    <ul class="erros">
+      <li><b>A</b> 2,0 · 10⁻² é 2%, não 0,02%.</li>
+      <li><b>C</b> Fez Ka/𝔐 e esqueceu a raiz.</li>
+      <li><b>D</b> Errou a raiz (2 · 10⁻³ em vez de 2 · 10⁻⁴).</li>
+      <li><b>E</b> É a parte que não se ionizou.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito B. Também sai direto por Ostwald: α² = 4 · 10⁻⁶/10⁻² = 4 · 10⁻⁴, α = 0,02 (conferido em Python).</p>
+    <p>Modelo PISM III, lote pism3-quimica-ph-e-poh-n1-a, a19. No banco: código QUI-8229.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 2 -->
+<section class="slide questao compacta" data-nome="Questão 2 · duas amostras de chuva">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM III</p>
+      <p class="enunciado" style="font-size:23px">Duas amostras de água de chuva, X e Y, foram analisadas a 25 °C. A amostra X tem pH 4 e a amostra Y tem pH 6. Comparando as concentrações de OH<sup>−</sup>, a amostra X tem</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>concentração de OH<sup>−</sup> 100 vezes maior que a da amostra Y.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>concentração de OH<sup>−</sup> 2 vezes maior que a da amostra Y.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>a mesma concentração de OH<sup>−</sup> que a amostra Y.</span></li>
+        <li data-em="2:certo"><b>D</b><span>concentração de OH<sup>−</sup> 100 vezes menor que a da amostra Y.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>a metade da concentração de OH<sup>−</sup> da amostra Y.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> X: pH 4; Y: pH 6 (25 °C).</p>
+    <ol class="passos">
+      <li>X: pOH = 14 − 4 = 10</li>
+      <li>\([\ce{OH-}]_X = 10^{-10}\)</li>
+      <li>Y: pOH = 14 − 6 = 8; \(10^{-8}\)</li>
+      <li>\(10^{-10}/10^{-8} = 1/100\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> X tem 100 vezes menos OH<sup>−</sup>. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Mais H⁺, menos OH⁻: o produto é 10⁻¹⁴.</p>
+    <ul class="erros">
+      <li><b>A</b> Inverteu: X tem 100 vezes mais H⁺, não OH⁻.</li>
+      <li><b>B</b> Tomou a diferença 2 do pH como fator 2.</li>
+      <li><b>C</b> Achou que, sendo as duas ácidas, o OH⁻ é igual.</li>
+      <li><b>E</b> O fator é 10² = 100, não 2.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito D. A questão usa pH, que vem na Parte 3: se preferir, faça antes pela Kw (pH 4 = [H⁺] 10⁻⁴; [OH⁻] = 10⁻¹⁰). Conferido em Python.</p>
+    <p>Modelo PISM III, lote pism3-quimica-ph-e-poh-n1-a, a31. No banco: código QUI-8241.</p>
+  </aside>
+</section>
+
+<!-- 17. Questão 3 (discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · acetato e soda no vinagre">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 3 · Modelo PISM III · discursiva</p>
+      <p class="enunciado" style="font-size:22px">O vinagre contém ácido acético, que se ioniza parcialmente em água:</p>
+      <p class="enunciado" style="font-size:23px;text-align:center">\(\ce{CH3COOH(aq) <=> H+(aq) + CH3COO-(aq)}\)</p>
+      <ul class="itens">
+        <li><b>a)</b> Escreva a expressão da constante de equilíbrio (K<sub>c</sub>) dessa ionização.</li>
+        <li><b>b)</b> Numa amostra de vinagre em equilíbrio, dissolve-se acetato de sódio, CH<sub>3</sub>COONa, sal solúvel que libera CH<sub>3</sub>COO<sup>−</sup>. Para que lado o equilíbrio se desloca? O que acontece com a concentração de H<sup>+</sup>? Justifique.</li>
+        <li><b>c)</b> Em outra amostra, acrescenta-se uma pequena quantidade de hidróxido de sódio, NaOH. Explique por que a quantidade de ácido acético ionizado aumenta.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) [H<sup>+</sup>][CH<sub>3</sub>COO<sup>−</sup>]/[CH<sub>3</sub>COOH] · b) esquerda; [H<sup>+</sup>] diminui · c) o OH<sup>−</sup> retira H<sup>+</sup>: vai para a direita</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(\ce{CH3COOH <=> H+ + CH3COO-}\).</p>
+    <ol class="passos">
+      <li><b>a)</b> \(K_c = \dfrac{[\ce{H+}][\ce{CH3COO-}]}{[\ce{CH3COOH}]}\)</li>
+      <li><b>b)</b> Acetato é produto: íon comum</li>
+      <li>Desloca para a esquerda</li>
+      <li>\([\ce{H+}]\) diminui</li>
+      <li><b>c)</b> \(\ce{H+ + OH- -> H2O}\): sai H⁺</li>
+      <li>Desloca para a direita: ioniza mais</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) a expressão; b) esquerda, e a [H<sup>+</sup>] diminui (parte do H<sup>+</sup> se junta ao acetato); c) o OH<sup>−</sup> consome H<sup>+</sup>, e retirar um produto desloca para a direita. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Íon, sentido, H⁺ (e o pH).</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: pôr a água na expressão.</li>
+      <li><b>b)</b> Erro comum: dizer que o Na⁺ desloca o equilíbrio.</li>
+      <li><b>c)</b> Erro comum: dizer que o NaOH "neutraliza o equilíbrio" sem citar o H⁺ retirado.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os três itens. Clique 2: as respostas. As três perturbações da tela 2 numa questão só; use a dica de quatro partes.</p>
+    <p>Critério sugerido pelo Quarks (do banco): cada item vale um terço; b) metade pelo deslocamento à esquerda com a justificativa, metade por [H⁺] diminui; c) metade pelo OH⁻ que consome H⁺, metade pelo deslocamento à direita.</p>
+    <p>Modelo PISM III, lote pism3-quimica-principio-de-le-chatelier-n1-a, a09 (discursiva; no banco em pH e pOH). No banco: código QUI-8359.</p>
+  </aside>
+</section>
+
+<!-- 18. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Ostwald:</b> \(K_a \approx \alpha^2\mathfrak{M}\) para \(\alpha\) pequeno; diluir aumenta o \(\alpha\) do eletrólito fraco.</div>
+      <div><b>Íon comum</b> diminui a ionização; <b>retirar</b> um íon aumenta. Nenhum dos dois muda o \(K_a\).</div>
+      <div><b>\(K_w = [\ce{H+}][\ce{OH-}] = 10^{-14}\)</b> a 25 °C; água pura com \(10^{-7}\) mol/L de cada.</div>
+      <div><b>Toda solução aquosa</b> tem H⁺ e OH⁻; o maior define se é ácida ou básica.</div>
+      <div><b>\(K_w\)</b> cresce com a temperatura: neutro só é pH 7 a 25 °C.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O terceiro e o quarto itens do "O essencial" de 9.3, abertos em cinco linhas.</p>
+  </aside>
+</section>
+
+<!-- 19. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">A seguir · pH e pOH · Parte 3 de 3</p>
+    <h1>Cálculo de pH e indicadores</h1>
+    <p class="sub">A escala do pH e as cores que mostram de que lado ele está</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="80" y="270" width="480" height="100" rx="50" fill="#FFD10C"/>
+    <rect x="80" y="270" width="160" height="100" rx="50" fill="#fff" opacity=".9"/>
+    <text x="110" y="335" font-size="44" font-weight="800" fill="#292B2C" font-family="Figtree,sans-serif">0</text>
+    <text x="490" y="335" font-size="44" font-weight="800" fill="#292B2C" font-family="Figtree,sans-serif">14</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: pH e pOH, a escala logarítmica, ácido forte, base forte e ácido fraco, e os indicadores.</p></aside>
+</section>

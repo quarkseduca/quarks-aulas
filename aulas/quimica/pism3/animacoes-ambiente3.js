@@ -191,18 +191,18 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     cores.forEach(function (c, i) { el("rect", { x: E.x(i), y: 100, width: 62, height: 46, fill: c }, svg); });
     el("rect", { x: 60, y: 100, width: 868, height: 46, rx: 8, fill: "none", stroke: ROXO_E, "stroke-width": 2 }, svg);
     for (var p = 0; p <= 14; p += 1) txt(svg, E.x(p), 176, String(p), { "text-anchor": "middle", "font-size": 18 });
-    el("path", { d: "M" + E.x(5.6) + " 88 V158", stroke: ROXO_E, "stroke-width": 3, "stroke-dasharray": "6 5" }, svg);
-    txt(svg, E.x(5.6), 78, "chuva normal 5,6", { "text-anchor": "middle", "font-size": 18, "font-weight": 700 });
+    el("path", { d: "M" + E.x(5.6) + " 40 V158", stroke: ROXO_E, "stroke-width": 3, "stroke-dasharray": "6 5" }, svg);
+    txt(svg, E.x(5.6) - 10, 34, "chuva normal: 5,6", { "text-anchor": "end", "font-size": 18, "font-weight": 700 });
     E.marc = el("g", {}, svg);
     el("path", { d: "M0 0 L-14 -24 H14 Z", fill: ROXO_E }, E.marc);
     E.rot = txt(svg, 0, 230, "", { "text-anchor": "middle", "font-weight": 800, fill: ROXO_E });
     E.fat = txt(svg, E.x(6), 280, "[H⁺] 100 vezes maior", { "text-anchor": "middle", "font-weight": 800, fill: VERM, opacity: 0 });
     return E;
   }, function (E, t, fim) {
-    var u = fim ? 1 : faixa(t, 0.6, 3.0), p = 7 - 2 * u, x = E.x(p + 0.5);
+    var u = fim ? 1 : faixa(t, 0.6, 3.0), p = 7 - 2 * u, x = E.x(p);
     E.marc.setAttribute("transform", "translate(" + x.toFixed(1) + " 98)");
     E.rot.setAttribute("x", x.toFixed(1));
-    E.rot.textContent = "lago: pH " + (u >= 1 ? "5" : (u <= 0 ? "7" : p.toFixed(1).replace(".", ","))) + "  ·  [H⁺] = 10^" + (u >= 1 ? "−5" : (u <= 0 ? "−7" : "?"));
+    E.rot.textContent = "lago: pH " + (u >= 1 ? "5" : (u <= 0 ? "7" : p.toFixed(1).replace(".", ","))) + (u >= 1 ? "  ·  [H⁺] = 10⁻⁵" : (u <= 0 ? "  ·  [H⁺] = 10⁻⁷" : ""));
     E.fat.setAttribute("opacity", u >= 1 ? 1 : 0);
   });
 

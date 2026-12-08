@@ -11,7 +11,7 @@
    - eq-esteira: 10 CO e 10 NO₂ num frasco fechado chegam a 2 CO, 2 NO₂, 8 CO₂ e 8 NO, e continuam reagindo
      nos dois sentidos (equilíbrio dinâmico); a cor castanha (NO₂) enfraquece e fica constante.
    - eq-grafico: data-modo="conc" (as concentrações da tabela até ficarem horizontais aos 40 min) ou "vel"
-     (a velocidade direta cai, a inversa sobe e as duas se igualam aos 40 min). Desenha uma vez e fica.
+     (ilustrativo: v₁ ∝ [CO] e v₂ ∝ [CO₂]/4, que se igualam aos 40 min). Desenha uma vez e fica.
    - eq-dois: os dois experimentos do CO com NO₂: concentrações diferentes, o mesmo Kc = 16.
    - eq-forno: dois frascos com CaCO₃ ⇌ CaO + CO₂: muito ou pouco sólido, a mesma concentração de CO₂.
    - eq-tabela: barras do início ao equilíbrio. data-nomes="N2O4,NO2", data-ini="0.50,0", data-eq="0.40,0.20",
@@ -436,21 +436,22 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
         });
         el("line", { x1: X0, y1: Y0, x2: X1 + 20, y2: Y0, stroke: "#5E5A70", "stroke-width": 3 }, svg);
         el("line", { x1: X0, y1: Y0, x2: X0, y2: Y1 - 14, stroke: "#5E5A70", "stroke-width": 3 }, svg);
-        txt(svg, X1 + 22, Y0 + 32, "t (min)", { "font-size": 19, fill: "#5E5A70", "text-anchor": "end" });
+        txt(svg, X1 + 22, Y0 - 12, "t (min)", { "font-size": 19, fill: "#5E5A70", "text-anchor": "end" });
         txt(svg, X0 + 8, Y1 - 20, vel ? "velocidade" : "mol/L", { "font-size": 19, fill: "#5E5A70", "text-anchor": "start" });
         var f1, f2, cor1, cor2, n1, n2;
-        if (vel) { f1 = function (tm) { var x = c(tm); return x * x; }; f2 = function (tm) { var x = c(tm); return (1 - x) * (1 - x) / 16; }; cor1 = "#C8301F"; cor2 = "#2A5BD0"; n1 = "v₁ (direta)"; n2 = "v₂ (inversa)"; }
+        if (vel) { f1 = function (tm) { return c(tm); }; f2 = function (tm) { return (1 - c(tm)) / 4; }; cor1 = "#C8301F"; cor2 = "#2A5BD0"; n1 = "v₁ (direta)"; n2 = "v₂ (inversa)"; }
         else { f1 = c; f2 = function (tm) { return 1 - c(tm); }; cor1 = "#B5501D"; cor2 = ROXO; n1 = "[CO] = [NO₂]"; n2 = "[CO₂] = [NO]"; }
         S.f = [f1, f2];
         S.l1 = el("polyline", { fill: "none", stroke: cor1, "stroke-width": 6, "stroke-linecap": "round", "stroke-linejoin": "round" }, svg);
         S.l2 = el("polyline", { fill: "none", stroke: cor2, "stroke-width": 6, "stroke-linecap": "round", "stroke-linejoin": "round" }, svg);
-        S.r1 = txt(svg, vel ? S.px(5) + 40 : S.px(12) + 10, vel ? S.py(f1(5)) - 14 : S.py(f1(12)) + 38, n1, { "font-size": 21, fill: cor1, "text-anchor": "start", opacity: 0 });
-        S.r2 = txt(svg, vel ? S.px(18) : S.px(14), vel ? S.py(f2(20)) - 22 : S.py(f2(14)) - 22, n2, { "font-size": 21, fill: cor2, "text-anchor": "start", opacity: 0 });
-        if (vel) S.igual = txt(svg, S.px(50), S.py(.04) - 22, "v₁ = v₂", { "font-size": 24, fill: ROXO_T, opacity: 0 });
+        S.r1 = txt(svg, vel ? S.px(5) + 30 : S.px(41), vel ? S.py(f1(5)) - 14 : S.py(f1(45)) + 36, n1, { "font-size": 21, fill: cor1, "text-anchor": "start", opacity: 0 });
+        S.r2 = txt(svg, vel ? S.px(18) : S.px(41), vel ? S.py(f2(20)) + 36 : S.py(f2(45)) + 32, n2, { "font-size": 21, fill: cor2, "text-anchor": "start", opacity: 0 });
+        if (vel) S.igual = txt(svg, S.px(50), S.py(.2) - 22, "v₁ = v₂", { "font-size": 24, fill: ROXO_T, opacity: 0 });
         else {
           S.cruz = el("g", { opacity: 0 }, svg);
           el("circle", { cx: S.px(10), cy: S.py(.5), r: 10, fill: "none", stroke: CARVAO, "stroke-width": 3 }, S.cruz);
-          txt(S.cruz, S.px(10) + 16, S.py(.5) - 18, "cruzamento ≠ equilíbrio", { "font-size": 18, fill: CARVAO, "text-anchor": "start" });
+          el("line", { x1: S.px(10), y1: S.py(.5) + 12, x2: S.px(12), y2: S.py(.1) - 18, stroke: CARVAO, "stroke-width": 2 }, S.cruz);
+          txt(S.cruz, S.px(9), S.py(.1), "cruzamento (10 min) ≠ equilíbrio", { "font-size": 18, fill: CARVAO, "text-anchor": "start" });
         }
         return S;
       },

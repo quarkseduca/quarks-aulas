@@ -1,0 +1,424 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM III", "assunto": "Metalurgia", "parte": "Parte 1 de 2", "titulo": "Ferro, aço e corrosão", "scripts": ["animacoes-eletrolise.js"]}
+-->
+<!-- Fonte: apostila PISM III, Química, cap. 10 Eletroquímica, 10.4 Metalurgia (cap10-eletroquimica.md, teoria vigente de 23/11/2026): blocos "Teoria: Siderurgia: ferro e aço" (o ferro e a redução; Quadrilátero Ferrífero; hematita, magnetita, limonita e a pirita; propriedades do ferro; figura v-pilhas-alto-forno refeita como animação; carvão vegetal de eucalipto; reação Reações no alto-forno; as duas etapas, 500 e 1000 °C, e os Nox; calcário e escória; ferro-gusa; conversor e aço; tabela gusa, aço comum e inox; ligas e reciclagem) e "Teoria: Corrosão e proteção" (maresia e Juiz de Fora; figura v-pilhas-corrosao refeita como animação; reação Corrosão do ferro e a ferrugem; ΔE° = 0,84 V; condições: água e oxigênio, sal, ácidos e Le Chatelier, dois metais; ferrugem porosa e apassivação do alumínio; barreira; definição Metal de sacrifício; figura v-pilhas-sacrificio refeita como animação; galvanizado; exemplo "Lata arranhada"; atenção "Sacrifício tem E° menor").
+     Questões: Modelo PISM III, lote pism3-quimica-oxirreducao-n1-a, a28 (QUI-8538, gabarito A; o banco não traz as erradas: escritas a partir da resolução); lote pism3-quimica-pilhas-n2-a, a04 (QUI-8474, gabarito B; idem); oficial PISM III 2019 discursiva 4 (QUI-0219; sobra de Metalurgia em planejamento/questoes-pism3-quimica.md). As duas Modelo estão no banco como Metalurgia, em lotes de Oxirredução e de Pilhas. Contas conferidas em Python (/tmp/claude-0/s/833791140277/scratchpad/qui3/el3/contas_el3.py).
+     Animações (animacoes-eletrolise.js, prefixo el3-): el3-altoforno, el3-gota e el3-sacrificio. -->
+<style>
+.el3-cartoes { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.el3-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px; font-size: 27px; line-height: 1.32; }
+.el3-cartoes h3 { margin: 0 0 6px; font: 800 32px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.el3-cartoes b { color: var(--roxo-titulo); }
+.el3-cartoes p { margin: 0; }
+.el3-eqs { display: flex; flex-direction: column; gap: 14px; font-size: 34px; }
+.el3-eqs > div { display: flex; align-items: center; gap: 26px; }
+.el3-eqs .rot { font: 800 24px var(--fonte-titulo); color: var(--roxo-titulo); min-width: 150px; }
+.el3-tab { border-collapse: separate; border-spacing: 0; font-size: 27px; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 22px; overflow: hidden; }
+.el3-tab th { background: var(--d-clara); color: var(--d-forte); font-weight: 800; padding: 10px 26px; text-align: left; }
+.el3-tab td { padding: 9px 26px; border-top: 2px solid var(--lilas); }
+.el3-tab td:first-child { font-weight: 700; color: var(--roxo-titulo); }
+.el3-fila { display: flex; flex-direction: column; gap: 10px; }
+.el3-fila > div { display: flex; align-items: center; gap: 14px; font-size: 26px; }
+.el3-fila .chip { padding: 6px 16px; border-radius: 999px; background: var(--d-clara); font-weight: 700; color: var(--roxo-titulo); }
+.el3-fila .nao { background: #F4F2F8; color: #7A748F; text-decoration: line-through; }
+.el3-fila .agua { background: #DCEBFA; color: #1F4F86; }
+.el3-passos { margin: 0; padding-left: 40px; font-size: 28px; line-height: 1.4; }
+.el3-passos li { margin-bottom: 8px; }
+.texto sub, .caixa sub, .enunciado sub, .alternativas sub, .el3-cartoes sub, .resumo sub, .pilula sub, .el3-tab sub, .itens sub { font-size: .62em; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 22px; line-height: 1.35; }
+.painel-questao .itens b { color: var(--roxo-titulo); }
+.questao .conteudo.larga .painel-questao { left: 900px; }
+.questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+.questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+.compacta .painel-questao .alternativas li { font-size: 22px; line-height: 1.25; padding: 7px 14px; }
+.compacta .painel-questao .alternativas { gap: 7px; }
+.tab-q { border-collapse: collapse; margin: 0 auto; font-size: 20px; color: var(--carvao); }
+.tab-q td { padding: 2px 14px; border: 1.5px solid var(--lilas-2); background: #fff; text-align: center; }
+.tab-q tr:first-child td { font-weight: 800; color: var(--roxo-titulo); }
+.tab-q td.esq { text-align: left; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">Metalurgia · Parte 1 de 2</p>
+    <h1>Ferro, aço e corrosão</h1>
+    <p class="sub">Tirar o ferro do minério é reduzir; a ferrugem desfaz o trabalho</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M250 110 H390 L450 330 L410 540 H230 L190 330 Z" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round"/>
+    <rect x="236" y="480" width="168" height="40" fill="#FFD10C"/>
+    <path d="M300 440 Q320 380 300 320 M340 420 Q360 360 340 300" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-opacity=".7"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira das duas partes de Metalurgia (subcapítulo novo, 10.4, que o AE ainda não tem): a siderurgia (alto-forno, gusa e aço) e a corrosão do ferro com as formas de proteção. A Parte 2 traz o alumínio e o refino do cobre.</p>
+    <p>No PISM III, corrosão e metal de sacrifício caíram em 2019 (Questão 3 desta parte) e 2025 (bloco 2 de Eletroquímica); o balanceamento do alto-forno caiu em 2021 (bloco 1).</p>
+  </aside>
+</section>
+
+<!-- 2. O ferro -->
+<section class="slide" data-nome="O ferro e os minérios">
+  <div class="conteudo">
+    <p class="olho">Siderurgia</p>
+    <h2 class="titulo">Obter ferro é reduzir</h2>
+    <div class="el3-cartoes" style="position:absolute;left:0;right:0;top:160px">
+      <div>
+        <h3>Quase nunca livre</h3>
+        <p>O ferro está <b>oxidado</b> nos minérios. Minas tem o <b>Quadrilátero Ferrífero</b>, perto de BH, e é o estado que mais produz aço.</p>
+      </div>
+      <div data-passo="1">
+        <h3>Os minérios</h3>
+        <p><b>Hematita</b> Fe₂O₃, <b>magnetita</b> Fe₃O₄ e <b>limonita</b>. A pirita FeS₂ não serve: o enxofre deixa o aço quebradiço.</p>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:640px;right:0;top:460px;padding:18px 30px">
+      <div class="texto" style="font-size:27px">Ferro puro: denso (7,9 g/cm³), funde a cerca de 1540 °C e é <b>mole</b>. Por isso se usa o <b>aço</b>, liga com carbono. Do minério ao aço: <b>siderurgia</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Abertura da apostila. O ferro é o quarto elemento mais abundante da crosta, mas está combinado: obter o metal é uma redução (Fe de +3 a 0 na hematita).</p>
+  </aside>
+</section>
+
+<!-- 3. Alto-forno -->
+<section class="slide" data-nome="O alto-forno">
+  <div class="conteudo">
+    <p class="olho">Siderurgia</p>
+    <h2 class="titulo">O alto-forno</h2>
+    <div data-anima="el3-altoforno" role="img" aria-label="Alto-forno: minério, carvão e calcário descem; ar quente entra embaixo; o monóxido de carbono sobe; saem ferro-gusa e escória" style="position:absolute;left:0;top:140px;width:480px;height:420px"></div>
+    <div class="el3-eqs" style="position:absolute;left:760px;right:0;top:170px;font-size:31px">
+      <div data-passo="1"><span>\(\ce{C + O2 -> CO2}\)</span><span class="texto" style="font-size:24px">o carvão queima e aquece</span></div>
+      <div data-passo="2"><span>\(\ce{CO2 + C -> 2CO}\)</span><span class="texto" style="font-size:24px">forma o monóxido</span></div>
+      <div data-passo="3"><span>\(\ce{Fe2O3 + 3CO -> 2Fe + 3CO2}\)</span><span class="texto" style="font-size:24px">o CO reduz o minério</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:760px;right:0;top:450px;padding:16px 28px">
+      <div class="texto" style="font-size:25px">Redutor: o <b>CO</b> (C de +2 a +4). Oxidante: o <b>Fe₂O₃</b> (Fe de +3 a 0). Em cima (≈ 500 °C) vira FeO; embaixo (≈ 1000 °C), ferro.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A figura v-pilhas-alto-forno animada: a carga (minério, carvão e calcário) desce, o ar quente entra por baixo e o CO sobe. Em Minas, muitas usinas usam carvão vegetal de eucalipto no lugar do coque.</p>
+    <p>Cliques 1 a 3: a reação "Reações no alto-forno" da apostila. Clique 4: os Nox e as duas etapas. Os gases do topo ainda têm CO e são queimados para aquecer o ar que entra.</p>
+  </aside>
+</section>
+
+<!-- 4. Calcário e escória -->
+<section class="slide" data-nome="Calcário, escória e gusa">
+  <div class="conteudo">
+    <p class="olho">Siderurgia</p>
+    <h2 class="titulo">E o calcário?</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:27px">Ele tira a <b>areia</b> (SiO₂) do minério, que não derreteria sozinha.</p>
+    <div class="el3-eqs" style="position:absolute;left:0;right:0;top:230px;font-size:32px">
+      <div data-passo="1"><span>\(\ce{CaCO3 -> CaO + CO2}\)</span><span class="texto" style="font-size:24px">no calor, vira cal</span></div>
+      <div data-passo="2"><span>\(\ce{CaO + SiO2 -> CaSiO3}\)</span><span class="texto" style="font-size:24px">a <b>escória</b>, mais leve, flutua</span></div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:640px;right:0;top:430px;padding:18px 30px">
+      <div class="texto" style="font-size:26px">Sai do alto-forno o <b>ferro-gusa</b>: cerca de 4% de carbono e impurezas (Si, P, Mn). Duro, mas <b>quebradiço</b>. A escória vira cimento e pavimentação.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O papel do calcário, da apostila (é a Questão 1 desta parte). O silicato de cálcio é retirado por uma saída própria.</p>
+  </aside>
+</section>
+
+<!-- 5. Aço -->
+<section class="slide" data-nome="Do gusa ao aço">
+  <div class="conteudo">
+    <p class="olho">Siderurgia</p>
+    <h2 class="titulo">Do gusa ao aço</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:27px">No <b>conversor</b>, um jato de oxigênio puro queima o excesso de carbono e oxida as impurezas.</p>
+    <table class="el3-tab" style="position:absolute;left:0;top:220px;width:1240px">
+      <tr><th>Produto</th><th>Carbono</th><th>Propriedade e uso</th></tr>
+      <tr><td>Ferro-gusa</td><td>cerca de 4%</td><td>duro e quebradiço; peças fundidas</td></tr>
+      <tr data-passo="1"><td>Aço comum</td><td>0,2% a 1%</td><td>resistente e maleável; vigas, chapas</td></tr>
+      <tr data-passo="2"><td>Aço inoxidável</td><td>baixo, com Cr e Ni</td><td>não enferruja; talheres, pias</td></tr>
+    </table>
+    <p class="texto" data-passo="3" style="position:absolute;left:640px;right:0;top:500px;margin:0;font-size:25px">Aço: ferro com <b>menos de 2% de C</b>. O cromo do inox (≥ 10,5%) forma uma película de óxido que protege. Manganês (trilhos), tungstênio e molibdênio (ferramentas). A sucata é refundida: <b>reciclagem</b>.</p>
+  </div>
+  <aside class="notas">
+    <p>A tabela da apostila. O inox já apareceu no PISM I (ligas). Pouco carbono deixa o aço resistente e fácil de moldar e soldar.</p>
+  </aside>
+</section>
+
+<!-- 6. Corrosão: a gota -->
+<section class="slide" data-nome="Corrosão: a pilha na gota">
+  <div class="conteudo">
+    <p class="olho">Corrosão e proteção</p>
+    <h2 class="titulo">Uma pilha numa gota</h2>
+    <div data-anima="el3-gota" role="img" aria-label="Gota de água sobre o ferro: no centro o ferro se oxida a Fe2+; os elétrons andam pelo metal até a borda, onde o oxigênio do ar se reduz; a ferrugem aparece entre os dois" style="position:absolute;left:0;top:140px;width:820px;height:453px"></div>
+    <div class="el3-eqs" style="position:absolute;left:900px;right:0;top:170px;font-size:29px">
+      <div data-passo="1"><span class="rot">ânodo</span><span>\(\ce{Fe -> Fe^2+ + 2e-}\)</span></div>
+      <div data-passo="2"><span class="rot">cátodo</span><span>\(\ce{O2 + 2H2O + 4e- -> 4OH-}\)</span></div>
+      <div data-passo="3"><span class="rot">global</span><span>\(\ce{2Fe + O2 + 2H2O -> 2Fe(OH)2}\)</span></div>
+    </div>
+    <p class="texto" data-passo="4" style="position:absolute;left:900px;right:0;top:420px;margin:0;font-size:25px">No ar, \(\ce{4Fe(OH)2 + O2 + 2H2O -> 4Fe(OH)3}\): a <b>ferrugem</b>, \(\ce{Fe2O3 * nH2O}\).</p>
+  </div>
+  <aside class="notas">
+    <p>A figura v-pilhas-corrosao animada: o centro da gota recebe pouco oxigênio e o ferro se oxida (ânodo); os elétrons andam pelo próprio metal até a borda, onde o O2 dissolvido se reduz (cátodo). Impurezas, dobras, soldas e riscos criam pilhas parecidas.</p>
+    <p>Cliques 1 a 3: a reação "Corrosão do ferro" (a do ferro entra duas vezes). Clique 4: o hidróxido continua se oxidando e vira a ferrugem.</p>
+  </aside>
+</section>
+
+<!-- 7. ΔE e condições -->
+<section class="slide" data-nome="O que acelera a ferrugem">
+  <div class="conteudo">
+    <p class="olho">Corrosão e proteção</p>
+    <h2 class="titulo">Por que a praia enferruja mais</h2>
+    <div class="contas" style="position:absolute;left:0;top:150px;font-size:38px;row-gap:12px">
+      <div class="eq"><span>\(\Delta E^\circ\)</span><span>\(=\)</span><span>\(E^\circ_{\text{maior}} - E^\circ_{\text{menor}}\)</span></div>
+      <div class="eq" data-passo="1"><span>\(\Delta E^\circ\)</span><span>\(=\)</span><span>\(0{,}40 - (-0{,}44)\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(\Delta E^\circ\)</span><span>\(=\)</span><span>\(0{,}84\ \text{V}\)</span></div>
+    </div>
+    <p class="texto" style="position:absolute;left:0;width:680px;top:400px;margin:0;font-size:25px"><b>Dados:</b> O₂ no cátodo, +0,40 V; ferro no ânodo, −0,44 V.</p>
+    <p class="texto" data-passo="2" style="position:absolute;left:0;width:680px;top:480px;margin:0;font-size:25px">Bem espontânea: o que decide a <b>rapidez</b> são as condições.</p>
+    <div class="el3-cartoes" style="position:absolute;left:760px;right:0;top:150px;grid-template-columns:1fr;gap:14px">
+      <div data-passo="3"><p><b>Água e oxigênio:</b> indispensáveis. Seco ou prego no óleo em água fervida: quase nada.</p></div>
+      <div data-passo="4"><p><b>Sal:</b> conduz íons entre ânodo e cátodo. Maresia, navios, estradas com sal.</p></div>
+      <div data-passo="5"><p><b>Ácidos</b> (CO₂, SO₂): consomem OH⁻ e deslocam o cátodo para a direita (<b>Le Chatelier</b>).</p></div>
+      <div data-passo="6"><p><b>Dois metais em contato:</b> o de menor E° corrói (parafuso de ferro em calha de cobre).</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A ddp da pilha da ferrugem (O2 +0,40 V; Fe −0,44 V; conferida em Python): a reação é bem espontânea, e são as condições que decidem a rapidez. Cliques 3 a 6: as quatro condições da apostila.</p>
+  </aside>
+</section>
+
+<!-- 8. Apassivação e barreira -->
+<section class="slide" data-nome="Apassivação e barreira">
+  <div class="conteudo">
+    <p class="olho">Corrosão e proteção</p>
+    <h2 class="titulo">Ferrugem solta, óxido preso</h2>
+    <div class="el3-cartoes" style="position:absolute;left:0;right:0;top:160px">
+      <div>
+        <h3>Ferro</h3>
+        <p>A ferrugem é <b>porosa</b> e solta em lascas: ar e umidade chegam ao ferro de baixo, e a corrosão vai até o fim.</p>
+      </div>
+      <div data-passo="1">
+        <h3>Alumínio</h3>
+        <p>Redutor melhor que o ferro, mas forma uma película de Al₂O₃ <b>impermeável e presa</b>: é a <b>apassivação</b>. O cromo do inox faz igual.</p>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:640px;right:0;top:460px;padding:18px 30px">
+      <div class="texto" style="font-size:27px">Primeira proteção: a <b>barreira</b> (tinta, verniz, graxa, esmalte, plástico). Em portões, lixa e tinta de fundo anticorrosiva.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Por que panelas e janelas de alumínio duram tanto. Sem água ou sem oxigênio, não há ferrugem: por isso a barreira. A eletroquímica oferece mais dois recursos (próxima tela).</p>
+  </aside>
+</section>
+
+<!-- 9. Metal de sacrifício -->
+<section class="slide" data-nome="Metal de sacrifício">
+  <div class="conteudo">
+    <p class="olho">Corrosão e proteção</p>
+    <h2 class="titulo">O metal que se sacrifica</h2>
+    <div data-anima="el3-sacrificio" role="img" aria-label="Cano de ferro enterrado ligado a um bloco de magnésio: o magnésio se desgasta e manda elétrons pelo fio para o cano, que fica protegido" style="position:absolute;left:0;top:140px;width:820px;height:432px"></div>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:900px;right:0;top:150px;padding:18px 26px">
+      <span class="rotulo">Definição</span>
+      <div class="texto" style="font-size:25px"><b>Metal de sacrifício:</b> E° de redução <b>menor</b> que o do ferro, ligado a ele. Ele se oxida no lugar do ferro (ânodo); o ferro vira o cátodo, protegido.</div>
+    </div>
+    <p class="texto" data-passo="1" style="position:absolute;left:900px;right:0;top:420px;margin:0;font-size:25px"><b>Servem:</b> Mg (−2,37 V) e Zn (−0,76 V), em cascos, tubulações, tanques. <b>Não servem:</b> Sn (−0,14 V) e Cu (+0,34 V): acelerariam a corrosão.</p>
+  </div>
+  <aside class="notas">
+    <p>A definição e a figura v-pilhas-sacrificio da apostila, animada: o bloco de magnésio vai se gastando e manda elétrons ao cano. De tempos em tempos, o metal gasto é trocado.</p>
+  </aside>
+</section>
+
+<!-- 10. Galvanizado e lata -->
+<section class="slide" data-nome="Exemplo: lata arranhada">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Lata arranhada</h2>
+    <p class="texto" style="position:absolute;left:0;width:760px;top:150px;margin:0;font-size:26px">A lata de conserva é de <b>folha de flandres</b>: aço com uma camada de estanho. Por que não comprar lata amassada ou riscada?</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:760px;top:310px;margin:0;font-size:25px"><b>Raciocínio:</b> estanho −0,14 V, ferro −0,44 V. No risco forma-se uma pilha, e quem tem o menor E° se oxida.</p>
+    <div class="el3-cartoes" style="position:absolute;left:860px;right:0;top:150px;grid-template-columns:1fr;gap:16px">
+      <div data-passo="2"><h3>Folha de flandres</h3><p>O estanho só é <b>barreira</b>. No risco, o ferro vira o <b>ânodo</b> e corrói mais depressa; íons de ferro vão para o alimento.</p></div>
+      <div data-passo="3"><h3>Aço galvanizado</h3><p>O zinco (−0,76 V) é barreira <b>e</b>, riscado, se oxida no lugar do ferro.</p></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="4" style="position:absolute;left:640px;right:0;top:560px;padding:14px 26px">
+      <div class="texto" style="font-size:23px"><b>Sacrifício tem E° menor.</b> O protetor é o <b>menos nobre</b>, o que se oxida com mais facilidade. "Mais nobre" é o erro clássico.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Lata arranhada" e atenção "Sacrifício tem E° menor", da apostila. O galvanizado (calhas, arames, telhas, carrocerias) recebe o zinco por imersão em zinco derretido ou por eletrodeposição, vista em Eletrólise.</p>
+  </aside>
+</section>
+
+<!-- 11. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · o calcário no alto-forno">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 1 · Modelo PISM III</p>
+      <p class="enunciado" style="font-size:23px">No alto-forno, além do minério de ferro e do carvão, é colocado calcário (\(\ce{CaCO3}\)). Com o calor, ele se decompõe em \(\ce{CaO}\) e \(\ce{CO2}\). A função do calcário no processo é:</p>
+      <ol class="alternativas">
+        <li data-em="2:certo"><b>A</b><span>reagir, pelo \(\ce{CaO}\), com a areia (\(\ce{SiO2}\)) do minério e formar a escória, que é retirada.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>fornecer o carbono que reduz o minério de ferro a ferro metálico, no lugar do carvão.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>queimar junto com o carvão e produzir o calor que derrete o ferro no alto-forno.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>fornecer o oxigênio que queima o excesso de carbono do ferro-gusa ainda no alto-forno.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>aumentar o teor de carbono do ferro, para que ele saia do alto-forno já como aço.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> CaCO₃ → CaO + CO₂ no calor.</p>
+    <ol class="passos">
+      <li>CaO + SiO₂ → CaSiO₃</li>
+      <li>CaSiO₃: a escória, flutua</li>
+      <li>Redutor é o CO, do carvão</li>
+      <li>Aço: só no conversor, com O₂</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> o CaO reage com a areia e forma a escória. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Calcário não é combustível nem redutor: ele limpa o minério.</p>
+    <ul class="erros">
+      <li><b>B</b> O carbono que reduz vem do carvão, como CO; o calcário não reduz o minério.</li>
+      <li><b>C</b> O calcário se decompõe (absorve calor); quem queima e aquece é o carvão.</li>
+      <li><b>D</b> O excesso de carbono só é queimado depois, no conversor, com jato de O₂.</li>
+      <li><b>E</b> O aço tem menos carbono que o gusa; nada aumenta o carbono para virar aço.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito A. O banco não traz o comentário das alternativas erradas: escrito a partir da resolução do banco e da apostila.</p>
+    <p>Modelo PISM III, lote pism3-quimica-oxirreducao-n1-a, a28 (no banco, subcapítulo Metalurgia). No banco: código QUI-8538.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · quem protege a ponte">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 2 · Modelo PISM III</p>
+      <p class="enunciado" style="font-size:22px">Estruturas de ferro, como as de uma ponte, podem ser protegidas ligando-se a elas peças de outro metal, que se oxida no lugar do ferro e precisa ser trocado de tempos em tempos.</p>
+      <table class="tab-q">
+        <tr><td>Semirreação</td><td>\(E^\circ\) (V)</td></tr>
+        <tr><td>\(\ce{Al^3+ + 3e- <=> Al}\)</td><td>−1,66</td></tr>
+        <tr><td>\(\ce{Zn^2+ + 2e- <=> Zn}\)</td><td>−0,76</td></tr>
+        <tr><td>\(\ce{Fe^2+ + 2e- <=> Fe}\)</td><td>−0,44</td></tr>
+        <tr><td>\(\ce{Sn^2+ + 2e- <=> Sn}\)</td><td>−0,14</td></tr>
+        <tr><td>\(\ce{Cu^2+ + 2e- <=> Cu}\)</td><td>+0,34</td></tr>
+      </table>
+      <p class="enunciado" style="font-size:22px">Entre os metais da tabela, podem ser usados como metal de sacrifício para o ferro:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>o estanho e o cobre, apenas.</span></li>
+        <li data-em="2:certo"><b>B</b><span>o alumínio e o zinco, apenas.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>o alumínio, o zinco e o estanho.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>o zinco, apenas.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>o alumínio, apenas.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> E°(Fe) = −0,44 V.</p>
+    <ol class="passos">
+      <li>Sacrifício: E° menor que −0,44</li>
+      <li>Al: −1,66 · Zn: −0,76 (servem)</li>
+      <li>Sn: −0,14 · Cu: +0,34 (não)</li>
+      <li>ΔE°: 1,22 V (Al) e 0,32 V (Zn)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> alumínio e zinco. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Protege quem fica abaixo do ferro na tabela.</p>
+    <ul class="erros">
+      <li><b>A</b> Escolheu os de E° maior: com eles o ferro seria o ânodo e corroeria mais.</li>
+      <li><b>C</b> O estanho (−0,14 V) fica acima do ferro: não protege, só serve de barreira.</li>
+      <li><b>D</b> Esqueceu o alumínio, que também tem E° menor que o do ferro.</li>
+      <li><b>E</b> Esqueceu o zinco, o metal de sacrifício mais usado.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito B. O banco não traz o comentário das erradas: escrito a partir da resolução. ddp conferidas em Python (1,22 V e 0,32 V).</p>
+    <p>Modelo PISM III, lote pism3-quimica-pilhas-n2-a, a04 (no banco, subcapítulo Metalurgia). No banco: código QUI-8474.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 3 (oficial 2019, discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · PISM III 2019 · a galvanização">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 3 · PISM III 2019 · discursiva</p>
+      <p class="enunciado" style="font-size:21px">A corrosão de peças metálicas contendo ferro pode ser entendida como um processo eletroquímico por envolver reações de oxirredução. Uma técnica utilizada na proteção contra a corrosão do ferro é a galvanização da peça metálica. Neste processo, a peça metálica é revestida com uma fina camada de zinco metálico, que protegerá da corrosão a peça de interesse. Utilizando os valores fornecidos de potencial padrão de redução, responda aos itens que se seguem:</p>
+      <table class="tab-q">
+        <tr><td>Semirreações</td><td>\(E^\circ\) (V)</td></tr>
+        <tr><td>\(\ce{Fe^2+(aq) + 2e- <=> Fe(s)}\)</td><td>−0,45</td></tr>
+        <tr><td>\(\ce{Zn^2+(aq) + 2e- <=> Zn(s)}\)</td><td>−0,76</td></tr>
+      </table>
+      <ul class="itens" style="font-size:21px">
+        <li><b>A)</b> Por que o zinco é um metal adequado para galvanizar peças metálicas contendo ferro ou ligas de ferro?</li>
+        <li><b>B)</b> Escreva a equação global para o processo eletroquímico responsável pela proteção da peça de ferro pelo zinco.</li>
+        <li><b>C)</b> Calcule o \(\Delta E^\circ\) para este processo.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span style="font-size:20px">A) o zinco tem E° menor: se oxida no lugar do ferro (sacrifício) e ainda é barreira · B) Zn + Fe²⁺ → Zn²⁺ + Fe · C) +0,31 V</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> E°(Fe) = −0,45 V; E°(Zn) = −0,76 V.</p>
+    <ol class="passos">
+      <li><b>A)</b> Zn: E° menor, redutor mais forte</li>
+      <li>Se oxida antes do ferro (ânodo)</li>
+      <li>E isola o ferro de água e ar</li>
+      <li><b>B)</b> Zn → Zn²⁺ + 2 e⁻</li>
+      <li>Fe²⁺ + 2 e⁻ → Fe</li>
+      <li>Zn + Fe²⁺ → Zn²⁺ + Fe</li>
+      <li><b>C)</b> ΔE° = −0,45 − (−0,76)</li>
+      <li>ΔE° = +0,31 V</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> A) o zinco tem menor potencial de redução, se oxida no lugar do ferro (metal de sacrifício) e ainda é barreira; B) Zn + Fe²⁺ → Zn²⁺ + Fe; C) +0,31 V. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Galvanizado protege duas vezes: barreira e sacrifício.</p>
+    <ul class="erros">
+      <li><b>A)</b> Erro comum: dizer que o zinco é "mais nobre" que o ferro.</li>
+      <li><b>B)</b> Erro comum: escrever o ferro se oxidando.</li>
+      <li><b>C)</b> Erro comum: −0,76 − (−0,45) = −0,31 (subtração invertida).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os três itens na área. Clique 2: as respostas. A prova dá −0,45 V para o ferro (a apostila usa −0,44 V): vale o dado da prova. Conta conferida em Python.</p>
+    <p>Critério sugerido pelo Quarks (do banco; a UFJF não divulgou a pontuação): cada item vale um terço. A) metade pelo menor potencial e o sacrifício, metade pela barreira; B) a equação balanceada; C) metade pela expressão, metade por +0,31 V.</p>
+    <p>Oficial PISM III 2019, discursiva 4 (sobra de Metalurgia; não está no bloco de questões do capítulo). No banco: código QUI-0219.</p>
+  </aside>
+</section>
+
+<!-- 14. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Alto-forno:</b> o CO reduz o Fe₂O₃ a ferro; o CO é o agente redutor.</div>
+      <div><b>Calcário:</b> vira CaO, que leva a areia para a escória (CaSiO₃).</div>
+      <div><b>Gusa e aço:</b> gusa ≈ 4% de C, quebradiço; aço &lt; 2% de C; inox com Cr e Ni.</div>
+      <div><b>Ferrugem:</b> pilha com o ferro no ânodo e o O₂ no cátodo; exige água e oxigênio.</div>
+      <div><b>Aceleram:</b> sal, ácidos e contato com metal de E° maior.</div>
+      <div><b>Proteção:</b> barreira, galvanização e metal de sacrifício (Mg, Zn: E° menor).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os três primeiros itens do "O essencial" de 10.4, abertos em seis linhas. Alumínio e cobre vêm na Parte 2.</p>
+  </aside>
+</section>
+
+<!-- 15. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">A seguir · Metalurgia · Parte 2 de 2</p>
+    <h1>Alumínio e cobre</h1>
+    <p class="sub">Da bauxita à lata, e o cobre puro dos fios</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="130" y="300" width="380" height="220" rx="20" fill="none" stroke="#fff" stroke-width="10"/>
+    <rect x="150" y="460" width="340" height="44" fill="#FFD10C"/>
+    <rect x="200" y="180" width="70" height="200" rx="8" fill="#fff" fill-opacity=".8"/>
+    <rect x="370" y="180" width="70" height="200" rx="8" fill="#fff" fill-opacity=".8"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: o alumínio (bauxita, Hall-Héroult, propriedades e reciclagem) e a purificação do cobre por eletrólise.</p></aside>
+</section>

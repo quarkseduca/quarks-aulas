@@ -177,7 +177,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     return E;
   }, function (E, t, final) {
     E.M.forEach(function (m, i) {
-      var f = final ? 1 : suave((t - 0.6 - i * 1.4) / 1.4), h = m.pe * 5 * f;
+      var f = final ? 1 : suave((t - 0.6 - i * 1.4) / 1.4), h = m.pe * 4 * f;
       E.barras[i].setAttribute("y", (450 - h).toFixed(1)); E.barras[i].setAttribute("height", h.toFixed(1));
       E.rot[i].setAttribute("y", (450 - h - 12).toFixed(1)); E.rot[i].setAttribute("opacity", f.toFixed(2));
     });
@@ -186,7 +186,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
   /* ---------- is-move: o grupo (ou o heteroátomo) muda de lugar ---------- */
   cria("is-move", function (box) {
     var modo = box.getAttribute("data-modo") || "posicao";
-    var svg = svgBase(box, 900, 300), E = { svg: svg, modo: modo };
+    var svg = svgBase(box, 900, 330), E = { svg: svg, modo: modo };
     E.gl = el("g", {}, svg); E.ga = el("g", {}, svg);
     if (modo === "posicao") {
       E.C = [[250, 190], [400, 150], [550, 190]];
@@ -194,9 +194,9 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       E.ca = E.C.map(function () { return atomo(E.ga, "C", 34); });
       E.lig = linha(E.gl, { "stroke-width": 8 });
       E.oh = atomo(E.ga, "O", 34, "OH");
-      E.n1 = txt(svg, 450, 290, "propan-1-ol: OH no carbono 1", { "text-anchor": "middle", "font-weight": 800, "font-size": 30, fill: "#3F2FA0" });
-      E.n2 = txt(svg, 450, 290, "propan-2-ol: OH no carbono 2", { "text-anchor": "middle", "font-weight": 800, "font-size": 30, fill: "#8E2115" });
-      E.num = [1, 2, 3].map(function (k, i) { return txt(svg, E.C[i][0], E.C[i][1] + 76, k, { "text-anchor": "middle", "font-weight": 800, "font-size": 24, fill: "#B88A00" }); });
+      E.n1 = txt(svg, 450, 320, "propan-1-ol: OH no carbono 1", { "text-anchor": "middle", "font-weight": 800, "font-size": 30, fill: "#3F2FA0" });
+      E.n2 = txt(svg, 450, 320, "propan-2-ol: OH no carbono 2", { "text-anchor": "middle", "font-weight": 800, "font-size": 30, fill: "#8E2115" });
+      E.num = [1, 2, 3].map(function (k, i) { return txt(svg, E.C[i][0], E.C[i][1] + 62, k, { "text-anchor": "middle", "font-weight": 800, "font-size": 24, fill: "#B88A00" }); });
     } else {
       // cinco posições em zigue-zague; o O começa na posição 2 (metoxipropano) e vai para a 3 (etoxietano)
       E.P = [[130, 190], [280, 140], [430, 190], [580, 140], [730, 190]];

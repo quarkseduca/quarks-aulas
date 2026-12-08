@@ -125,7 +125,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
   function quadroR(S, t) {
     var u = fase(t, 0.4, 2.2), v = fase(t, 2.4, 3.2), w = fase(t, 3.4, 4.2);
     S.pares.forEach(function (p) {
-      var dist = p.k === 2 ? 100 : 66, y = 30 + dist + (1 - u) * 90;
+      var dist = p.k === 2 ? 122 : 66, y = 30 + dist + (1 - u) * 90;
       pos(p.b.g, p.cx, y);
       p.ls.forEach(function (l, i) {
         var idx = p.k === 0 ? i : (p.k === 1 ? [0, 2, 3][i] : 4);

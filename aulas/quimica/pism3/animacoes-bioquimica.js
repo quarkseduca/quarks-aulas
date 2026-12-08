@@ -95,7 +95,8 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       var xm = (E.alvo[j] + E.alvo[j + 1]) / 2;
       E.ligs.push(el("g", {}, svg));
       el("line", { x1: E.alvo[j] + 60, y1: y, x2: E.alvo[j + 1] - 60, y2: y, stroke: "#292B2C", "stroke-width": 6, "stroke-linecap": "round" }, E.ligs[j]);
-      txt(E.ligs[j], xm, y + 10, "O", { "text-anchor": "middle", "font-size": 28, "font-weight": 800, fill: "#D9402B", stroke: "#fff", "stroke-width": 6, "paint-order": "stroke" });
+      el("circle", { cx: xm, cy: y, r: 22, fill: "#fff" }, E.ligs[j]);
+      txt(E.ligs[j], xm, y + 12, "O", { "text-anchor": "middle", "font-size": 34, "font-weight": 800, fill: "#D9402B" });
       var a = agua(svg); E.aguas.push({ g: a, x: xm });
     }
     E.y = y;

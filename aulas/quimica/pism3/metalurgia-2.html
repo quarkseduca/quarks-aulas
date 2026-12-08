@@ -1,0 +1,389 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM III", "assunto": "Metalurgia", "parte": "Parte 2 de 2", "titulo": "Alumínio e cobre", "scripts": ["animacoes-eletrolise.js"]}
+-->
+<!-- Fonte: apostila PISM III, Química, cap. 10 Eletroquímica, 10.4 Metalurgia (cap10-eletroquimica.md, teoria vigente de 23/11/2026): blocos "Teoria: O alumínio: da bauxita ao metal" (abundante e de luxo no século XIX; bauxita do Pará, de Poços de Caldas e da Zona da Mata; soda cáustica, alumina e lama vermelha; Hall e Héroult, criolita; figura v-eletrol-aluminio refeita como animação; exemplo "Semirreações do alumínio"; ânodos de grafite gastos e 2Al2O3 + 3C → 4Al + 3CO2; cerca de 15 kWh/kg), "Teoria: Alumínio: propriedades, usos e reciclagem" (passivação; propriedades e usos; saiba Anodização; reciclagem com cerca de 5% da energia) e "Teoria: Purificação do cobre" (cobre eletrolítico; figura cap10-refino-cobre refeita como animação; ânodo impuro, cátodo puro; as impurezas e a lama anódica; atenção "O cobre puro é o cátodo"; dica "Resposta discursiva" do alto-forno; "O essencial" de 10.4).
+     Além do programa (anotado nas notas): a anodização (saiba da apostila).
+     Questões: Modelo PISM III, lote pism3-quimica-eletrolise, m004 (QUI-0993, gabarito A); lote pism3-quimica-eletrolise-n1-b, b17 (QUI-8686, gabarito B; o banco não traz as erradas: escritas a partir da resolução); lote pism3-quimica-eletrolise-n1-a, a10 (QUI-8640, discursiva). As três estão no banco como Metalurgia, em lotes de Eletrólise. Contas conferidas em Python (/tmp/claude-0/s/833791140277/scratchpad/qui3/el3/contas_el3.py).
+     Animações (animacoes-eletrolise.js, prefixo el3-): el3-aluminio e el3-galvano (modo refino). -->
+<style>
+.el3-cartoes { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.el3-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px; font-size: 27px; line-height: 1.32; }
+.el3-cartoes h3 { margin: 0 0 6px; font: 800 32px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.el3-cartoes b { color: var(--roxo-titulo); }
+.el3-cartoes p { margin: 0; }
+.el3-eqs { display: flex; flex-direction: column; gap: 14px; font-size: 34px; }
+.el3-eqs > div { display: flex; align-items: center; gap: 26px; }
+.el3-eqs .rot { font: 800 24px var(--fonte-titulo); color: var(--roxo-titulo); min-width: 150px; }
+.el3-tab { border-collapse: separate; border-spacing: 0; font-size: 27px; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 22px; overflow: hidden; }
+.el3-tab th { background: var(--d-clara); color: var(--d-forte); font-weight: 800; padding: 10px 26px; text-align: left; }
+.el3-tab td { padding: 9px 26px; border-top: 2px solid var(--lilas); }
+.el3-tab td:first-child { font-weight: 700; color: var(--roxo-titulo); }
+.el3-fila { display: flex; flex-direction: column; gap: 10px; }
+.el3-fila > div { display: flex; align-items: center; gap: 14px; font-size: 26px; }
+.el3-fila .chip { padding: 6px 16px; border-radius: 999px; background: var(--d-clara); font-weight: 700; color: var(--roxo-titulo); }
+.el3-fila .nao { background: #F4F2F8; color: #7A748F; text-decoration: line-through; }
+.el3-fila .agua { background: #DCEBFA; color: #1F4F86; }
+.el3-passos { margin: 0; padding-left: 40px; font-size: 28px; line-height: 1.4; }
+.el3-passos li { margin-bottom: 8px; }
+.texto sub, .caixa sub, .enunciado sub, .alternativas sub, .el3-cartoes sub, .resumo sub, .pilula sub, .el3-tab sub, .itens sub { font-size: .62em; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 22px; line-height: 1.35; }
+.painel-questao .itens b { color: var(--roxo-titulo); }
+.questao .conteudo.larga .painel-questao { left: 900px; }
+.questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+.questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+.compacta .painel-questao .alternativas li { font-size: 22px; line-height: 1.25; padding: 7px 14px; }
+.compacta .painel-questao .alternativas { gap: 7px; }
+.tab-q { border-collapse: collapse; margin: 0 auto; font-size: 20px; color: var(--carvao); }
+.tab-q td { padding: 2px 14px; border: 1.5px solid var(--lilas-2); background: #fff; text-align: center; }
+.tab-q tr:first-child td { font-weight: 800; color: var(--roxo-titulo); }
+.tab-q td.esq { text-align: left; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">Metalurgia · Parte 2 de 2</p>
+    <h1>Alumínio e cobre</h1>
+    <p class="sub">Da bauxita à lata, e o cobre puro dos fios</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="130" y="300" width="380" height="220" rx="20" fill="none" stroke="#fff" stroke-width="10"/>
+    <rect x="150" y="460" width="340" height="44" fill="#FFD10C"/>
+    <rect x="200" y="180" width="70" height="200" rx="8" fill="#fff" fill-opacity=".8"/>
+    <rect x="370" y="180" width="70" height="200" rx="8" fill="#fff" fill-opacity=".8"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda parte de Metalurgia: o alumínio (da bauxita ao metal, propriedades e reciclagem) e a purificação do cobre por eletrólise. Usa a eletrólise ígnea e o eletrodo ativo de Eletrólise.</p>
+    <p>O alumínio e a reciclagem aparecem no PISM III junto com corrosão (2025, bloco 2 de Eletroquímica).</p>
+  </aside>
+</section>
+
+<!-- 2. O alumínio -->
+<section class="slide" data-nome="O alumínio: da bauxita à alumina">
+  <div class="conteudo">
+    <p class="olho">O alumínio</p>
+    <h2 class="titulo">O metal mais abundante, já foi de luxo</h2>
+    <div class="el3-cartoes" style="position:absolute;left:0;right:0;top:160px">
+      <div>
+        <h3>Por quê?</h3>
+        <p>É cerca de 8% da crosta, mais que o ferro, mas está sempre combinado, e o \(\ce{Al^3+}\) é <b>muito difícil de reduzir</b>.</p>
+      </div>
+      <div data-passo="1">
+        <h3>Bauxita</h3>
+        <p>Do Pará; em Minas, Poços de Caldas e Zona da Mata. Tratada com <b>soda cáustica</b>, dá a <b>alumina</b>, Al₂O₃ pura. Sobra a <b>lama vermelha</b>, alcalina.</p>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:640px;right:0;top:450px;padding:18px 30px">
+      <div class="texto" style="font-size:26px">Em água, a água se reduziria antes do Al³⁺: o caminho é a <b>eletrólise ígnea</b>. Mas a alumina só derrete acima de 2000 °C.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Abertura do bloco do alumínio na apostila: no século XIX ele era exposto ao lado do ouro e da prata. A soda cáustica que trata a bauxita vem da eletrólise da salmoura (Eletrólise, Parte 2).</p>
+  </aside>
+</section>
+
+<!-- 3. Hall-Héroult -->
+<section class="slide" data-nome="Hall e Héroult">
+  <div class="conteudo">
+    <p class="olho">O alumínio</p>
+    <h2 class="titulo">A saída da criolita</h2>
+    <div data-anima="el3-aluminio" role="img" aria-label="Cuba de produção do alumínio: a alumina dissolvida em criolita é eletrolisada, o alumínio líquido se junta no fundo e os ânodos de grafite se gastam soltando gás carbônico" style="position:absolute;left:0;top:130px;width:700px;height:460px"></div>
+    <div class="el3-cartoes" style="position:absolute;left:780px;right:0;top:160px;grid-template-columns:1fr;gap:16px">
+      <div><p>1886: <b>Hall</b> e <b>Héroult</b>, pouco mais de 20 anos, cada um por conta própria, dissolvem a alumina na <b>criolita</b> fundida (Na₃AlF₆).</p></div>
+      <div data-passo="1"><p>A mistura conduz perto de <b>1000 °C</b>: enorme economia de energia. É o processo usado até hoje.</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A figura v-eletrol-aluminio da apostila, animada: o alumínio líquido se junta no fundo da cuba (cátodo) e os ânodos de grafite vão se gastando, soltando CO2.</p>
+  </aside>
+</section>
+
+<!-- 4. Exemplo semirreações -->
+<section class="slide" data-nome="Exemplo: semirreações do alumínio">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Semirreações do alumínio</h2>
+    <p class="texto" style="position:absolute;left:0;width:760px;top:150px;margin:0;font-size:27px">Escreva as semirreações e a global da eletrólise ígnea da alumina (íons \(\ce{Al^3+}\) e \(\ce{O^2-}\)).</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:760px;top:300px;margin:0;font-size:26px"><b>Raciocínio:</b> cada Al³⁺ recebe 3 elétrons; dois O²⁻ perdem 4. O menor múltiplo de 3 e 4 é <b>12</b>: o cátodo entra 4 vezes e o ânodo, 3.</p>
+    <div class="el3-eqs" style="position:absolute;left:860px;right:0;top:170px;font-size:32px">
+      <div data-passo="2"><span class="rot">cátodo</span><span>\(\ce{4Al^3+ + 12e- -> 4Al}\)</span></div>
+      <div data-passo="3"><span class="rot">ânodo</span><span>\(\ce{6O^2- -> 3O2 + 12e-}\)</span></div>
+      <div data-passo="4"><span class="rot">global</span><span>\(\ce{2Al2O3 -> 4Al + 3O2}\)</span></div>
+    </div>
+    <div class="caixa" data-passo="5" style="position:absolute;left:640px;right:0;top:470px;padding:16px 28px">
+      <div class="texto" style="font-size:25px">A quase 1000 °C, o O₂ queima o grafite: \(\ce{C + O2 -> CO2}\). Os ânodos são trocados, e o processo real é \(\ce{2Al2O3 + 3C -> 4Al + 3CO2}\). Custo: cerca de <b>15 kWh por kg</b> de alumínio.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Semirreações do alumínio" da apostila (12 elétrons, conferido em Python). Clique 5: o grafite gasto e o consumo de energia; por isso as fábricas ficam perto de grandes hidrelétricas.</p>
+  </aside>
+</section>
+
+<!-- 5. Propriedades -->
+<section class="slide" data-nome="Alumínio: propriedades e usos">
+  <div class="conteudo">
+    <p class="olho">Propriedades e usos</p>
+    <h2 class="titulo">Leve e protegido pelo próprio óxido</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:27px">E° = −1,66 V: ele se oxida mesmo. Mas a película de Al₂O₃ é <b>aderente e impermeável</b>: o alumínio fica <b>passivado</b>.</p>
+    <div class="el3-cartoes" style="position:absolute;left:0;right:0;top:250px">
+      <div data-passo="1"><p><b>Baixa densidade</b> (2,7 g/cm³, um terço do aço): aviões, carros, bicicletas, esquadrias.</p></div>
+      <div data-passo="2"><p><b>Conduz bem</b> eletricidade e calor: fios de transmissão, panelas.</p></div>
+      <div data-passo="3"><p><b>Maleável:</b> papel-alumínio e latas.</p></div>
+      <div data-passo="4"><p><b>Ligas</b> com Mg, Cu ou Mn: leveza com resistência.</p></div>
+    </div>
+    <div class="caixa" data-passo="5" style="position:absolute;left:640px;right:0;top:520px;padding:14px 26px">
+      <div class="texto" style="font-size:23px"><b>Anodização:</b> a peça vira o <b>ânodo</b> numa solução ácida; o oxigênio formado engrossa a camada de óxido, que ainda aceita corantes.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Propriedades da apostila. Clique 5: o saiba "Anodização" (além do programa: contexto, sem cobrança), que explica esquadrias e garrafinhas coloridas.</p>
+  </aside>
+</section>
+
+<!-- 6. Reciclagem -->
+<section class="slide" data-nome="Reciclar o alumínio">
+  <div class="conteudo">
+    <p class="olho">Reciclagem</p>
+    <h2 class="titulo">Derreter a lata gasta 5%</h2>
+    <div class="el3-cartoes" style="position:absolute;left:0;right:0;top:160px">
+      <div><h3>Energia</h3><p>Reciclar latas consome cerca de <b>5%</b> da energia de obter o alumínio da bauxita.</p></div>
+      <div data-passo="1"><h3>Ambiente</h3><p>Evita a mineração, a <b>lama vermelha</b> e o CO₂ dos ânodos de grafite.</p></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:640px;right:0;top:430px;padding:18px 30px">
+      <div class="texto" style="font-size:26px">O Brasil recicla quase todas as latas que consome, num trabalho que sustenta milhares de <b>catadores</b>. O assunto volta em <b>Descarte e reciclagem</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A reciclagem do alumínio, da apostila. É a Questão 3 desta parte (5%, 95% e os motivos do alto consumo).</p>
+  </aside>
+</section>
+
+<!-- 7. Refino do cobre -->
+<section class="slide" data-nome="Purificação do cobre">
+  <div class="conteudo">
+    <p class="olho">Purificação do cobre</p>
+    <h2 class="titulo">O cobre dos fios</h2>
+    <div data-anima="el3-galvano" data-modo="refino" role="img" aria-label="Refino eletrolítico do cobre: o ânodo de cobre impuro se dissolve, o cátodo de cobre puro engorda, zinco e ferro ficam na solução e a prata cai no fundo como lama" style="position:absolute;left:0;top:130px;width:720px;height:470px"></div>
+    <p class="texto" style="position:absolute;left:800px;right:0;top:150px;margin:0;font-size:25px">Com 1% de impurezas, o fio já resiste mais. Os fios pedem <b>mais de 99,9%</b>: o <b>cobre eletrolítico</b>.</p>
+    <div class="el3-eqs" style="position:absolute;left:800px;right:0;top:270px;font-size:29px">
+      <div data-passo="1"><span class="rot">ânodo (impuro)</span><span>\(\ce{Cu -> Cu^2+ + 2e-}\)</span></div>
+      <div data-passo="2"><span class="rot">cátodo (puro)</span><span>\(\ce{Cu^2+ + 2e- -> Cu}\)</span></div>
+    </div>
+    <p class="texto" data-passo="3" style="position:absolute;left:800px;right:0;top:450px;margin:0;font-size:25px">Solução de CuSO₄ com H₂SO₄. Como na niquelação, a soma é zero: o cobre só <b>muda de placa</b>.</p>
+  </div>
+  <aside class="notas">
+    <p>A figura cap10-refino-cobre animada: o ânodo grosso de cobre impuro afina e o cátodo fino de cobre puro engorda. As impurezas aparecem na próxima tela (Zn²+ e Fe²+ ficam na solução; a prata cai na lama).</p>
+  </aside>
+</section>
+
+<!-- 8. As impurezas -->
+<section class="slide" data-nome="E as impurezas?">
+  <div class="conteudo">
+    <p class="olho">Purificação do cobre</p>
+    <h2 class="titulo">E as impurezas?</h2>
+    <div class="el3-cartoes" style="position:absolute;left:0;right:0;top:160px">
+      <div><h3>Fe, Zn, Ni</h3><p>Oxidam-se <b>mais fácil</b> que o cobre: saem do ânodo como íons. No cátodo, o Cu²⁺ se reduz antes, e eles <b>ficam na solução</b>.</p></div>
+      <div data-passo="1"><h3>Ag, Au, Pt</h3><p>Oxidam-se <b>mais difícil</b>: não se dissolvem e caem no fundo, a <b>lama anódica</b>. Recuperá-los paga boa parte do processo.</p></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:640px;right:0;top:450px;padding:18px 30px">
+      <span class="rotulo">Atenção</span>
+      <div class="texto" style="font-size:26px">O cobre <b>puro</b> se forma por <b>redução</b>: fica no <b>cátodo</b> (−). A placa impura é o ânodo. Os metais nobres não vão para o cátodo: ficam na lama.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A separação pelas prioridades de descarga, da apostila, e a atenção "O cobre puro é o cátodo". O mesmo refino purifica níquel, chumbo e prata.</p>
+  </aside>
+</section>
+
+<!-- 9. Dica discursiva -->
+<section class="slide" data-nome="Resposta discursiva: o alto-forno">
+  <div class="conteudo">
+    <p class="olho">Dica</p>
+    <h2 class="titulo">Na discursiva de metalurgia</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:170px;padding:22px 34px">
+      <div class="texto" style="font-size:29px">"O CO é o <b>agente redutor</b>, porque se <b>oxida</b> (C de +2 a +4) e provoca a redução do ferro de +3 a 0; o calcário retira a sílica na forma de escória."</div>
+    </div>
+    <div class="el3-cartoes" style="position:absolute;left:0;right:0;top:400px">
+      <div data-passo="1"><p><b>Use os termos certos</b> e os Nox para dizer quem oxida e quem reduz.</p></div>
+      <div data-passo="2"><p><b>Gusa × aço:</b> cite o teor de carbono e a consequência (quebradiço × maleável).</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A dica "Resposta discursiva" da apostila, que fecha a Metalurgia. Liga a Parte 1 (alto-forno) ao balanceamento por oxirredução, que caiu em 2021 (bloco 1 de Eletroquímica).</p>
+  </aside>
+</section>
+
+<!-- 10. Questão 1 -->
+<section class="slide questao compacta" data-nome="Questão 1 · o grafite gasto">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:9px">
+      <p class="olho">Questão 1 · Modelo PISM III</p>
+      <p class="enunciado" style="font-size:21px">O alumínio é produzido pela eletrólise ígnea da alumina (\(\ce{Al2O3}\)), extraída da bauxita e dissolvida em criolita derretida, perto de 1000 °C. A equação global do processo é:</p>
+      <p class="enunciado" style="font-size:21px;text-align:center">\(\ce{2Al2O3 -> 4Al + 3O2}\)</p>
+      <p class="enunciado" style="font-size:21px">Os ânodos são de grafite. Nessa temperatura, o oxigênio formado reage com o carbono do ânodo, que se desgasta e precisa ser trocado: \(\ce{C + O2 -> CO2}\).</p>
+      <p class="enunciado" style="font-size:21px">Considere que todo o oxigênio produzido reage com o grafite. A massa de grafite consumida na produção de 540 kg de alumínio é: (Dados: Al = 27; C = 12; O = 16 g/mol.)</p>
+      <ol class="alternativas">
+        <li data-em="2:certo"><b>A</b><span>180 kg.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>240 kg.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>320 kg.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>360 kg.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>480 kg.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 540 kg de Al; Al = 27; C = 12.</p>
+    <ol class="passos">
+      <li>n(Al) = 540 000/27 = 20 000 mol</li>
+      <li>4 Al : 3 O₂</li>
+      <li>n(O₂) = 3/4 · 20 000 = 15 000</li>
+      <li>1 O₂ : 1 C → 15 000 mol de C</li>
+      <li>m = 15 000 · 12 = 180 kg</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 180 kg de grafite. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Duas proporções em cadeia: Al → O₂ → C.</p>
+    <ul class="erros">
+      <li><b>B</b> Um C para cada Al, sem passar pela equação global.</li>
+      <li><b>C</b> Inverteu a proporção: 4 O₂ para 3 Al.</li>
+      <li><b>D</b> Usou 2 Al : 3 O da fórmula, tratando átomos de O como O₂.</li>
+      <li><b>E</b> Calculou a massa de O₂ formado, não a de carbono.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito A. Junta a eletrólise ígnea da alumina com a estequiometria. Valores das alternativas conferidos em Python (180, 240, 320, 360 e 480 kg). Os dados do enunciado foram juntados na última frase para caber no painel.</p>
+    <p>Modelo PISM III, lote pism3-quimica-eletrolise, m004 (no banco, subcapítulo Metalurgia). No banco: código QUI-0993.</p>
+  </aside>
+</section>
+
+<!-- 11. Questão 2 -->
+<section class="slide questao compacta" data-nome="Questão 2 · semanas de refino">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:7px">
+      <p class="olho">Questão 2 · Modelo PISM III</p>
+      <p class="enunciado" style="font-size:19px">No refino eletrolítico do cobre, o ânodo é de cobre impuro, que contém zinco, ferro e prata; o cátodo é de cobre puro; e a solução é de sulfato de cobre. A diferença de potencial aplicada é baixa: suficiente para oxidar o cobre, o zinco e o ferro do ânodo, mas não a prata. Use os potenciais de redução:</p>
+      <table class="tab-q" style="font-size:18px">
+        <tr><td>Semirreação</td><td>\(E^\circ\) (V)</td><td>Semirreação</td><td>\(E^\circ\) (V)</td></tr>
+        <tr><td>\(\ce{Zn^2+ + 2e- <=> Zn}\)</td><td>−0,76</td><td>\(\ce{Cu^2+ + 2e- <=> Cu}\)</td><td>+0,34</td></tr>
+        <tr><td>\(\ce{Fe^2+ + 2e- <=> Fe}\)</td><td>−0,44</td><td>\(\ce{Ag+ + e- <=> Ag}\)</td><td>+0,80</td></tr>
+      </table>
+      <p class="enunciado" style="font-size:19px">Ao longo de várias semanas de refino, é correto afirmar:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span style="font-size:18px">A massa perdida pelo ânodo é igual à massa ganha pelo cátodo, como na prateação com ânodo de prata, porque só o cobre passa de um eletrodo ao outro.</span></li>
+        <li data-em="2:certo"><b>B</b><span style="font-size:18px">A concentração de \(\ce{Cu^2+}\) diminui aos poucos: parte dos elétrons vem da oxidação do zinco e do ferro, que ficam na solução, e no cátodo só o \(\ce{Cu^2+}\) se reduz.</span></li>
+        <li data-em="2:apaga"><b>C</b><span style="font-size:18px">A concentração de \(\ce{Cu^2+}\) na solução aumenta, porque o ânodo libera íons \(\ce{Cu^2+}\) junto com os íons \(\ce{Zn^2+}\) e \(\ce{Fe^2+}\), e o cátodo não reduz todos.</span></li>
+        <li data-em="2:apaga"><b>D</b><span style="font-size:18px">A prata não se oxida e vai para a lama anódica porque tem potencial de redução menor que o do cobre e fica presa no fundo da cuba.</span></li>
+        <li data-em="2:apaga"><b>E</b><span style="font-size:18px">Os íons \(\ce{Zn^2+}\) e \(\ce{Fe^2+}\) se reduzem no cátodo junto com o cobre, porque não são cátions dos grupos 1 e 2 nem \(\ce{Al^3+}\).</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> ânodo Cu + Zn + Fe + Ag; cátodo Cu puro.</p>
+    <ol class="passos">
+      <li>Ânodo: Cu, Zn e Fe se oxidam</li>
+      <li>Ag (+0,80) não: vai à lama</li>
+      <li>Cátodo: só Cu²⁺ (maior E°) se reduz</li>
+      <li>Elétrons de Zn e Fe tiram Cu²⁺</li>
+      <li>Cu²⁺ diminui; Zn²⁺ e Fe²⁺ aumentam</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a concentração de Cu²⁺ diminui aos poucos. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Entra menos Cu²⁺ no ânodo do que sai no cátodo.</p>
+    <ul class="erros">
+      <li><b>A</b> Parte da massa do ânodo é Zn, Fe e Ag: as massas não são iguais.</li>
+      <li><b>C</b> É o contrário: o Cu²⁺ diminui, pois o cátodo reduz mais cobre do que o ânodo libera.</li>
+      <li><b>D</b> A prata tem potencial de redução maior que o do cobre (+0,80 V).</li>
+      <li><b>E</b> No cátodo, o Cu²⁺ (+0,34 V) passa na frente do Zn²⁺ e do Fe²⁺.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito B. Questão de nível alto: o balanço de Cu²⁺ (simulação conferida em Python: com 10% dos elétrons vindos de Zn e Fe, entram 45 e saem 50 mol de Cu²⁺ por 100 mol de elétrons). A tabela do banco foi posta em duas colunas para caber. O banco não traz o comentário das erradas: escrito a partir da resolução.</p>
+    <p>Modelo PISM III, lote pism3-quimica-eletrolise-n1-b, b17 (no banco, subcapítulo Metalurgia). No banco: código QUI-8686.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 3 (discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · reciclar latas">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 3 · Modelo PISM III · discursiva</p>
+      <p class="enunciado" style="font-size:23px">Reciclar uma lata de alumínio gasta cerca de 5% da energia necessária para obter a mesma quantidade de alumínio a partir da bauxita. Uma fábrica gasta 400 kWh para produzir certa quantidade de alumínio a partir da bauxita.</p>
+      <ul class="itens" style="font-size:22px">
+        <li><b>a)</b> Quanta energia, em kWh, seria gasta para obter a mesma quantidade de alumínio reciclando latas?</li>
+        <li><b>b)</b> Que porcentagem da energia a reciclagem economiza em relação à produção a partir da bauxita?</li>
+        <li><b>c)</b> Cite dois motivos pelos quais a produção do alumínio a partir da bauxita consome tanta energia.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span style="font-size:21px">a) 20 kWh · b) 95% (380 kWh) · c) eletrólise não espontânea; mistura a ≈ 1000 °C; ânodos de grafite gastos</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> bauxita: 400 kWh; reciclagem: 5%.</p>
+    <ol class="passos">
+      <li><b>a)</b> 0,05 · 400 = 20 kWh</li>
+      <li><b>b)</b> 100% − 5% = 95%</li>
+      <li>400 − 20 = 380 kWh</li>
+      <li><b>c)</b> Eletrólise: não espontânea</li>
+      <li>Mistura fundida a ≈ 1000 °C</li>
+      <li>Ânodos de grafite consumidos</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) 20 kWh; b) 95% de economia (380 kWh); c) dois entre: eletrólise não espontânea que consome muita eletricidade, manter a mistura derretida perto de 1000 °C, ânodos de grafite que reagem com o O₂ e são trocados. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Gasta 5%, economiza 95%.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: responder 380 kWh (a economia, não o gasto).</li>
+      <li><b>b)</b> Erro comum: responder 5%.</li>
+      <li><b>c)</b> Erro comum: citar a mineração, que não explica o gasto da eletrólise.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os três itens na área. Clique 2: as respostas. Contas conferidas em Python.</p>
+    <p>Critério sugerido pelo Quarks (do banco): cada item vale um terço. a) metade por 5% de 400, metade por 20 kWh; b) metade por 95%, metade pelo raciocínio; c) metade para cada motivo correto.</p>
+    <p>Modelo PISM III, lote pism3-quimica-eletrolise-n1-a, a10 (discursiva; no banco, subcapítulo Metalurgia). No banco: código QUI-8640.</p>
+  </aside>
+</section>
+
+<!-- 13. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Alumínio:</b> abundante, mas o Al³⁺ é difícil de reduzir; só sai por eletrólise ígnea.</div>
+      <div><b>Hall-Héroult:</b> alumina da bauxita em criolita fundida, perto de 1000 °C.</div>
+      <div><b>Reações:</b> 2 Al₂O₃ → 4 Al + 3 O₂; os ânodos de grafite viram CO₂.</div>
+      <div><b>Propriedades:</b> leve, bom condutor, passivado pelo próprio óxido.</div>
+      <div><b>Reciclagem:</b> cerca de 5% da energia; evita lama vermelha e CO₂.</div>
+      <div><b>Refino do cobre:</b> ânodo impuro, cátodo puro, lama anódica com os nobres.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os dois últimos itens do "O essencial" de 10.4, abertos em seis linhas. A seguir, as questões oficiais do capítulo.</p>
+  </aside>
+</section>
+
+<!-- 14. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">A seguir · Eletroquímica · Questões do PISM · Parte 1 de 2</p>
+    <h1>Questões do PISM</h1>
+    <p class="sub">Oxirredução e pilhas nas provas oficiais, uma por tela</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="170" y="120" width="300" height="400" rx="30" fill="none" stroke="#fff" stroke-width="10"/>
+    <path d="M230 220 H410 M230 290 H410 M230 360 H350" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-opacity=".7"/>
+    <circle cx="430" cy="440" r="46" fill="#FFD10C"/>
+    <path d="M410 440 l14 14 l26 -28" fill="none" stroke="#3A2196" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Fim de Metalurgia e da teoria de Eletroquímica. A seguir, o primeiro bloco de questões oficiais do PISM III do capítulo (oxirredução e pilhas).</p></aside>
+</section>

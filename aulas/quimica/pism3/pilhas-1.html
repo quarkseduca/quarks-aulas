@@ -1,0 +1,499 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM III", "assunto": "Pilhas", "parte": "Parte 1 de 3", "titulo": "Pilha de Daniell e potencial padrão", "scripts": ["animacoes-pilhas.js"]}
+-->
+<!-- Fonte: apostila do PISM III (cérebro, apostilas/pism3/quimica/cap10-eletroquimica.md, 10.2 Pilhas), blocos "Teoria: Pilha de Daniell" (zinco no sulfato de cobre; separar redutor e oxidante; Volta 1800 e Daniell 1836; definição "Pilha"; figura v-pilhas-daniell; meia-célula, ânodo e cátodo; reação "Semirreações da pilha de Daniell"; polos e os quatro sinais; ponte salina e porcelana porosa; a pilha descarrega no equilíbrio; notação; atenção "Ânodo, oxidação, polo negativo") e "Teoria: Potencial padrão de redução" (a cachoeira; ddp e fem; materiais, concentrações e temperatura; condições padrão; eletrodo padrão de hidrogênio, figura v-pilhas-hidrogenio; Zn −0,76 V e Cu +0,34 V; fundamental "Potencial padrão de redução"; tabela; leitura da tabela; Na, K e ouro; atenção "O potencial não multiplica").
+     Questões: Modelo PISM III, lote pism3-quimica-pilhas-n1-a, a02 (QUI-8412, gabarito A), a18 (QUI-8428, gabarito C) e a08 (QUI-8418, discursiva). Contas conferidas num script de Python (/tmp/claude-0/s/833791140277/scratchpad/qui3/pl/contas_pilhas.py).
+     Animações (animacoes-pilhas.js): pl-lamina (o zinco no sulfato de cobre se cobre de cobre), pl-daniell (a pilha funcionando: elétrons no fio, lâmpada, placas, cor e íons na ponte) e pl-hidrogenio (o zinco e o cobre ligados ao eletrodo padrão de hidrogênio; o voltímetro sobe até 0,76 V e 0,34 V). -->
+<style>
+  .caixa, .card, .linha-ex { box-sizing: border-box; }
+  .slide sub { font-size: .6em; vertical-align: -.24em; line-height: 0; }
+  .slide sup { font-size: .6em; vertical-align: .62em; line-height: 0; }
+  .linha-ex { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 14px 26px; font-size: 29px; line-height: 1.3; }
+  .linha-ex b { color: var(--roxo-titulo); }
+  .card { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 28px; padding: 20px 28px; font-size: 28px; line-height: 1.32; color: var(--carvao); }
+  .card h3 { margin: 0 0 6px; font: 800 34px var(--fonte-titulo); letter-spacing: -.02em; color: var(--roxo-titulo); }
+  .card b { color: var(--roxo-titulo); }
+  .tabela td, .tabela th { padding: 9px 26px; }
+  .tabela td.esq, .tabela th.esq { text-align: left; }
+  .reacao { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 14px 30px; font: 800 38px var(--fonte-titulo); color: var(--roxo-titulo); white-space: nowrap; display: inline-block; }
+  .reacao small { display: block; font: 600 23px var(--fonte-texto); color: var(--cinza); margin-top: 4px; white-space: normal; }
+  .passos-pl { margin: 0; padding: 0; list-style: none; counter-reset: p; display: flex; flex-direction: column; gap: 14px; }
+  .passos-pl li { counter-increment: p; position: relative; padding: 14px 24px 14px 76px; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; font-size: 29px; line-height: 1.3; }
+  .passos-pl li::before { content: counter(p); position: absolute; left: 18px; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border-radius: 50%; background: var(--d); color: #fff; font: 800 26px/42px var(--fonte-titulo); text-align: center; }
+  .passos-pl b { color: var(--roxo-titulo); }
+  .painel-questao .figura { display: block; margin: 2px auto 0; flex-shrink: 0; }
+  .conteudo.compacta .painel-questao { gap: 10px; }
+  .conteudo.compacta .painel-questao .enunciado { font-size: 23px; line-height: 1.3; }
+  .conteudo.compacta .painel-questao .alternativas { gap: 7px; }
+  .conteudo.compacta .painel-questao .alternativas li { font-size: 22px; padding: 5px 14px; line-height: 1.25; }
+  .questao .conteudo.larga .painel-questao { left: 900px; }
+  .questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+  .questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+  .eq-centro { text-align: center; font-weight: 800; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">Pilhas · Parte 1 de 3</p>
+    <h1 style="font-size:100px;line-height:1">Pilha de Daniell e potencial padrão</h1>
+    <p class="sub">A oxirredução que acende uma lâmpada</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <rect x="110" y="300" width="180" height="200" rx="26" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".7" stroke-width="5"/>
+    <rect x="350" y="300" width="180" height="200" rx="26" fill="#9CC3E6" fill-opacity=".6" stroke="#fff" stroke-opacity=".7" stroke-width="5"/>
+    <rect x="185" y="200" width="30" height="240" rx="8" fill="#D9D9E3"/>
+    <rect x="425" y="200" width="30" height="240" rx="8" fill="#F5B08A"/>
+    <path d="M200 200 V130 H440 V200" fill="none" stroke="#fff" stroke-width="8"/>
+    <circle cx="320" cy="130" r="30" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira parte de Pilhas (10.2 da apostila do PISM III): a pilha de Daniell e o potencial padrão de redução. Usa a oxirredução das duas partes anteriores.</p>
+  </aside>
+</section>
+
+<!-- 2. Zinco no sulfato de cobre -->
+<section class="slide" data-nome="Zinco no sulfato de cobre">
+  <div class="conteudo">
+    <p class="olho">Pilha de Daniell</p>
+    <h2 class="titulo">O zinco no sulfato de cobre</h2>
+    <div class="reacao" style="position:absolute;left:0;top:150px">Zn + CuSO<sub>4</sub> → ZnSO<sub>4</sub> + Cu<small>na forma iônica: Zn + Cu<sup>2+</sup> → Zn<sup>2+</sup> + Cu</small></div>
+    <div style="position:absolute;left:0;width:900px;top:330px;display:flex;flex-direction:column;gap:14px">
+      <div class="linha-ex" data-passo="2">O zinco entrega 2 elétrons <b>direto</b> a cada Cu<sup>2+</sup> que encosta nele.</div>
+      <div class="linha-ex" data-passo="3">A inversa, cobre com íons zinco, <b>não</b> acontece sozinha.</div>
+    </div>
+    <div data-passo="1" style="position:absolute;left:1040px;right:0;top:140px">
+      <div data-anima="pl-lamina" data-anima-passo="1" data-placas='["Zn"]' role="img" aria-label="Placa de zinco numa solução azul de sulfato de cobre: o cobre avermelhado se deposita sobre o zinco e o azul enfraquece" style="height:480px"></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da teoria. Clique 1 (animação): em minutos, a placa fica coberta de pó avermelhado de cobre e a solução perde o azul. O sulfato só acompanha.</p>
+    <p>Cliques 2 e 3: alguns metais têm mais tendência a ceder elétrons que outros; é isso que faz uma pilha funcionar.</p>
+  </aside>
+</section>
+
+<!-- 3. A ideia da pilha -->
+<section class="slide" data-nome="A ideia da pilha">
+  <div class="conteudo">
+    <p class="olho">Pilha de Daniell</p>
+    <h2 class="titulo">Separar para aproveitar</h2>
+    <div style="position:absolute;left:0;width:1000px;top:150px;display:flex;flex-direction:column;gap:14px">
+      <div class="linha-ex">No contato direto, a energia sai como um pouco de <b>calor</b> e se perde.</div>
+      <div class="linha-ex" data-passo="1">A pilha <b>separa</b> o redutor do oxidante: os elétrons são obrigados a passar <b>por um fio</b>.</div>
+      <div class="linha-ex" data-passo="2"><b>1800:</b> Volta empilha discos de zinco e cobre com tecido molhado: o nome <b>pilha</b> e o volt. <b>1836:</b> Daniell usa soluções de sais.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:600px;right:0;top:470px;padding:18px 30px">
+      <span class="rotulo">Pilha (célula galvânica)</span>
+      <div class="texto" style="font-size:27px">Uma oxirredução <b>espontânea</b> produz corrente elétrica. Oxidação e redução ocorrem em eletrodos separados, ligados por um fio. Energia química vira <b>elétrica</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A ideia da pilha e a história do nome, da teoria. Clique 3: a definição "Pilha".</p>
+  </aside>
+</section>
+
+<!-- 4. A pilha de Daniell -->
+<section class="slide" data-nome="A pilha de Daniell">
+  <div class="conteudo">
+    <p class="olho">Pilha de Daniell</p>
+    <h2 class="titulo">Zinco de um lado, cobre do outro</h2>
+    <div style="position:absolute;left:0;width:620px;top:150px;display:flex;flex-direction:column;gap:14px">
+      <div class="linha-ex" style="font-size:26px">Zinco em ZnSO<sub>4</sub>; cobre em CuSO<sub>4</sub>. Cada conjunto é uma <b>meia-célula</b>.</div>
+      <div class="linha-ex" data-passo="1" style="font-size:26px"><b>Ânodo:</b> onde ocorre a <b>oxidação</b> (zinco).</div>
+      <div class="linha-ex" data-passo="2" style="font-size:26px"><b>Cátodo:</b> onde ocorre a <b>redução</b> (cobre).</div>
+    </div>
+    <div style="position:absolute;left:700px;right:0;top:120px">
+      <div data-anima="pl-daniell" role="img" aria-label="Pilha de Daniell: placa de zinco em sulfato de zinco à esquerda e placa de cobre em sulfato de cobre azul à direita, ligadas por um fio com lâmpada e por uma ponte salina; os elétrons andam do zinco para o cobre, a lâmpada acende, o zinco afina, o cobre engrossa, o azul enfraquece, íons cloreto vão para o lado do zinco e íons potássio para o lado do cobre" style="height:620px"></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A figura v-pilhas-daniell da teoria, animada. Ela roda ao abrir a tela: elétrons no fio do zinco para o cobre, a lâmpada acesa, a placa de zinco afinando, a de cobre engrossando, o azul enfraquecendo e os íons na ponte salina.</p>
+    <p>Cliques 1 e 2: os nomes ânodo e cátodo.</p>
+  </aside>
+</section>
+
+<!-- 5. Semirreações -->
+<section class="slide" data-nome="Semirreações da pilha de Daniell">
+  <div class="conteudo">
+    <p class="olho">Pilha de Daniell</p>
+    <h2 class="titulo">As semirreações</h2>
+    <div style="position:absolute;left:560px;right:0;top:150px;display:flex;flex-direction:column;gap:16px;align-items:flex-start">
+      <div class="reacao">Zn(s) → Zn<sup>2+</sup>(aq) + 2e<sup>−</sup><small>ânodo: o zinco (redutor) se oxida</small></div>
+      <div class="reacao" data-passo="1">Cu<sup>2+</sup>(aq) + 2e<sup>−</sup> → Cu(s)<small>cátodo: o íon cobre (oxidante) se reduz</small></div>
+      <div class="reacao" data-passo="2" style="border-color:var(--d)">Zn(s) + Cu<sup>2+</sup>(aq) → Zn<sup>2+</sup>(aq) + Cu(s)<small>global: somando e cancelando os 2 elétrons</small></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A reação "Semirreações da pilha de Daniell" da teoria. É a mesma reação do zinco no sulfato de cobre, agora dividida em dois lugares.</p>
+  </aside>
+</section>
+
+<!-- 6. Polos e quatro sinais -->
+<section class="slide" data-nome="Polos e os quatro sinais">
+  <div class="conteudo">
+    <p class="olho">Pilha de Daniell</p>
+    <h2 class="titulo">Polos e os quatro sinais</h2>
+    <div class="linha-ex" style="position:absolute;left:0;width:1200px;top:150px">Os elétrons saem do ânodo, <b>polo negativo</b>, passam pelo fio e chegam ao cátodo, <b>polo positivo</b>.</div>
+    <div style="position:absolute;left:560px;right:0;top:290px;display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div class="card" data-passo="1"><h3>Placa de zinco</h3>é corroída: <b>perde massa</b>.</div>
+      <div class="card" data-passo="2"><h3>Placa de cobre</h3>recebe cobre: <b>ganha massa</b>.</div>
+      <div class="card" data-passo="3"><h3>Solução de CuSO<sub>4</sub></h3>mais <b>diluída</b> e mais clara.</div>
+      <div class="card" data-passo="4"><h3>Solução de ZnSO<sub>4</sub></h3>mais <b>concentrada</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Da teoria: os quatro sinais da reação global com o funcionamento da pilha. São os itens que mais aparecem nas alternativas.</p>
+  </aside>
+</section>
+
+<!-- 7. Ponte salina -->
+<section class="slide" data-nome="A ponte salina">
+  <div class="conteudo">
+    <p class="olho">Pilha de Daniell</p>
+    <h2 class="titulo">A ponte salina fecha o circuito</h2>
+    <div style="position:absolute;left:0;width:880px;top:150px;display:flex;flex-direction:column;gap:14px">
+      <div class="linha-ex" style="font-size:27px">Do lado do zinco sobram íons Zn<sup>2+</sup>; do lado do cobre sobram SO<sub>4</sub><sup>2−</sup>.</div>
+      <div class="linha-ex" data-passo="1" style="font-size:27px">A ponte (solução de KCl) manda <b>ânions (Cl<sup>−</sup>) para o ânodo</b> e <b>cátions (K<sup>+</sup>) para o cátodo</b>.</div>
+      <div class="linha-ex" data-passo="2" style="font-size:27px">No fio andam <b>elétrons</b>; nas soluções e na ponte andam <b>íons</b>.</div>
+      <div class="linha-ex" data-passo="3" style="font-size:27px">Porcelana porosa faz o mesmo papel. Sem nenhuma das duas, a pilha <b>para em instantes</b>.</div>
+    </div>
+    <div style="position:absolute;left:960px;right:0;top:160px">
+      <div data-anima="pl-daniell" role="img" aria-label="A mesma pilha de Daniell: na ponte salina, íons cloreto andam para o lado do zinco e íons potássio para o lado do cobre" style="height:500px"></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Da teoria: por que a ponte salina é necessária. Mostre na animação os Cl⁻ (verdes) indo para o zinco e os K⁺ (roxos) indo para o cobre: as soluções continuam neutras.</p>
+  </aside>
+</section>
+
+<!-- 8. Descarga e notação -->
+<section class="slide" data-nome="Descarga e notação">
+  <div class="conteudo">
+    <p class="olho">Pilha de Daniell</p>
+    <h2 class="titulo">Quando acaba e como se escreve</h2>
+    <div class="card" style="position:absolute;left:0;width:860px;top:150px">
+      <h3>A pilha descarrega</h3>
+      <p style="margin:0">A reação de Daniell é reversível: a voltagem cai com o uso. No <b>equilíbrio</b>, a voltagem é <b>zero</b>.</p>
+    </div>
+    <div class="card" data-passo="1" style="position:absolute;left:600px;right:0;top:400px">
+      <h3>Notação: do ânodo para o cátodo</h3>
+      <p style="margin:0;font:800 36px var(--fonte-titulo);color:var(--roxo-titulo)">Zn | Zn<sup>2+</sup> ‖ Cu<sup>2+</sup> | Cu</p>
+      <p style="margin:6px 0 0;font-size:25px">Barra simples: metal e solução. Barra dupla: a ponte salina. Na notação completa, entram as concentrações (1 mol/L) e a temperatura (25 °C).</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Da teoria: a pilha não dura para sempre (o equilíbrio é o de Equilíbrio químico) e a notação usual. A questão 1 desta parte usa a notação.</p>
+  </aside>
+</section>
+
+<!-- 9. Atenção -->
+<section class="slide" data-nome="Atenção: ânodo, oxidação, polo negativo">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Ânodo, oxidação, polo negativo</h2>
+    <div style="position:absolute;left:0;right:0;top:150px;display:grid;grid-template-columns:1fr 1fr;gap:28px">
+      <div class="caixa caixa-fundamental" style="padding:20px 30px"><span class="rotulo">Ânodo</span><div class="texto" style="font-size:28px">oxidação · polo <b>negativo</b> · placa que <b>perde</b> massa · solução que se <b>concentra</b></div></div>
+      <div class="caixa caixa-fundamental" data-passo="1" style="padding:20px 30px"><span class="rotulo">Cátodo</span><div class="texto" style="font-size:28px">redução · polo <b>positivo</b> · placa que <b>ganha</b> massa · solução que se <b>dilui</b></div></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:600px;right:0;top:430px;padding:20px 32px">
+      <span class="rotulo">Truque</span>
+      <div class="texto" style="font-size:28px"><b>Â</b>nodo e <b>o</b>xidação começam por vogal; <b>c</b>átodo e <b>r</b>edução, por consoante. Na eletrólise os polos se invertem, mas ânodo continua sendo oxidação.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Atenção "Ânodo, oxidação, polo negativo" da teoria. Peça o print: é a tabela de consulta da pilha.</p>
+  </aside>
+</section>
+
+<!-- 10. Potencial: a cachoeira -->
+<section class="slide" data-nome="A altura da queda">
+  <div class="conteudo">
+    <p class="olho">Potencial padrão de redução</p>
+    <h2 class="titulo">A altura da queda</h2>
+    <div class="linha-ex" style="position:absolute;left:0;width:1300px;top:150px">Na cachoeira, quanto maior a queda, mais energia. Na pilha, a "altura" é a <b>diferença de potencial</b> (ddp), ou <b>força eletromotriz</b>, em volts.</div>
+    <div style="position:absolute;left:560px;right:0;top:290px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px">
+      <div class="card" data-passo="1"><h3>Materiais</h3>o fator principal: tendência do ânodo a soltar e do cátodo a capturar elétrons.</div>
+      <div class="card" data-passo="2"><h3>Concentrações</h3>mais Cu<sup>2+</sup> aumenta a ddp; mais Zn<sup>2+</sup> diminui (Le Chatelier).</div>
+      <div class="card" data-passo="3"><h3>Temperatura</h3>influi em toda reação.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:560px;right:0;top:600px;padding:16px 30px">
+      <div class="texto" style="font-size:27px"><b>Condições padrão:</b> soluções 1 mol/L, gases a 1 atm, 25 °C. Símbolo <b>°</b>: E°.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Da teoria: do que depende a ddp de uma pilha e por que se fixaram as condições padrão (para comparar pilhas de maneira justa).</p>
+  </aside>
+</section>
+
+<!-- 11. Eletrodo padrão de hidrogênio -->
+<section class="slide" data-nome="Eletrodo padrão de hidrogênio">
+  <div class="conteudo">
+    <p class="olho">Potencial padrão de redução</p>
+    <h2 class="titulo">O nível do mar dos potenciais</h2>
+    <div style="position:absolute;left:0;width:640px;top:150px;display:flex;flex-direction:column;gap:12px">
+      <div class="linha-ex" style="font-size:25px">Só se mede a <b>diferença</b> entre dois eletrodos. Referência: o <b>eletrodo padrão de hidrogênio</b>, E° = <b>0</b>.</div>
+      <div class="linha-ex" data-passo="2" style="font-size:25px"><b>Zinco:</b> ânodo, 0,76 V. <b>E° = −0,76 V</b>.</div>
+      <div class="linha-ex" data-passo="4" style="font-size:25px"><b>Cobre:</b> cátodo, 0,34 V. <b>E° = +0,34 V</b>.</div>
+    </div>
+    <div data-passo="1" style="position:absolute;left:720px;width:520px;top:140px">
+      <div data-anima="pl-hidrogenio" data-anima-passo="1" data-metal="Zn" role="img" aria-label="Zinco ligado ao eletrodo padrão de hidrogênio: os elétrons saem do zinco, o hidrogênio borbulha na platina e o voltímetro marca 0,76 V" style="height:320px"></div>
+    </div>
+    <div data-passo="3" style="position:absolute;left:1260px;width:520px;top:140px">
+      <div data-anima="pl-hidrogenio" data-anima-passo="3" data-metal="Cu" role="img" aria-label="Cobre ligado ao eletrodo padrão de hidrogênio: os elétrons chegam ao cobre e o voltímetro marca 0,34 V" style="height:320px"></div>
+    </div>
+    <div class="linha-ex" data-passo="4" style="position:absolute;left:720px;right:0;top:490px;font-size:25px">Platina em H<sup>+</sup> 1 mol/L, H<sub>2</sub> a 1 atm, 25 °C. Contra ele, monta-se a tabela de E°.</div>
+  </div>
+  <aside class="notas">
+    <p>A figura v-pilhas-hidrogenio da teoria, animada. Clique 1: o zinco contra o hidrogênio; o voltímetro sobe até 0,76 V e o zinco é o polo negativo, então E° = −0,76 V.</p>
+    <p>Clique 3: o cobre contra o hidrogênio; agora os elétrons vão para o cobre (cátodo), 0,34 V, e E° = +0,34 V. Como a altitude de uma cidade, medida a partir do nível do mar.</p>
+  </aside>
+</section>
+
+<!-- 12. Fundamental -->
+<section class="slide" data-nome="Potencial padrão de redução">
+  <div class="conteudo">
+    <p class="olho">Potencial padrão de redução</p>
+    <h2 class="titulo">O que o E° diz</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:150px;padding:22px 34px">
+      <span class="rotulo">Potencial padrão de redução</span>
+      <div class="texto" style="font-size:31px">E° mede a tendência de uma espécie a <b>receber elétrons</b>. Quanto <b>maior</b> o E°, mais fácil a redução: oxidante mais forte.</div>
+    </div>
+    <div class="linha-ex" data-passo="1" style="position:absolute;left:560px;right:0;top:380px;font-size:31px">Na pilha: <b>maior E° → cátodo</b> (redução); <b>menor E° → ânodo</b> (oxidação).</div>
+  </div>
+  <aside class="notas">
+    <p>Fundamental "Potencial padrão de redução" da teoria. A regra do clique 1 resolve quase toda questão de pilha.</p>
+  </aside>
+</section>
+
+<!-- 13. Tabela -->
+<section class="slide" data-nome="Tabela de potenciais">
+  <div class="conteudo">
+    <p class="olho">Potencial padrão de redução</p>
+    <h2 class="titulo">A tabela de potenciais</h2>
+    <table class="tabela" style="position:absolute;left:560px;top:130px;font-size:22px">
+      <tr><th class="esq">Semirreação</th><th>E° (V)</th><th class="esq">Semirreação</th><th>E° (V)</th></tr>
+      <tr><td class="esq">Li<sup>+</sup> + e<sup>−</sup> ⇌ Li</td><td>−3,04</td><td class="esq">2H<sup>+</sup> + 2e<sup>−</sup> ⇌ H<sub>2</sub></td><td>0,00</td></tr>
+      <tr><td class="esq">Na<sup>+</sup> + e<sup>−</sup> ⇌ Na</td><td>−2,71</td><td class="esq">Cu<sup>2+</sup> + 2e<sup>−</sup> ⇌ Cu</td><td>+0,34</td></tr>
+      <tr><td class="esq">Mg<sup>2+</sup> + 2e<sup>−</sup> ⇌ Mg</td><td>−2,37</td><td class="esq">O<sub>2</sub> + 2H<sub>2</sub>O + 4e<sup>−</sup> ⇌ 4OH<sup>−</sup></td><td>+0,40</td></tr>
+      <tr><td class="esq">Al<sup>3+</sup> + 3e<sup>−</sup> ⇌ Al</td><td>−1,66</td><td class="esq">I<sub>2</sub> + 2e<sup>−</sup> ⇌ 2I<sup>−</sup></td><td>+0,54</td></tr>
+      <tr><td class="esq">Zn<sup>2+</sup> + 2e<sup>−</sup> ⇌ Zn</td><td>−0,76</td><td class="esq">Ag<sup>+</sup> + e<sup>−</sup> ⇌ Ag</td><td>+0,80</td></tr>
+      <tr><td class="esq">Fe<sup>2+</sup> + 2e<sup>−</sup> ⇌ Fe</td><td>−0,44</td><td class="esq">Br<sub>2</sub> + 2e<sup>−</sup> ⇌ 2Br<sup>−</sup></td><td>+1,07</td></tr>
+      <tr><td class="esq">Ni<sup>2+</sup> + 2e<sup>−</sup> ⇌ Ni</td><td>−0,25</td><td class="esq">Cl<sub>2</sub> + 2e<sup>−</sup> ⇌ 2Cl<sup>−</sup></td><td>+1,36</td></tr>
+      <tr><td class="esq">Sn<sup>2+</sup> + 2e<sup>−</sup> ⇌ Sn</td><td>−0,14</td><td class="esq">Au<sup>3+</sup> + 3e<sup>−</sup> ⇌ Au</td><td>+1,50</td></tr>
+      <tr><td class="esq">Pb<sup>2+</sup> + 2e<sup>−</sup> ⇌ Pb</td><td>−0,13</td><td class="esq">F<sub>2</sub> + 2e<sup>−</sup> ⇌ 2F<sup>−</sup></td><td>+2,87</td></tr>
+    </table>
+  </div>
+  <aside class="notas">
+    <p>A tabela da teoria, em duas colunas (a primeira continua na segunda, em ordem crescente de E°). Não precisa decorar: as questões dão os valores.</p>
+  </aside>
+</section>
+
+<!-- 14. Ler a tabela -->
+<section class="slide" data-nome="Ler a tabela nos dois sentidos">
+  <div class="conteudo">
+    <p class="olho">Potencial padrão de redução</p>
+    <h2 class="titulo">Ler a tabela nos dois sentidos</h2>
+    <div style="position:absolute;left:0;width:1150px;top:150px;display:flex;flex-direction:column;gap:14px">
+      <div class="linha-ex"><b>E° alto:</b> oxidantes fortes (flúor, cloro, íons dos metais nobres).</div>
+      <div class="linha-ex" data-passo="1"><b>E° baixo:</b> redutores fortes (lítio, sódio, magnésio, alumínio).</div>
+      <div class="linha-ex" data-passo="2">Ordem: alcalinos e alcalinoterrosos, Al, metais comuns, <b>H</b>, metais nobres, halogênios.</div>
+    </div>
+    <div class="card" data-passo="3" style="position:absolute;left:600px;right:0;top:470px">
+      <p style="margin:0"><b>Sódio e potássio</b> nunca aparecem livres: oxidam-se fácil demais. O <b>ouro</b>, de E° alto, aparece puro, em pepitas, e não escurece.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Da teoria: a leitura da tabela e a ordem geral, que é a mesma da fila de reatividade do PISM I, agora com números.</p>
+  </aside>
+</section>
+
+<!-- 15. Atenção potencial não multiplica -->
+<section class="slide" data-nome="Atenção: o potencial não multiplica">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">O potencial não multiplica</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:150px;padding:22px 34px">
+      <span class="rotulo">Multiplicar a semirreação</span>
+      <div class="texto" style="font-size:30px">Para igualar elétrons, multiplique a semirreação, mas <b>não</b> o E°: ele mede uma tendência, que não depende da quantidade.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:600px;right:0;top:420px;padding:20px 32px">
+      <span class="rotulo">Potencial de oxidação</span>
+      <div class="texto" style="font-size:28px">Tabelas antigas dão o potencial de <b>oxidação</b>: o mesmo número com o sinal trocado (Zn → Zn<sup>2+</sup> + 2e<sup>−</sup>, +0,76 V). Confira qual a questão deu.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Atenção "O potencial não multiplica" da teoria. O exemplo do alumínio e do ferro, na Parte 2, usa essa regra.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · pilha de magnésio e estanho">
+  <div class="conteudo larga compacta">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Uma pilha é representada, na notação usual (ânodo à esquerda e cátodo à direita), por:</p>
+      <p class="enunciado eq-centro">Mg | Mg<sup>2+</sup> ‖ Sn<sup>2+</sup> | Sn</p>
+      <p class="enunciado">Sobre essa pilha em funcionamento, é correto afirmar que:</p>
+      <ol class="alternativas">
+        <li data-em="2:certo"><b>A</b><span>a placa de estanho é o cátodo, é o polo positivo e ganha massa.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>a placa de magnésio é o cátodo, onde ocorre redução, e ganha massa.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>os elétrons saem da placa de estanho e chegam à de magnésio pelo fio.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>no ânodo ocorre a redução Sn<sup>2+</sup> + 2e<sup>−</sup> → Sn.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>a placa de estanho é o polo negativo e perde massa.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> notação: ânodo | … ‖ … | cátodo.</p>
+    <ol class="passos">
+      <li>Mg (esquerda): ânodo, oxidação</li>
+      <li>Mg → Mg<sup>2+</sup> + 2e<sup>−</sup>: polo −, perde massa</li>
+      <li>Sn (direita): cátodo, redução</li>
+      <li>Sn<sup>2+</sup> + 2e<sup>−</sup> → Sn: polo +, ganha massa</li>
+      <li>Elétrons: do Mg para o Sn, pelo fio</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> o estanho é o cátodo, polo positivo, e ganha massa. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Na notação, o ânodo fica à esquerda.</p>
+    <ul class="erros">
+      <li><b>B</b> O magnésio é o ânodo: oxida e perde massa.</li>
+      <li><b>C</b> Inverteu: os elétrons saem do magnésio.</li>
+      <li><b>D</b> No ânodo há oxidação; essa redução é no cátodo.</li>
+      <li><b>E</b> O estanho é o polo positivo e ganha massa.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A.</p>
+    <p>Modelo PISM III, lote pism3-quimica-pilhas-n1-a, a02. No banco: código QUI-8412.</p>
+  </aside>
+</section>
+
+<!-- 17. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · três metais contra o hidrogênio">
+  <div class="conteudo larga compacta">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Para determinar potenciais padrão de redução, um laboratório ligou cada um de três metais, X, Y e Z, ao eletrodo padrão de hidrogênio (E° = 0,00 V), formando uma pilha para cada metal. Em todas, o metal e seu íon M<sup>2+</sup> estavam em solução 1 mol/L, a 25 °C. Os resultados foram:</p>
+      <table class="tabela" style="font-size:21px;margin:0 auto">
+        <tr><th>Metal</th><th>ddp medida (V)</th><th>Polo do metal na pilha</th></tr>
+        <tr><td>X</td><td>0,76</td><td>negativo</td></tr>
+        <tr><td>Y</td><td>0,34</td><td>positivo</td></tr>
+        <tr><td>Z</td><td>0,14</td><td>negativo</td></tr>
+      </table>
+      <p class="enunciado">A ordem <b>crescente</b> dos potenciais padrão de redução dos três metais é:</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>Y &lt; Z &lt; X</span></li>
+        <li data-em="2:apaga"><b>B</b><span>Z &lt; X &lt; Y</span></li>
+        <li data-em="2:certo"><b>C</b><span>X &lt; Z &lt; Y</span></li>
+        <li data-em="2:apaga"><b>D</b><span>X &lt; Y &lt; Z</span></li>
+        <li data-em="2:apaga"><b>E</b><span>Z &lt; Y &lt; X</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> E°(H) = 0; polo − = ânodo (menor E°).</p>
+    <ol class="passos">
+      <li>X polo −: E° = 0 − 0,76 = −0,76 V</li>
+      <li>Z polo −: E° = 0 − 0,14 = −0,14 V</li>
+      <li>Y polo +: E° = 0 + 0,34 = +0,34 V</li>
+      <li>−0,76 &lt; −0,14 &lt; +0,34</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> X &lt; Z &lt; Y. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Polo negativo contra o hidrogênio: E° negativo.</p>
+    <ul class="erros">
+      <li><b>A</b> Deu a ordem decrescente.</li>
+      <li><b>B</b> Achou −0,76 maior que −0,14.</li>
+      <li><b>D</b> Trocou os sinais de Y e Z.</li>
+      <li><b>E</b> Ordenou só as ddp, sem os polos.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito C. É a montagem da tela do eletrodo de hidrogênio. Contas conferidas em Python.</p>
+    <p>Modelo PISM III, lote pism3-quimica-pilhas-n1-a, a18. No banco: código QUI-8428.</p>
+  </aside>
+</section>
+
+<!-- 18. Questão 3 (discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · béquer único e pilha">
+  <div class="conteudo larga compacta">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM · discursiva</p>
+      <p class="enunciado">Uma placa de zinco mergulhada diretamente numa solução azul de sulfato de cobre fica coberta de cobre, e a solução descora, mas a energia liberada se perde quase toda como calor. Na pilha de Daniell, os mesmos reagentes ficam em recipientes separados, ligados por um fio e por uma ponte salina, e a reação passa a produzir corrente elétrica.</p>
+      <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:22px;line-height:1.35">
+        <li><b>a)</b> Escreva a equação iônica da reação que ocorre nos dois casos.</li>
+        <li><b>b)</b> Explique por que não há corrente elétrica no béquer único e por onde passam os elétrons na pilha.</li>
+        <li><b>c)</b> Qual é a função da ponte salina?</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) Zn + Cu<sup>2+</sup> → Zn<sup>2+</sup> + Cu · b) troca direta × elétrons pelo fio · c) manter as soluções neutras</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> a mesma reação nos dois casos.</p>
+    <ol class="passos">
+      <li><b>a)</b> Zn → Zn<sup>2+</sup> + 2e<sup>−</sup></li>
+      <li>Cu<sup>2+</sup> + 2e<sup>−</sup> → Cu</li>
+      <li>Zn + Cu<sup>2+</sup> → Zn<sup>2+</sup> + Cu</li>
+      <li><b>b)</b> Béquer: troca direta, no mesmo lugar</li>
+      <li>Pilha: os elétrons só chegam pelo fio</li>
+      <li><b>c)</b> Ânions ao ânodo, cátions ao cátodo</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) Zn + Cu<sup>2+</sup> → Zn<sup>2+</sup> + Cu; b) no béquer a oxidação e a redução ocorrem no mesmo lugar e não há caminho externo; na pilha, ficam separadas e os elétrons vão do zinco ao cobre pelo fio; c) a ponte manda ânions para o ânodo e cátions para o cátodo, e as soluções ficam neutras. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Elétrons no fio; íons na ponte.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: incluir o sulfato, que só acompanha.</li>
+      <li><b>b)</b> Erro comum: dizer que os elétrons passam pela ponte.</li>
+      <li><b>c)</b> Erro comum: "a ponte leva os elétrons".</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os três itens na área. Clique 2: as respostas. Junta o gancho da parte com a ponte salina.</p>
+    <p>Modelo PISM III, lote pism3-quimica-pilhas-n1-a, a08. No banco: código QUI-8418. Critério sugerido pelo Quarks: cada item vale um terço.</p>
+  </aside>
+</section>
+
+<!-- 19. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Pilha:</b> oxirredução espontânea gera corrente; ânodo = oxidação = polo −; cátodo = redução = polo +.</div>
+      <div><b>Elétrons</b> vão do ânodo ao cátodo pelo fio; a <b>ponte salina</b> mantém as soluções neutras.</div>
+      <div><b>E°</b> medido contra o eletrodo padrão de hidrogênio (0 V; 1 mol/L, 1 atm, 25 °C).</div>
+      <div><b>Maior E°:</b> maior tendência a se reduzir, o cátodo. O E° não se multiplica.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os dois primeiros itens do "O essencial" de 10.2. A ddp e a espontaneidade vêm na Parte 2. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 20. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:200px">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">A seguir · Pilhas · Parte 2 de 3</p>
+    <h1 style="font-size:100px;line-height:1">Diferença de potencial e espontaneidade</h1>
+    <p class="sub">A tabela calcula a pilha sem montá-la</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <line x1="320" y1="110" x2="320" y2="530" stroke="#fff" stroke-opacity=".7" stroke-width="8"/>
+    <circle cx="320" cy="220" r="26" fill="#F5B08A"/>
+    <circle cx="320" cy="430" r="26" fill="#D9D9E3"/>
+    <path d="M230 420 V240 M214 262 L230 236 L246 262" fill="none" stroke="#FFD10C" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próximo arquivo: Pilhas · Parte 2 de 3, Diferença de potencial e espontaneidade.</p></aside>
+</section>
