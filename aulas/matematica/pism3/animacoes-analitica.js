@@ -106,10 +106,15 @@
     return linha(P, x1, y1, x2, y2, { stroke: cor || COR.cinza, "stroke-width": 3.5, "stroke-dasharray": "10 8" }, pai);
   }
   /* reta y = m x + n (ou vertical x = k) atravessando o plano */
-  function reta(P, m, n, at, k) {
+  function reta(P, m, n, at, k) { /* recortada no retângulo do plano (nada desenhado fora dele) */
     var o = P.o;
-    if (k !== undefined) return linha(P, k, o.ymin - 1, k, o.ymax + 1, at);
-    return linha(P, o.xmin - 1, m * (o.xmin - 1) + n, o.xmax + 1, m * (o.xmax + 1) + n, at);
+    if (k !== undefined) return linha(P, k, o.ymin, k, o.ymax, at);
+    var x1 = o.xmin, x2 = o.xmax;
+    if (Math.abs(m) > 1e-12) {
+      var xa = (o.ymin - n) / m, xb = (o.ymax - n) / m;
+      x1 = Math.max(x1, Math.min(xa, xb)); x2 = Math.min(x2, Math.max(xa, xb));
+    }
+    return linha(P, x1, m * x1 + n, x2, m * x2 + n, at);
   }
   function ponto(P, x, y, cor, r, pai) {
     return el("circle", { cx: P.X(x), cy: P.Y(y), r: r || 11, fill: cor || COR.titulo, stroke: "#fff", "stroke-width": 4 }, pai || P.fora);
@@ -341,24 +346,31 @@
   /* ===================== reta-1 ===================== */
   registra("ga3-inclina", function (box) {
     var b = novoSvg(box);
-    var P = plano(b.svg, { w: b.W, h: b.H - 70, y: 70, xmin: -1, xmax: 6, ymin: -1, ymax: 5, igual: true, pl: 46, pr: 30, pt: 20, pb: 44 });
+    var P = plano(b.svg, { w: b.W, h: b.H - 70, y: 70, xmin: -1, xmax: 6, ymin: -1, ymax: 5, igual: true, pl: 46, pr: 30, pt: 20, pb: 44, pulaX: [2] });
     var x0 = 2, y0 = 0;
     var r = linha(P, 0, 0, 1, 1, { stroke: COR.d, "stroke-width": 7 });
     var arco = el("path", { fill: COR.amarelo, "fill-opacity": .35, stroke: COR.amarelo, "stroke-width": 4 }, P.fora);
     ponto(P, x0, y0, COR.titulo, 11);
-    rotulo(P.fora, P.X(x0) - 10, P.Y(y0) + 38, "P", { "text-anchor": "middle" });
+    rotulo(P.fora, P.X(x0) - 18, P.Y(y0) + 36, "P", { "text-anchor": "end" });
     var ta = rotulo(P.fora, 0, 0, "α", { "font-size": 30, fill: COR.carvao, "font-style": "italic" });
     var info = rotulo(b.svg, 20, 36, "", { "font-size": 28 });
     function quadro(a) {
-      var rad = a * Math.PI / 180, c = Math.cos(rad), s = Math.sin(rad), L = 12;
-      r.setAttribute("x1", P.X(x0 - L * c)); r.setAttribute("y1", P.Y(y0 - L * s));
-      r.setAttribute("x2", P.X(x0 + L * c)); r.setAttribute("y2", P.Y(y0 + L * s));
+      var rad = a * Math.PI / 180, c = Math.cos(rad), s = Math.sin(rad), o = P.o;
+      /* recorte da reta x0 + t·c, y0 + t·s no retângulo do plano */
+      var t1 = -1e9, t2 = 1e9;
+      [[c, o.xmin - x0, o.xmax - x0], [s, o.ymin - y0, o.ymax - y0]].forEach(function (q) {
+        if (Math.abs(q[0]) < 1e-9) return;
+        var ta = q[1] / q[0], tb = q[2] / q[0];
+        t1 = Math.max(t1, Math.min(ta, tb)); t2 = Math.min(t2, Math.max(ta, tb));
+      });
+      r.setAttribute("x1", P.X(x0 + t1 * c)); r.setAttribute("y1", P.Y(y0 + t1 * s));
+      r.setAttribute("x2", P.X(x0 + t2 * c)); r.setAttribute("y2", P.Y(y0 + t2 * s));
       var R = 70, X0 = P.X(x0), Y0 = P.Y(y0);
       arco.setAttribute("d", "M" + X0 + " " + Y0 + " L" + (X0 + R) + " " + Y0 + " A" + R + " " + R + " 0 0 0 " + (X0 + R * c) + " " + (Y0 - R * s) + " Z");
       ta.setAttribute("x", X0 + (R + 22) * Math.cos(rad / 2) - 8); ta.setAttribute("y", Y0 - (R + 22) * Math.sin(rad / 2) + 10);
       var t = Math.tan(rad), msg;
       if (Math.abs(a - 90) < 1.5) { msg = "α = 90°: reta vertical, sem m"; info.setAttribute("fill", COR.erro); }
-      else { msg = "α = " + Math.round(a) + "°   m = tg α ≈ " + fmt(t, 2) + (t > 0 ? "  (sobe)" : "  (desce)"); info.setAttribute("fill", t > 0 ? COR.forte : COR.titulo); }
+      else { msg = "α = " + Math.round(a) + "° \u00B7 m = tg α \u2248 " + fmt(t, 2) + (t > 0 ? " \u00B7 sobe" : " \u00B7 desce"); info.setAttribute("fill", t > 0 ? COR.forte : COR.titulo); }
       info.textContent = msg;
     }
     return { quadro: quadro, inicial: function () { quadro(45); } };
@@ -390,7 +402,8 @@
   }, function (e) {
     laco(e, function (t) {
       var c = 7, u = (t % c) / c, s = 0.5 - 0.5 * Math.cos(u * 2 * Math.PI);
-      e.quadro(1 + 1.5 * s, 3 - 1.5 * s); /* o degrau de 3 por 4 vira 1,5 por 2 e volta */
+      var dx = Math.round((3 - 1.5 * s) / 0.3) * 0.3;  /* Δx múltiplo de 0,3: Δy = 4/3 · Δx sai exato com uma casa */
+      e.quadro(1 + (3 - dx), dx); /* o degrau de 3 por 4 vira 1,5 por 2 e volta */
     }, 0);
   });
 
@@ -421,14 +434,14 @@
 
   /* ===================== reta-2 ===================== */
   cena("ga3-reduzida", function (b) {
-    var P = plano(b.svg, { w: b.W, h: b.H, xmin: -3.5, xmax: 2.5, ymin: -1, ymax: 9, igual: true, pl: 46, pr: 30, pt: 26, pb: 44, ly: 2 });
+    var P = plano(b.svg, { w: b.W, h: b.H - 60, y: 60, xmin: -3.5, xmax: 2.5, ymin: -1, ymax: 9, igual: true, pl: 46, pr: 30, pt: 26, pb: 44, ly: 2, pulaX: [-2] });
     var r = reta(P, 3, 6, { stroke: COR.d, "stroke-width": 7 });
     var tri = el("path", { d: "M" + P.X(-2) + " " + P.Y(0) + " L" + P.X(0) + " " + P.Y(0) + " L" + P.X(0) + " " + P.Y(6) + " Z", fill: COR.amarelo, "fill-opacity": .3, stroke: COR.amarelo, "stroke-width": 4 }, P.fundo);
     var c1 = marca(P, 0, 6, "(0, 6): n = 6", 16, 6, COR.erro);
-    var c2 = marca(P, -2, 0, "(−2, 0)", -12, 34, COR.titulo, "end");
-    var l1 = rotulo(P.fora, P.X(-1), P.Y(0) + 34, "2", { "text-anchor": "middle", fill: COR.carvao });
+    var c2 = marca(P, -2, 0, "(−2, 0)", -14, -14, COR.titulo, "end");
+    var l1 = rotulo(P.fora, P.X(-0.75), P.Y(0) - 12, "2", { "text-anchor": "middle", fill: COR.carvao });
     var l2 = rotulo(P.fora, P.X(0) + 14, P.Y(3), "6", { fill: COR.carvao });
-    var tg = rotulo(b.svg, 20, b.H - 14, "tg α = 6/2 = 3 = m", { "font-size": 28, fill: COR.forte });
+    var tg = rotulo(b.svg, 20, 34, "tg α = 6/2 = 3 = m", { "font-size": 28, fill: COR.forte });
     return { itens: [["r", r, 1100, 400], ["a", c1, 450, 500], ["a", c2, 450, 400], ["a", tri, 600], ["a", l1, 300], ["a", l2, 300, 300], ["a", tg, 500]] };
   });
 
@@ -462,7 +475,7 @@
 
   registra("ga3-perp", function (box) {
     var b = novoSvg(box);
-    var P = plano(b.svg, { w: b.W, h: b.H, xmin: -2.5, xmax: 3.5, ymin: -1.5, ymax: 4.5, igual: true, pl: 46, pr: 30, pt: 26, pb: 44 });
+    var P = plano(b.svg, { w: b.W, h: b.H - 60, y: 60, xmin: -2.5, xmax: 3.5, ymin: -1.5, ymax: 4.5, igual: true, pl: 46, pr: 30, pt: 26, pb: 44 });
     var Ax = 1, Ay = 1;
     reta(P, 2, -1, { stroke: COR.d, "stroke-width": 6 });
     rotulo(P.fora, P.X(2.6), P.Y(4.1), "r", { "font-size": 30, "font-style": "italic", fill: COR.forte });
@@ -509,7 +522,8 @@
       q.setAttribute("cx", X); q.setAttribute("cy", Y);
       [qa, qb].forEach(function (s) { s.setAttribute("x1", X); s.setAttribute("y1", Y); });
       var d = Math.hypot(x - 1, y - 1);
-      info.textContent = "(" + fmt(x) + ", " + fmt(y) + "): distância a A = distância a B ≈ " + fmt(d);
+      var sep = (Math.abs(x - Math.round(x)) > 1e-9 || Math.abs(y - Math.round(y)) > 1e-9) ? "; " : ", ";
+      info.textContent = "(" + fmt(x) + sep + fmt(y) + "): distância a A = distância a B \u2248 " + fmt(d);
     }
     return { quadro: quadro, inicial: function () { quadro(0); } };
   }, function (e) {

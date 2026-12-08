@@ -279,8 +279,8 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
 
   /* 9. Octógono: lados e as 20 diagonais. */
   laco("ct3-octogono", function (box) {
-    var svg = tela(box, 520, 520), e = { lados: [], diag: [] }, c = 260, r = 210, P = [];
-    for (var i = 0; i < 8; i++) { var a = -Math.PI / 2 + i * Math.PI / 4 + Math.PI / 8; P.push([c + r * Math.cos(a), c + r * Math.sin(a)]); }
+    var svg = tela(box, 520, 530), e = { lados: [], diag: [] }, c = 250, r = 210, P = [];
+    for (var i = 0; i < 8; i++) { var a = -Math.PI / 2 + i * Math.PI / 4 + Math.PI / 8; P.push([260 + r * Math.cos(a), c + r * Math.sin(a)]); }
     for (var i2 = 0; i2 < 8; i2++) {
       var A = P[i2], B = P[(i2 + 1) % 8];
       e.lados.push(el("line", { x1: A[0], y1: A[1], x2: A[0], y2: A[1], stroke: COR.forte, "stroke-width": "5", "stroke-linecap": "round" }, svg));
@@ -292,14 +292,14 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       L._a = P[u]; L._b = P[v]; e.diag.push(L);
     }
     P.forEach(function (p) { el("circle", { cx: p[0], cy: p[1], r: 9, fill: COR.carvao }, svg); });
-    e.cont = txt(svg, 260, 268, "", { "text-anchor": "middle", "font-size": "40", fill: COR.vermelho });
+    e.cont = txt(svg, 260, 518, "", { "text-anchor": "middle", "font-size": "34", fill: COR.vermelho });
     return e;
   }, function (e, t) {
     function desenha(L, p) { L.setAttribute("x2", lerp(L._a[0], L._b[0], p)); L.setAttribute("y2", lerp(L._a[1], L._b[1], p)); }
     e.lados.forEach(function (L, i) { desenha(L, suave((t - 0.2 - i * 0.12) / 0.3)); });
     var n = 0;
     e.diag.forEach(function (L, i) { var p = suave((t - 1.6 - i * 0.18) / 0.3); desenha(L, p); if (p > 0.95) n++; });
-    e.cont.textContent = n ? String(n) : "";
+    e.cont.textContent = n ? n + (n === 1 ? " diagonal" : " diagonais") : "";
   }, 6);
 
   /* 10. Pontos em duas paralelas: triângulos e um trio alinhado riscado. */

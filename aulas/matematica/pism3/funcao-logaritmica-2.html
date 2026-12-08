@@ -1,0 +1,416 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM III", "assunto": "Função logarítmica", "parte": "Parte 2 de 2", "titulo": "pH, Richter, decibel e meia-vida", "scripts": ["animacoes-logaritmos.js"]}
+-->
+<!-- Fonte: apostila PISM III, Matemática, cap. 2, 2.7 Função logarítmica, blocos "Teoria: pH, escala Richter e decibel" (o logaritmo encolhe faixas enormes; pH = −log[H⁺], [H⁺] = 10⁻³ → pH 3; exemplo "pH de duas soluções" (pH 4 e 3,7); Richter M = (2/3) log(E/E₀), E₀ = 7 · 10⁻³ kWh, M = log(A/A₀), cada ponto: amplitude × 10 e energia × cerca de 32; exemplo "Dois terremotos" (1000 vezes); decibel N = 10 log(I/I₀), I₀ = 10⁻¹² W/m², rua de 10⁻⁵ W/m² = 70 dB, 10 dB = × 10, dobrar soma cerca de 3 dB (73 dB e não 140); escala logarítmica; atenção "Escala logarítmica não é linear") e "Teoria: Tempo em juros e meia-vida" (Q(t) = Q₀ · a^t do PISM I e do PISM II; roteiro; exemplo "Quanto tempo para dobrar" (log 12 ≈ 1,08, log 1,2 = 0,08, t = 3,75; dobra no fim do 4º ano); decaimento; exemplo "Decaimento radioativo" (meia-vida 5 anos, 10%: t ≈ 16,7); dica "Resposta discursiva completa"); "O essencial" de 2.7 (dois últimos itens). Questões: Modelo PISM III do banco, lote pism3-matematica-funcao-logaritmica-n1-a, a15 (MAT-13778, gabarito D) e a19 (MAT-13782, C); oficial PISM I 2017, discursiva 2 (MAT-0111; logaritmo era do Módulo I no edital antigo; sobra do subcapítulo, planejamento/questoes-pism3-matematica.md); textos iguais aos do banco; contas conferidas num script de Python (/tmp/claude-0/s/833791140277/scratchpad/mat3/contas_log.py). Animações (animacoes-logaritmos.js, prefixo lg-): lg-escala, lg-ph, lg-richter, lg-dobra e lg-meiavida. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .pequeno { font-size: 30px; line-height: 1.35; }
+  .lista-lg { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 29px; line-height: 1.35; }
+  .lista-lg li { padding-left: 34px; position: relative; }
+  .lista-lg li::before { content: ""; position: absolute; left: 6px; top: 14px; width: 14px; height: 14px; border-radius: 50%; background: var(--d); }
+  .painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 26px; line-height: 1.35; }
+  .painel-questao .itens b { color: var(--roxo-titulo); }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM III</span>
+    <p class="aula">Função logarítmica · Parte 2 de 2</p>
+    <h1 style="font-size:96px;line-height:1.02">pH, Richter, decibel e meia-vida</h1>
+    <p class="sub">O logaritmo encolhe o que varia demais</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <defs><linearGradient id="lgcapa3" x1="0" x2="1"><stop offset="0" stop-color="#E0484F"/><stop offset=".5" stop-color="#3CB371"/><stop offset="1" stop-color="#6A3FB5"/></linearGradient></defs>
+    <rect x="70" y="280" width="500" height="70" rx="22" fill="url(#lgcapa3)"/>
+    <path d="M240 250 L270 250 L255 276 Z" fill="#FFD10C"/>
+    <g fill="#fff" font-family="Figtree,sans-serif" font-size="34" font-weight="800"><text x="70" y="410">0</text><text x="300" y="410">7</text><text x="530" y="410">14</text></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda parte de Função logarítmica (apostila 2.7): as aplicações. pH, escala Richter e decibel; depois o tempo em juros compostos e na meia-vida.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar: o logaritmo encolhe">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Do minúsculo ao gigantesco</h2>
+    <div data-anima="lg-escala" role="img" aria-label="Os números 1, 10, 100, até 1 milhão, primeiro espremidos no começo de um eixo comum, depois espalhados por igual num eixo onde cada passo é um fator 10; embaixo deles aparecem os logaritmos 0 a 6" style="position:absolute;left:0;width:1100px;top:130px;height:300px"></div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:660px;right:0;top:450px;padding:18px 30px">
+      <div class="texto pequeno">Acidez, energia de terremoto, intensidade do som: faixas enormes. O <b>logaritmo</b> as encolhe para números pequenos.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A ideia de abertura da apostila. Na animação, de 1 a 10⁶ num eixo comum, quase tudo fica espremido no começo; no eixo dos logaritmos, cada fator 10 vira um passo igual.</p>
+  </aside>
+</section>
+
+<!-- 3. pH -->
+<section class="slide" data-nome="pH">
+  <div class="conteudo">
+    <p class="olho">pH</p>
+    <h2 class="titulo">\(\text{pH} = -\log[H^+]\)</h2>
+    <div data-anima="lg-ph" role="img" aria-label="Régua do pH de 0 a 14, do vermelho (ácido) ao roxo (básico); o marcador anda de pH 2 a pH 6 em degraus, mostrando a concentração de íons H+ igual a 10 elevado a menos o pH" style="position:absolute;left:0;width:960px;top:140px;height:330px"></div>
+    <div class="caixa" style="position:absolute;left:1040px;right:0;top:150px;padding:18px 28px">
+      <div class="texto pequeno">\([H^+]\): concentração de íons \(H^+\), em mol/L, de cerca de 1 a \(10^{-14}\).</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:1040px;right:0;top:330px;padding:18px 28px">
+      <div class="texto pequeno">\([H^+] = 10^{-3}\) mol/L dá <b>pH 3</b>. O pH é um <b>cologaritmo</b> decimal.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A definição de pH da apostila. A régua anda de pH 2 a pH 6 e volta; a cada degrau, a concentração de H⁺ muda 10 vezes.</p>
+  </aside>
+</section>
+
+<!-- 4. Exemplo: pH de duas soluções -->
+<section class="slide" data-nome="Exemplo: pH de duas soluções">
+  <div class="conteudo">
+    <p class="olho">Exemplo · pH de duas soluções</p>
+    <h2 class="titulo">\(10^{-4}\) e \(2 \cdot 10^{-4}\) mol/L</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:900px;top:140px;margin:0">Use \(\log 2 \approx 0{,}30\).</p>
+    <div class="contas" style="position:absolute;left:0;top:220px;font-size:36px">
+      <div class="eq"><span>\(\text{pH}\)</span><span>\(=\)</span><span>\(-\log 10^{-4}\)</span></div>
+      <div class="eq" data-passo="1"><span>\(\text{pH}\)</span><span>\(=\)</span><span>\(-(-4)\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(\text{pH}\)</span><span>\(=\)</span><span>\(4\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:560px;top:220px;font-size:36px">
+      <div class="eq" data-passo="3"><span>\(\text{pH}\)</span><span>\(=\)</span><span>\(-\log(2 \cdot 10^{-4})\)</span></div>
+      <div class="eq" data-passo="4"><span>\(\text{pH}\)</span><span>\(=\)</span><span>\(-(\log 2 - 4)\)</span></div>
+      <div class="eq" data-passo="5"><span>\(\text{pH}\)</span><span>\(=\)</span><span>\(-(0{,}30 - 4)\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(\text{pH}\)</span><span>\(=\)</span><span>\(3{,}7\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="7" style="position:absolute;left:1240px;right:0;top:220px;padding:18px 26px">
+      <div class="texto pequeno">Dobrar a concentração baixa o pH em <b>só 0,3</b>. Mais ácido, pH menor.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "pH de duas soluções" da apostila, um clique por linha. Na segunda, log(2 · 10⁻⁴) = log 2 + log 10⁻⁴ = log 2 − 4.</p>
+  </aside>
+</section>
+
+<!-- 5. Escala Richter -->
+<section class="slide" data-nome="Escala Richter">
+  <div class="conteudo">
+    <p class="olho">Escala Richter</p>
+    <h2 class="titulo">\(M = \dfrac{2}{3} \log \dfrac{E}{E_0}\)</h2>
+    <div class="caixa" style="position:absolute;left:0;width:880px;top:200px;padding:18px 28px">
+      <div class="texto pequeno">\(E\): energia liberada; \(E_0\): referência fixa (\(7 \cdot 10^{-3}\) kWh).</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:880px;top:350px;padding:18px 28px">
+      <div class="texto pequeno">Com a amplitude do sismógrafo: \(M = \log \dfrac{A}{A_0}\).</div>
+    </div>
+    <ul class="lista-lg" style="position:absolute;left:960px;right:0;top:220px">
+      <li data-passo="2">cada ponto a mais: amplitude <b>× 10</b></li>
+      <li data-passo="3">e energia <b>× cerca de 32</b></li>
+    </ul>
+  </div>
+  <aside class="notas">
+    <p>As duas fórmulas da apostila. O 32 vem de 10^(3/2) ≈ 31,6: um ponto na fórmula da energia é (2/3) log da razão, então a razão é 10^1,5.</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo: dois terremotos -->
+<section class="slide" data-nome="Exemplo: dois terremotos">
+  <div class="conteudo">
+    <p class="olho">Exemplo · dois terremotos</p>
+    <h2 class="titulo">Magnitude 7 e magnitude 5</h2>
+    <div class="contas" style="position:absolute;left:0;top:150px;font-size:32px">
+      <div class="eq"><span>\(M_1 - M_2\)</span><span>\(=\)</span><span>\(\tfrac23 \log \tfrac{E_1}{E_0} - \tfrac23 \log \tfrac{E_2}{E_0}\)</span></div>
+      <div class="eq" data-passo="1"><span>\(M_1 - M_2\)</span><span>\(=\)</span><span>\(\tfrac23 \log \tfrac{E_1}{E_2}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(7 - 5\)</span><span>\(=\)</span><span>\(\tfrac23 \log \tfrac{E_1}{E_2}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(\log \tfrac{E_1}{E_2}\)</span><span>\(=\)</span><span>\(3\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(\tfrac{E_1}{E_2}\)</span><span>\(=\)</span><span>\(10^3\)</span></div>
+    </div>
+    <div data-anima="lg-richter" data-anima-passo="5" role="img" aria-label="Magnitude 5: um bloco de energia. Magnitude 7: mil blocos que vão aparecendo, em 20 fileiras de 50" style="position:absolute;left:880px;right:0;top:140px;height:430px"></div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Dois terremotos" da apostila: subtraia as magnitudes; o E₀ some pela propriedade do quociente.</p>
+    <p>Clique 5: os mil blocos de energia. Dois pontos de diferença não são "um pouco mais forte": são 1000 vezes mais energia.</p>
+  </aside>
+</section>
+
+<!-- 7. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · amplitude 1000 vezes maior">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:26px">Na escala Richter simplificada, a magnitude \(M\) de um terremoto é \(M = \log \dfrac{A}{A_0}\), em que \(A\) é a amplitude registrada pelo sismógrafo e \(A_0\) é uma amplitude de referência fixa. Um terremoto teve magnitude 6. Outro terremoto teve amplitude 1000 vezes maior que a do primeiro. A magnitude do segundo terremoto foi</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(6000\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(1000\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(18\)</span></li>
+        <li data-em="2:certo"><b>D</b><span>\(9\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(3\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(M_1 = 6\); \(A_2 = 1000\,A_1\).</p>
+    <ol class="passos">
+      <li>\(M_2 = \log \dfrac{1000 A_1}{A_0}\)</li>
+      <li>\(M_2 = \log 1000 + \log \dfrac{A_1}{A_0}\)</li>
+      <li>\(M_2 = 3 + 6\)</li>
+      <li>\(M_2 = 9\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 9. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Multiplicar a amplitude por 1000 <b>soma</b> 3 à magnitude.</p>
+    <ul class="erros">
+      <li><b>A</b> Multiplicou a magnitude por 1000.</li>
+      <li><b>B</b> Tomou o fator 1000 como a magnitude.</li>
+      <li><b>C</b> Multiplicou: \(6 \cdot 3\).</li>
+      <li><b>E</b> Deu só \(\log 1000 = 3\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito D. Produto vira soma.</p>
+    <p>Modelo PISM III, lote pism3-matematica-funcao-logaritmica-n1-a, a15, MAT-13778.</p>
+  </aside>
+</section>
+
+<!-- 8. Decibel -->
+<section class="slide" data-nome="Decibel">
+  <div class="conteudo">
+    <p class="olho">Decibel</p>
+    <h2 class="titulo">\(N = 10 \log \dfrac{I}{I_0}\)</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:860px;top:190px;margin:0">\(I\): intensidade (W/m²); \(I_0 = 10^{-12}\) W/m², o som mais fraco que o ouvido percebe. Uma rua: \(10^{-5}\) W/m².</p>
+    <div class="contas" style="position:absolute;left:0;top:320px;font-size:34px">
+      <div class="eq" data-passo="1"><span>\(N\)</span><span>\(=\)</span><span>\(10 \log \dfrac{10^{-5}}{10^{-12}}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(N\)</span><span>\(=\)</span><span>\(10 \log 10^{7}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(N\)</span><span>\(=\)</span><span>\(70\ \text{dB}\)</span></div>
+    </div>
+    <ul class="lista-lg" style="position:absolute;left:960px;right:0;top:200px">
+      <li data-passo="4">+10 dB: intensidade <b>× 10</b></li>
+      <li data-passo="5">dobrar: \(10 \log 2 \approx\) <b>+3 dB</b></li>
+      <li data-passo="6">duas máquinas de 70 dB: cerca de <b>73 dB</b>, não 140</li>
+    </ul>
+  </div>
+  <aside class="notas">
+    <p>O decibel da apostila, com a rua movimentada (70 dB), um clique por linha.</p>
+  </aside>
+</section>
+
+<!-- 9. Escala logarítmica -->
+<section class="slide" data-nome="Escala logarítmica não é linear">
+  <div class="conteudo">
+    <p class="olho">A mesma regra nas três</p>
+    <h2 class="titulo">Somar na escala é multiplicar na grandeza</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:880px;top:170px;padding:20px 30px">
+      <div class="texto pequeno">No pH, cada unidade é um fator 10; no decibel, cada 10 dB.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="1" style="position:absolute;left:960px;right:0;top:170px;padding:20px 30px">
+      <span class="rotulo">Escala logarítmica não é linear</span>
+      <div class="texto pequeno">pH 3 tem <b>10 vezes</b> mais \(H^+\) que pH 4. 80 dB tem <b>10 vezes</b> a intensidade de 70 dB, não "8/7".</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O fechamento da apostila para as escalas e a atenção "Escala logarítmica não é linear": diferença na escala vira potência na grandeza.</p>
+  </aside>
+</section>
+
+<!-- 10. Tempo: dobrar o capital -->
+<section class="slide" data-nome="Exemplo: quanto tempo para dobrar">
+  <div class="conteudo">
+    <p class="olho">Exemplo · quanto tempo para dobrar</p>
+    <h2 class="titulo">20% ao ano, juros compostos</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:1400px;top:140px;margin:0">Roteiro: isole a potência, aplique o logaritmo, desça o expoente. \(\log 2 \approx 0{,}30\), \(\log 3 \approx 0{,}48\).</p>
+    <div class="contas" style="position:absolute;left:0;top:220px;font-size:34px">
+      <div class="eq"><span>\(\log 12\)</span><span>\(=\)</span><span>\(2\log 2 + \log 3\)</span></div>
+      <div class="eq" data-passo="1"><span>\(\log 12\)</span><span>\(\approx\)</span><span>\(1{,}08\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\log 1{,}2\)</span><span>\(=\)</span><span>\(\log 12 - \log 10\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(\log 1{,}2\)</span><span>\(\approx\)</span><span>\(0{,}08\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:720px;top:220px;font-size:34px">
+      <div class="eq" data-passo="4"><span>\(2C\)</span><span>\(=\)</span><span>\(C \cdot 1{,}2^t\)</span></div>
+      <div class="eq" data-passo="5"><span>\(1{,}2^t\)</span><span>\(=\)</span><span>\(2\)</span></div>
+      <div class="eq" data-passo="6"><span>\(t \cdot \log 1{,}2\)</span><span>\(=\)</span><span>\(\log 2\)</span></div>
+      <div class="eq" data-passo="7"><span>\(t\)</span><span>\(=\)</span><span>\(\dfrac{0{,}30}{0{,}08}\)</span></div>
+      <div class="eq final" data-passo="8"><span>\(t\)</span><span>\(=\)</span><span>\(3{,}75\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="9" style="position:absolute;left:1260px;right:0;top:240px;margin:0">Cerca de <b>3,75 anos</b>. Com juros creditados por ano, passa do dobro no fim do <b>4º ano</b>.</p>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Quanto tempo para dobrar" da apostila, um clique por linha: primeiro log 12 (12 = 2² · 3) e log 1,2 = log(12/10); depois o modelo M = C(1 + i)^t.</p>
+  </aside>
+</section>
+
+<!-- 11. O gráfico do dobro -->
+<section class="slide" data-nome="O capital passa de 2C">
+  <div class="conteudo">
+    <p class="olho">No gráfico</p>
+    <h2 class="titulo">× 1,2 a cada ano</h2>
+    <div data-anima="lg-dobra" role="img" aria-label="Barras do montante em múltiplos de C, ano a ano: 1; 1,2; 1,44; 1,73; 2,07; 2,49. A reta 2C é passada entre o 3º e o 4º ano; a marca tracejada fica em 3,75" style="position:absolute;left:0;width:1000px;top:130px;height:470px"></div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:1080px;right:0;top:170px;padding:18px 28px">
+      <div class="texto pequeno">No fim do 3º ano: \(1{,}73\,C\). No fim do 4º: \(2{,}07\,C\). O dobro chega <b>no meio</b>, por volta de 3,75.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As barras são C · 1,2^t para t = 0 a 5. A reta 2C fica entre o 3º e o 4º ano, como a conta disse. (Com logaritmos exatos, t ≈ 3,80; os valores arredondados da apostila dão 3,75.)</p>
+  </aside>
+</section>
+
+<!-- 12. Meia-vida -->
+<section class="slide" data-nome="Exemplo: decaimento radioativo">
+  <div class="conteudo">
+    <p class="olho">Exemplo · decaimento radioativo</p>
+    <h2 class="titulo">Meia-vida de 5 anos: quando restam 10%?</h2>
+    <div class="contas" style="position:absolute;left:0;top:150px;font-size:30px">
+      <div class="eq"><span>\(0{,}1\,Q_0\)</span><span>\(=\)</span><span>\(Q_0 \cdot \left(\tfrac{1}{2}\right)^{\frac{t}{5}}\)</span></div>
+      <div class="eq" data-passo="1"><span>\(\tfrac{t}{5} \cdot \log \tfrac{1}{2}\)</span><span>\(=\)</span><span>\(\log 0{,}1\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\tfrac{t}{5} \cdot (-0{,}30)\)</span><span>\(=\)</span><span>\(-1\)</span></div>
+      <div class="eq" data-passo="3"><span>\(t\)</span><span>\(=\)</span><span>\(\dfrac{5}{0{,}30}\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(t\)</span><span>\(\approx\)</span><span>\(16{,}7\)</span></div>
+    </div>
+    <div data-anima="lg-meiavida" data-anima-passo="5" role="img" aria-label="Curva da quantidade restante, em porcentagem, de 100 caindo à metade a cada 5 anos: 50, 25, 12,5, 6,25; a reta dos 10% corta a curva em t perto de 16,7 anos" style="position:absolute;left:820px;right:0;top:130px;height:460px"></div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Decaimento radioativo" da apostila: restar 10% é Q = 0,1 Q₀ e log 0,1 = −1; log(1/2) = −log 2.</p>
+    <p>Clique 5: a curva cai à metade a cada 5 anos; 10% fica entre 15 anos (12,5%) e 20 anos (6,25%), em cerca de 16,7.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · fóssil com 20% de carbono-14">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:26px">O carbono-14 tem meia-vida de cerca de 5.700 anos. A quantidade \(Q\) de carbono-14 que resta depois de \(t\) anos é \(Q = Q_0 \cdot \left(\dfrac{1}{2}\right)^{\frac{t}{5700}}\), em que \(Q_0\) é a quantidade inicial. Um fóssil tem 20% da quantidade inicial de carbono-14. Use \(\log 2 \approx 0{,}30\). A idade aproximada desse fóssil é</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>2.400 anos</span></li>
+        <li data-em="2:apaga"><b>B</b><span>11.400 anos</span></li>
+        <li data-em="2:certo"><b>C</b><span>13.300 anos</span></li>
+        <li data-em="2:apaga"><b>D</b><span>17.100 anos</span></li>
+        <li data-em="2:apaga"><b>E</b><span>19.000 anos</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(Q = 0{,}2\,Q_0\); \(\log 0{,}2 = \log 2 - 1 = -0{,}70\).</p>
+    <ol class="passos">
+      <li>\(\left(\tfrac12\right)^{t/5700} = 0{,}2\)</li>
+      <li>\(\tfrac{t}{5700} \cdot (-0{,}30) = -0{,}70\)</li>
+      <li>\(\tfrac{t}{5700} = \tfrac73\)</li>
+      <li>\(t = \tfrac{7 \cdot 5700}{3} = 13\,300\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> cerca de 13 300 anos. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> \(\log 0{,}2 = \log 2 - \log 10\).</p>
+    <ul class="erros">
+      <li><b>A</b> Inverteu a divisão dos logaritmos.</li>
+      <li><b>B</b> 2 meias-vidas: restariam 25%.</li>
+      <li><b>D</b> 3 meias-vidas: restariam 12,5%.</li>
+      <li><b>E</b> Usou \(\log 0{,}2 = -1\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito C. Faz sentido: 20% fica entre 25% (11 400 anos) e 12,5% (17 100 anos).</p>
+    <p>Modelo PISM III, lote pism3-matematica-funcao-logaritmica-n1-a, a19, MAT-13782.</p>
+  </aside>
+</section>
+
+<!-- 14. Dica discursiva -->
+<section class="slide" data-nome="Dica: resposta discursiva completa">
+  <div class="conteudo">
+    <p class="olho">Dica</p>
+    <h2 class="titulo">Resposta discursiva completa</h2>
+    <ul class="lista-lg" style="position:absolute;left:0;width:1200px;top:160px">
+      <li>Escreva o <b>modelo</b> com os dados.</li>
+      <li data-passo="1">Isole a <b>potência</b>.</li>
+      <li data-passo="2">Aplique o <b>logaritmo</b> aos dois lados e use a propriedade da potência.</li>
+      <li data-passo="3">Só então substitua os valores dados.</li>
+      <li data-passo="4">Termine com uma frase que <b>interprete</b> o resultado (anos, meses, arredonda para cima?).</li>
+    </ul>
+    <div class="caixa caixa-fundamental" data-passo="5" style="position:absolute;left:660px;right:0;top:490px;padding:16px 28px">
+      <div class="texto pequeno">\(Q_0 \cdot a^t = Q \Rightarrow t = \dfrac{\log (Q/Q_0)}{\log a}\)</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A dica "Resposta discursiva completa" da apostila, um passo por clique, e a fórmula do último item do "O essencial". A próxima questão é uma discursiva oficial com exatamente esse roteiro.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 3 (oficial, discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · PISM I 2017 · Discursiva 2">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · PISM I 2017 · Discursiva 2</p>
+      <p class="enunciado" style="font-size:26px">Um capital de R$ 1.000, 00 aplicado no sistema de juros compostos a uma taxa de \(10\%\) ao mês, gera, após \(n\) meses, o montante (que é o juros mais o capital inicial) é dado pela fórmula ao lado:</p>
+      <p class="enunciado" style="text-align:center">\(M(n) = 1.000\left(1 + \frac{1}{10}\right)^n\)</p>
+      <ul class="itens">
+        <li><b>a)</b> Qual o valor do montante após 2 meses?</li>
+        <li><b>b)</b> Qual o número mínimo de meses necessários para que o valor do montante seja igual a R$ 10.000,00 ? (Use que \(\log_{10} 11 = 1{,}04\) )</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) R$ 1.210,00 · b) 25 meses</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(M(n) = 1000 \cdot 1{,}1^n\); \(\log 11 = 1{,}04\).</p>
+    <ol class="passos">
+      <li><b>a)</b> \(M(2) = 1000 \cdot 1{,}21 = 1210\)</li>
+      <li><b>b)</b> \(1000 \cdot 1{,}1^n = 10\,000\)</li>
+      <li>\(1{,}1^n = 10\)</li>
+      <li>\(n \cdot \log 1{,}1 = 1\)</li>
+      <li>\(\log 1{,}1 = 1{,}04 - 1 = 0{,}04\)</li>
+      <li>\(n = \tfrac{1}{0{,}04} = 25\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) R$ 1.210,00; b) 25 meses. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> \(\log 1{,}1 = \log \tfrac{11}{10} = \log 11 - 1\).</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: juros simples, \(1000 + 2 \cdot 100 = 1200\).</li>
+      <li><b>b)</b> Erro comum: dividir 10 por 1,1 ou usar \(\log 1{,}1 = 1{,}04\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os itens na área. Clique 2: as respostas finais. Discursiva: siga o roteiro da dica (modelo, potência isolada, logaritmo, propriedade, valores, interpretação).</p>
+    <p>Critério: a UFJF deu 4 pontos ao item b (montar 1,1^n = 10; aplicar o log e descer o n; log 1,1 = 0,04; n = 25); a divisão do item a é sugerida pelo Quarks.</p>
+    <p>Repare (banco): log 11 = 1,04 é arredondado (1,0414…). Com o valor exato, n ≈ 24,2: em 24 meses o montante ainda não chega a R$ 10.000,00 (cerca de R$ 9.850,00) e em 25 passa (cerca de R$ 10.835,00). A resposta 25 continua certa.</p>
+    <p>Questão oficial da prova do PISM I 2017, discursiva 2, MAT-0111 (logaritmo era do Módulo I no edital antigo; no banco, PISM III). Texto igual ao da prova, com a vírgula solta "1.000, 00" e a concordância do original.</p>
+  </aside>
+</section>
+
+<!-- 16. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:140px;gap:18px 28px">
+      <div style="padding:16px 26px;font-size:29px">\(\text{pH} = -\log[H^+]\): cada unidade, fator 10.</div>
+      <div style="padding:16px 26px;font-size:29px">Richter: 2 pontos a mais, <b>1000 vezes</b> mais energia.</div>
+      <div style="padding:16px 26px;font-size:29px">Decibel: 10 dB a mais, <b>10 vezes</b> mais intensidade.</div>
+      <div style="padding:16px 26px;font-size:29px">Escala logarítmica: somar é multiplicar.</div>
+      <div style="padding:16px 26px;font-size:29px">\(Q_0 \cdot a^t = Q\): isole \(a^t\) e aplique o log.</div>
+      <div style="padding:16px 26px;font-size:29px">\(t = \dfrac{\log (Q/Q_0)}{\log a}\)</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os dois últimos itens do "O essencial" da apostila (2.7), abertos em seis. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 17. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM III</span>
+    <p class="aula" style="font-size:26px">A seguir · Álgebra · Questões do PISM · Parte 1 de 4</p>
+    <h1>Questões do PISM</h1>
+    <p class="sub">Sistemas lineares e logaritmos nas provas</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="150" y="110" width="340" height="420" rx="26" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-width="4"/>
+    <g fill="#fff" fill-opacity=".85"><rect x="200" y="180" width="240" height="18" rx="9"/><rect x="200" y="225" width="190" height="18" rx="9"/></g>
+    <text x="205" y="420" fill="#FFD10C" font-size="110" font-weight="800" font-family="Figtree,sans-serif">log</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Depois da última parte do capítulo vêm os blocos "Álgebra · Questões do PISM" (Partes 1 a 4), só com questões oficiais, uma por tela.</p></aside>
+</section>

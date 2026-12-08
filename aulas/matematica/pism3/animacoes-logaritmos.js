@@ -374,7 +374,7 @@
     var pm = xs.map(function (x) { return ponto(P.fora, P.X(x), P.Y(fm(x)), COR.lilas, 9); });
     var c1 = el("path", { d: caminho(P, f2, 0.09, 8.6), fill: "none", stroke: COR.d, "stroke-width": 5 }, P.dentro);
     var c2 = el("path", { d: caminho(P, fm, 0.09, 8.6), fill: "none", stroke: COR.lilas, "stroke-width": 5 }, P.dentro);
-    var r1 = rotulo(P.fora, P.X(8.5), P.Y(3) - 6, "log₂ x", { "text-anchor": "end", fill: COR.forte });
+    var r1 = rotulo(P.fora, P.X(8.5), P.Y(3) - 22, "log₂ x", { "text-anchor": "end", fill: COR.forte });
     var r2 = rotulo(P.fora, P.X(8.5), P.Y(-3) + 30, "log₁/₂ x", { "text-anchor": "end", fill: COR.roxo });
     var um = el("circle", { cx: P.X(1), cy: P.Y(0), r: 20, fill: "none", stroke: COR.amarelo, "stroke-width": 6 }, P.fora);
     var tum = rotulo(P.fora, P.X(1) + 22, P.Y(0) + 40, "(1, 0)", { "font-size": 24 });
@@ -423,13 +423,13 @@
      9. lg-inversa: reflexo na reta y = x.
      ===================================================================== */
   registra("lg-inversa", function (box) {
-    var S = novoSvg(box), P = plano(S.svg, { w: S.W, h: S.H, xmin: -2, xmax: 6, ymin: -2, ymax: 6, dx: 1, dy: 1, lx: 2, ly: 2, pl: 50, pb: 40, pt: 30, fs: 20 });
-    var reta = el("line", { x1: P.X(-2), y1: P.Y(-2), x2: P.X(6), y2: P.Y(6), stroke: COR.cinza, "stroke-width": 3, "stroke-dasharray": "10 8" }, P.dentro);
+    var S = novoSvg(box), P = plano(S.svg, { w: S.W, h: S.H, xmin: -1.5, xmax: 6, ymin: -1.5, ymax: 6, dx: 1, dy: 1, lx: 2, ly: 2, pl: 50, pb: 40, pt: 30, fs: 20 });
+    var reta = el("line", { x1: P.X(-1.5), y1: P.Y(-1.5), x2: P.X(6), y2: P.Y(6), stroke: COR.cinza, "stroke-width": 3, "stroke-dasharray": "10 8" }, P.dentro);
     rotulo(P.fora, P.X(5.8), P.Y(5.8) + 34, "y = x", { "text-anchor": "end", fill: COR.cinza, "font-size": 24 });
-    var exp = el("path", { d: caminho(P, function (x) { return Math.pow(2, x); }, -2, 2.6), fill: "none", stroke: COR.lilas, "stroke-width": 5 }, P.dentro);
-    var lg = el("path", { d: caminho(P, function (x) { return Math.log(x) / Math.log(2); }, 0.25, 6), fill: "none", stroke: COR.d, "stroke-width": 5 }, P.dentro);
+    var exp = el("path", { d: caminho(P, function (x) { return Math.pow(2, x); }, -1.5, 2.6), fill: "none", stroke: COR.lilas, "stroke-width": 5 }, P.dentro);
+    var lg = el("path", { d: caminho(P, function (x) { return Math.log(x) / Math.log(2); }, 0.33, 6), fill: "none", stroke: COR.d, "stroke-width": 5 }, P.dentro);
     var re = rotulo(P.fora, P.X(2.5) - 12, P.Y(5.6), "y = 2ˣ", { "text-anchor": "end", fill: COR.roxo });
-    var rl = rotulo(P.fora, P.X(5.9), P.Y(2.6) + 40, "y = log₂ x", { "text-anchor": "end", fill: COR.forte });
+    var rl = rotulo(P.fora, P.X(6), P.Y(2.6) - 18, "y = log₂ x", { "text-anchor": "end", fill: COR.forte });
     var pares = [[-1, 0.5], [0, 1], [1, 2], [2, 4]];
     var pts = pares.map(function (q) { return ponto(P.fora, P.X(q[0]), P.Y(q[1]), COR.amarelo, 10); });
     var fExp = riscoPronto(exp), fLg = riscoPronto(lg);

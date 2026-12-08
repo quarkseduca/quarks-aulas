@@ -1,0 +1,499 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM III", "assunto": "Função logarítmica", "parte": "Parte 1 de 2", "titulo": "Gráfico e inversa da exponencial", "scripts": ["animacoes-logaritmos.js"]}
+-->
+<!-- Fonte: apostila PISM III, Matemática, cap. 2, 2.7 Função logarítmica, blocos "Teoria: Gráfico da função logarítmica" (M = 1000 · 1,1^t e t = log₁,₁(M/1000); fundamental "Função logarítmica" f: R₊* → R, domínio ]0, +∞[ e imagem R; por que o domínio e a imagem; tabela de log₂ x e log₁/₂ x (x = 1/4 a 8); figura log-bases; as quatro características; exemplo "Domínio pelas condições" (D(f) = {x < −3 ou x > 3} e D(g) = ]1, 5[); atenção "Cresce sem limite, mas devagar"), "Teoria: Crescimento e decrescimento" (figura log-monotonia; fórmula "Crescente ou decrescente"; sinal do logaritmo (log₃ 0,5 < 0 e log₀,₂ 0,5 > 0); log₃ 5 < log₃ 7 e log₀,₅ 5 > log₀,₅ 7; base com parâmetro log_(k − 2) x; exemplo "Lei a partir do gráfico" ((9, 2): b = 3, f(27) = 3)) e "Teoria: Inversa da função exponencial" (2^x e log₂ x desfazem uma a outra; tabelas trocadas; fundamental "Logarítmica e exponencial"; reflexo em y = x, (2, 4) ↔ (4, 2); figura log-inversa; tabela comparativa; inversa de 1 + log₃ x = 3^(x − 1); atenção "Inversa não é 1 sobre"); "O essencial" de 2.7 (dois primeiros itens). As figuras log-bases, log-monotonia e log-inversa viraram as animações lg-bases, lg-monotonia e lg-inversa. Questões: Modelo PISM III do banco, lote pism3-matematica-funcao-logaritmica-n1-a, a03 (MAT-13766, gabarito A), a07 (MAT-13770, A) e a06 (MAT-13769, B; figura redesenhada em SVG); textos iguais aos do banco; contas conferidas num script de Python (/tmp/claude-0/s/833791140277/scratchpad/mat3/contas_log.py). -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .pequeno { font-size: 30px; line-height: 1.35; }
+  .tab-lg { border-collapse: separate; border-spacing: 0; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 22px; overflow: hidden; font-size: 28px; text-align: center; }
+  .tab-lg td { padding: 8px 20px; border-left: 2px solid var(--lilas); vertical-align: middle; }
+  .tab-lg td:first-child { border-left: 0; }
+  .tab-lg tr + tr td { border-top: 2px solid var(--lilas); }
+  .tab-lg tr:first-child td { font-weight: 800; color: var(--d-forte); }
+  .lista-lg { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 29px; line-height: 1.35; }
+  .lista-lg li { padding-left: 34px; position: relative; }
+  .lista-lg li::before { content: ""; position: absolute; left: 6px; top: 14px; width: 14px; height: 14px; border-radius: 50%; background: var(--d); }
+  .painel-questao .figura { display: block; margin: 2px auto 0; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM III</span>
+    <p class="aula">Função logarítmica · Parte 1 de 2</p>
+    <h1 style="font-size:96px;line-height:1.02">Gráfico e inversa da exponencial</h1>
+    <p class="sub">A pergunta contrária da exponencial</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M80 560 L80 80 M80 560 L560 560" stroke="#fff" stroke-opacity=".6" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M80 560 L560 80" stroke="#fff" stroke-opacity=".4" stroke-width="4" stroke-dasharray="14 12"/>
+    <path d="M120 540 C 200 520, 300 460, 340 360 S 390 140, 400 80" fill="none" stroke="#C7BEF5" stroke-width="7" stroke-linecap="round"/>
+    <path d="M100 520 C 120 440, 180 340, 280 290 S 460 230, 560 210" fill="none" stroke="#FFD10C" stroke-width="8" stroke-linecap="round"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira das duas partes de Função logarítmica (apostila do PISM III, 2.7): o gráfico, crescimento e decrescimento e a relação com a exponencial. A Parte 2 traz as aplicações (pH, Richter, decibel, juros e meia-vida).</p>
+    <p>No emblema: a exponencial (lilás) e a logarítmica (amarela), simétricas em relação à reta tracejada y = x.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar: em quantos meses?">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">1000 reais a 10% ao mês</h2>
+    <div class="caixa" style="position:absolute;left:0;width:860px;top:160px;padding:22px 32px">
+      <span class="rotulo">Quanto terei em \(t\) meses?</span>
+      <div style="font-size:44px;text-align:center;margin-top:6px">\(M = 1000 \cdot 1{,}1^t\)</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:960px;right:0;top:160px;padding:22px 32px">
+      <span class="rotulo">Em quantos meses terei \(M\)?</span>
+      <div style="font-size:44px;text-align:center;margin-top:6px">\(t = \log_{1{,}1} \dfrac{M}{1000}\)</div>
+    </div>
+    <p class="texto pequeno" data-passo="2" style="position:absolute;left:660px;right:0;top:440px;margin:0">O tempo em função do montante é uma <b>função logarítmica</b>.</p>
+  </div>
+  <aside class="notas">
+    <p>O gancho da apostila: a exponencial responde "quanto terei?"; a pergunta contrária, "em quantos meses?", tem outra lei, com o tempo em função do montante.</p>
+  </aside>
+</section>
+
+<!-- 3. Definição -->
+<section class="slide" data-nome="Função logarítmica: definição">
+  <div class="conteudo">
+    <p class="olho">Definição</p>
+    <h2 class="titulo">Função logarítmica</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:880px;top:150px;padding:22px 32px">
+      <div style="font-size:42px;text-align:center">\(f: \mathbb{R}_+^* \to \mathbb{R},\quad f(x) = \log_b x\)</div>
+      <div class="texto pequeno" style="margin-top:12px">\(b > 0\), \(b \neq 1\). Domínio \(\mathopen{]}0, +\infty[\); imagem \(\mathbb{R}\).</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:960px;right:0;top:150px;padding:18px 28px">
+      <span class="rotulo">Por que esse domínio?</span>
+      <div class="texto pequeno">Só número <b>positivo</b> tem logaritmo.</div>
+    </div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:960px;right:0;top:330px;padding:18px 28px">
+      <span class="rotulo">Por que essa imagem?</span>
+      <div class="texto pequeno">Todo real é expoente: \(\log_2 x = 10\) em \(x = 2^{10}\); \(\log_2 x = -10\) em \(x = 2^{-10}\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O bloco fundamental da apostila e as duas justificativas: o domínio vem das condições de existência; a imagem é R porque todo número real é expoente de alguma potência.</p>
+  </aside>
+</section>
+
+<!-- 4. Tabela e gráficos -->
+<section class="slide" data-nome="Gráficos de log na base 2 e na base 1/2">
+  <div class="conteudo">
+    <p class="olho">O gráfico</p>
+    <h2 class="titulo">Tabela com potências da base</h2>
+    <table class="tab-lg" style="position:absolute;left:0;width:520px;top:150px">
+      <tr><td>\(x\)</td><td>\(\log_2 x\)</td><td>\(\log_{1/2} x\)</td></tr>
+      <tr><td>\(\tfrac14\)</td><td>\(-2\)</td><td>\(2\)</td></tr>
+      <tr><td>\(\tfrac12\)</td><td>\(-1\)</td><td>\(1\)</td></tr>
+      <tr><td>\(1\)</td><td>\(0\)</td><td>\(0\)</td></tr>
+      <tr><td>\(2\)</td><td>\(1\)</td><td>\(-1\)</td></tr>
+      <tr><td>\(4\)</td><td>\(2\)</td><td>\(-2\)</td></tr>
+      <tr><td>\(8\)</td><td>\(3\)</td><td>\(-3\)</td></tr>
+    </table>
+    <div data-anima="lg-bases" data-anima-passo="1" role="img" aria-label="Plano cartesiano: os pontos da tabela de log na base 2 aparecem e a curva crescente se desenha; depois os de log na base 1/2 e a curva decrescente; as duas passam por (1, 0)" style="position:absolute;left:640px;right:0;top:110px;height:480px"></div>
+  </div>
+  <aside class="notas">
+    <p>A tabela da apostila, com valores de x que são potências da base. Clique 1: os pontos de log₂ x vão para o plano e a curva se desenha; depois os de log₁/₂ x. As duas cortam o eixo x em 1.</p>
+  </aside>
+</section>
+
+<!-- 5. Características -->
+<section class="slide" data-nome="As características do gráfico">
+  <div class="conteudo">
+    <p class="olho">Toda função logarítmica</p>
+    <h2 class="titulo">Quatro características</h2>
+    <ul class="lista-lg" style="position:absolute;left:0;width:1100px;top:160px">
+      <li>Fica toda à <b>direita do eixo \(y\)</b>: domínio só positivo.</li>
+      <li data-passo="1">Passa por \((1, 0)\): \(\log_b 1 = 0\) em qualquer base.</li>
+      <li data-passo="2">Chega cada vez mais perto do eixo \(y\), <b>sem tocá-lo</b>.</li>
+      <li data-passo="3">\(b > 1\): <b>crescente</b>; \(0 < b < 1\): <b>decrescente</b>.</li>
+    </ul>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:660px;right:0;top:470px;padding:16px 28px">
+      <div class="texto pequeno">Com incógnita no logaritmando ou na base, o domínio sai das <b>condições de existência</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As quatro características da apostila, uma por clique. Volte à tela anterior se a turma quiser ver no gráfico.</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo: domínio pelas condições -->
+<section class="slide" data-nome="Exemplo: domínio pelas condições">
+  <div class="conteudo">
+    <p class="olho">Exemplo · domínio pelas condições</p>
+    <h2 class="titulo">Domínio de \(f\) e de \(g\)</h2>
+    <div class="caixa" style="position:absolute;left:0;width:860px;top:170px;padding:18px 28px">
+      <span class="rotulo">\(f(x) = \log(x^2 - 9)\)</span>
+      <div class="texto pequeno">\(x^2 - 9 > 0\). Raízes \(-3\) e \(3\); parábola para cima: positiva <b>fora</b> das raízes.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:860px;top:440px;padding:16px 28px">
+      <div class="texto pequeno">\(D(f) = \{x \in \mathbb{R} \mid x < -3 \text{ ou } x > 3\}\)</div>
+    </div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:960px;right:0;top:170px;padding:14px 28px">
+      <span class="rotulo">\(g(x) = \log_3(x - 1) + \log_3(5 - x)\)</span>
+      <div class="texto pequeno">Os dois logaritmandos positivos ao mesmo tempo.</div>
+    </div>
+    <div class="contas" style="position:absolute;left:960px;top:300px;font-size:34px">
+      <div class="eq" data-passo="2"><span>\(x - 1 > 0\)</span><span>e</span><span>\(5 - x > 0\)</span></div>
+      <div class="eq" data-passo="3"><span>\(x > 1\)</span><span>e</span><span>\(x < 5\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:960px;right:0;top:440px;padding:16px 28px">
+      <div class="texto pequeno">\(D(g) = \mathopen{]}1, 5[\)</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Domínio pelas condições" da apostila. Em g os dois logaritmandos precisam ser positivos ao mesmo tempo.</p>
+  </aside>
+</section>
+
+<!-- 7. Atenção -->
+<section class="slide" data-nome="Atenção: cresce sem limite, mas devagar">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Cresce sem limite, mas devagar</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:160px;padding:22px 32px">
+      <div class="texto" style="font-size:34px">Com base maior que 1 não há valor máximo: passa de qualquer número, só que <b>muito devagar</b>.</div>
+    </div>
+    <div class="contas" data-passo="1" style="position:absolute;left:660px;top:360px;font-size:38px">
+      <div class="eq"><span>\(\log x = 6\)</span><span>só em</span><span>\(x = 1\,000\,000\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="2" style="position:absolute;left:660px;right:0;top:470px;margin:0">E nunca encosta no eixo \(y\): \(\log_b 0\) não existe.</p>
+  </div>
+  <aside class="notas">
+    <p>A atenção "Cresce sem limite, mas devagar" da apostila.</p>
+  </aside>
+</section>
+
+<!-- 8. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · ordem crescente">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Considere os números \(x = \log_2 3\), \(y = \log_{1/2} 3\) e \(z = \log_2 1\). Em ordem crescente, esses números são</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:certo"><b>A</b><span>\(y < z < x\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(x < z < y\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(z < y < x\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(y < x < z\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(z < x < y\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(\log_b 1 = 0\); base \(> 1\) cresce, base \(< 1\) decresce.</p>
+    <ol class="passos">
+      <li>\(z = \log_2 1 = 0\)</li>
+      <li>\(2^1 < 3 < 2^2 \Rightarrow 1 < x < 2\)</li>
+      <li>base \(\tfrac12\), \(3 > 1\): \(y < 0\)</li>
+      <li>\(y < 0 = z < x\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(y < z < x\). <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> O sinal sai da base e do logaritmando, sem conta.</p>
+    <ul class="erros">
+      <li><b>B</b> Inverteu a ordem toda.</li>
+      <li><b>C</b> Achou \(y\) positivo e \(z\) o menor.</li>
+      <li><b>D</b> Confundiu \(\log_2 1\) com \(2^1 = 2\).</li>
+      <li><b>E</b> Achou que a base \(\tfrac12\) aumenta o logaritmo.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A. Na verdade y = −log₂ 3: x e y são opostos.</p>
+    <p>Modelo PISM III, lote pism3-matematica-funcao-logaritmica-n1-a, a03, MAT-13766.</p>
+  </aside>
+</section>
+
+<!-- 9. Crescimento e decrescimento -->
+<section class="slide" data-nome="Crescente ou decrescente">
+  <div class="conteudo">
+    <p class="olho">Crescimento e decrescimento</p>
+    <h2 class="titulo">Andar para a direita é subir ou descer</h2>
+    <div data-anima="lg-monotonia" role="img" aria-label="Gráficos de log na base 2 e de log na base 1/2; um ponto x₁ fixo e um ponto x₂ que anda para a direita e volta: na base 2 a altura de x₂ fica acima da de x₁; na base 1/2, abaixo" style="position:absolute;left:0;width:860px;top:120px;height:470px"></div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:960px;right:0;top:150px;padding:20px 30px">
+      <span class="rotulo">Crescente ou decrescente</span>
+      <div style="font-size:30px;line-height:1.7">\(b > 1\): \(x_2 > x_1 \iff \log_b x_2 > \log_b x_1\)<br>\(0 < b < 1\): \(x_2 > x_1 \iff \log_b x_2 < \log_b x_1\)</div>
+    </div>
+    <p class="texto pequeno" data-passo="2" style="position:absolute;left:960px;right:0;top:420px;margin:0">É o que você usou nas <b>inequações</b> de Logaritmos.</p>
+  </div>
+  <aside class="notas">
+    <p>A figura log-monotonia da apostila, animada: x₁ = 2 fica parado e x₂ anda entre 3 e 7,5. Com base 2, a altura de x₂ fica sempre acima; com base 1/2, sempre abaixo.</p>
+    <p>Clique 1: a fórmula "Crescente ou decrescente".</p>
+  </aside>
+</section>
+
+<!-- 10. Sinal e comparações -->
+<section class="slide" data-nome="Sinal do logaritmo e comparações">
+  <div class="conteudo">
+    <p class="olho">Sem conta nenhuma</p>
+    <h2 class="titulo">Sinal e comparação</h2>
+    <div class="caixa" style="position:absolute;left:0;width:860px;top:150px;padding:18px 28px">
+      <span class="rotulo">\(b > 1\)</span>
+      <div class="texto pequeno">negativo em \(0 < x < 1\), zero em \(x = 1\), positivo em \(x > 1\)</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:860px;top:320px;padding:18px 28px">
+      <span class="rotulo">\(0 < b < 1\)</span>
+      <div class="texto pequeno">positivo em \(0 < x < 1\), negativo em \(x > 1\)</div>
+    </div>
+    <ul class="lista-lg" style="position:absolute;left:960px;right:0;top:160px">
+      <li data-passo="2">\(\log_3 0{,}5 < 0\) e \(\log_{0{,}2} 0{,}5 > 0\)</li>
+      <li data-passo="3">\(\log_3 5 < \log_3 7\) (base 3 \(> 1\))</li>
+      <li data-passo="4">\(\log_{0{,}5} 5 > \log_{0{,}5} 7\) (base \(0{,}5 < 1\))</li>
+    </ul>
+    <div class="caixa caixa-fundamental" data-passo="5" style="position:absolute;left:660px;right:0;top:480px;padding:16px 28px">
+      <div class="texto pequeno">\(\log_{k - 2} x\): crescente se \(k > 3\); decrescente se \(2 < k < 3\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O sinal do logaritmo e as comparações da apostila, um clique por item.</p>
+    <p>Clique 5: a base com parâmetro. Crescente: k − 2 > 1. Decrescente: 0 &lt; k − 2 &lt; 1.</p>
+  </aside>
+</section>
+
+<!-- 11. Exemplo: lei a partir do gráfico -->
+<section class="slide" data-nome="Exemplo: lei a partir do gráfico">
+  <div class="conteudo">
+    <p class="olho">Exemplo · lei a partir do gráfico</p>
+    <h2 class="titulo">\(f(x) = \log_b x\) passa por \((9, 2)\)</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:900px;top:140px;margin:0">Encontre \(b\) e calcule \(f(27)\).</p>
+    <div class="contas" style="position:absolute;left:0;top:220px;font-size:38px">
+      <div class="eq"><span>\(\log_b 9\)</span><span>\(=\)</span><span>\(2\)</span></div>
+      <div class="eq" data-passo="1"><span>\(b^2\)</span><span>\(=\)</span><span>\(9\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(b\)</span><span>\(=\)</span><span>\(3\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:640px;top:220px;font-size:38px">
+      <div class="eq" data-passo="3"><span>\(f(27)\)</span><span>\(=\)</span><span>\(\log_3 27\)</span></div>
+      <div class="eq" data-passo="4"><span>\(f(27)\)</span><span>\(=\)</span><span>\(\log_3 3^3\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(f(27)\)</span><span>\(=\)</span><span>\(3\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="6" style="position:absolute;left:1200px;right:0;top:220px;padding:18px 28px">
+      <div class="texto pequeno">\(b = -3\) não serve: base positiva. \(b = 3 > 1\): crescente, e \(f(27) = 3 > f(9) = 2\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Lei a partir do gráfico" da apostila: o ponto diz que f(9) = 2; passe para a forma de potência.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · base m − 2 decrescente">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Para que a função \(f(x) = \log_{(m-2)} x\) seja decrescente, o número real \(m\) deve satisfazer</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:certo"><b>A</b><span>\(2 < m < 3\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(m > 2\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(m < 3\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(m > 3\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(0 < m < 1\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> decrescente \(\iff 0 < \text{base} < 1\); base \(= m - 2\).</p>
+    <ol class="passos">
+      <li>\(0 < m - 2 < 1\)</li>
+      <li>\(0 + 2 < m < 1 + 2\)</li>
+      <li>\(2 < m < 3\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(2 < m < 3\). <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Aplique \(0 < \text{base} < 1\) à base inteira, \(m - 2\).</p>
+    <ul class="erros">
+      <li><b>B</b> Só exigiu base positiva.</li>
+      <li><b>C</b> Só exigiu base menor que 1.</li>
+      <li><b>D</b> Base maior que 1: crescente.</li>
+      <li><b>E</b> Aplicou a condição ao \(m\), não a \(m - 2\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito A. É o caso da base com parâmetro da tela anterior.</p>
+    <p>Modelo PISM III, lote pism3-matematica-funcao-logaritmica-n1-a, a07, MAT-13770.</p>
+  </aside>
+</section>
+
+<!-- 13. Inversa: tabelas trocadas -->
+<section class="slide" data-nome="Exponencial e logarítmica: tabelas trocadas">
+  <div class="conteudo">
+    <p class="olho">Inversa da função exponencial</p>
+    <h2 class="titulo">Uma desfaz a outra</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:1300px;top:140px;margin:0">\(2^x\): "elevando 2 a \(x\), quanto dá?"; \(\log_2 x\): "a que expoente elevo 2 para obter \(x\)?". \(\log_2 2^5 = 5\) e \(2^{\log_2 5} = 5\).</p>
+    <table class="tab-lg" style="position:absolute;left:0;width:760px;top:250px">
+      <tr><td>\(x\)</td><td>\(2^x\)</td><td>\(x\)</td><td>\(\log_2 x\)</td></tr>
+      <tr><td>\(-1\)</td><td>\(\tfrac12\)</td><td data-passo="1">\(\tfrac12\)</td><td data-passo="1">\(-1\)</td></tr>
+      <tr><td>\(0\)</td><td>\(1\)</td><td data-passo="1">\(1\)</td><td data-passo="1">\(0\)</td></tr>
+      <tr><td>\(1\)</td><td>\(2\)</td><td data-passo="1">\(2\)</td><td data-passo="1">\(1\)</td></tr>
+      <tr><td>\(2\)</td><td>\(4\)</td><td data-passo="1">\(4\)</td><td data-passo="1">\(2\)</td></tr>
+      <tr><td>\(3\)</td><td>\(8\)</td><td data-passo="1">\(8\)</td><td data-passo="1">\(3\)</td></tr>
+    </table>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:860px;right:0;top:280px;padding:18px 28px">
+      <div class="texto pequeno">Mesmos pares, <b>coordenadas trocadas</b>. Para a lei da inversa: troque \(x\) e \(y\) e isole o novo \(y\). Em \(y = \log_b x\): \(x = \log_b y\), \(y = b^x\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As tabelas da apostila. Clique 1: as colunas da logarítmica aparecem com os pares trocados.</p>
+  </aside>
+</section>
+
+<!-- 14. Inversa: o reflexo -->
+<section class="slide" data-nome="Simétricas em relação a y = x">
+  <div class="conteudo">
+    <p class="olho">Logarítmica e exponencial</p>
+    <h2 class="titulo">Simétricas em relação a \(y = x\)</h2>
+    <div data-anima="lg-inversa" role="img" aria-label="A curva y = 2 elevado a x se desenha; os pontos (−1, 1/2), (0, 1), (1, 2) e (2, 4) atravessam a reta y = x e viram (1/2, −1), (1, 0), (2, 1) e (4, 2); a curva y = log na base 2 de x se desenha por eles" style="position:absolute;left:0;width:600px;top:110px;height:470px"></div>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:720px;right:0;top:150px;padding:20px 30px">
+      <div class="texto pequeno">\(f(x) = \log_b x\) é a <b>inversa</b> de \(g(x) = b^x\): \(f^{-1}(x) = b^x\). Os gráficos são <b>simétricos em relação à reta \(y = x\)</b>.</div>
+    </div>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:720px;right:0;top:400px;margin:0">Trocar \(x\) com \(y\) é refletir na reta \(y = x\): \((2, 4)\) da exponencial vira \((4, 2)\) da logarítmica.</p>
+  </div>
+  <aside class="notas">
+    <p>O bloco fundamental "Logarítmica e exponencial" e a figura log-inversa da apostila, animada: os pontos da exponencial atravessam a reta y = x e caem sobre a logarítmica.</p>
+  </aside>
+</section>
+
+<!-- 15. Tabela comparativa -->
+<section class="slide" data-nome="Exponencial × logarítmica">
+  <div class="conteudo">
+    <p class="olho">Lado a lado</p>
+    <h2 class="titulo">Tudo com os eixos trocados</h2>
+    <table class="tab-lg" style="position:absolute;left:0;width:1100px;top:160px">
+      <tr><td></td><td>\(y = b^x\)</td><td>\(y = \log_b x\)</td></tr>
+      <tr><td>Domínio</td><td>\(\mathbb{R}\)</td><td>\(\mathopen{]}0, +\infty[\)</td></tr>
+      <tr data-passo="1"><td>Imagem</td><td>\(\mathopen{]}0, +\infty[\)</td><td>\(\mathbb{R}\)</td></tr>
+      <tr data-passo="2"><td>Passa sempre por</td><td>\((0, 1)\)</td><td>\((1, 0)\)</td></tr>
+      <tr data-passo="3"><td>Se \(b > 1\)</td><td>crescente</td><td>crescente</td></tr>
+      <tr data-passo="4"><td>Se \(0 < b < 1\)</td><td>decrescente</td><td>decrescente</td></tr>
+    </table>
+  </div>
+  <aside class="notas">
+    <p>A tabela comparativa da apostila, uma linha por clique. Domínio e imagem trocam de lugar; o crescimento é o mesmo nas duas.</p>
+  </aside>
+</section>
+
+<!-- 16. Inversa com contas e atenção -->
+<section class="slide" data-nome="Inversa de 1 + log na base 3">
+  <div class="conteudo">
+    <p class="olho">Inversa com contas</p>
+    <h2 class="titulo">\(f(x) = 1 + \log_3 x\)</h2>
+    <div class="contas" style="position:absolute;left:0;top:170px;font-size:38px">
+      <div class="eq"><span>\(y\)</span><span>\(=\)</span><span>\(1 + \log_3 x\)</span></div>
+      <div class="eq" data-passo="1"><span>\(x\)</span><span>\(=\)</span><span>\(1 + \log_3 y\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\log_3 y\)</span><span>\(=\)</span><span>\(x - 1\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(y\)</span><span>\(=\)</span><span>\(3^{x - 1}\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="4" style="position:absolute;left:660px;width:620px;top:180px;margin:0">Confira: \(f(9) = 1 + 2 = 3\) e \(f^{-1}(3) = 3^2 = 9\).</p>
+    <div class="caixa caixa-atencao" data-passo="5" style="position:absolute;left:1320px;right:0;top:170px;padding:18px 26px">
+      <span class="rotulo">Inversa não é 1 sobre</span>
+      <div class="texto pequeno">A inversa de \(\log_2 x\) é \(2^x\), <b>não</b> \(\dfrac{1}{\log_2 x}\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A inversa de 1 + log₃ x, da apostila, um clique por linha: troque x e y e isole o novo y.</p>
+    <p>Clique 5: a atenção "Inversa não é 1 sobre". O −1 em f⁻¹ não é expoente.</p>
+  </aside>
+</section>
+
+<!-- 17. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · segmento AB entre as duas curvas">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:25px">O gráfico da função \(g(x) = b^x\), com \(b > 0\) e \(b \neq 1\), passa pelo ponto \((3, 8)\). Seja \(f\) a função inversa de \(g\), isto é, \(f(x) = \log_b x\). A reta vertical \(x = 4\) corta o gráfico de \(g\) no ponto \(A\) e o gráfico de \(f\) no ponto \(B\).</p>
+      <svg class="figura" viewBox="0 0 300 260" width="280" height="243" role="img" aria-label="Gráficos de g, exponencial crescente que passa por (3, 8), e de f, logarítmica crescente; a reta tracejada x = 4 corta g no ponto A, no alto, e f no ponto B, perto do eixo x">
+        <g stroke="#292B2C" stroke-width="2.2" fill="none" stroke-linecap="round">
+          <path d="M60 248 V12 M54 20 L60 8 L66 20"/>
+          <path d="M8 230 H290 M282 224 L294 230 L282 236"/>
+        </g>
+        <path d="M10 226 C 60 222, 110 210, 150 190 S 200 140, 222 100 S 248 30, 256 14" fill="none" stroke="#2F6BFF" stroke-width="3.5"/>
+        <path d="M66 258 C 75 232, 95 214, 130 204 S 220 190, 288 184" fill="none" stroke="#2F6BFF" stroke-width="3.5"/>
+        <g stroke="#7F7A99" stroke-width="1.8" stroke-dasharray="5 4" fill="none">
+          <path d="M60 104 H218 V230"/>
+          <path d="M252 22 V230"/>
+        </g>
+        <g fill="#1E4FD8"><circle cx="218" cy="104" r="5"/><circle cx="252" cy="22" r="5"/><circle cx="252" cy="190" r="5"/></g>
+        <g font-family="Figtree,sans-serif" font-size="17" fill="#292B2C">
+          <text x="40" y="110">8</text><text x="212" y="250">3</text><text x="246" y="250">4</text>
+          <text x="260" y="24">A</text><text x="260" y="182">B</text>
+          <text x="150" y="168" font-style="italic">g</text><text x="160" y="220" font-style="italic">f</text>
+          <text x="66" y="18" font-style="italic">y</text><text x="280" y="216" font-style="italic">x</text>
+        </g>
+      </svg>
+      <p class="enunciado" style="font-size:25px">A medida do segmento \(AB\) é</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(2\)</span></li>
+        <li data-em="2:certo"><b>B</b><span>\(14\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(16\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(18\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(20\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(g(3) = 8\); \(A\) e \(B\) em \(x = 4\).</p>
+    <ol class="passos">
+      <li>\(b^3 = 8 \Rightarrow b = 2\)</li>
+      <li>\(y_A = 2^4 = 16\)</li>
+      <li>\(y_B = \log_2 4 = 2\)</li>
+      <li>\(AB = 16 - 2 = 14\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 14. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Mesma abscissa: a distância é a diferença das ordenadas.</p>
+    <ul class="erros">
+      <li><b>A</b> Deu só \(y_B = 2\).</li>
+      <li><b>C</b> Deu só \(y_A = 16\).</li>
+      <li><b>D</b> Somou as ordenadas.</li>
+      <li><b>E</b> Somou a abscissa 4 à ordenada de \(A\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito B. O ponto de g dá a base; f é log₂ x.</p>
+    <p>Modelo PISM III, lote pism3-matematica-funcao-logaritmica-n1-a, a06, MAT-13769. Figura redesenhada em SVG a partir da do banco (fora de escala, como na original).</p>
+  </aside>
+</section>
+
+<!-- 18. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:140px;gap:18px 28px">
+      <div style="padding:16px 26px;font-size:29px">\(f(x) = \log_b x\): domínio \(\mathopen{]}0, +\infty[\), imagem \(\mathbb{R}\).</div>
+      <div style="padding:16px 26px;font-size:29px">Passa por \((1, 0)\); nunca toca o eixo \(y\).</div>
+      <div style="padding:16px 26px;font-size:29px">\(b > 1\): crescente; \(0 < b < 1\): decrescente.</div>
+      <div style="padding:16px 26px;font-size:29px">Domínio com incógnita: condições de existência.</div>
+      <div style="padding:16px 26px;font-size:29px">Logarítmica e exponencial de mesma base são <b>inversas</b>.</div>
+      <div style="padding:16px 26px;font-size:29px">Gráficos simétricos em relação a \(y = x\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os dois primeiros itens do "O essencial" da apostila (2.7), abertos em seis. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 19. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM III</span>
+    <p class="aula">A seguir · Função logarítmica · Parte 2 de 2</p>
+    <h1>pH, Richter, decibel e meia-vida</h1>
+    <p class="sub">O logaritmo encolhe o que varia demais</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <defs><linearGradient id="lgcapa2" x1="0" x2="1"><stop offset="0" stop-color="#E0484F"/><stop offset=".5" stop-color="#3CB371"/><stop offset="1" stop-color="#6A3FB5"/></linearGradient></defs>
+    <rect x="70" y="280" width="500" height="70" rx="22" fill="url(#lgcapa2)"/>
+    <path d="M240 250 L270 250 L255 276 Z" fill="#FFD10C"/>
+    <g fill="#fff" font-family="Figtree,sans-serif" font-size="34" font-weight="800"><text x="70" y="410">0</text><text x="300" y="410">7</text><text x="530" y="410">14</text></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: Função logarítmica · Parte 2 de 2 (pH, escala Richter e decibel; Tempo em juros e meia-vida).</p></aside>
+</section>
