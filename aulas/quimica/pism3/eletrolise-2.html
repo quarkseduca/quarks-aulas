@@ -1,0 +1,440 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM III", "assunto": "Eletrólise", "parte": "Parte 2 de 2", "titulo": "Salmoura, eletrodos ativos e galvanoplastia", "scripts": ["animacoes-eletrolise.js"]}
+-->
+<!-- Fonte: apostila PISM III, Química, cap. 10 Eletroquímica, 10.3 Eletrólise (cap10-eletroquimica.md, teoria vigente de 23/11/2026): blocos "Teoria: O que acontece com a solução" (três situações: HCl e CuCl2, só o soluto; H2SO4, NaOH e Na2SO4, só a água; figura v-eletrol-agua refeita como animação; exemplo "Água com ácido sulfúrico"; NaCl e CuSO4, os dois; tabela das seis soluções; atenção "Água pura não se eletrolisa"), "Teoria: Cloro e soda: a eletrólise da salmoura" (a indústria de cloro-soda; reação Eletrólise da salmoura; salmoura concentrada; células de membrana e as de mercúrio; destino do cloro, da soda e do hidrogênio; hipoclorito; exemplo "Quanto sai de 117 kg de sal") e "Teoria: Eletrodos ativos e galvanoplastia" (eletrodo ativo; cobre em H2SO4; figura v-eletrol-niquelacao refeita como animação; cromagem, niquelação, prateação, douração, galvanizado e folha de flandres; controle da camada; exemplo "Prateando uma colher"; dica "Resposta discursiva"; "O essencial" de 10.3).
+     Além do programa (anotado nas notas): a indústria de cloro-soda em detalhe (células de membrana e de mercúrio) e o controle da camada na galvanoplastia; ficam porque estão na apostila e a eletrólise da salmoura caiu em 2024 (bloco 2 de Eletroquímica).
+     Questões: oficial PISM III 2019 q06 (QUI-0211, gabarito D; sobra de Eletrólise em planejamento/questoes-pism3-quimica.md); Modelo PISM III, lote pism3-quimica-eletrolise-n1-a, a19 (QUI-8649, gabarito C; o banco não traz as erradas: escritas a partir da conferência); lote pism3-quimica-eletrolise, m010 (QUI-0999, discursiva). Contas conferidas em Python (/tmp/claude-0/s/833791140277/scratchpad/qui3/el3/contas_el3.py).
+     Animações (animacoes-eletrolise.js, prefixo el3-): el3-agua e el3-galvano (modo niquel). -->
+<style>
+.el3-cartoes { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.el3-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px; font-size: 27px; line-height: 1.32; }
+.el3-cartoes h3 { margin: 0 0 6px; font: 800 32px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.el3-cartoes b { color: var(--roxo-titulo); }
+.el3-cartoes p { margin: 0; }
+.el3-eqs { display: flex; flex-direction: column; gap: 14px; font-size: 34px; }
+.el3-eqs > div { display: flex; align-items: center; gap: 26px; }
+.el3-eqs .rot { font: 800 24px var(--fonte-titulo); color: var(--roxo-titulo); min-width: 150px; }
+.el3-tab { border-collapse: separate; border-spacing: 0; font-size: 27px; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 22px; overflow: hidden; }
+.el3-tab th { background: var(--d-clara); color: var(--d-forte); font-weight: 800; padding: 10px 26px; text-align: left; }
+.el3-tab td { padding: 9px 26px; border-top: 2px solid var(--lilas); }
+.el3-tab td:first-child { font-weight: 700; color: var(--roxo-titulo); }
+.el3-fila { display: flex; flex-direction: column; gap: 10px; }
+.el3-fila > div { display: flex; align-items: center; gap: 14px; font-size: 26px; }
+.el3-fila .chip { padding: 6px 16px; border-radius: 999px; background: var(--d-clara); font-weight: 700; color: var(--roxo-titulo); }
+.el3-fila .nao { background: #F4F2F8; color: #7A748F; text-decoration: line-through; }
+.el3-fila .agua { background: #DCEBFA; color: #1F4F86; }
+.el3-passos { margin: 0; padding-left: 40px; font-size: 28px; line-height: 1.4; }
+.el3-passos li { margin-bottom: 8px; }
+.texto sub, .caixa sub, .enunciado sub, .alternativas sub, .el3-cartoes sub, .resumo sub, .pilula sub, .el3-tab sub, .itens sub { font-size: .62em; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 22px; line-height: 1.35; }
+.painel-questao .itens b { color: var(--roxo-titulo); }
+.questao .conteudo.larga .painel-questao { left: 900px; }
+.questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+.questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+.compacta .painel-questao .alternativas li { font-size: 22px; line-height: 1.25; padding: 7px 14px; }
+.compacta .painel-questao .alternativas { gap: 7px; }
+.tab-q { border-collapse: collapse; margin: 0 auto; font-size: 20px; color: var(--carvao); }
+.tab-q td { padding: 2px 14px; border: 1.5px solid var(--lilas-2); background: #fff; text-align: center; }
+.tab-q tr:first-child td { font-weight: 800; color: var(--roxo-titulo); }
+.tab-q td.esq { text-align: left; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">Eletrólise · Parte 2 de 2</p>
+    <h1>Salmoura, eletrodos ativos e galvanoplastia</h1>
+    <p class="sub">Do sal sai soda e cloro; do ânodo sai a camada da peça</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M140 210 V520 Q140 540 160 540 H480 Q500 540 500 520 V210" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+    <path d="M190 170 V440 a40 40 0 1 0 60 0 V170 Z" fill="#fff" fill-opacity=".85"/>
+    <path d="M182 260 V440 a48 48 0 1 0 76 0 V260" fill="none" stroke="#FFD10C" stroke-width="12"/>
+    <rect x="390" y="170" width="70" height="290" rx="10" fill="#fff" fill-opacity=".6"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda parte de Eletrólise: o que acontece com a solução, a eletrólise da salmoura e os eletrodos ativos (galvanoplastia). A purificação do cobre, que usa a mesma montagem, fica em Metalurgia.</p>
+    <p>Galvanoplastia caiu em 2016 e 2019, e a salmoura em 2024. A de 2019 é a Questão 1 desta parte; as outras estão no bloco 2 de Eletroquímica.</p>
+  </aside>
+</section>
+
+<!-- 2. Três situações -->
+<section class="slide" data-nome="O que acontece com a solução">
+  <div class="conteudo">
+    <p class="olho">O que acontece com a solução</p>
+    <h2 class="titulo">Quem some da solução?</h2>
+    <div class="el3-cartoes" style="position:absolute;left:0;right:0;top:160px;grid-template-columns:1fr 1fr 1fr">
+      <div>
+        <h3>Só o soluto</h3>
+        <p>\(\ce{2HCl -> H2 + Cl2}\): o ácido some e o pH <b>sobe</b>. No \(\ce{CuCl2}\), o azul desbota.</p>
+      </div>
+      <div data-passo="1">
+        <h3>Só a água</h3>
+        <p>H₂SO₄, NaOH, Na₂SO₄: nem cátion nem ânion descarregam; a água dá <b>H₂ e O₂</b>. O soluto só conduz.</p>
+      </div>
+      <div data-passo="2">
+        <h3>Os dois</h3>
+        <p>NaCl: a água dá H₂, o cloreto dá Cl₂. CuSO₄: o cobre se deposita, a água dá O₂.</p>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:640px;right:0;top:470px;padding:18px 30px">
+      <div class="texto" style="font-size:27px">A <b>equação global</b> diz o que sai nos eletrodos <b>e</b> o que muda na solução.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As três situações da apostila. Clique 1: só a água se decompõe. Clique 2: soluto e água juntos (o NaCl e o CuSO4 da Parte 1). Clique 3: a regra.</p>
+  </aside>
+</section>
+
+<!-- 3. Exemplo água + H2SO4 -->
+<section class="slide" data-nome="Exemplo: água com ácido sulfúrico">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Água com ácido sulfúrico</h2>
+    <div data-anima="el3-agua" role="img" aria-label="Eletrólise da água: o volume de hidrogênio no tubo do cátodo cresce o dobro do volume de oxigênio no tubo do ânodo" style="position:absolute;left:60px;top:140px;width:420px;height:370px"></div>
+    <p class="texto" style="position:absolute;left:640px;right:0;top:150px;margin:0;font-size:26px">H₂SO₄ diluído, eletrodos de platina: o que sai em cada eletrodo e o que acontece com o pH?</p>
+    <div class="el3-eqs" style="position:absolute;left:640px;right:0;top:250px;font-size:31px">
+      <div data-passo="1"><span class="rot">cátodo</span><span>\(\ce{4H+ + 4e- -> 2H2}\)</span></div>
+      <div data-passo="2"><span class="rot">ânodo</span><span>\(\ce{2H2O -> O2 + 4H+ + 4e-}\)</span></div>
+      <div data-passo="3"><span class="rot">global</span><span>\(\ce{2H2O -> 2H2 + O2}\)</span></div>
+    </div>
+    <p class="texto" data-passo="3" style="position:absolute;left:640px;right:0;top:470px;margin:0;font-size:25px"><b>Raciocínio:</b> o H⁺ gasto no cátodo é reposto no ânodo; no balanço, só a água some.</p>
+    <span class="pilula pilula-resposta" data-passo="4" style="position:absolute;right:0;top:580px">H₂ e O₂ na proporção 2 : 1; a solução concentra e o pH cai</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Água com ácido sulfúrico" da apostila, com a figura v-eletrol-agua animada: o gás do tubo do cátodo cresce o dobro do outro (2 H2 para 1 O2 na equação, mesma proporção em volume).</p>
+    <p>Cliques 1 a 3: semirreações e global. Clique 4: a quantidade de ácido não muda, mas a água diminui: o ácido fica mais concentrado e o pH cai.</p>
+  </aside>
+</section>
+
+<!-- 4. Tabela -->
+<section class="slide" data-nome="As seis soluções">
+  <div class="conteudo">
+    <p class="olho">O que acontece com a solução</p>
+    <h2 class="titulo">Seis soluções, seis finais</h2>
+    <table class="el3-tab" style="position:absolute;left:0;top:150px;width:1100px">
+      <tr><th>Solução</th><th>Cátodo</th><th>Ânodo</th><th>No fim, a solução</th></tr>
+      <tr><td>HCl</td><td>H₂</td><td>Cl₂</td><td>menos ácida</td></tr>
+      <tr><td>H₂SO₄</td><td>H₂</td><td>O₂</td><td>mais ácida (concentra)</td></tr>
+      <tr><td>NaOH</td><td>H₂</td><td>O₂</td><td>mais básica (concentra)</td></tr>
+      <tr data-passo="1"><td>NaCl</td><td>H₂</td><td>Cl₂</td><td>básica (NaOH)</td></tr>
+      <tr data-passo="1"><td>KI</td><td>H₂</td><td>I₂</td><td>básica (KOH)</td></tr>
+      <tr data-passo="1"><td>CuSO₄</td><td>Cu</td><td>O₂</td><td>ácida (H₂SO₄)</td></tr>
+    </table>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:1180px;right:0;top:150px;padding:18px 26px">
+      <span class="rotulo">Atenção</span>
+      <div class="texto" style="font-size:25px"><b>Água pura não se eletrolisa:</b> quase não tem íons. Junta-se um eletrólito que <b>não</b> descarregue (H₂SO₄, NaOH, Na₂SO₄). Com NaCl, sai cloro, não oxigênio.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A tabela da apostila. Clique 1: as três em que o soluto e a água se decompõem. Clique 2: a atenção "Água pura não se eletrolisa".</p>
+  </aside>
+</section>
+
+<!-- 5. Salmoura -->
+<section class="slide" data-nome="Cloro e soda: a eletrólise da salmoura">
+  <div class="conteudo">
+    <p class="olho">Cloro e soda</p>
+    <h2 class="titulo">Do sal, três produtos</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:27px">Sal barato e em quantidade enorme vira <b>soda cáustica</b>, <b>cloro</b> e <b>hidrogênio</b>: a indústria de cloro-soda.</p>
+    <div class="el3-eqs" style="position:absolute;left:0;right:0;top:240px;font-size:31px">
+      <div data-passo="1"><span class="rot">cátodo</span><span>\(\ce{2H2O + 2e- -> H2 + 2OH-}\)</span><span class="texto" style="font-size:24px">Na⁺ (grupo 1) não se reduz</span></div>
+      <div data-passo="2"><span class="rot">ânodo</span><span>\(\ce{2Cl- -> Cl2 + 2e-}\)</span><span class="texto" style="font-size:24px">Cl⁻ não tem oxigênio</span></div>
+      <div data-passo="3"><span class="rot">global</span><span>\(\ce{2NaCl + 2H2O -> 2NaOH + H2 + Cl2}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:640px;right:0;top:500px;padding:16px 28px">
+      <div class="texto" style="font-size:26px">Na solução ficam Na⁺ e OH⁻: a soda. A salmoura é <b>concentrada</b>: diluída, a água compete com o cloreto e sai O₂.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A reação "Eletrólise da salmoura" da apostila, montada pelas semirreações. Clique 4: o que fica na solução (básica) e por que a salmoura é concentrada.</p>
+  </aside>
+</section>
+
+<!-- 6. Indústria e produtos -->
+<section class="slide" data-nome="Para onde vai cada produto">
+  <div class="conteudo">
+    <p class="olho">Cloro e soda</p>
+    <h2 class="titulo">Separados e bem usados</h2>
+    <div class="el3-cartoes" style="position:absolute;left:0;right:0;top:160px;grid-template-columns:1fr 1fr 1fr">
+      <div><h3>Cloro</h3><p>Tratamento da água (PISM I), PVC e alvejantes.</p></div>
+      <div data-passo="1"><h3>Soda cáustica</h3><p>Sabões, papel e celulose e a purificação da bauxita.</p></div>
+      <div data-passo="2"><h3>Hidrogênio</h3><p>Combustível e matéria-prima: \(\ce{H2 + Cl2 -> 2HCl}\).</p></div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:640px;right:0;top:400px;padding:16px 28px">
+      <div class="texto" style="font-size:25px">Os produtos ficam separados: o cloro reage com a soda e, com o hidrogênio, forma mistura explosiva. Hoje se usam <b>células de membrana</b>, que só deixam passar Na⁺; as de <b>mercúrio</b> estão saindo, porque contaminam rios e peixes.</div>
+    </div>
+    <p class="texto" data-passo="4" style="position:absolute;left:640px;right:0;top:600px;margin:0;font-size:25px">Água sanitária: \(\ce{Cl2 + 2NaOH -> NaCl + NaClO + H2O}\).</p>
+  </div>
+  <aside class="notas">
+    <p>Destino dos três produtos e o hipoclorito, da apostila. Além do programa: o detalhe das células (membrana e mercúrio) está na apostila e entra como contexto, sem cobrança.</p>
+    <p>A questão de 2024 (piscina com eletrólise do sal e hipoclorito) está no bloco 2 de Eletroquímica.</p>
+  </aside>
+</section>
+
+<!-- 7. Exemplo 117 kg -->
+<section class="slide" data-nome="Exemplo: 117 kg de sal">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Quanto sai de 117 kg de sal</h2>
+    <p class="texto" style="position:absolute;left:0;width:760px;top:150px;margin:0;font-size:27px">Uma célula eletrolisa 117 kg de NaCl em salmoura. Que massa de NaOH se forma?</p>
+    <p class="texto" style="position:absolute;left:0;width:760px;top:270px;margin:0;font-size:26px"><b>Dados:</b> Na = 23, Cl = 35,5, O = 16, H = 1. Na equação: 2 mol de NaCl (117 g) para 2 mol de NaOH (80 g).</p>
+    <div class="contas" style="position:absolute;left:860px;top:150px;font-size:40px;row-gap:14px">
+      <div class="eq" data-passo="1"><span>\(\dfrac{m_{\ce{NaOH}}}{m_{\ce{NaCl}}}\)</span><span>\(=\)</span><span>\(\dfrac{2 \cdot 40}{2 \cdot 58{,}5}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(m_{\ce{NaOH}}\)</span><span>\(=\)</span><span>\(117 \cdot \dfrac{80}{117}\ \text{kg}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(m_{\ce{NaOH}}\)</span><span>\(=\)</span><span>\(80\ \text{kg}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="4" style="position:absolute;right:0;top:560px">80 kg de NaOH (e ainda 71 kg de Cl₂ e 2 kg de H₂)</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Quanto sai de 117 kg de sal" da apostila: a eletrólise é uma reação como outra qualquer e vale a proporção da equação. Contas conferidas em Python (2000 mol de NaCl; 80 kg, 71 kg e 2 kg).</p>
+  </aside>
+</section>
+
+<!-- 8. Eletrodo ativo -->
+<section class="slide" data-nome="Eletrodo ativo">
+  <div class="conteudo">
+    <p class="olho">Eletrodos ativos</p>
+    <h2 class="titulo">Quando o ânodo entra na reação</h2>
+    <div class="el3-cartoes" style="position:absolute;left:0;right:0;top:160px">
+      <div><h3>Inerte</h3><p>Grafite, platina: só <b>conduzem</b> elétrons.</p></div>
+      <div data-passo="1"><h3>Ativo</h3><p>Cobre, níquel, prata no ânodo: se oxidam antes dos ânions e da água. O próprio ânodo <b>vira íon e se gasta</b>.</p></div>
+    </div>
+    <div class="el3-eqs" data-passo="2" style="position:absolute;left:640px;right:0;top:420px;font-size:30px">
+      <div><span class="rot">ânodo de Cu</span><span>\(\ce{Cu -> Cu^2+ + 2e-}\)</span><span class="texto" style="font-size:24px">a solução fica azul</span></div>
+      <div><span class="rot">global</span><span>\(\ce{Cu + H2SO4 -> CuSO4 + H2}\)</span></div>
+    </div>
+    <p class="texto" data-passo="3" style="position:absolute;left:640px;right:0;top:600px;margin:0;font-size:24px">Sozinha não acontece: o cobre (+0,34 V) não desloca o H dos ácidos. A corrente força.</p>
+  </div>
+  <aside class="notas">
+    <p>O eletrodo ativo da apostila, com o exemplo do H2SO4 com eletrodos de cobre: no cátodo, o H+ forma H2; no ânodo, em vez da água, é o cobre que se oxida.</p>
+  </aside>
+</section>
+
+<!-- 9. Niquelação -->
+<section class="slide" data-nome="Galvanoplastia: a niquelação">
+  <div class="conteudo">
+    <p class="olho">Galvanoplastia</p>
+    <h2 class="titulo">A peça no cátodo</h2>
+    <div data-anima="el3-galvano" data-modo="niquel" role="img" aria-label="Niquelação: íons de níquel saem do ânodo de níquel, que vai afinando, e se depositam sobre a peça ligada ao polo negativo" style="position:absolute;left:0;top:130px;width:720px;height:470px"></div>
+    <div class="el3-eqs" style="position:absolute;left:800px;right:0;top:160px;font-size:30px">
+      <div data-passo="1"><span class="rot">ânodo (Ni)</span><span>\(\ce{Ni -> Ni^2+ + 2e-}\)</span></div>
+      <div data-passo="2"><span class="rot">cátodo (peça)</span><span>\(\ce{Ni^2+ + 2e- -> Ni}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:800px;right:0;top:370px;padding:18px 28px">
+      <div class="texto" style="font-size:26px">A soma é <b>zero</b>: a corrente só <b>transporta</b> o níquel do ânodo para a peça, e a solução de NiSO₄ não muda.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A figura v-eletrol-niquelacao animada: o ânodo de níquel afina, os íons Ni²+ atravessam a solução e a peça (no polo negativo) ganha a camada. Cliques 1 e 2: as semirreações. Clique 3: a concentração fica constante.</p>
+  </aside>
+</section>
+
+<!-- 10. Galvanoplastia no cotidiano -->
+<section class="slide" data-nome="Galvanoplastia no cotidiano">
+  <div class="conteudo">
+    <p class="olho">Galvanoplastia</p>
+    <h2 class="titulo">Cromado, prateado, galvanizado</h2>
+    <div class="el3-cartoes" style="position:absolute;left:0;right:0;top:160px">
+      <div><h3>Revestimentos</h3><p><b>Cromagem</b>, <b>niquelação</b>, <b>prateação</b> e <b>douração</b>. Até plástico é cromado, depois de uma primeira camada condutora.</p></div>
+      <div data-passo="1"><h3>Contra a ferrugem</h3><p>Aço <b>galvanizado</b> (zinco) e folha de <b>flandres</b> (estanho), que você vê em Metalurgia.</p></div>
+    </div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:640px;right:0;top:430px;padding:18px 28px">
+      <div class="texto" style="font-size:26px">Uma boa camada exige controle de concentração, pH, temperatura e corrente: corrente forte demais faz o metal sair em pó. Mais <b>carga</b> que passa, mais metal se deposita.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplos e o controle da camada, da apostila. O controle (pH, temperatura, corrente) é contexto, além do programa; não é cobrado em conta.</p>
+  </aside>
+</section>
+
+<!-- 11. Exemplo colher -->
+<section class="slide" data-nome="Exemplo: prateando uma colher">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Prateando uma colher</h2>
+    <p class="texto" style="position:absolute;left:0;width:760px;top:150px;margin:0;font-size:27px">Uma colher de latão vai ser prateada. Onde ficam a colher e a placa de prata, e quais são as semirreações?</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:760px;top:310px;margin:0;font-size:26px"><b>Raciocínio:</b> depositar metal é <b>reduzir</b> o íon: a colher é o <b>cátodo</b> (−). A placa de prata é o <b>ânodo</b> ativo (+), numa solução com Ag⁺.</p>
+    <div class="el3-eqs" style="position:absolute;left:860px;right:0;top:170px;font-size:32px">
+      <div data-passo="2"><span class="rot">ânodo</span><span>\(\ce{Ag -> Ag+ + e-}\)</span></div>
+      <div data-passo="3"><span class="rot">cátodo</span><span>\(\ce{Ag+ + e- -> Ag}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="4" style="position:absolute;right:0;top:470px">A placa se desgasta, a colher ganha prata e o Ag⁺ fica constante</span>
+    <div class="caixa caixa-fundamental" data-passo="5" style="position:absolute;left:640px;right:0;top:560px;padding:14px 26px">
+      <div class="texto" style="font-size:23px"><b>Na discursiva:</b> diga o que é cada eletrodo e por quê, e escreva a semirreação ("a peça é o cátodo, polo −, porque nela o íon se reduz e se deposita").</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Prateando uma colher" da apostila. Clique 5: a dica "Resposta discursiva" da apostila (em eletrólise aquosa, justificar pela prioridade de descarga).</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 1 (oficial 2019) -->
+<section class="slide questao compacta" data-nome="Questão 1 · PISM III 2019 · os banhos eletrolíticos">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:8px">
+      <p class="olho">Questão 1 · PISM III 2019</p>
+      <p class="enunciado" style="font-size:19px">Os banhos eletrolíticos que fazem revestimento metálico têm uma sequência: uma peça para ser cromada necessariamente precisa ser primeiro cobreada, depois niquelada e, por fim, receber uma camada de crômio. [...] A deposição eletrolítica pode levar à produção de peças prateadas e douradas, além de outras onde ocorre estanhagem, cadmiagem e latonagem.</p>
+      <p class="enunciado" style="font-size:15px;text-align:right">(LUFTI, M. <i>Os ferrados e os cromados, produção social e apropriação privada do conhecimento químico</i>. 2ºed. Ijuí: Ed. Unijuí, 2005. p. 110.)</p>
+      <p class="enunciado" style="font-size:19px">Sobre o processo descrito acima, assinale a alternativa <b>CORRETA</b>:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>Energia elétrica é fornecida para que um metal mais nobre (com menor potencial de oxidação) se deposite sobre outro menos nobre (com maior potencial de oxidação).</span></li>
+        <li data-em="2:apaga"><b>B</b><span>Na maior parte das vezes, o cátodo será do metal com o qual se quer revestir o objeto.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>Nas etapas de cobreação, niquelação e cromação, para que ocorra a deposição metálica é necessário que haja a oxidação do cobre, do níquel e do crômio sobre as peças.</span></li>
+        <li data-em="2:certo"><b>D</b><span>O objeto que vai receber o revestimento metálico é ligado ao polo negativo de uma fonte de corrente contínua e se torna cátodo. O metal que vai dar o revestimento é ligado ao polo positivo e se torna o ânodo.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>O objeto que vai receber o revestimento metálico é ligado ao polo positivo de uma fonte de corrente contínua e se torna cátodo. O metal que vai dar o revestimento é ligado ao polo negativo e se torna o ânodo.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> galvanoplastia: eletrólise com eletrodo ativo.</p>
+    <ol class="passos">
+      <li>Polo −: redução → cátodo</li>
+      <li>Polo +: oxidação → ânodo</li>
+      <li>Peça: Cu²⁺ + 2 e⁻ → Cu (cátodo)</li>
+      <li>Placa: Cu → Cu²⁺ + 2 e⁻ (ânodo)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> peça no polo negativo (cátodo); metal do revestimento no positivo (ânodo). <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Peça no cátodo (−); metal do revestimento no ânodo (+).</p>
+    <ul class="erros">
+      <li><b>A</b> Deposita-se o metal desejado, mais ou menos nobre (crômio e zinco são menos nobres que o ferro).</li>
+      <li><b>B</b> O metal do revestimento é o ânodo; o cátodo é a peça.</li>
+      <li><b>C</b> A deposição é redução dos íons, não oxidação.</li>
+      <li><b>E</b> Inverte os polos: o cátodo é sempre o polo negativo.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito D. O mesmo raciocínio do exemplo da colher, agora com cobre, níquel e crômio.</p>
+    <p>Oficial PISM III 2019, questão 6 (sobra de Eletrólise; não está no bloco de questões do capítulo). No banco: código QUI-0211. A prova escreve "LUFTI" (o autor é Mansur Lutfi); mantido como na prova.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 2 -->
+<section class="slide questao compacta" data-nome="Questão 2 · 71 kg de cloro">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 2 · Modelo PISM III</p>
+      <p class="enunciado" style="font-size:22px">Numa indústria de cloro e soda, uma solução aquosa de cloreto de sódio (salmoura) é eletrolisada segundo a equação global:</p>
+      <p class="enunciado" style="font-size:22px;text-align:center">\(\ce{2NaCl + 2H2O -> 2NaOH + H2 + Cl2}\)</p>
+      <p class="enunciado" style="font-size:22px">Em um dia, a indústria obteve 71 kg de gás cloro (\(\ce{Cl2}\)). Considerando rendimento de 100%, a massa de hidróxido de sódio (\(\ce{NaOH}\)) formada nesse dia é:</p>
+      <p class="enunciado" style="font-size:20px">Dados: massas molares (g/mol): H = 1; O = 16; Na = 23; Cl = 35,5.</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>40 kg</span></li>
+        <li data-em="2:apaga"><b>B</b><span>71 kg</span></li>
+        <li data-em="2:certo"><b>C</b><span>80 kg</span></li>
+        <li data-em="2:apaga"><b>D</b><span>117 kg</span></li>
+        <li data-em="2:apaga"><b>E</b><span>160 kg</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> m(Cl₂) = 71 000 g; Cl₂ = 71; NaOH = 40 g/mol.</p>
+    <ol class="passos">
+      <li>n(Cl₂) = 71 000/71 = 1000 mol</li>
+      <li>1 Cl₂ : 2 NaOH</li>
+      <li>n(NaOH) = 2000 mol</li>
+      <li>m = 2000 · 40 = 80 000 g</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 80 kg de NaOH. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Proporção da equação: 1 Cl₂ para 2 NaOH.</p>
+    <ul class="erros">
+      <li><b>A</b> Usou 1 NaOH para cada Cl₂ (esqueceu o coeficiente 2).</li>
+      <li><b>B</b> Repetiu a massa de cloro, sem passar por mol.</li>
+      <li><b>D</b> Calculou a massa de NaCl gasto (2000 · 58,5), não a de NaOH.</li>
+      <li><b>E</b> Usou 4 NaOH por Cl₂: dobrou o coeficiente duas vezes.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito C. É o exemplo dos 117 kg de sal visto pelo cloro. O banco não traz o comentário das alternativas erradas: escrito a partir dos valores da conferência (40, 71, 117 e 160 kg, conferidos em Python).</p>
+    <p>Modelo PISM III, lote pism3-quimica-eletrolise-n1-a, a19. No banco: código QUI-8649.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 3 (discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · a colher do aprendiz">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 3 · Modelo PISM III · discursiva</p>
+      <p class="enunciado" style="font-size:21px">Um aprendiz de ourives quer pratear uma colher de latão (uma liga de cobre e zinco). Ele mergulha a colher e uma placa de prata numa solução de nitrato de prata (\(\ce{AgNO3}\)) e liga os dois a um gerador de corrente contínua. Por engano, liga a <b>colher ao polo positivo</b> e a <b>placa de prata ao polo negativo</b>.</p>
+      <ul class="itens" style="font-size:20px">
+        <li><b>a)</b> Explique o que acontece com a colher e com a placa de prata nessa montagem.</li>
+        <li><b>b)</b> Percebido o erro, ele liga a colher ao polo certo, mas, como a placa de prata estava riscada, troca-a por uma barra de grafite. Escreva a semirreação que passa a ocorrer no ânodo e diga o que acontece, com o tempo, com a concentração de íons \(\ce{Ag+}\) e com a acidez da solução.</li>
+        <li><b>c)</b> Por que, na prateação feita do jeito certo, o ânodo é uma placa de prata, e não de grafite?</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span style="font-size:20px">a) colher é ânodo e se desgasta; a prata se deposita na placa · b) 2 H₂O → O₂ + 4 H⁺ + 4 e⁻; Ag⁺ diminui e a acidez aumenta · c) a placa repõe o Ag⁺</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> AgNO₃(aq); colher no +, prata no −.</p>
+    <ol class="passos">
+      <li><b>a)</b> Colher no +: ânodo, se oxida</li>
+      <li>Zn e Cu da colher viram íons</li>
+      <li>Ag⁺ + e⁻ → Ag na placa (cátodo)</li>
+      <li><b>b)</b> Grafite inerte; NO₃⁻ não se oxida</li>
+      <li>2 H₂O → O₂ + 4 H⁺ + 4 e⁻</li>
+      <li>Ag⁺ não é reposto: diminui</li>
+      <li>Forma H⁺: mais ácida</li>
+      <li><b>c)</b> Ag → Ag⁺ + e⁻ repõe o banho</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) a colher se desgasta (ânodo) e a prata se deposita na placa (cátodo); b) oxidação da água no ânodo, Ag⁺ diminui e a solução fica mais ácida; c) a placa de prata é ânodo ativo e mantém o Ag⁺ constante. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Ânodo ativo repõe o íon; ânodo inerte deixa a água se oxidar.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: dizer que a colher é prateada mesmo no polo +.</li>
+      <li><b>b)</b> Erro comum: oxidar o NO₃⁻ em vez da água.</li>
+      <li><b>c)</b> Erro comum: responder só "porque é de prata", sem a reposição dos íons.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os três itens na área. Clique 2: as respostas. Junta galvanoplastia (eletrodo ativo) e eletrólise aquosa (prioridade de descarga).</p>
+    <p>Critério sugerido pelo Quarks (do banco): cada item vale um terço. a) metade pela colher como ânodo que se desgasta, metade pela prata na placa; b) um terço pela semirreação da água, um terço pelo Ag+ que diminui, um terço pela acidez que aumenta; c) a placa se oxida e repõe o Ag+.</p>
+    <p>Modelo PISM III, lote pism3-quimica-eletrolise, m010 (discursiva). No banco: código QUI-0999.</p>
+  </aside>
+</section>
+
+<!-- 15. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Solução:</b> só o soluto (HCl), só a água (H₂SO₄, NaOH, Na₂SO₄) ou os dois (NaCl, CuSO₄).</div>
+      <div><b>Água:</b> pura não se eletrolisa; o eletrólito que não descarrega só conduz.</div>
+      <div><b>Salmoura:</b> 2 NaCl + 2 H₂O → 2 NaOH + H₂ + Cl₂; a solução fica básica.</div>
+      <div><b>Eletrodo ativo:</b> o ânodo se oxida e repõe os íons.</div>
+      <div><b>Galvanoplastia:</b> peça no cátodo (−), ânodo do metal do revestimento (+).</div>
+      <div><b>Proporção:</b> a eletrólise é reação como outra: vale a estequiometria da equação.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os dois últimos itens do "O essencial" de 10.3, com o que acontece com a solução, abertos em seis linhas.</p>
+  </aside>
+</section>
+
+<!-- 16. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">A seguir · Metalurgia · Parte 1 de 2</p>
+    <h1>Ferro, aço e corrosão</h1>
+    <p class="sub">O alto-forno, a ferrugem e o metal que se sacrifica</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M250 110 H390 L450 330 L410 540 H230 L190 330 Z" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round"/>
+    <rect x="236" y="480" width="168" height="40" fill="#FFD10C"/>
+    <path d="M300 440 Q320 380 300 320 M340 420 Q360 360 340 300" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-opacity=".7"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: Metalurgia, com a siderurgia (alto-forno, gusa e aço) e a corrosão do ferro e as formas de proteção.</p></aside>
+</section>

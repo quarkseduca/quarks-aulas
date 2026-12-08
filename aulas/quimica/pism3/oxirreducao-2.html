@@ -1,0 +1,376 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM III", "assunto": "Oxirredução", "parte": "Parte 2 de 2", "titulo": "Casos especiais de balanceamento", "scripts": ["animacoes-pilhas.js"]}
+-->
+<!-- Fonte: apostila do PISM III (cérebro, apostilas/pism3/quimica/cap10-eletroquimica.md, 10.1 Oxirredução), bloco "Teoria: Casos especiais de balanceamento" (as três situações; cobre e ácido nítrico com a conta nos produtos; exemplo "Cobre e ácido nítrico"; só 2 dos 8 HNO3 agem como oxidante; auto-oxirredução, água sanitária a frio e clorato a quente; exemplo "Cloro em soda quente"; equação iônica e a carga; exemplo "Permanganato e iodeto"; a água oxigenada com e = 2) e o "O essencial" de 10.1.
+     Questões: Modelo PISM III, lote pism3-quimica-oxirreducao-n1-a, a18 (QUI-8528, gabarito E) e a26 (QUI-8536, discursiva); lote pism3-quimica-oxirreducao-n1-b, b08 (QUI-8557, gabarito D). Contas conferidas num script de Python (/tmp/claude-0/s/833791140277/scratchpad/qui3/pl/contas_pilhas.py).
+     Animação (animacoes-pilhas.js): pl-destinos (os 8 HNO3 do ataque ao cobre se separam: 6 ficam como nitrato e 2 viram NO). -->
+<style>
+  .caixa, .card, .linha-ex { box-sizing: border-box; }
+  .slide sub { font-size: .6em; vertical-align: -.24em; line-height: 0; }
+  .slide sup { font-size: .6em; vertical-align: .62em; line-height: 0; }
+  .linha-ex { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 14px 26px; font-size: 29px; line-height: 1.3; }
+  .linha-ex b { color: var(--roxo-titulo); }
+  .card { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 28px; padding: 20px 28px; font-size: 28px; line-height: 1.32; color: var(--carvao); }
+  .card h3 { margin: 0 0 6px; font: 800 34px var(--fonte-titulo); letter-spacing: -.02em; color: var(--roxo-titulo); }
+  .card b { color: var(--roxo-titulo); }
+  .tabela td, .tabela th { padding: 9px 26px; }
+  .tabela td.esq, .tabela th.esq { text-align: left; }
+  .reacao { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 14px 30px; font: 800 38px var(--fonte-titulo); color: var(--roxo-titulo); white-space: nowrap; display: inline-block; }
+  .reacao small { display: block; font: 600 23px var(--fonte-texto); color: var(--cinza); margin-top: 4px; white-space: normal; }
+  .passos-pl { margin: 0; padding: 0; list-style: none; counter-reset: p; display: flex; flex-direction: column; gap: 14px; }
+  .passos-pl li { counter-increment: p; position: relative; padding: 14px 24px 14px 76px; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; font-size: 29px; line-height: 1.3; }
+  .passos-pl li::before { content: counter(p); position: absolute; left: 18px; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border-radius: 50%; background: var(--d); color: #fff; font: 800 26px/42px var(--fonte-titulo); text-align: center; }
+  .passos-pl b { color: var(--roxo-titulo); }
+  .painel-questao .figura { display: block; margin: 2px auto 0; flex-shrink: 0; }
+  .conteudo.compacta .painel-questao { gap: 10px; }
+  .conteudo.compacta .painel-questao .enunciado { font-size: 23px; line-height: 1.3; }
+  .conteudo.compacta .painel-questao .alternativas { gap: 7px; }
+  .conteudo.compacta .painel-questao .alternativas li { font-size: 22px; padding: 5px 14px; line-height: 1.25; }
+  .questao .conteudo.larga .painel-questao { left: 900px; }
+  .questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+  .questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+  .eq-centro { text-align: center; font-weight: 800; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">Oxirredução · Parte 2 de 2</p>
+    <h1 style="font-size:100px;line-height:1">Casos especiais de balanceamento</h1>
+    <p class="sub">Quando o mesmo elemento tem dois destinos</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <circle cx="320" cy="200" r="70" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-opacity=".7" stroke-width="5"/>
+    <path d="M300 270 L200 400 M340 270 L440 400" stroke="#FFD10C" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="190" cy="440" r="60" fill="#9CC3E6" stroke="#fff" stroke-opacity=".7" stroke-width="5"/>
+    <circle cx="450" cy="440" r="60" fill="#F5B08A" stroke="#fff" stroke-opacity=".7" stroke-width="5"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda e última parte de Oxirredução (10.1): os três casos que pedem cuidado no balanceamento. Usa o passo a passo da Parte 1.</p>
+    <p>O emblema: um elemento que sai de uma substância e segue dois caminhos.</p>
+  </aside>
+</section>
+
+<!-- 2. Três situações -->
+<section class="slide" data-nome="Três situações">
+  <div class="conteudo">
+    <p class="olho">Casos especiais de balanceamento</p>
+    <h2 class="titulo">O método vale sempre, mas…</h2>
+    <div style="position:absolute;left:0;right:0;top:160px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
+      <div class="card"><h3>Dois destinos</h3><p style="margin:0">Só parte de um elemento muda de Nox.</p><p style="margin:10px 0 0;color:var(--cinza);font-size:25px">Cu + HNO<sub>3</sub></p></div>
+      <div class="card" data-passo="1"><h3>Auto-oxirredução</h3><p style="margin:0">O mesmo elemento se oxida <b>e</b> se reduz.</p><p style="margin:10px 0 0;color:var(--cinza);font-size:25px">Cl<sub>2</sub> + NaOH</p></div>
+      <div class="card" data-passo="2"><h3>Equação iônica</h3><p style="margin:0">Além dos átomos, a <b>carga</b> tem de fechar.</p><p style="margin:10px 0 0;color:var(--cinza);font-size:25px">MnO<sub>4</sub><sup>−</sup> + I<sup>−</sup></p></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:600px;right:0;top:470px;padding:20px 32px">
+      <div class="texto" style="font-size:30px">Nos dois primeiros, a saída é a mesma: faça a conta dos elétrons <b>nos produtos</b>, onde cada destino aparece separado.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As três situações que a teoria destaca. Cada uma tem um exemplo nas próximas telas.</p>
+  </aside>
+</section>
+
+<!-- 3. Dois destinos: pl-destinos -->
+<section class="slide" data-nome="Dois destinos: cobre e ácido nítrico">
+  <div class="conteudo">
+    <p class="olho">Dois destinos</p>
+    <h2 class="titulo">Cobre no ácido nítrico</h2>
+    <div class="reacao" style="position:absolute;left:0;top:150px;font-size:34px">Cu + HNO<sub>3</sub> → Cu(NO<sub>3</sub>)<sub>2</sub> + NO + H<sub>2</sub>O</div>
+    <div style="position:absolute;left:0;width:860px;top:280px;display:flex;flex-direction:column;gap:14px">
+      <div class="linha-ex" data-passo="1">Parte do N vira <b>NO</b> (+2): <b>reduz</b>.</div>
+      <div class="linha-ex" data-passo="2">Parte fica no <b>nitrato</b> do Cu(NO<sub>3</sub>)<sub>2</sub>, com o mesmo +5.</div>
+      <div class="linha-ex" data-passo="3">No HNO<sub>3</sub>, não dá para saber quantos se reduziram: conta <b>nos produtos</b>.</div>
+    </div>
+    <div data-passo="4" style="position:absolute;left:920px;right:0;top:280px">
+      <div data-anima="pl-destinos" data-anima-passo="4" role="img" aria-label="Oito fórmulas de HNO3 se separam: seis vão para a caixa do nitrato no Cu(NO3)2, com N +5, e duas viram NO, com N +2; essas duas são o agente oxidante" style="height:340px"></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O primeiro caso da teoria: o nitrogênio do HNO₃ tem dois destinos. Cliques 1 a 3: por que a conta vai para os produtos.</p>
+    <p>Clique 4 (animação): já com a resposta do exemplo (8 HNO₃), 6 ficam como nitrato e só 2 viram NO. Mesmo assim, o ácido nítrico é o agente oxidante.</p>
+  </aside>
+</section>
+
+<!-- 4. Exemplo Cu + HNO3 -->
+<section class="slide" data-nome="Exemplo: cobre e ácido nítrico">
+  <div class="conteudo">
+    <p class="olho">Exemplo · cobre e ácido nítrico</p>
+    <h2 class="titulo">A conta nos produtos</h2>
+    <div class="linha-ex" style="position:absolute;left:0;width:1060px;top:150px;font-size:27px">O Cu chega a +2 no Cu(NO<sub>3</sub>)<sub>2</sub>; o N que se reduz chega a +2 no NO.</div>
+    <div class="contas" style="position:absolute;left:560px;top:270px;font-size:36px;row-gap:8px">
+      <div class="eq" data-passo="1"><span>\(e_{\mathrm{Cu}}\)</span><span>\(=\)</span><span>\(1 \cdot 2 = 2\)</span></div>
+      <div class="eq" data-passo="2"><span>\(e_{\mathrm{N}}\)</span><span>\(=\)</span><span>\(1 \cdot 3 = 3\)</span></div>
+    </div>
+    <div style="position:absolute;left:1060px;right:0;top:260px;display:flex;flex-direction:column;gap:12px">
+      <div class="linha-ex" data-passo="3" style="font-size:26px"><b>Troca:</b> 3 Cu(NO<sub>3</sub>)<sub>2</sub> e 2 NO.</div>
+      <div class="linha-ex" data-passo="4" style="font-size:26px">N nos produtos: 3 · 2 + 2 = <b>8 HNO<sub>3</sub></b>.</div>
+      <div class="linha-ex" data-passo="5" style="font-size:26px">8 H do ácido: <b>4 H<sub>2</sub>O</b>.</div>
+    </div>
+    <div class="linha-ex" data-passo="6" style="position:absolute;left:560px;right:0;top:560px;font-size:29px"><b>3Cu + 8HNO<sub>3</sub> → 3Cu(NO<sub>3</sub>)<sub>2</sub> + 2NO + 4H<sub>2</sub>O</b> · O: 24 de cada lado.</div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Cobre e ácido nítrico" da teoria. Cliques 1 e 2: e = n · Δ nos produtos. Cliques 3 a 5: a troca, os nitrogênios dos produtos dão o HNO₃, e os H dão a água.</p>
+    <p>Clique 6: a resposta e a conferência do oxigênio (8 · 3 = 24; 18 + 2 + 4 = 24). Dos 8 HNO₃, só 2 agiram como oxidante. Contas conferidas em Python.</p>
+  </aside>
+</section>
+
+<!-- 5. Auto-oxirredução -->
+<section class="slide" data-nome="Auto-oxirredução">
+  <div class="conteudo">
+    <p class="olho">Auto-oxirredução</p>
+    <h2 class="titulo">O cloro que sobe e desce</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:140px;padding:18px 30px">
+      <span class="rotulo">Auto-oxirredução (desproporcionamento)</span>
+      <div class="texto" style="font-size:29px">Um mesmo elemento, saindo de <b>uma só substância</b>, se oxida e se reduz.</div>
+    </div>
+    <div class="card" data-passo="1" style="position:absolute;left:600px;right:0;top:320px">
+      <h3>A frio: a água sanitária</h3>
+      <p style="margin:0">Cl<sub>2</sub> + 2NaOH → NaCl + NaClO + H<sub>2</sub>O</p>
+      <p style="margin:8px 0 0">Cl: 0 → <b>−1</b> no NaCl e 0 → <b>+1</b> no NaClO.</p>
+    </div>
+    <div class="linha-ex" data-passo="2" style="position:absolute;left:600px;right:0;top:560px">A quente, o cloro vai mais longe e forma <b>clorato</b>, NaClO<sub>3</sub>.</div>
+  </div>
+  <aside class="notas">
+    <p>O segundo caso da teoria. Clique 1: a água sanitária sai do cloro em soda cáustica a frio. Clique 2: a quente, forma-se clorato; é o exemplo da próxima tela.</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo cloro em soda quente -->
+<section class="slide" data-nome="Exemplo: cloro em soda quente">
+  <div class="conteudo">
+    <p class="olho">Exemplo · cloro em soda quente</p>
+    <h2 class="titulo">Dois caminhos, conta nos produtos</h2>
+    <div class="reacao" style="position:absolute;left:0;top:150px;font-size:34px">Cl<sub>2</sub> + NaOH → NaCl + NaClO<sub>3</sub> + H<sub>2</sub>O</div>
+    <div class="linha-ex" data-passo="1" style="position:absolute;left:0;width:1060px;top:270px;font-size:27px">No NaCl, Cl = <b>−1</b> (reduziu de 0); no NaClO<sub>3</sub>, Cl = <b>+5</b> (oxidou de 0).</div>
+    <div class="contas" style="position:absolute;left:560px;top:380px;font-size:36px;row-gap:8px">
+      <div class="eq" data-passo="2"><span>\(e_{\mathrm{NaCl}}\)</span><span>\(=\)</span><span>\(1 \cdot 1 = 1\)</span></div>
+      <div class="eq" data-passo="3"><span>\(e_{\mathrm{NaClO_3}}\)</span><span>\(=\)</span><span>\(1 \cdot 5 = 5\)</span></div>
+    </div>
+    <div style="position:absolute;left:1120px;right:0;top:370px;display:flex;flex-direction:column;gap:12px">
+      <div class="linha-ex" data-passo="4" style="font-size:26px"><b>Troca:</b> 5 NaCl e 1 NaClO<sub>3</sub>.</div>
+      <div class="linha-ex" data-passo="5" style="font-size:26px">6 Cl: 3 Cl<sub>2</sub>; 6 Na: 6 NaOH; 6 H: 3 H<sub>2</sub>O.</div>
+    </div>
+    <div class="linha-ex" data-passo="6" style="position:absolute;left:560px;right:0;top:610px;font-size:29px"><b>3Cl<sub>2</sub> + 6NaOH → 5NaCl + NaClO<sub>3</sub> + 3H<sub>2</sub>O</b> · O: 6 de cada lado.</div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Cloro em soda quente" da teoria. Clique 1: os dois destinos do cloro. Cliques 2 e 3: e = n · Δ em cada produto.</p>
+    <p>Cliques 4 a 6: a troca dá 5 NaCl para 1 NaClO₃; o resto sai por contagem. Contas conferidas em Python.</p>
+  </aside>
+</section>
+
+<!-- 7. Equação iônica -->
+<section class="slide" data-nome="Equação iônica">
+  <div class="conteudo">
+    <p class="olho">Equação iônica</p>
+    <h2 class="titulo">Átomos e cargas</h2>
+    <div style="position:absolute;left:0;width:1100px;top:150px;display:flex;flex-direction:column;gap:14px">
+      <div class="linha-ex">Na forma iônica, a <b>carga total</b> tem de ser igual dos dois lados: essa conferência pega muito erro.</div>
+      <div class="linha-ex" data-passo="1">Calcule e onde há <b>mais átomos</b>: no iodo, use o <b>I<sub>2</sub></b> (2 átomos), não o I<sup>−</sup>.</div>
+    </div>
+    <div class="card" data-passo="2" style="position:absolute;left:600px;right:0;top:420px">
+      <h3>Água oxigenada</h3>
+      <p style="margin:0">Calcule no próprio H<sub>2</sub>O<sub>2</sub>, com O em −1: 2 átomos, Δ = 1 em cada papel (a −2 como oxidante; a 0 como redutora). <b>e = 2</b> por fórmula.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O terceiro caso da teoria. Clique 2: a regra da água oxigenada, que aparece muito com permanganato e dicromato.</p>
+  </aside>
+</section>
+
+<!-- 8. Exemplo permanganato e iodeto -->
+<section class="slide" data-nome="Exemplo: permanganato e iodeto">
+  <div class="conteudo">
+    <p class="olho">Exemplo · permanganato e iodeto</p>
+    <h2 class="titulo">Confira as cargas</h2>
+    <div class="reacao" style="position:absolute;left:0;top:150px;font-size:34px">MnO<sub>4</sub><sup>−</sup> + I<sup>−</sup> + H<sup>+</sup> → Mn<sup>2+</sup> + I<sub>2</sub> + H<sub>2</sub>O</div>
+    <div class="linha-ex" data-passo="1" style="position:absolute;left:0;width:1060px;top:270px;font-size:27px"><b>Mn:</b> +7 → +2 (reduz, Δ = 5). <b>I:</b> −1 → 0 (oxida, Δ = 1).</div>
+    <div class="contas" style="position:absolute;left:560px;top:380px;font-size:36px;row-gap:8px">
+      <div class="eq" data-passo="2"><span>\(e_{\mathrm{Mn}}\)</span><span>\(=\)</span><span>\(1 \cdot 5 = 5\)</span></div>
+      <div class="eq" data-passo="3"><span>\(e_{\mathrm{I_2}}\)</span><span>\(=\)</span><span>\(2 \cdot 1 = 2\)</span></div>
+    </div>
+    <div style="position:absolute;left:1080px;right:0;top:360px;display:flex;flex-direction:column;gap:10px">
+      <div class="linha-ex" data-passo="4" style="font-size:25px"><b>Troca:</b> 2 MnO<sub>4</sub><sup>−</sup> e 2 Mn<sup>2+</sup>; 5 I<sub>2</sub>, logo 10 I<sup>−</sup>.</div>
+      <div class="linha-ex" data-passo="5" style="font-size:25px">8 O: 8 H<sub>2</sub>O, que pedem 16 H<sup>+</sup>.</div>
+      <div class="linha-ex" data-passo="6" style="font-size:25px"><b>Cargas:</b> −2 − 10 + 16 = <b>+4</b>; 2 · (+2) = <b>+4</b>.</div>
+    </div>
+    <div class="linha-ex" data-passo="7" style="position:absolute;left:560px;right:0;top:640px;font-size:29px"><b>2MnO<sub>4</sub><sup>−</sup> + 10I<sup>−</sup> + 16H<sup>+</sup> → 2Mn<sup>2+</sup> + 5I<sub>2</sub> + 8H<sub>2</sub>O</b></div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Permanganato e iodeto" da teoria. Clique 3: a conta no I₂, com 2 átomos. Cliques 4 e 5: a troca e o oxigênio indo para a água.</p>
+    <p>Clique 6: a conferência das cargas, que é o que mais derruba aluno. Contas conferidas em Python.</p>
+  </aside>
+</section>
+
+<!-- 9. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · prata e ácido nítrico">
+  <div class="conteudo larga compacta">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Na ourivesaria, o ácido nítrico diluído é usado para dissolver a prata de ligas, sem atacar o ouro. A prata forma nitrato de prata e o ácido libera monóxido de nitrogênio. A equação abaixo <b>NÃO</b> está balanceada:</p>
+      <p class="enunciado eq-centro">Ag(s) + HNO<sub>3</sub>(aq) → AgNO<sub>3</sub>(aq) + NO(g) + H<sub>2</sub>O(ℓ)</p>
+      <p class="enunciado">Os menores coeficientes inteiros de Ag, HNO<sub>3</sub>, AgNO<sub>3</sub>, NO e H<sub>2</sub>O, respectivamente, são:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>1, 2, 1, 1 e 1</span></li>
+        <li data-em="2:apaga"><b>B</b><span>3, 8, 3, 2 e 4</span></li>
+        <li data-em="2:apaga"><b>C</b><span>1, 4, 1, 3 e 2</span></li>
+        <li data-em="2:apaga"><b>D</b><span>3, 4, 3, 1 e 4</span></li>
+        <li data-em="2:certo"><b>E</b><span>3, 4, 3, 1 e 2</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> Ag 0 → +1; N +5 → +2 (no NO).</p>
+    <ol class="passos">
+      <li>Conta nos produtos (dois destinos)</li>
+      <li>e(Ag) = 1 · 1 = 1</li>
+      <li>e(N) = 1 · 3 = 3</li>
+      <li>Troca: 3 Ag, 3 AgNO<sub>3</sub>, 1 NO</li>
+      <li>N: 3 + 1 = 4 HNO<sub>3</sub></li>
+      <li>4 H: 2 H<sub>2</sub>O · O: 12 = 12</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 3Ag + 4HNO<sub>3</sub> → 3AgNO<sub>3</sub> + NO + 2H<sub>2</sub>O. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Dois destinos do N: conte os elétrons no NO.</p>
+    <ul class="erros">
+      <li><b>A</b> Não fecha N, H nem O.</li>
+      <li><b>B</b> São os coeficientes do cobre (Cu<sup>2+</sup>), não da prata.</li>
+      <li><b>C</b> Trocou os coeficientes de NO e Ag.</li>
+      <li><b>D</b> Errou a água: 4 H formam 2 H<sub>2</sub>O.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito E. É o caso do cobre com a prata, que perde um elétron só.</p>
+    <p>Modelo PISM III, lote pism3-quimica-oxirreducao-n1-a, a18. No banco: código QUI-8528. Comentário das erradas escrito a partir da conferência do banco. Contas conferidas em Python.</p>
+  </aside>
+</section>
+
+<!-- 10. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · cobre e ácido sulfúrico">
+  <div class="conteudo larga compacta">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">O cobre não reage com o ácido sulfúrico diluído, mas é atacado pelo ácido sulfúrico concentrado e quente, com liberação de dióxido de enxofre:</p>
+      <p class="enunciado eq-centro">Cu(s) + H<sub>2</sub>SO<sub>4</sub>(aq) → CuSO<sub>4</sub>(aq) + SO<sub>2</sub>(g) + H<sub>2</sub>O(ℓ)</p>
+      <p class="enunciado">A equação acima <b>NÃO</b> está balanceada. Os menores coeficientes inteiros da equação, na ordem em que as substâncias aparecem, e a parte do ácido sulfúrico que se reduz são:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>1, 1, 1, 1, 1; todo o ácido se reduz.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>1, 2, 1, 1, 2; todo o ácido se reduz.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>2, 3, 2, 1, 3; um terço do ácido se reduz.</span></li>
+        <li data-em="2:certo"><b>D</b><span>1, 2, 1, 1, 2; metade do ácido se reduz.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>1, 3, 1, 2, 3; dois terços do ácido se reduzem.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> Cu 0 → +2; S +6 → +4 (no SO<sub>2</sub>).</p>
+    <ol class="passos">
+      <li>S tem dois destinos: conta nos produtos</li>
+      <li>e(Cu) = 1 · 2 = 2; e(S) = 1 · 2 = 2</li>
+      <li>Troca e simplifica: 1 CuSO<sub>4</sub>, 1 SO<sub>2</sub></li>
+      <li>S: 1 + 1 = 2 H<sub>2</sub>SO<sub>4</sub></li>
+      <li>4 H: 2 H<sub>2</sub>O · O: 8 = 8</li>
+      <li>1 dos 2 ácidos vira SO<sub>2</sub>: metade</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> Cu + 2H<sub>2</sub>SO<sub>4</sub> → CuSO<sub>4</sub> + SO<sub>2</sub> + 2H<sub>2</sub>O; metade se reduz. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Quem fica como sulfato não se reduziu.</p>
+    <ul class="erros">
+      <li><b>A</b> Não fecha S, H nem O.</li>
+      <li><b>B</b> Coeficientes certos, mas só um ácido vira SO<sub>2</sub>.</li>
+      <li><b>C</b> Não está balanceada (S e O não fecham).</li>
+      <li><b>E</b> Não está balanceada; e a fração está errada.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito D. O mesmo raciocínio do cobre com o ácido nítrico, agora com enxofre.</p>
+    <p>Modelo PISM III, lote pism3-quimica-oxirreducao-n1-b, b08. No banco: código QUI-8557. Comentário das erradas escrito a partir da conferência do banco. Contas conferidas em Python.</p>
+  </aside>
+</section>
+
+<!-- 11. Questão 3 (discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · NO2 e a chuva ácida">
+  <div class="conteudo larga compacta">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM · discursiva</p>
+      <p class="enunciado">Parte do ácido nítrico da chuva ácida vem do dióxido de nitrogênio liberado pelos escapamentos dos veículos, que reage com a água da atmosfera. A equação abaixo <b>NÃO</b> está balanceada:</p>
+      <p class="enunciado eq-centro">NO<sub>2</sub>(g) + H<sub>2</sub>O(ℓ) → HNO<sub>3</sub>(aq) + NO(g)</p>
+      <ul class="itens" style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:22px;line-height:1.35">
+        <li><b>a)</b> Calcule o número de oxidação do nitrogênio no NO<sub>2</sub>, no HNO<sub>3</sub> e no NO.</li>
+        <li><b>b)</b> O nitrogênio se oxida e se reduz na mesma reação. Calcule e = n · Δ para o nitrogênio que forma o HNO<sub>3</sub> e para o que forma o NO.</li>
+        <li><b>c)</b> Escreva a equação balanceada.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) +4, +5 e +2 · b) 1 e 2 · c) 3NO<sub>2</sub> + H<sub>2</sub>O → 2HNO<sub>3</sub> + NO</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> O −2; H +1.</p>
+    <ol class="passos">
+      <li><b>a)</b> NO<sub>2</sub>: x − 4 = 0, N +4</li>
+      <li>HNO<sub>3</sub>: 1 + x − 6 = 0, N +5</li>
+      <li>NO: x − 2 = 0, N +2</li>
+      <li><b>b)</b> +4 → +5: e = 1 · 1 = 1 (oxida)</li>
+      <li>+4 → +2: e = 1 · 2 = 2 (reduz)</li>
+      <li><b>c)</b> Troca: 2 HNO<sub>3</sub> e 1 NO</li>
+      <li>N: 2 + 1 = 3 NO<sub>2</sub>; H: 1 H<sub>2</sub>O</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) +4, +5 e +2; b) 1 (para o HNO<sub>3</sub>) e 2 (para o NO); c) 3NO<sub>2</sub> + H<sub>2</sub>O → 2HNO<sub>3</sub> + NO (O: 7 de cada lado). <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Auto-oxirredução: os elétrons se contam nos dois produtos.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: dar +2 ao N do NO<sub>2</sub>.</li>
+      <li><b>b)</b> Erro comum: calcular no NO<sub>2</sub>, que serve aos dois.</li>
+      <li><b>c)</b> Erro comum: esquecer de conferir o oxigênio.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os três itens na área. Clique 2: as respostas. É a auto-oxirredução do cloro em soda, agora com o nitrogênio. Contas conferidas em Python.</p>
+    <p>Modelo PISM III, lote pism3-quimica-oxirreducao-n1-a, a26. No banco: código QUI-8536. Critério sugerido pelo Quarks: cada item vale um terço.</p>
+  </aside>
+</section>
+
+<!-- 12. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Agentes:</b> o redutor contém quem se oxida; o oxidante, quem se reduz. Reagentes, pela espécie inteira.</div>
+      <div><b>Balanceamento:</b> e = n · Δ para quem oxida e para quem reduz; troque os valores; termine por tentativas e confira átomos.</div>
+      <div><b>Dois destinos</b> (Cu + HNO<sub>3</sub>) ou <b>auto-oxirredução</b> (Cl<sub>2</sub> + NaOH): faça a conta nos produtos.</div>
+      <div><b>Equação iônica:</b> confira também as cargas; no iodo, conte no I<sub>2</sub>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O "O essencial" de 10.1, com o lembrete das cargas. Peça o print: fecha Oxirredução.</p>
+  </aside>
+</section>
+
+<!-- 13. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:200px">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">A seguir · Pilhas · Parte 1 de 3</p>
+    <h1 style="font-size:100px;line-height:1">Pilha de Daniell e potencial padrão</h1>
+    <p class="sub">A oxirredução que acende uma lâmpada</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="110" y="300" width="180" height="200" rx="26" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".7" stroke-width="5"/>
+    <rect x="350" y="300" width="180" height="200" rx="26" fill="#9CC3E6" fill-opacity=".6" stroke="#fff" stroke-opacity=".7" stroke-width="5"/>
+    <rect x="185" y="200" width="30" height="240" rx="8" fill="#D9D9E3"/>
+    <rect x="425" y="200" width="30" height="240" rx="8" fill="#F5B08A"/>
+    <path d="M200 200 V130 H440 V200" fill="none" stroke="#fff" stroke-width="8"/>
+    <circle cx="320" cy="130" r="30" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próximo arquivo: Pilhas · Parte 1 de 3, Pilha de Daniell e potencial padrão.</p></aside>
+</section>

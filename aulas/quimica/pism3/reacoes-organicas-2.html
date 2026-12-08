@@ -1,0 +1,346 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM III", "assunto": "Reações orgânicas", "parte": "Parte 2 de 3", "titulo": "Adição, Markovnikov e oxidação", "scripts": ["animacoes-reacoes-org.js"]}
+-->
+<!-- Fonte: apostila PISM III, Química, cap. 11 Química orgânica, 11.5 Reações orgânicas, lições "Adição em alcenos" (teste do bromo, figura v-subad-teste-bromo refeita como animação; ligação pi; definição "Reação de adição"; adições no eteno: hidrogenação, halogenação, HX, hidratação; olefina, PVC, etanol; estireno; exemplo "Que reagente usar"; atenção "Benzeno não é alceno"), "Regra de Markovnikov" (propeno + HBr, figura v-subad-markovnikov refeita como animação; quadro "Regra de Markovnikov"; hidratação do propeno; exemplo "Hidratação do metilpropeno"; atenção "Nem sempre há escolha"; dica "Resposta discursiva") e "Oxidação e combustão" (vinho que azeda; Nox do carbono por ligações, quadro do etanol ao CO2; KMnO4 e K2Cr2O7, [O]; quadro "Oxidação dos álcoois", figura v-oxiester-alcoois; os três casos; parar no aldeído, Cu a 300 °C; fígado, metanol; exemplo "Que produto se forma"; combustão completa e incompleta). Além do programa (nota): regra de Markovnikov (PLANO.md). Questões: QUI-0163 (oficial PISM III 2022 q09, gabarito C) e QUI-0100 (oficial PISM III 2026, discursiva 4), as duas sobras de Reações orgânicas em planejamento/questoes-pism3-quimica.md; Modelo PISM III, lote pism3-quimica-reacoes-organicas-n1-a, a29 (QUI-8779, gabarito C). Contas, Nox e balanceamentos conferidos num script de Python (/tmp/claude-0/s/833791140277/scratchpad/qui3/ro/contas.py). Animações (animacoes-reacoes-org.js): ro-bromo, ro-adicao (modos eteno e propeno) e ro-oxida. -->
+<style>
+.ro-cartoes { display: grid; gap: 22px; }
+.ro-cartoes > div { box-sizing: border-box; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 14px 22px 18px; font-size: 28px; line-height: 1.3; }
+.ro-cartoes h3 { margin: 0 0 6px; font: 800 32px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.ro-cartoes p { margin: 0; }
+.ro-cartoes b { color: var(--roxo-titulo); }
+.ro-f { font-weight: 700; color: var(--carvao); white-space: nowrap; }
+.ro-eq { margin: 0; font-weight: 700; font-size: 32px; color: var(--carvao); text-align: center; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 22px; padding: 10px 18px; }
+.ro-eq small { font-size: .7em; color: var(--roxo-titulo); }
+.ro-col { display: flex; flex-direction: column; gap: 14px; }
+.texto sub, .caixa sub, .enunciado sub, .alternativas sub, .ro-cartoes sub, .resumo sub, .tabela sub, .pilula sub, .ro-f sub, .ro-eq sub, .itens sub { font-size: .62em; }
+.tabela.ro-tab { font-size: 30px; }
+.tabela.ro-tab th, .tabela.ro-tab td { padding: 9px 24px; }
+.ro-lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; }
+.ro-lista li { font-size: 28px; line-height: 1.32; padding-left: 30px; position: relative; }
+.ro-lista li::before { content: ""; position: absolute; left: 0; top: 13px; width: 14px; height: 14px; border-radius: 50%; background: var(--d); }
+.ro-lista b { color: var(--roxo-titulo); }
+.ro-resumo > div { font-size: 27px; padding: 16px 26px; line-height: 1.3; }
+.ro-passos { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.ro-passos li { font-size: 28px; line-height: 1.3; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 18px; padding: 8px 18px; }
+.ro-passos li b { color: var(--roxo-titulo); }
+.ro-fig svg { display: block; width: 100%; height: auto; }
+@keyframes roPulsa { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.capa .ro-pulsa { animation: roPulsa 6s ease-in-out infinite; }
+.slide.ativo .ro-hl.mostra, .slide.ativo .ro-hl:not([data-passo]) { animation: roPulsa 5s ease-in-out infinite; }
+.questao .conteudo.larga .painel-questao { left: 900px; }
+.questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+.questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 22px; line-height: 1.35; }
+.painel-questao .itens b { color: var(--roxo-titulo); }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">Reações orgânicas · Parte 2 de 3</p>
+    <h1 style="font-size:104px;line-height:.98">Adição, Markovnikov e oxidação</h1>
+    <p class="sub">A dupla que se abre, a regra do hidrogênio e os álcoois que viram aldeído, cetona e ácido</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M200 360 H440" stroke="#fff" stroke-width="14" stroke-linecap="round"/>
+    <path class="ro-pulsa" d="M200 320 H440" stroke="#FFD10C" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="200" cy="340" r="52" fill="#fff"/><circle cx="440" cy="340" r="52" fill="#fff"/>
+    <text x="200" y="360" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="56" fill="#5340B8">C</text>
+    <text x="440" y="360" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="56" fill="#5340B8">C</text>
+    <text x="200" y="210" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="64" fill="#fff">H</text>
+    <text x="440" y="210" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="64" fill="#fff">OH</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Segunda parte de Reações orgânicas: a adição, típica dos alcenos, a regra de Markovnikov e a oxidação dos álcoois, que termina na combustão.</p><p>Na prova do PISM III, a oxidação de álcoois e a hidratação de alcenos aparecem quase todo ano, em objetiva e em discursiva.</p></aside>
+</section>
+
+<!-- 2. Teste do bromo -->
+<section class="slide" data-nome="Teste do bromo">
+  <div class="conteudo">
+
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">A cor que some</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:130px;margin:0;font-size:29px">Pingue bromo castanho-avermelhado em dois tubos: um com <b>ciclo-hexano</b>, um alcano, e outro com <b>ciclo-hexeno</b>, um alceno.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:860px;top:300px;padding:18px 28px">
+      <div class="texto" style="font-size:27px">No alcano, a cor <b>fica</b>. No alceno, ela <b>some</b> na hora: o bromo foi consumido pela <b>ligação dupla</b>.</div>
+    </div>
+    <div data-anima="ro-bromo" data-anima-passo="0" role="img" aria-label="Dois tubos com bromo: o do ciclo-hexano continua castanho, o do ciclo-hexeno fica incolor" style="position:absolute;left:1000px;top:90px;width:600px;height:363px"></div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:960px;right:0;top:520px;padding:16px 26px">
+      <div class="texto" style="font-size:26px">Esse é o <b>teste do bromo</b>: descorou, há dupla (ou tripla) C=C.</div>
+    </div>
+  </div>
+  <aside class="notas"><p>Gancho e figura da apostila (teste do bromo), refeita como animação: o tubo do alceno perde a cor devagar; o do alcano fica castanho.</p><p>Volta à Parte 1: o benzeno também não descora. O alceno é o único dos três que reage com o bromo nas condições comuns.</p></aside>
+</section>
+
+<!-- 3. Reação de adição -->
+<section class="slide" data-nome="Reação de adição">
+  <div class="conteudo">
+
+    <p class="olho">Definição</p>
+    <h2 class="titulo">A dupla se abre</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:130px;margin:0;font-size:28px">Das duas ligações da dupla, uma é mais fraca (a ligação <b>pi</b>). Ela se rompe, e cada carbono fica livre para receber um átomo.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:860px;top:300px;padding:18px 28px">
+      <div class="texto" style="font-size:27px"><b>Adição:</b> uma molécula se junta à insaturada, um átomo em cada carbono da dupla ou da tripla, que perde uma ligação. <b>Sem subproduto.</b> Típica dos <b>alcenos</b> e <b>alcinos</b>.</div>
+    </div>
+    <div data-anima="ro-adicao" data-modo="eteno" data-anima-passo="2" role="img" aria-label="Eteno e hidrogênio: a ligação pi se abre e cada carbono recebe um H, formando etano" style="position:absolute;left:940px;top:110px;width:820px;height:383px"></div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:940px;right:0;top:560px;padding:16px 26px">
+      <div class="texto" style="font-size:26px">Compare com a substituição: lá sai um H e sobra HCl; aqui <b>nada sobra</b>.</div>
+    </div>
+  </div>
+  <aside class="notas"><p>Clique 1: a definição da apostila. Clique 2: a animação abre a ligação pi (roxa) e põe um H em cada carbono: o eteno vira etano. Clique 3: o contraste com a Parte 1.</p><p>Por isso os alcenos são muito mais reativos que os alcanos.</p></aside>
+</section>
+
+<!-- 4. Adições no eteno -->
+<section class="slide" data-nome="Adições no eteno">
+  <div class="conteudo">
+
+    <p class="olho">As quatro adições</p>
+    <h2 class="titulo">Adições no eteno</h2>
+    <div class="ro-cartoes" style="position:absolute;left:0;right:0;top:150px;grid-template-columns:1fr 1fr">
+      <div><h3>Hidrogenação</h3><p class="ro-f" style="font-size:27px">CH<sub>2</sub>=CH<sub>2</sub> + H<sub>2</sub> <span style="white-space:nowrap">→<sup style="font-size:.55em;color:var(--roxo-titulo)">Ni</sup></span> CH<sub>3</sub>–CH<sub>3</sub></p><p>etano (Ni ou Pt, calor e pressão)</p></div>
+      <div data-passo="1"><h3>Halogenação</h3><p class="ro-f" style="font-size:27px">CH<sub>2</sub>=CH<sub>2</sub> + Cl<sub>2</sub> → CH<sub>2</sub>Cl–CH<sub>2</sub>Cl</p><p>1,2-dicloroetano: matéria-prima do PVC</p></div>
+      <div data-passo="2"><h3>Adição de HX</h3><p class="ro-f" style="font-size:27px">CH<sub>2</sub>=CH<sub>2</sub> + HCl → CH<sub>3</sub>–CH<sub>2</sub>Cl</p><p>cloroetano (HCl, HBr ou HI)</p></div>
+      <div data-passo="3"><h3>Hidratação</h3><p class="ro-f" style="font-size:27px">CH<sub>2</sub>=CH<sub>2</sub> + H<sub>2</sub>O <span style="white-space:nowrap">→<sup style="font-size:.55em;color:var(--roxo-titulo)">H+</sup></span> CH<sub>3</sub>–CH<sub>2</sub>–OH</p><p>etanol, em meio ácido</p></div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:640px;right:0;top:600px;padding:16px 26px">
+      <div class="texto" style="font-size:25px">O dicloroetano é oleoso: daí o nome <b>olefina</b> ("que forma óleo") para os alcenos. No Brasil, o etanol vem da <b>fermentação</b> da cana; em muitos países, da hidratação do eteno.</div>
+    </div>
+  </div>
+  <aside class="notas"><p>O quadro da apostila, um cartão por clique. Peça à turma para conferir: todos os átomos dos reagentes estão no produto (adição não tem subproduto).</p><p>No teste do bromo, a reação é a mesma halogenação: o ciclo-hexeno vira 1,2-dibromociclo-hexano, sem cor. A dupla do estireno, fora do anel, reage como a de um alceno: é ela que se abre no poliestireno (Polímeros).</p></aside>
+</section>
+
+<!-- 5. Exemplo: que reagente usar -->
+<section class="slide" data-nome="Exemplo: que reagente usar">
+  <div class="conteudo">
+
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Que reagente usar</h2>
+    <p class="texto" style="position:absolute;left:0;width:880px;top:130px;margin:0;font-size:28px">Que reagente transforma o but-2-eno em 2,3-dibromobutano? Escreva a equação.</p>
+    <ol class="ro-passos" style="position:absolute;left:0;width:880px;top:260px">
+      <li data-passo="1">O produto tem um Br em cada carbono da antiga dupla (C2 e C3).</li>
+      <li data-passo="2">Um átomo igual de cada lado: vem de <b>Br<sub>2</sub></b>.</li>
+    </ol>
+    <p class="ro-eq" data-passo="3" style="position:absolute;left:0;width:880px;top:450px;font-size:27px">CH<sub>3</sub>–CH=CH–CH<sub>3</sub> + Br<sub>2</sub> → CH<sub>3</sub>–CHBr–CHBr–CH<sub>3</sub></p>
+    <div class="caixa caixa-atencao" data-passo="4" style="position:absolute;left:960px;right:0;top:130px;padding:18px 26px">
+      <p class="olho" style="margin-bottom:8px">Atenção: benzeno não é alceno</p>
+      <div class="texto" style="font-size:26px">Tem duplas no desenho, mas não descora o bromo nem faz as adições do eteno em condições comuns. Só recebe H<sub>2</sub> (vira ciclo-hexano) com catalisador, calor e pressão altos, e cloro sob luz ultravioleta. Em condições comuns: <b>substituição</b>.</div>
+    </div>
+  </div>
+  <aside class="notas"><p>Exemplo da apostila (cliques 1 a 3) e a atenção "Benzeno não é alceno" (clique 4).</p><p>Pergunta para a turma: e se o reagente fosse HBr? Sairia o 2-bromobutano, um Br só, porque o HBr entra como H + Br.</p></aside>
+</section>
+
+<!-- 6. Regra de Markovnikov -->
+<section class="slide" data-nome="Regra de Markovnikov">
+  <div class="conteudo">
+
+    <p class="olho">Regra de Markovnikov · além do programa</p>
+    <h2 class="titulo">Para onde vai o H</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:130px;margin:0;font-size:27px">No eteno, os dois carbonos da dupla são iguais. No propeno, <span class="ro-f">CH<sub>2</sub>=CH–CH<sub>3</sub></span>, não: o H pode ir para a ponta ou para o meio, e cada escolha dá um produto. Na prática, um deles quase não se forma.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:860px;top:330px;padding:18px 28px">
+      <div class="texto" style="font-size:27px">Na adição de <b>HX</b> ou de <b>água</b> a um alceno, o <b>H</b> entra no carbono da dupla que <b>já tem mais hidrogênios</b>; o outro grupo (Cl, Br, I ou OH), no que tem <b>menos</b>.</div>
+    </div>
+    <div data-anima="ro-adicao" data-modo="propeno" data-anima-passo="2" role="img" aria-label="Propeno e HBr: o H vai para o CH2 da ponta, que tem 2 H, e o Br para o CH do meio, formando 2-bromopropano" style="position:absolute;left:940px;top:110px;width:820px;height:383px"></div>
+    <div class="ro-col" data-passo="3" style="position:absolute;left:940px;right:0;top:540px">
+      <p class="ro-eq" style="font-size:26px">CH<sub>2</sub>=CH–CH<sub>3</sub> + HBr → CH<sub>3</sub>–CHBr–CH<sub>3</sub></p>
+      <p class="ro-eq" style="font-size:26px">CH<sub>2</sub>=CH–CH<sub>3</sub> + H<sub>2</sub>O <span style="white-space:nowrap">→<sup style="font-size:.55em;color:var(--roxo-titulo)">H+</sup></span> CH<sub>3</sub>–CH(OH)–CH<sub>3</sub></p>
+    </div>
+  </div>
+  <aside class="notas"><p>Vladimir Markovnikov, 1869. Além do programa (PLANO da Química do PISM III): o edital pede as reações; a regra está na apostila e decide a hidratação do propeno, que caiu no PISM III 2022 (a questão 1 desta parte).</p><p>Clique 2: a animação com o propeno e o HBr: o H desce no CH₂ (2 H) e o Br no CH (1 H). Clique 3: produto principal 2-bromopropano; com água, propan-2-ol.</p></aside>
+</section>
+
+<!-- 7. Exemplo: hidratação do metilpropeno -->
+<section class="slide" data-nome="Exemplo: hidratação do metilpropeno">
+  <div class="conteudo">
+
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Hidratação do metilpropeno</h2>
+    <p class="texto" style="position:absolute;left:0;width:880px;top:130px;margin:0;font-size:28px">Que álcool se forma na hidratação do metilpropeno, <span class="ro-f">CH<sub>2</sub>=C(CH<sub>3</sub>)–CH<sub>3</sub></span>?</p>
+    <ol class="ro-passos" style="position:absolute;left:0;width:880px;top:250px">
+      <li data-passo="1">O CH<sub>2</sub> da dupla tem 2 H; o outro carbono, nenhum.</li>
+      <li data-passo="2">H da água no CH<sub>2</sub>; OH no carbono dos dois CH<sub>3</sub>.</li>
+    </ol>
+    <p class="ro-eq" data-passo="3" style="position:absolute;left:0;width:880px;top:430px;font-size:26px">CH<sub>2</sub>=C(CH<sub>3</sub>)–CH<sub>3</sub> + H<sub>2</sub>O <span style="white-space:nowrap">→<sup style="font-size:.55em;color:var(--roxo-titulo)">H+</sup></span> (CH<sub>3</sub>)<sub>3</sub>C–OH</p>
+    <span class="pilula pilula-resposta" data-passo="3" style="position:absolute;left:640px;top:540px">2-metilpropan-2-ol, álcool terciário</span>
+    <div class="ro-cartoes" style="position:absolute;left:960px;right:0;top:130px;grid-template-columns:1fr">
+      <div data-passo="4"><h3>Nem sempre há escolha</h3><p>Só decide com alceno <b>assimétrico</b> e reagente de duas partes (HCl, HBr, HI, H<sub>2</sub>O). Com H<sub>2</sub>, Cl<sub>2</sub>, Br<sub>2</sub>, ou no but-2-eno (1 H em cada C da dupla), sai um produto só.</p></div>
+      <div data-passo="5"><h3>Na discursiva</h3><p>"Pela <b>regra de Markovnikov</b>, o H se liga ao carbono da dupla <b>mais hidrogenado</b> e o OH ao <b>menos hidrogenado</b>; por isso se forma o propan-2-ol." E a equação com as fórmulas.</p></div>
+    </div>
+  </div>
+  <aside class="notas"><p>Exemplo da apostila (cliques 1 a 3), a atenção "Nem sempre há escolha" (clique 4) e a dica "Resposta discursiva" (clique 5), que é o modelo de justificativa que a banca aceita.</p></aside>
+</section>
+
+<!-- 8. Oxidação na orgânica -->
+<section class="slide" data-nome="Oxidação na orgânica">
+  <div class="conteudo">
+
+    <p class="olho">Oxidação</p>
+    <h2 class="titulo">O vinho que vira vinagre</h2>
+    <p class="texto" style="position:absolute;left:0;width:860px;top:130px;margin:0;font-size:27px">Bactérias usam o O<sub>2</sub> do ar e transformam o etanol em ácido acético. É uma oxidação, mas nenhum metal perde elétrons. Como reconhecer?</p>
+    <p class="ro-eq" style="position:absolute;left:0;width:860px;top:290px;font-size:28px">CH<sub>3</sub>–CH<sub>2</sub>–OH + O<sub>2</sub> → CH<sub>3</sub>–COOH + H<sub>2</sub>O</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:860px;top:400px;padding:16px 26px">
+      <div class="texto" style="font-size:25px">Nox do carbono que muda: <b>0</b> por ligação com C, <b>−1</b> por ligação com H, <b>+1</b> por ligação com O (a dupla conta duas vezes).</div>
+    </div>
+    <div data-anima="ro-oxida" data-anima-passo="2" role="img" aria-label="Escada do Nox do carbono: etanol menos 1, etanal mais 1, ácido etanoico mais 3, gás carbônico mais 4" style="position:absolute;left:940px;top:110px;width:820px;height:328px"></div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:940px;right:0;top:500px;padding:16px 26px">
+      <div class="texto" style="font-size:26px">Na prática: oxidar é <b>ganhar O</b> ou <b>perder H</b>. Reduzir, o contrário.</div>
+    </div>
+  </div>
+  <aside class="notas"><p>Clique 1: a regra de contagem da apostila (Nox do PISM II aplicado ao carbono). Clique 2: a escada do quadro da apostila: etanol −1, etanal +1, ácido etanoico +3, CO₂ +4. Faça a conta do etanol no quadro: 1 C (0), 2 H (−2), 1 O (+1) = −1.</p><p>Clique 3: o atalho que basta para a prova.</p></aside>
+</section>
+
+<!-- 9. Oxidação dos álcoois -->
+<section class="slide" data-nome="Oxidação dos álcoois">
+  <div class="conteudo">
+
+    <p class="olho">Álcoois</p>
+    <h2 class="titulo">Conte os H do carbono do OH</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:120px;margin:0;font-size:27px">Oxidantes fortes, KMnO<sub>4</sub> ou K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> em meio ácido; o oxigênio que eles dão se escreve <b>[O]</b>.</p>
+    <div class="ro-cartoes" style="position:absolute;left:0;right:0;top:210px;grid-template-columns:repeat(3,1fr)">
+      <div data-passo="1"><h3>Primário</h3><p>→ <b>aldeído</b> → <b>ácido carboxílico</b></p><p class="ro-f" style="margin-top:8px;font-size:24px">CH<sub>3</sub>–CH<sub>2</sub>–OH + [O] → CH<sub>3</sub>–CHO + H<sub>2</sub>O</p><p class="ro-f" style="font-size:24px">CH<sub>3</sub>–CHO + [O] → CH<sub>3</sub>–COOH</p></div>
+      <div data-passo="2"><h3>Secundário</h3><p>→ <b>cetona</b></p><p class="ro-f" style="margin-top:8px;font-size:24px">CH<sub>3</sub>–CH(OH)–CH<sub>3</sub> + [O] → CH<sub>3</sub>–CO–CH<sub>3</sub> + H<sub>2</sub>O</p><p>propan-2-ol → propanona (acetona)</p></div>
+      <div data-passo="3"><h3>Terciário</h3><p><b>não se oxida</b> com [O]: o carbono do OH não tem H para perder.</p></div>
+    </div>
+    <div class="caixa" data-passo="4" style="position:absolute;left:640px;right:0;top:600px;padding:16px 26px">
+      <div class="texto" style="font-size:25px">O aldeído se oxida mais fácil que o álcool. Para parar nele: retirar o aldeído (ferve antes) ou passar o vapor do álcool sobre <b>cobre a 300 °C</b>, que só arranca H: CH<sub>3</sub>–CH<sub>2</sub>–OH → CH<sub>3</sub>–CHO + H<sub>2</sub>.</div>
+    </div>
+  </div>
+  <aside class="notas"><p>O quadro "Oxidação dos álcoois" e os três casos da apostila, um por clique.</p><p>Clique 4: no fígado, enzimas fazem a mesma sequência com o etanol: etanal (o acetaldeído da ressaca) e ácido acético. Com o metanol, saem metanal e ácido metanoico, muito tóxicos: por isso bebida adulterada com metanol pode cegar e matar.</p></aside>
+</section>
+
+<!-- 10. Exemplo: que produto se forma -->
+<section class="slide" data-nome="Exemplo: que produto se forma">
+  <div class="conteudo">
+
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Que produto se forma</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:120px;margin:0;font-size:27px">Dê o produto da oxidação com [O] de: a) propan-1-ol, <span class="ro-f">CH<sub>3</sub>–CH<sub>2</sub>–CH<sub>2</sub>–OH</span>; b) butan-2-ol, <span class="ro-f">CH<sub>3</sub>–CH<sub>2</sub>–CH(OH)–CH<sub>3</sub></span>; c) 2-metilpropan-2-ol, <span class="ro-f">(CH<sub>3</sub>)<sub>3</sub>C–OH</span>.</p>
+    <div class="ro-cartoes" style="position:absolute;left:0;right:0;top:260px;grid-template-columns:repeat(3,1fr)">
+      <div data-passo="1"><h3>a) primário</h3><p>CH<sub>2</sub> na ponta</p><p data-passo="4" style="margin-top:8px"><b>propanal</b>, <span class="ro-f">CH<sub>3</sub>–CH<sub>2</sub>–CHO</span>; com mais oxidante, <b>ácido propanoico</b></p></div>
+      <div data-passo="2"><h3>b) secundário</h3><p>CH no meio da cadeia</p><p data-passo="4" style="margin-top:8px"><b>butanona</b>, <span class="ro-f">CH<sub>3</sub>–CH<sub>2</sub>–CO–CH<sub>3</sub></span></p></div>
+      <div data-passo="3"><h3>c) terciário</h3><p>C ligado a 3 C e a nenhum H</p><p data-passo="4" style="margin-top:8px"><b>não reage</b></p></div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="5" style="position:absolute;left:640px;right:0;top:600px;padding:16px 26px">
+      <div class="texto" style="font-size:26px">O terciário resiste por <b>não ter H</b> no carbono do OH, e não por ter muitos carbonos.</div>
+    </div>
+  </div>
+  <aside class="notas"><p>Exemplo da apostila. Cliques 1 a 3: a classificação de cada álcool. Clique 4: os três produtos. Clique 5: o erro de raciocínio que a apostila aponta.</p><p>No quadro, desenhe o carbono do OH de cada álcool e circule os H que saem.</p></aside>
+</section>
+
+<!-- 11. Combustão -->
+<section class="slide" data-nome="Combustão">
+  <div class="conteudo">
+
+    <p class="olho">Oxidação total</p>
+    <h2 class="titulo">Combustão</h2>
+    <div class="ro-cartoes" style="position:absolute;left:0;width:880px;top:150px;grid-template-columns:1fr">
+      <div><h3>Completa</h3><p>A cadeia se rompe e todo o carbono chega ao Nox <b>+4</b>, no CO<sub>2</sub>.</p></div>
+      <div data-passo="1"><h3>Incompleta</h3><p>Com pouco oxigênio: sai <b>monóxido de carbono</b> (CO) ou <b>fuligem</b> (C).</p></div>
+    </div>
+    <p class="ro-eq" data-passo="2" style="position:absolute;left:960px;right:0;top:170px;font-size:30px">C<sub>2</sub>H<sub>5</sub>OH + 3O<sub>2</sub> → 2CO<sub>2</sub> + 3H<sub>2</sub>O</p>
+    <div class="ro-cartoes" data-passo="3" style="position:absolute;left:960px;right:0;top:300px;grid-template-columns:1fr 1fr">
+      <div><h3>Redutor</h3><p>o <b>combustível</b> (etanol)</p></div>
+      <div><h3>Oxidante</h3><p>o <b>oxigênio</b></p></div>
+    </div>
+  </div>
+  <aside class="notas"><p>Fim da lição de oxidação: a combustão é a oxidação levada ao extremo. Clique 2: a queima completa do etanol no motor (balanceada no script de Python). Clique 3: os papéis na oxirredução, que voltam no bafômetro (Reações orgânicas no cotidiano).</p></aside>
+</section>
+
+<!-- 12. Questão 1 · o isopropanol -->
+<section class="slide questao" data-nome="Questão 1 · o isopropanol">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · PISM III 2022</p>
+      <p class="enunciado" style="font-size:26px">Existem muitas rotas sintéticas para a obtenção do <i>iso</i>-propanol (propan-2-ol). Qual dessas reações abaixo pode ser empregada para produzir o <i>iso</i>-propanol?</p>
+      <ol class="alternativas"><li data-em="2:apaga"><b>A</b><span>combustão completa de etano.</span></li><li data-em="2:apaga"><b>B</b><span>esterificação do ácido propanóico.</span></li><li data-em="2:certo"><b>C</b><span>hidratação de propeno.</span></li><li data-em="2:apaga"><b>D</b><span>oxidação de éter etílico.</span></li><li data-em="2:apaga"><b>E</b><span>redução de propanal.</span></li></ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> propan-2-ol, CH₃–CH(OH)–CH₃.</p>
+    <ol class="passos"><li>Álcool de 3 C, OH no C do meio</li><li>Hidratação: água na dupla (H⁺)</li><li>Propeno CH₂=CH–CH₃</li><li>Markovnikov: H no CH₂, OH no CH</li><li>Sai CH₃–CH(OH)–CH₃</li></ol>
+    <p class="resposta"><b>Resposta:</b> hidratação do propeno. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> alceno + água, em meio ácido, dá álcool; a posição do OH vem de Markovnikov.</p>
+    <ul class="erros"><li><b>A</b> Combustão completa dá só CO₂ e H₂O; e o etano tem 2 C.</li><li><b>B</b> Esterificação consome álcool e forma éster.</li><li><b>D</b> Éter não vira álcool por oxidação; e o éter etílico tem 4 C.</li><li><b>E</b> Redução do propanal dá propan-1-ol, OH na ponta.</li></ul>
+  </aside>
+  <aside class="notas"><p>Clique 1 tira o aviso de pausa. Clique 2: gabarito C. Oficial PISM III 2022, questão 9 (sobra de Reações orgânicas).</p><p>A regra de Markovnikov (além do programa, nesta parte) decide entre propan-1-ol e propan-2-ol. A alternativa E é uma boa pergunta para a turma: de onde viria o propan-2-ol por redução? Da propanona.</p><p>No banco: código QUI-0163.</p></aside>
+</section>
+
+<!-- 13. Questão 2 · o álcool que vira cetona -->
+<section class="slide questao" data-nome="Questão 2 · o álcool que vira cetona">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM III</p>
+      <p class="enunciado" style="font-size:27px">Qual dos álcoois abaixo, ao ser oxidado por dicromato de potássio em meio ácido, forma uma cetona?</p>
+      <ol class="alternativas"><li data-em="2:apaga"><b>A</b><span>CH<sub>3</sub>–CH<sub>2</sub>–CH<sub>2</sub>–CH<sub>2</sub>–OH</span></li><li data-em="2:apaga"><b>B</b><span>(CH<sub>3</sub>)<sub>3</sub>C–OH</span></li><li data-em="2:certo"><b>C</b><span>CH<sub>3</sub>–CH<sub>2</sub>–CH(OH)–CH<sub>2</sub>–CH<sub>3</sub></span></li><li data-em="2:apaga"><b>D</b><span>(CH<sub>3</sub>)<sub>2</sub>CH–CH<sub>2</sub>–OH</span></li><li data-em="2:apaga"><b>E</b><span>CH<sub>3</sub>–CH<sub>2</sub>–C(OH)(CH<sub>3</sub>)–CH<sub>3</sub></span></li></ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> K₂Cr₂O₇ em meio ácido; produto: cetona.</p>
+    <ol class="passos"><li>Cetona vem de álcool secundário</li><li>Classifique o C do OH em cada um</li><li>A e D: primários</li><li>B e E: terciários</li><li>C: C do OH entre 2 C, com 1 H</li></ol>
+    <p class="resposta"><b>Resposta:</b> pentan-3-ol → pentan-3-ona. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> secundário → cetona; primário → aldeído → ácido; terciário: não reage.</p>
+    <ul class="erros"><li><b>A</b> Primário: forma aldeído e depois ácido.</li><li><b>B</b> Terciário: o C do OH não tem H.</li><li><b>D</b> Primário (CH₂OH na ponta), apesar da ramificação.</li><li><b>E</b> Terciário: C ligado a três carbonos.</li></ul>
+  </aside>
+  <aside class="notas"><p>Clique 1 tira o aviso de pausa. Clique 2: gabarito C. Equação: CH₃–CH₂–CH(OH)–CH₂–CH₃ + [O] → CH₃–CH₂–CO–CH₂–CH₃ + H₂O (conferida no script).</p><p>Modelo PISM III, lote pism3-quimica-reacoes-organicas-n1-a, a29. No banco: código QUI-8779.</p></aside>
+</section>
+
+<!-- 14. Questão 3 · fragrâncias e perfumes -->
+<section class="slide questao" data-nome="Questão 3 · fragrâncias e perfumes">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 3 · PISM III 2026 · discursiva</p>
+      <p class="enunciado" style="font-size:21px">Duas substâncias orgânicas com cheiro agradável são encontradas em fragrâncias e perfumes: o álcool benzílico (<span class="ro-f">C<sub>6</sub>H<sub>5</sub>CH<sub>2</sub>OH</span>) e o butan-2-ol (<span class="ro-f">CH<sub>3</sub>CH(OH)CH<sub>2</sub>CH<sub>3</sub></span>). Esses dois álcoois podem ser oxidados na presença de dicromato de potássio (<span class="ro-f">K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub></span>) em meio ácido, mas os produtos formados são diferentes. Com base nas estruturas e propriedades desses compostos, responda as questões a seguir.</p>
+      <ul class="itens" style="font-size:21px">
+        <li><b>(A)</b> Escreva a equação química que representa a oxidação do álcool benzílico e indique o grupo funcional do produto final.</li>
+        <li><b>(B)</b> Escreva a equação da oxidação do butan-2-ol sob as mesmas condições, e indique o grupo funcional do produto final.</li>
+        <li><b>(C)</b> Justifique, com base na classificação dos álcoois, por que os dois compostos originam produtos diferentes ao serem oxidados.</li>
+      </ul>
+      <ol class="alternativas"><li data-em="2:certo"><b>✓</b><span>A) C₆H₅CH₂OH + 2[O] → C₆H₅COOH + H₂O, ácido carboxílico · B) CH₃CH(OH)CH₂CH₃ + [O] → CH₃COCH₂CH₃ + H₂O, cetona · C) primário × secundário</span></li></ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> K₂Cr₂O₇ em meio ácido: [O].</p>
+    <ol class="passos"><li><b>A)</b> –CH₂OH: álcool primário</li><li>C₆H₅CH₂OH + 2[O] → C₆H₅COOH + H₂O</li><li>Grupo –COOH: ácido carboxílico</li><li><b>B)</b> OH em C secundário</li><li>CH₃CH(OH)CH₂CH₃ + [O] → CH₃COCH₂CH₃ + H₂O</li><li>Grupo C=O entre 2 C: cetona</li><li><b>C)</b> primário: sobra H, vai a ácido</li><li>secundário: sem H, para na cetona</li></ol>
+    <p class="resposta"><b>Resposta:</b> A) ácido benzoico, ácido carboxílico; B) butanona, cetona; C) o benzílico é primário e o butan-2-ol é secundário. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> o produto depende dos H do carbono do OH.</p>
+    <ul class="erros"><li><b>A)</b> Erro comum: parar no aldeído (benzaldeído); com oxidante forte e em excesso, vai a ácido.</li><li><b>B)</b> Erro comum: dar aldeído ou ácido para um álcool secundário.</li><li><b>C)</b> Erro comum: justificar pelo anel aromático, e não pela classificação do álcool.</li></ul>
+  </aside>
+  <aside class="notas"><p>Clique 1 tira o aviso de pausa: resolva os três itens na área. Clique 2: as respostas. Oficial PISM III 2026, discursiva 4 (sobra de Reações orgânicas).</p><p>A resposta oficial escreve as equações sem o [O]; com ele, os átomos fecham (conferido no script). Critério sugerido pelo Quarks (do banco): cada item vale um terço; em A e B, metade pela equação com o produto certo e metade pelo grupo funcional; em C, metade para cada álcool classificado.</p><p>No banco: código QUI-0100.</p></aside>
+</section>
+
+<!-- 15. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo ro-resumo" style="position:absolute;left:0;right:0;top:140px"><div><b>Adição:</b> a dupla (ou tripla) se abre e recebe um átomo em cada carbono; sem subproduto. Típica dos <b>alcenos</b>.</div><div><b>No eteno:</b> hidrogenação (Ni), halogenação, HX e hidratação (H<sup>+</sup>, dá álcool).</div><div><b>Markovnikov:</b> o H vai para o carbono da dupla com <b>mais H</b>; Cl, Br ou OH, para o outro.</div><div><b>Oxidação:</b> ganha O ou perde H. Primário → aldeído → ácido; secundário → cetona; terciário não.</div><div><b>Combustão:</b> completa dá CO<sub>2</sub> e H<sub>2</sub>O; incompleta, CO ou fuligem.</div></div>
+  </div>
+  <aside class="notas"><p>Itens 2 e 3 do "O essencial" de 11.5, desdobrados. Peça o print.</p></aside>
+</section>
+
+<!-- 16. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">A seguir · Reações orgânicas · Parte 3 de 3</p>
+    <h1>Esterificação e saponificação</h1>
+    <p class="sub">Ácido + álcool, a quebra do éster e o sabão que sai da gordura</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M150 400 L270 330 L390 400 L510 330" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M258 330 V200 M282 330 V200" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+    <text x="270" y="180" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="70" fill="#fff">O</text>
+    <circle class="ro-pulsa" cx="390" cy="400" r="46" fill="#FFD10C"/>
+    <text x="390" y="422" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="60" fill="#292B2C">O</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>A seguir, a última parte de Reações orgânicas: a esterificação, a hidrólise de ésteres, a salificação e a saponificação, com o "O essencial" de todo o subcapítulo.</p></aside>
+</section>

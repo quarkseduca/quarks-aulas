@@ -1,0 +1,418 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM III", "assunto": "Velocidade das reações", "parte": "Parte 2 de 3", "titulo": "Coeficientes e lei da velocidade", "scripts": ["animacoes-cinetica.js"]}
+-->
+<!-- Fonte: apostila PISM III, Química, cap. 8 Cinética química, 8.1 Velocidade das reações (cap08-cinetica-quimica.md): blocos "Teoria: Velocidade e coeficientes" (2 N₂O₅ → 4 NO₂ + O₂; fundamental "Proporção das velocidades"; 0,30, 0,60 e 0,15 mol/L em 10 min; 0,03, 0,06 e 0,015 mol/(L·min); exemplo "Zinco no ácido": 0,1 mol, 0,02 e 0,04 mol/min; exemplo "Água oxigenada em g/min": 0,2 mol/min, 6,4 g/min, 384 g/h; atenção "Cada participante tem a sua", com a velocidade da reação dividida pelo coeficiente) e "Teoria: Lei da velocidade" (fórmula com k, ordens x e y e ordem global; passo "Achando os expoentes"; exemplo "Lendo a tabela de experimentos": 2 NO₂ + F₂, v = k[NO₂][F₂], k = 0,20 L/(mol·s), v = 0,040 mol/(L·s); atenção "Expoente não é coeficiente"; unidade de k); resumo "O essencial" (itens 3 e 4).
+     Além do programa: a lei da velocidade (o edital pede rapidez média e teoria das colisões), mantida porque está na apostila e caiu no PISM III 2020 (Questão 3 desta parte).
+     Questões: Modelo PISM III, lote pism3-quimica-velocidade-das-reacoes m003 (QUI-0572, D); oficiais PISM III 2021 q08 (QUI-0186, A) e PISM III 2020 discursiva 4 (QUI-0202), sobras do subcapítulo (planejamento/questoes-pism3-quimica.md). Contas conferidas num script de Python (/tmp/claude-0/s/833791140277/scratchpad/qui3/q1/contas_q1.py).
+     Animações (animacoes-cinetica.js, prefixo cq-): cq-proporcao e cq-curva (com os produtos). -->
+<style>
+.cq-cartoes { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.cq-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 24px; font-size: 27px; line-height: 1.32; }
+.cq-cartoes h3 { margin: 0 0 6px; font: 800 32px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.cq-cartoes b { color: var(--roxo-titulo); }
+.cq-cartoes p { margin: 0; }
+.cq-passos { margin: 0; padding-left: 40px; font-size: 27px; line-height: 1.36; display: flex; flex-direction: column; gap: 8px; }
+.cq-passos b { color: var(--roxo-titulo); }
+.cq-tab th, .cq-tab td { padding: 6px 30px; }
+.texto sub, .caixa sub, .enunciado sub, .alternativas sub, .cq-cartoes sub, .resumo sub, .pilula sub, .tabela sub, .itens sub, .cq-passos sub { font-size: .62em; }
+.compacta .painel-questao { gap: 10px; }
+.compacta .painel-questao .alternativas { gap: 6px; }
+.compacta .painel-questao .alternativas li { font-size: 21px; line-height: 1.25; padding: 6px 14px; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 21px; line-height: 1.32; }
+.painel-questao .itens b { color: var(--roxo-titulo); }
+.painel-questao .tabela { font-size: 20px; margin: 0 auto; }
+.painel-questao .tabela th, .painel-questao .tabela td { padding: 3px 22px; }
+.questao .conteudo.larga .painel-questao { left: 900px; }
+.questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+.questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">Velocidade das reações · Parte 2 de 3</p>
+    <h1>Coeficientes e lei da velocidade</h1>
+    <p class="sub">Cada participante tem a sua velocidade, e a tabela de experimentos diz quanto a concentração pesa</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="120" y="360" width="90" height="160" rx="16" fill="#fff"/>
+    <rect x="275" y="200" width="90" height="320" rx="16" fill="#FFD10C"/>
+    <rect x="430" y="440" width="90" height="80" rx="16" fill="#fff"/>
+    <text x="165" y="330" font-size="56" font-weight="800" fill="#fff" text-anchor="middle" font-family="Figtree,sans-serif">2</text>
+    <text x="320" y="170" font-size="56" font-weight="800" fill="#fff" text-anchor="middle" font-family="Figtree,sans-serif">4</text>
+    <text x="475" y="410" font-size="56" font-weight="800" fill="#fff" text-anchor="middle" font-family="Figtree,sans-serif">1</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda das três partes de Velocidade das reações. Aqui: a proporção entre as velocidades dos participantes (os coeficientes da equação) e a lei da velocidade, lida numa tabela de experimentos.</p>
+    <p>A proporção é o que mais cai: as duas oficiais desta parte usam a equação para passar de um participante a outro.</p>
+  </aside>
+</section>
+
+<!-- 2. Proporção -->
+<section class="slide" data-nome="Proporção das velocidades">
+  <div class="conteudo">
+    <p class="olho">Velocidade e coeficientes</p>
+    <h2 class="titulo">A cada 2 consumidos, 4 e 1 formados</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:30px;text-align:center">2 N<sub>2</sub>O<sub>5</sub>(g) → 4 NO<sub>2</sub>(g) + O<sub>2</sub>(g)</p>
+    <div data-anima="cq-proporcao" style="position:absolute;left:200px;top:200px;width:900px;height:360px" role="img" aria-label="Duas reações acontecem: somem 4 moléculas de N2O5 e aparecem 8 de NO2 e 2 de O2, na razão 2 : 4 : 1"></div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:1140px;right:0;top:250px;padding:20px 28px">
+      <div class="texto" style="font-size:28px">As velocidades de consumo e de formação são <b>proporcionais aos coeficientes</b> da equação balanceada: aqui, <b>2 : 4 : 1</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O fundamental "Proporção das velocidades" da apostila. A animação faz a reação acontecer duas vezes: some N₂O₅ de 2 em 2 e aparecem NO₂ de 4 em 4 e O₂ de 1 em 1. A proporção vale em qualquer intervalo de tempo.</p>
+  </aside>
+</section>
+
+<!-- 3. No gráfico -->
+<section class="slide" data-nome="A proporção no gráfico">
+  <div class="conteudo">
+    <p class="olho">Velocidade e coeficientes</p>
+    <h2 class="titulo">Os mesmos 10 minutos, três velocidades</h2>
+    <div data-anima="cq-curva" data-produtos="1" style="position:absolute;left:0;top:140px;width:640px;height:396px" role="img" aria-label="Gráfico da decomposição do N2O5 com as curvas de NO2 e O2"></div>
+    <table class="tabela cq-tab" data-passo="1" style="position:absolute;left:760px;top:150px;font-size:26px">
+      <tr><th>em 10 min</th><th>variação (mol/L)</th><th>\(v_m\) (mol/(L·min))</th></tr>
+      <tr><td>N<sub>2</sub>O<sub>5</sub></td><td>−0,30</td><td>0,03</td></tr>
+      <tr><td>NO<sub>2</sub></td><td>+0,60</td><td>0,06</td></tr>
+      <tr><td>O<sub>2</sub></td><td>+0,15</td><td>0,015</td></tr>
+    </table>
+    <p class="texto" data-passo="2" style="position:absolute;left:760px;right:0;top:420px;margin:0;font-size:28px">0,30 : 0,60 : 0,15 é exatamente <b>2 : 4 : 1</b>. O NO<sub>2</sub> se forma no <b>dobro</b> da velocidade de consumo do N<sub>2</sub>O<sub>5</sub>; o O<sub>2</sub>, na <b>metade</b>.</p>
+  </div>
+  <aside class="notas">
+    <p>Os números da apostila: em 10 min, o N₂O₅ cai 0,30 mol/L, o NO₂ sobe 0,60 e o O₂ sobe 0,15. Dividindo por 10 min: 0,03, 0,06 e 0,015 mol/(L·min). Conferido em Python.</p>
+  </aside>
+</section>
+
+<!-- 4. Exemplo zinco -->
+<section class="slide" data-nome="Exemplo: zinco no ácido">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Zinco no ácido</h2>
+    <p class="texto" style="position:absolute;left:0;width:580px;top:150px;margin:0;font-size:27px">Zn + 2 HCl → ZnCl<sub>2</sub> + H<sub>2</sub>. São consumidos <b>6,5 g</b> de zinco em <b>5 min</b>. Qual é a velocidade média de consumo do zinco e do ácido, em mol/min? (Zn = 65 g/mol)</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:560px;top:380px;margin:0;font-size:26px"><b>Raciocínio:</b> massa → mol; depois a proporção 1 : 2.</p>
+    <div class="contas" style="position:absolute;left:690px;top:150px;font-size:38px;row-gap:14px">
+      <div class="eq" data-passo="2"><span>\(n_{\mathrm{Zn}}\)</span><span>\(=\)</span><span>\(\dfrac{m}{M} = \dfrac{6{,}5}{65}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(n_{\mathrm{Zn}}\)</span><span>\(=\)</span><span>\(0{,}1\ \text{mol}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(v_{\mathrm{Zn}}\)</span><span>\(=\)</span><span>\(\dfrac{0{,}1}{5}\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(v_{\mathrm{Zn}}\)</span><span>\(=\)</span><span>\(0{,}02\ \text{mol/min}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="6" style="position:absolute;left:690px;top:560px;font-size:28px">HCl: o dobro, 0,04 mol/min; H<sub>2</sub>: 0,02 mol/min</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Zinco no ácido" da apostila. Contas conferidas: 6,5/65 = 0,1; 0,1/5 = 0,02; HCl 2 · 0,02 = 0,04; H₂ igual ao zinco (coeficientes 1 e 1).</p>
+  </aside>
+</section>
+
+<!-- 5. Exemplo água oxigenada -->
+<section class="slide" data-nome="Exemplo: água oxigenada em g/min">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Água oxigenada em g/min</h2>
+    <p class="texto" style="position:absolute;left:0;width:580px;top:150px;margin:0;font-size:27px">2 H<sub>2</sub>O<sub>2</sub> → 2 H<sub>2</sub>O + O<sub>2</sub>. A água oxigenada é consumida a <b>0,4 mol/min</b>. Qual é a velocidade de formação do O<sub>2</sub> em g/min? E em g/h? (O<sub>2</sub> = 32 g/mol)</p>
+    <p class="texto" data-passo="1" style="position:absolute;left:0;width:560px;top:400px;margin:0;font-size:26px"><b>Raciocínio:</b> proporção 2 : 1, depois mol → grama.</p>
+    <div class="contas" style="position:absolute;left:690px;top:150px;font-size:36px;row-gap:12px">
+      <div class="eq" data-passo="2"><span>\(v_{\mathrm{O_2}}\)</span><span>\(=\)</span><span>\(\dfrac{0{,}4}{2} = 0{,}2\ \text{mol/min}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(v\)</span><span>\(=\)</span><span>\(0{,}2 \cdot 32\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(v\)</span><span>\(=\)</span><span>\(6{,}4\ \text{g/min}\)</span></div>
+      <div class="eq" data-passo="5"><span>\(v'\)</span><span>\(=\)</span><span>\(6{,}4 \cdot 60\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(v'\)</span><span>\(=\)</span><span>\(384\ \text{g/h}\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Água oxigenada em g/min" da apostila. Contas conferidas: 0,4/2 = 0,2; 0,2 · 32 = 6,4; 6,4 · 60 = 384.</p>
+  </aside>
+</section>
+
+<!-- 6. Atenção -->
+<section class="slide" data-nome="Cada participante tem a sua">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Cada participante tem a sua</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:160px;padding:22px 32px">
+      <div class="texto" style="font-size:30px">A velocidade de consumo de um reagente e a de formação de um produto só são <b>iguais</b> quando os <b>coeficientes</b> são iguais. Antes de comparar, confira a proporção.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;right:0;top:370px;padding:20px 32px">
+      <span class="rotulo">Velocidade da reação</span>
+      <div class="texto" style="font-size:28px">Alguns livros dividem cada velocidade pelo seu coeficiente, para ter um valor único: no N<sub>2</sub>O<sub>5</sub>, 0,03/2 = 0,06/4 = 0,015/1 = <b>0,015 mol/(L·min)</b>. Leia o que o enunciado pede.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila. O exemplo numérico da velocidade da reação usa os valores do N₂O₅ desta parte (conferido: as três divisões dão 0,015).</p>
+  </aside>
+</section>
+
+<!-- 7. Lei da velocidade -->
+<section class="slide" data-nome="Lei da velocidade">
+  <div class="conteudo">
+    <p class="olho">Lei da velocidade</p>
+    <h2 class="titulo">Quanto a concentração pesa</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:28px">Mais partículas no mesmo volume, mais choques por segundo. Quanto a velocidade muda se descobre em <b>experimentos</b>: muda-se a concentração de um reagente de cada vez e mede-se a velocidade inicial.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:760px;top:300px;padding:20px 30px">
+      <span class="rotulo">Para a A + b B → produtos</span>
+      <div class="texto" style="font-size:44px;text-align:center">\(v = k \cdot [\mathrm{A}]^x \cdot [\mathrm{B}]^y\)</div>
+    </div>
+    <p class="texto" data-passo="2" style="position:absolute;left:840px;right:0;top:300px;margin:0;font-size:25px"><b>k:</b> constante de velocidade (depende da reação e da temperatura, não da concentração).<br><b>x e y:</b> ordem em relação a cada reagente, achada no experimento.<br><b>x + y:</b> ordem global.<br>Só os <b>reagentes</b> entram.</p>
+  </div>
+  <aside class="notas">
+    <p>A fórmula da apostila. Além do programa: o edital do PISM III pede rapidez média e teoria das colisões; a lei da velocidade fica porque está na apostila e caiu na prova de 2020 (Questão 3 desta parte).</p>
+    <p>Clique 1: a fórmula. Clique 2: o que é cada letra.</p>
+  </aside>
+</section>
+
+<!-- 8. Passo a passo -->
+<section class="slide" data-nome="Achando os expoentes">
+  <div class="conteudo">
+    <p class="olho">Lei da velocidade</p>
+    <h2 class="titulo">Achando os expoentes</h2>
+    <ol class="cq-passos" style="position:absolute;left:0;right:0;top:150px">
+      <li>Escolha dois experimentos em que só a concentração de <b>um</b> reagente muda.</li>
+      <li data-passo="1">Veja por quanto ela foi multiplicada e por quanto a <b>velocidade</b> foi multiplicada.</li>
+      <li data-passo="2">Concentração × 2 e velocidade × 2: expoente <b>1</b>. Velocidade × 4: expoente <b>2</b>. Velocidade não muda: expoente <b>0</b>, e o reagente sai da lei. Concentração × <i>c</i> e velocidade × <i>c</i><sup>x</sup>: expoente <b>x</b> (× 3 e × 9: expoente 2).</li>
+      <li data-passo="3">Repita para cada reagente.</li>
+      <li data-passo="4">Com os expoentes, ache <b>k</b> por um experimento qualquer e use a lei para outras concentrações.</li>
+    </ol>
+  </div>
+  <aside class="notas">
+    <p>O passo "Achando os expoentes" da apostila, um item por clique.</p>
+  </aside>
+</section>
+
+<!-- 9. Exemplo tabela: a lei -->
+<section class="slide" data-nome="Exemplo: a tabela de experimentos">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Lendo a tabela de experimentos</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:27px">2 NO<sub>2</sub>(g) + F<sub>2</sub>(g) → 2 NO<sub>2</sub>F(g), a temperatura fixa. (a) Escreva a lei da velocidade.</p>
+    <table class="tabela cq-tab" style="position:absolute;left:0;top:220px;font-size:26px">
+      <tr><th>Exp.</th><th>[NO<sub>2</sub>] (mol/L)</th><th>[F<sub>2</sub>] (mol/L)</th><th>v (mol/(L·s))</th></tr>
+      <tr><td>1</td><td>0,10</td><td>0,10</td><td>2,0 · 10<sup>−3</sup></td></tr>
+      <tr><td>2</td><td>0,20</td><td>0,10</td><td>4,0 · 10<sup>−3</sup></td></tr>
+      <tr><td>3</td><td>0,20</td><td>0,30</td><td>1,2 · 10<sup>−2</sup></td></tr>
+    </table>
+    <p class="texto" data-passo="1" style="position:absolute;left:880px;right:0;top:220px;margin:0;font-size:26px"><b>1 → 2:</b> só o NO<sub>2</sub> muda: dobra, e a velocidade dobra. Expoente <b>1</b>.</p>
+    <p class="texto" data-passo="2" style="position:absolute;left:880px;right:0;top:340px;margin:0;font-size:26px"><b>2 → 3:</b> só o F<sub>2</sub> muda: triplica, e a velocidade triplica (4,0 para 12 · 10<sup>−3</sup>). Expoente <b>1</b>.</p>
+    <span class="pilula pilula-resposta" data-passo="3" style="position:absolute;left:640px;top:500px;font-size:30px">\(v = k \cdot [\mathrm{NO_2}] \cdot [\mathrm{F_2}]\): ordem global 2</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Lendo a tabela de experimentos" da apostila, item (a). Repare: o coeficiente do NO₂ na equação é 2, mas o expoente é 1.</p>
+  </aside>
+</section>
+
+<!-- 10. Exemplo: k e nova velocidade -->
+<section class="slide" data-nome="Exemplo: k e a nova velocidade">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">(b) o k e (c) a velocidade nova</h2>
+    <p class="texto" style="position:absolute;left:0;width:560px;top:150px;margin:0;font-size:26px">(b) Calcule k pelo experimento 1.<br>(c) Qual é a velocidade com [NO<sub>2</sub>] = 0,50 mol/L e [F<sub>2</sub>] = 0,40 mol/L?</p>
+    <div class="contas" style="position:absolute;left:690px;top:150px;font-size:36px;row-gap:12px">
+      <div class="eq" data-passo="1"><span>\(k\)</span><span>\(=\)</span><span>\(\dfrac{v}{[\mathrm{NO_2}] \cdot [\mathrm{F_2}]} = \dfrac{2{,}0 \cdot 10^{-3}}{0{,}10 \cdot 0{,}10}\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(k\)</span><span>\(=\)</span><span>\(0{,}20\ \text{L/(mol·s)}\)</span></div>
+      <div class="eq" data-passo="3"><span>\(v\)</span><span>\(=\)</span><span>\(0{,}20 \cdot 0{,}50 \cdot 0{,}40\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(v\)</span><span>\(=\)</span><span>\(0{,}040\ \text{mol/(L·s)}\)</span></div>
+    </div>
+    <p class="texto" data-passo="5" style="position:absolute;left:690px;right:0;top:520px;margin:0;font-size:25px">A unidade de k é a que fecha a conta em mol/(L·s). A da velocidade é sempre <b>mol/(L·tempo)</b>.</p>
+  </div>
+  <aside class="notas">
+    <p>Itens (b) e (c) do exemplo da apostila. Contas conferidas: 2,0·10⁻³/(0,10·0,10) = 0,20; 0,20 · 0,50 · 0,40 = 0,040 (ou 4,0·10⁻²).</p>
+  </aside>
+</section>
+
+<!-- 11. Atenção expoente -->
+<section class="slide" data-nome="Expoente não é coeficiente">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Expoente não é coeficiente</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:150px;padding:20px 32px">
+      <div class="texto" style="font-size:29px">Os expoentes saem da <b>tabela</b>, não da equação. Só numa reação de uma etapa só (<b>elementar</b>) eles são, com certeza, os coeficientes; a maioria passa por várias etapas.</div>
+    </div>
+    <div class="cq-cartoes" data-passo="1" style="position:absolute;left:0;right:0;top:360px;grid-template-columns:1fr 1fr 1fr">
+      <div><p>Copiar os <b>coeficientes</b> como expoentes.</p></div>
+      <div><p>Pôr os <b>produtos</b> na lei.</p></div>
+      <div><p>Multiplicar o k pelo coeficiente: "v = k · 2 · [A]" <b>não existe</b>.</p></div>
+    </div>
+    <p class="texto" data-passo="2" style="position:absolute;left:600px;right:0;top:520px;margin:0;font-size:25px">Expoente zero: o reagente some da lei, mas continua sendo <b>consumido</b>.</p>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila com os três erros de prova, um cartão por erro.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · o ozônio">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:14px">
+      <p class="olho">Questão 1 · Modelo PISM III</p>
+      <p class="enunciado" style="font-size:24px">O ozônio (O<sub>3</sub>) que protege a Terra da radiação ultravioleta se decompõe lentamente em oxigênio:</p>
+      <p class="enunciado" style="font-size:24px;text-align:center">2 O<sub>3</sub>(g) → 3 O<sub>2</sub>(g)</p>
+      <p class="enunciado" style="font-size:24px">Num experimento em recipiente fechado, a temperatura constante, a concentração de O<sub>3</sub> passou de 0,050 mol/L para 0,020 mol/L em 6 minutos. A velocidade média de <b>formação</b> do O<sub>2</sub> nesse intervalo, em mol/(L·min), foi de</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>0,0050.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>0,0033.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>0,0083.</span></li>
+        <li data-em="2:certo"><b>D</b><span>0,0075.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>0,045.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> [O₃]: 0,050 → 0,020 mol/L; Δt = 6 min.</p>
+    <ol class="passos">
+      <li>\(v_{\mathrm{O_3}} = 0{,}030/6\)</li>
+      <li>\(v_{\mathrm{O_3}} = 0{,}0050\)</li>
+      <li>Proporção 2 O₃ : 3 O₂</li>
+      <li>\(v_{\mathrm{O_2}} = 0{,}0050 \cdot 3/2\)</li>
+      <li>\(v_{\mathrm{O_2}} = 0{,}0075\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 0,0075 mol/(L·min). <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Pediu o O₂: passe pela proporção 2 : 3.</p>
+    <ul class="erros">
+      <li><b>A</b> É a velocidade de consumo do O₃: faltou a proporção.</li>
+      <li><b>B</b> Inverteu a proporção: multiplicou por 2/3.</li>
+      <li><b>C</b> Dividiu a concentração inicial (0,050/6), não a variação.</li>
+      <li><b>E</b> Fez a proporção sobre a variação (0,030 · 3/2) e não dividiu pelo tempo.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito D. A proporção dos coeficientes com um produto que se forma mais depressa que o reagente some.</p>
+    <p>Modelo PISM III, lote pism3-quimica-velocidade-das-reacoes, m003. No banco: código QUI-0572.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 2 (oficial) -->
+<section class="slide questao" data-nome="Questão 2 · ferro no ácido clorídrico">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:14px">
+      <p class="olho">Questão 2 · PISM III 2021</p>
+      <p class="enunciado" style="font-size:24px">Quando o ferro metálico entra em contato com ácido clorídrico (HCℓ), à temperatura constante, reage rapidamente formando o gás hidrogênio (H<sub>2</sub>), como é indicado pela equação:</p>
+      <p class="enunciado" style="font-size:24px;text-align:center">2 Fe<sub>(s)</sub> + 6 HCℓ<sub>(aq)</sub> → 2 FeCℓ<sub>3(aq)</sub> + 3 H<sub>2(g)</sub></p>
+      <p class="enunciado" style="font-size:24px">Sabendo-se que em 30 segundos de reação foram consumidos 12 mol de HCℓ, qual o número de mols do gás hidrogênio (H<sub>2</sub>) produzidos em 5 minutos?</p>
+      <ol class="alternativas">
+        <li data-em="2:certo"><b>A</b><span>60 mol</span></li>
+        <li data-em="2:apaga"><b>B</b><span>30 mol</span></li>
+        <li data-em="2:apaga"><b>C</b><span>6 mol</span></li>
+        <li data-em="2:apaga"><b>D</b><span>18 mol</span></li>
+        <li data-em="2:apaga"><b>E</b><span>11 mol</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 12 mol de HCℓ em 30 s; t = 5 min = 300 s.</p>
+    <ol class="passos">
+      <li>\(v = 12/30 = 0{,}4\ \text{mol/s}\)</li>
+      <li>Em 300 s: \(0{,}4 \cdot 300 = 120\ \text{mol}\)</li>
+      <li>6 HCℓ : 3 H₂</li>
+      <li>\(n_{\mathrm{H_2}} = 120 \cdot 3/6\)</li>
+      <li>\(n_{\mathrm{H_2}} = 60\ \text{mol}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 60 mol de H₂. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Primeiro o tempo (5 min = 300 s), depois a proporção.</p>
+    <ul class="erros">
+      <li><b>B</b> Metade do certo: tomou 5 min como 150 s.</li>
+      <li><b>C</b> É o H₂ só dos primeiros 30 s (12 · 3/6).</li>
+      <li><b>D</b> Usou 3 H₂ : 2 Fe sobre o HCℓ (12 · 3/2) e ficou nos 30 s.</li>
+      <li><b>E</b> Não corresponde a nenhuma proporção nem ao tempo de 5 min.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito A. Velocidade média com a proporção da equação, como no exemplo do zinco.</p>
+    <p>Oficial PISM III 2021, questão 8 (sobra de Velocidade das reações; não está nos blocos do capítulo). No banco: código QUI-0186.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 3 (oficial, discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · o butano e o monóxido de carbono">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:8px">
+      <p class="olho">Questão 3 · PISM III 2020 · discursiva</p>
+      <p class="enunciado" style="font-size:19px">Entre os poluentes que alteram a qualidade do ar interior está o monóxido de carbono (CO), que resulta da combustão incompleta de gases em aquecedores e fogões a gás. A combustão incompleta do gás butano (C<sub>4</sub>H<sub>10</sub>), com formação de monóxido de carbono, é dada pela equação:</p>
+      <p class="enunciado" style="font-size:19px;text-align:center">2 C<sub>4</sub>H<sub>10(g)</sub> + 9 O<sub>2(g)</sub> → 8 CO<sub>(g)</sub> + 10 H<sub>2</sub>O<sub>(ℓ)</sub></p>
+      <p class="enunciado" style="font-size:19px">Dados experimentais para a velocidade dessa reação (v) foram obtidos a partir dos resultados em diferentes concentrações iniciais de reagentes, em temperatura constante.</p>
+      <table class="tabela">
+        <tr><th>Experimento</th><th>[C<sub>4</sub>H<sub>10</sub>] (mol/L)</th><th>[O<sub>2</sub>] (mol/L)</th><th>v (mol/L.s)</th></tr>
+        <tr><td>1</td><td>1,0</td><td>2,0</td><td>4,0×10<sup>−6</sup></td></tr>
+        <tr><td>2</td><td>2,0</td><td>2,0</td><td>8,0×10<sup>−6</sup></td></tr>
+        <tr><td>3</td><td>1,0</td><td>1,0</td><td>1,0×10<sup>−6</sup></td></tr>
+      </table>
+      <ul class="itens">
+        <li><b>A)</b> Escreva a equação da velocidade para esta reação.</li>
+        <li><b>B)</b> Se houver um consumo de 4,0 mols de butano a cada 20 minutos de reação, qual o número de mols de monóxido de carbono produzido em uma hora?</li>
+        <li><b>C)</b> Quais produtos são formados a partir da queima completa do gás butano?</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>A) v = k[C<sub>4</sub>H<sub>10</sub>][O<sub>2</sub>]<sup>2</sup> · B) 48 mol de CO · C) CO<sub>2</sub> e H<sub>2</sub>O</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> tabela de 3 experimentos; 4,0 mol de butano a cada 20 min.</p>
+    <ol class="passos">
+      <li><b>A)</b> 1 → 2: butano × 2, v × 2</li>
+      <li>Expoente do butano: 1</li>
+      <li>3 → 1: O₂ × 2, v × 4</li>
+      <li>Expoente do O₂: 2</li>
+      <li>\(v = k[\mathrm{C_4H_{10}}][\mathrm{O_2}]^2\)</li>
+      <li><b>B)</b> 1 h = 3 · 20 min: 12 mol</li>
+      <li>2 butano : 8 CO</li>
+      <li>\(n_{\mathrm{CO}} = 12 \cdot 8/2 = 48\ \text{mol}\)</li>
+      <li><b>C)</b> Completa: CO₂ e H₂O</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> A) v = k[C₄H₁₀][O₂]²; B) 48 mol de CO; C) CO₂ e H₂O. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> As ordens (1 e 2) não são os coeficientes (2 e 9).</p>
+    <ul class="erros">
+      <li><b>A)</b> Erro comum: usar os coeficientes, v = k[C₄H₁₀]²[O₂]⁹.</li>
+      <li><b>B)</b> Erro comum: ficar nos 20 min (16 mol de CO).</li>
+      <li><b>C)</b> Erro comum: repetir o CO da queima incompleta.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: as respostas. Junta as duas metades desta parte: a lei da velocidade (A) e a proporção (B). Com o experimento 1, k = 4,0·10⁻⁶/(1,0 · 2,0²) = 1,0·10⁻⁶ L²/(mol²·s) (não é pedido). Combustão completa: 2 C₄H₁₀ + 13 O₂ → 8 CO₂ + 10 H₂O.</p>
+    <p>Resposta esperada da UFJF: A) v = k[C₄H₁₀][O₂]²; B) 48 mols de CO; C) CO₂ e H₂O. Critério sugerido pelo Quarks (a UFJF não divulgou a pontuação): cada item vale um terço; A) metade por cada ordem; B) metade pelos 12 mol de butano, metade pela proporção e os 48 mol.</p>
+    <p>Oficial PISM III 2020, discursiva 4 (sobra de Velocidade das reações). No banco: código QUI-0202. O texto de abertura da OMS foi resumido no slide; a pergunta e os dados estão inteiros.</p>
+  </aside>
+</section>
+
+<!-- 15. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Proporção:</b> as velocidades dos participantes seguem os coeficientes da equação.</div>
+      <div><b>Comparar:</b> só são iguais quando os coeficientes são iguais.</div>
+      <div><b>Lei da velocidade:</b> \(v = k[\mathrm{A}]^x[\mathrm{B}]^y\), só com os reagentes.</div>
+      <div><b>Expoentes:</b> saem dos experimentos, não dos coeficientes.</div>
+      <div><b>Na tabela:</b> concentração × 2 e velocidade × 4: expoente 2.</div>
+      <div><b>Constante k:</b> depende da reação e da temperatura, não da concentração.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os itens 3 e 4 do "O essencial" de 8.1, abertos em seis linhas. A teoria das colisões e a energia de ativação vêm na Parte 3.</p>
+  </aside>
+</section>
+
+<!-- 16. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">A seguir · Velocidade das reações · Parte 3 de 3</p>
+    <h1>Colisões e energia de ativação</h1>
+    <p class="sub">Por que nem todo choque vira reação, e a lombada do caminho</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="210" cy="300" r="60" fill="#fff"/><circle cx="210" cy="420" r="60" fill="#fff"/>
+    <circle cx="430" cy="300" r="60" fill="#FFD10C"/><circle cx="430" cy="420" r="60" fill="#FFD10C"/>
+    <path d="M300 200 L320 160 L340 200 M320 160 V250" stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: contato e afinidade, a colisão efetiva (energia e orientação), o complexo ativado e a energia de ativação no diagrama.</p></aside>
+</section>

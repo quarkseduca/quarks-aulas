@@ -1,0 +1,450 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM III", "assunto": "Oxirredução", "parte": "Parte 1 de 2", "titulo": "Agentes e balanceamento", "scripts": ["animacoes-pilhas.js"]}
+-->
+<!-- Fonte: apostila do PISM III (cérebro, apostilas/pism3/quimica/cap10-eletroquimica.md, 10.1 Oxirredução), blocos "Teoria: Agente oxidante e agente redutor" (abertura da eletroquímica; retomada do Nox do PISM II; fundamental "Agentes da oxirredução"; 2FeCl2 + Cl2 → 2FeCl3; Zn + Cu2+; hidrazina e N2O4; tabela de oxidantes e redutores comuns; Nox máximo, mínimo e intermediário; H2O2 nos dois papéis; atenção "O oxidante se reduz") e "Teoria: Balanceamento por oxirredução" (o atalho; e = n · Δ; a troca; passo "Balanceamento por oxirredução"; exemplos "Fósforo branco e cloro" e "Fósforo e ácido nítrico"; atenção "Só conta quem muda de Nox").
+     Questões: Modelo PISM III, lote pism3-quimica-oxirreducao-n1-a, a02 (QUI-8512, gabarito A) e a16 (QUI-8526, gabarito C); oficial PISM III 2026 q07 (QUI-0093, gabarito C), sobra do subcapítulo (planejamento/questoes-pism3-quimica.md). Contas conferidas num script de Python (/tmp/claude-0/s/833791140277/scratchpad/qui3/pl/contas_pilhas.py).
+     Animações (animacoes-pilhas.js): pl-agentes (o Zn entrega 2 elétrons ao Cu2+ e aparecem os nomes dos agentes) e pl-balanca (elétrons cedidos e recebidos equilibram a balança). -->
+<style>
+  .caixa, .card, .linha-ex { box-sizing: border-box; }
+  .slide sub { font-size: .6em; vertical-align: -.24em; line-height: 0; }
+  .slide sup { font-size: .6em; vertical-align: .62em; line-height: 0; }
+  .linha-ex { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 14px 26px; font-size: 29px; line-height: 1.3; }
+  .linha-ex b { color: var(--roxo-titulo); }
+  .card { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 28px; padding: 20px 28px; font-size: 28px; line-height: 1.32; color: var(--carvao); }
+  .card h3 { margin: 0 0 6px; font: 800 34px var(--fonte-titulo); letter-spacing: -.02em; color: var(--roxo-titulo); }
+  .card b { color: var(--roxo-titulo); }
+  .tabela td, .tabela th { padding: 9px 26px; }
+  .tabela td.esq, .tabela th.esq { text-align: left; }
+  .reacao { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; padding: 14px 30px; font: 800 38px var(--fonte-titulo); color: var(--roxo-titulo); white-space: nowrap; display: inline-block; }
+  .reacao small { display: block; font: 600 23px var(--fonte-texto); color: var(--cinza); margin-top: 4px; white-space: normal; }
+  .passos-pl { margin: 0; padding: 0; list-style: none; counter-reset: p; display: flex; flex-direction: column; gap: 14px; }
+  .passos-pl li { counter-increment: p; position: relative; padding: 14px 24px 14px 76px; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 24px; font-size: 29px; line-height: 1.3; }
+  .passos-pl li::before { content: counter(p); position: absolute; left: 18px; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border-radius: 50%; background: var(--d); color: #fff; font: 800 26px/42px var(--fonte-titulo); text-align: center; }
+  .passos-pl b { color: var(--roxo-titulo); }
+  .painel-questao .figura { display: block; margin: 2px auto 0; flex-shrink: 0; }
+  .conteudo.compacta .painel-questao { gap: 10px; }
+  .conteudo.compacta .painel-questao .enunciado { font-size: 23px; line-height: 1.3; }
+  .conteudo.compacta .painel-questao .alternativas { gap: 7px; }
+  .conteudo.compacta .painel-questao .alternativas li { font-size: 22px; padding: 5px 14px; line-height: 1.25; }
+  .questao .conteudo.larga .painel-questao { left: 900px; }
+  .questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+  .questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+  .eq-centro { text-align: center; font-weight: 800; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">Oxirredução · Parte 1 de 2</p>
+    <h1 style="font-size:110px;line-height:.98">Agentes e balanceamento</h1>
+    <p class="sub">Quem provoca a troca de elétrons e como acertar a equação</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <circle cx="200" cy="330" r="110" fill="#D9D9E3" stroke="#fff" stroke-opacity=".7" stroke-width="5"/>
+    <circle cx="450" cy="330" r="90" fill="#9CC3E6" stroke="#fff" stroke-opacity=".7" stroke-width="5"/>
+    <path d="M300 250 Q330 200 360 250" fill="none" stroke="#FFD10C" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="330" cy="215" r="18" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira parte de Oxirredução (10.1 da apostila do PISM III), que abre a Eletroquímica: os agentes oxidante e redutor e o balanceamento por oxirredução. Retoma o Nox do PISM II.</p>
+    <p>O emblema: um elétron passando de um átomo para outro.</p>
+  </aside>
+</section>
+
+<!-- 2. Elétrons que mudam de dono -->
+<section class="slide" data-nome="Elétrons que mudam de dono">
+  <div class="conteudo">
+    <p class="olho">Eletroquímica</p>
+    <h2 class="titulo">Elétrons que mudam de dono</h2>
+    <div style="position:absolute;left:0;width:880px;top:150px;display:flex;flex-direction:column;gap:16px">
+      <div class="linha-ex">Celular, controle remoto, carro, portão que enferruja: elétrons passam de uma substância para outra.</div>
+      <div class="linha-ex" data-passo="1"><b>Pilha:</b> a troca produz corrente. <b>Eletrólise:</b> a corrente força a troca.</div>
+      <div class="linha-ex" data-passo="2">Do PISM II: <b>perde</b> elétrons, <b>se oxida</b> (Nox sobe); <b>ganha</b>, <b>se reduz</b> (Nox desce).</div>
+    </div>
+    <div data-passo="3" style="position:absolute;left:960px;right:0;top:150px">
+      <div data-anima="pl-agentes" data-anima-passo="3" role="img" aria-label="O átomo de zinco entrega dois elétrons ao íon cobre dois mais; o zinco vira Zn2+, perde elétrons, se oxida e é o agente redutor; o Cu2+ vira cobre, ganha elétrons, se reduz e é o agente oxidante" style="height:400px"></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Abertura da teoria: pilhas e eletrólise são reações de oxirredução, por isso o capítulo começa por elas.</p>
+    <p>Clique 2: a retomada do PISM II. Uma não acontece sem a outra: o elétron que sai de um átomo precisa chegar a outro.</p>
+    <p>Clique 3 (animação): o zinco entrega 2 elétrons ao Cu²⁺. Cada um provoca a transformação do outro; daí os nomes dos agentes, que vêm na próxima tela.</p>
+  </aside>
+</section>
+
+<!-- 3. Agentes da oxirredução -->
+<section class="slide" data-nome="Agentes da oxirredução">
+  <div class="conteudo">
+    <p class="olho">Agente oxidante e agente redutor</p>
+    <h2 class="titulo">Quem provoca a troca</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:140px;padding:18px 30px">
+      <span class="rotulo">Agentes da oxirredução</span>
+      <div class="texto" style="font-size:28px"><b>Agente oxidante:</b> provoca a oxidação do outro; recebe elétrons e <b>se reduz</b>. <b>Agente redutor:</b> provoca a redução do outro; cede elétrons e <b>se oxida</b>. São sempre <b>reagentes</b>, indicados pela fórmula da espécie inteira.</div>
+    </div>
+    <div class="reacao" data-passo="1" style="position:absolute;left:600px;top:370px">2FeCl<sub>2</sub> + Cl<sub>2</sub> → 2FeCl<sub>3</sub></div>
+    <div style="position:absolute;left:600px;right:0;top:490px;display:flex;flex-direction:column;gap:12px">
+      <div class="linha-ex" data-passo="2" style="font-size:27px"><b>Fe:</b> +2 → +3, se oxida. Agente redutor: <b>FeCl<sub>2</sub></b>, não "o ferro".</div>
+      <div class="linha-ex" data-passo="3" style="font-size:27px"><b>Cl do Cl<sub>2</sub>:</b> 0 → −1, se reduz. Agente oxidante: <b>Cl<sub>2</sub></b>.</div>
+      <div class="linha-ex" data-passo="4" style="font-size:27px">O Cl que já estava no FeCl<sub>2</sub> continua −1: só acompanha.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Fundamental "Agentes da oxirredução" da teoria e o primeiro exemplo do texto.</p>
+    <p>Cliques 1 a 4: o ferro se oxida, então a substância que o contém, o FeCl₂, é o agente redutor. O cloro do Cl₂ se reduz: Cl₂ é o agente oxidante. O cloro do FeCl₂ não muda de Nox.</p>
+  </aside>
+</section>
+
+<!-- 4. Forma iônica e hidrazina -->
+<section class="slide" data-nome="Forma iônica e o mesmo elemento nos dois lados">
+  <div class="conteudo">
+    <p class="olho">Agente oxidante e agente redutor</p>
+    <h2 class="titulo">Íons e o combustível de foguete</h2>
+    <div class="card" style="position:absolute;left:0;width:760px;top:150px">
+      <h3>Na forma iônica</h3>
+      <p style="margin:0">Zn + Cu<sup>2+</sup> → Zn<sup>2+</sup> + Cu</p>
+      <p data-passo="1" style="margin:8px 0 0">O agente é o próprio íon: oxidante <b>Cu<sup>2+</sup></b>; redutor <b>Zn</b>.</p>
+    </div>
+    <div class="card" data-passo="2" style="position:absolute;left:820px;right:0;top:150px">
+      <h3>Hidrazina e N<sub>2</sub>O<sub>4</sub></h3>
+      <p style="margin:0">2N<sub>2</sub>H<sub>4</sub> + N<sub>2</sub>O<sub>4</sub> → 3N<sub>2</sub> + 4H<sub>2</sub>O</p>
+      <p style="margin:8px 0 0;font-size:25px">Reagem com violência e soltam muito gás quente: movem foguetes e satélites.</p>
+    </div>
+    <div style="position:absolute;left:820px;right:0;top:400px;display:flex;flex-direction:column;gap:12px">
+      <div class="linha-ex" data-passo="3" style="font-size:27px">N da hidrazina (H = +1): <b>−2 → 0</b>, se oxida. Redutor: <b>N<sub>2</sub>H<sub>4</sub></b>.</div>
+      <div class="linha-ex" data-passo="4" style="font-size:27px">N do N<sub>2</sub>O<sub>4</sub> (O = −2): <b>+4 → 0</b>, se reduz. Oxidante: <b>N<sub>2</sub>O<sub>4</sub></b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: na equação iônica, o agente é a espécie que aparece, o íon Cu²⁺ ou o Zn.</p>
+    <p>Cliques 2 a 4: o mesmo elemento dos dois lados da troca. Com H = +1, cada N da hidrazina tem −2; com O = −2, cada N do N₂O₄ tem +4; no N₂, 0. Um sobe e o outro desce até o mesmo N₂.</p>
+  </aside>
+</section>
+
+<!-- 5. Tabela -->
+<section class="slide" data-nome="Oxidantes e redutores comuns">
+  <div class="conteudo">
+    <p class="olho">Agente oxidante e agente redutor</p>
+    <h2 class="titulo">Oxidantes e redutores comuns</h2>
+    <table class="tabela" style="position:absolute;left:560px;top:150px;font-size:29px">
+      <tr><th class="esq">Oxidantes comuns (se reduzem)</th><th class="esq">Redutores comuns (se oxidam)</th></tr>
+      <tr><td class="esq">O<sub>2</sub> e O<sub>3</sub></td><td class="esq">metais: Na, Mg, Al, Zn, Fe</td></tr>
+      <tr><td class="esq">Cl<sub>2</sub> e hipoclorito, ClO<sup>−</sup></td><td class="esq">carbono, C, e monóxido de carbono, CO</td></tr>
+      <tr><td class="esq">permanganato, MnO<sub>4</sub><sup>−</sup> (Mn +7)</td><td class="esq">gás hidrogênio, H<sub>2</sub></td></tr>
+      <tr><td class="esq">dicromato, Cr<sub>2</sub>O<sub>7</sub><sup>2−</sup> (Cr +6)</td><td class="esq">íons de Nox baixo: Fe<sup>2+</sup>, I<sup>−</sup></td></tr>
+      <tr><td class="esq">ácido nítrico, HNO<sub>3</sub> (N +5)</td><td class="esq">combustíveis: gás de cozinha, etanol</td></tr>
+    </table>
+  </div>
+  <aside class="notas">
+    <p>A tabela da teoria com as espécies mais cobradas. Repare que os oxidantes da coluna da esquerda têm o elemento em Nox alto (Mn +7, Cr +6, N +5), e os redutores, metais e espécies de Nox baixo. A próxima tela explica por quê.</p>
+  </aside>
+</section>
+
+<!-- 6. Nox explica a tabela; H2O2 -->
+<section class="slide" data-nome="O Nox explica a tabela">
+  <div class="conteudo">
+    <p class="olho">Agente oxidante e agente redutor</p>
+    <h2 class="titulo">O Nox explica a tabela</h2>
+    <div style="position:absolute;left:0;width:1140px;top:150px;display:flex;flex-direction:column;gap:14px">
+      <div class="linha-ex"><b>Nox máximo</b> (Mn +7 no permanganato): só pode descer. <b>Só oxidante.</b></div>
+      <div class="linha-ex" data-passo="1"><b>Nox mínimo</b> (I −1 no iodeto): só pode subir. <b>Só redutor.</b></div>
+      <div class="linha-ex" data-passo="2"><b>Nox intermediário:</b> pode fazer os dois papéis.</div>
+    </div>
+    <div class="card" data-passo="3" style="position:absolute;left:600px;right:0;top:470px">
+      <h3>Água oxigenada, H<sub>2</sub>O<sub>2</sub>: O com Nox −1</h3>
+      <p style="margin:0">Diante de um redutor, <b>se reduz</b> a água (O vai a −2): 2FeCl<sub>2</sub> + H<sub>2</sub>O<sub>2</sub> + 2HCl → 2FeCl<sub>3</sub> + 2H<sub>2</sub>O.</p>
+      <p data-passo="4">Diante do permanganato, <b>se oxida</b> e libera O<sub>2</sub> (O vai a 0).</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 e 2: a regra do Nox máximo, mínimo e intermediário, da teoria.</p>
+    <p>Cliques 3 e 4: a água oxigenada, o caso clássico do Nox intermediário (−1, entre −2 e 0). É a mesma substância, oxidante numa reação e redutora noutra.</p>
+  </aside>
+</section>
+
+<!-- 7. Atenção -->
+<section class="slide" data-nome="Atenção: o oxidante se reduz">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">O oxidante se reduz</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:150px;padding:22px 34px">
+      <span class="rotulo">O nome engana</span>
+      <div class="texto" style="font-size:31px">O agente <b>oxidante sofre redução</b>; o agente <b>redutor sofre oxidação</b>. Leia o nome como o efeito no <b>outro</b>.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:600px;right:0;top:400px;padding:20px 32px">
+      <div class="texto" style="font-size:29px">Responda com a substância inteira: em 2FeCl<sub>2</sub> + Cl<sub>2</sub> → 2FeCl<sub>3</sub>, o redutor é o <b>FeCl<sub>2</sub></b>, não "o ferro" nem "o Fe<sup>2+</sup>".</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Atenção "O oxidante se reduz" da teoria. É o erro mais cobrado nas alternativas: trocar o papel pelo que acontece com a própria espécie.</p>
+  </aside>
+</section>
+
+<!-- 8. O atalho do balanceamento -->
+<section class="slide" data-nome="Balanceamento: o atalho">
+  <div class="conteudo">
+    <p class="olho">Balanceamento por oxirredução</p>
+    <h2 class="titulo">Elétrons cedidos = elétrons recebidos</h2>
+    <div class="reacao" style="position:absolute;left:0;top:150px">P + HNO<sub>3</sub> + H<sub>2</sub>O → H<sub>3</sub>PO<sub>4</sub> + NO<small>por tentativas, mexe num coeficiente e estraga outro</small></div>
+    <div style="position:absolute;left:0;width:880px;top:275px;display:flex;flex-direction:column;gap:12px">
+      <div class="linha-ex" data-passo="1">Elétrons não se criam nem se destroem: <b>o que o redutor cede, o oxidante recebe</b>.</div>
+      <div class="linha-ex" data-passo="2" style="font-size:32px;text-align:center;padding:8px 26px"><b>e = n · Δ</b><br><span style="font-size:22px">n: átomos do elemento na fórmula · Δ: variação do Nox</span></div>
+      <div class="linha-ex" data-passo="3"><b>Troca:</b> o e de um vira o coeficiente da fórmula do outro.</div>
+    </div>
+    <div data-passo="4" style="position:absolute;left:960px;right:0;top:300px">
+      <div data-anima="pl-balanca" data-anima-passo="4" data-e="15" data-esq="3 P · 5" data-dir="5 N · 3" role="img" aria-label="Balança de elétrons: três fósforos cedem cinco elétrons cada, quinze no total; cinco nitrogênios recebem três cada, quinze; a balança termina equilibrada" style="height:360px"></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O gancho da teoria: tente essa equação por tentativas e você volta ao começo várias vezes. Nas oxirreduções há um atalho seguro.</p>
+    <p>Cliques 2 e 3: e = n · Δ (a mesma relação do Nox do PISM II) e a troca dos valores. Clique 4 (animação): na resposta, 3 P cedem 5 elétrons cada e 5 N recebem 3 cada; 15 de cada lado.</p>
+  </aside>
+</section>
+
+<!-- 9. Passo a passo -->
+<section class="slide" data-nome="Passo a passo do balanceamento">
+  <div class="conteudo">
+    <p class="olho">Balanceamento por oxirredução</p>
+    <h2 class="titulo">Passo a passo</h2>
+    <ol class="passos-pl" style="position:absolute;left:0;right:0;top:150px">
+      <li>Calcule os Nox e ache quem <b>se oxida</b> e quem <b>se reduz</b>.</li>
+      <li data-passo="1">Para cada um, <b>e = n · Δ</b> numa fórmula em que ele aparece, de preferência a com <b>mais átomos</b> dele.</li>
+      <li data-passo="2"><b>Troque:</b> o e do oxidante vai para a fórmula do redutor, e vice-versa. Simplifique, se der.</li>
+      <li data-passo="3">Termine por tentativas, com <b>H e O por último</b>, e confira todos os átomos.</li>
+    </ol>
+  </div>
+  <aside class="notas">
+    <p>O passo "Balanceamento por oxirredução" da teoria, nos quatro itens. Peça para copiarem: é o roteiro de todas as questões de balanceamento.</p>
+  </aside>
+</section>
+
+<!-- 10. Exemplo P4 + Cl2 -->
+<section class="slide" data-nome="Exemplo: fósforo branco e cloro">
+  <div class="conteudo">
+    <p class="olho">Exemplo · fósforo branco e cloro</p>
+    <h2 class="titulo">Por que o n importa</h2>
+    <div class="reacao" style="position:absolute;left:0;top:150px">P<sub>4</sub> + Cl<sub>2</sub> → PCl<sub>3</sub></div>
+    <div class="linha-ex" data-passo="1" style="position:absolute;left:0;width:1000px;top:290px;font-size:27px"><b>P:</b> 0 → +3 (oxida, Δ = 3), 4 átomos no P<sub>4</sub>. <b>Cl:</b> 0 → −1 (reduz, Δ = 1), 2 átomos no Cl<sub>2</sub>.</div>
+    <div class="contas" style="position:absolute;left:560px;top:400px;font-size:36px;row-gap:8px">
+      <div class="eq" data-passo="2"><span>\(e_{\mathrm{P_4}}\)</span><span>\(=\)</span><span>\(4 \cdot 3 = 12\)</span></div>
+      <div class="eq" data-passo="3"><span>\(e_{\mathrm{Cl_2}}\)</span><span>\(=\)</span><span>\(2 \cdot 1 = 2\)</span></div>
+    </div>
+    <div style="position:absolute;left:1100px;right:0;top:390px;display:flex;flex-direction:column;gap:12px">
+      <div class="linha-ex" data-passo="4" style="font-size:27px"><b>Troca:</b> 2P<sub>4</sub> + 12Cl<sub>2</sub>; ÷ 2: P<sub>4</sub> + 6Cl<sub>2</sub></div>
+      <div class="linha-ex" data-passo="5" style="font-size:27px"><b>P<sub>4</sub> + 6Cl<sub>2</sub> → 4PCl<sub>3</sub></b><br>12 Cl de cada lado.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Fósforo branco e cloro" da teoria. Clique 1: os Nox e o número de átomos de cada fórmula.</p>
+    <p>Cliques 2 e 3: e = n · Δ com o n de cada fórmula. Cliques 4 e 5: a troca, a simplificação por 2 e a conferência do cloro. Contas conferidas em Python.</p>
+  </aside>
+</section>
+
+<!-- 11. Exemplo P + HNO3 -->
+<section class="slide" data-nome="Exemplo: fósforo e ácido nítrico">
+  <div class="conteudo">
+    <p class="olho">Exemplo · fósforo e ácido nítrico</p>
+    <h2 class="titulo">Os elétrons e depois o H</h2>
+    <div class="reacao" style="position:absolute;left:0;top:150px;font-size:34px">P + HNO<sub>3</sub> + H<sub>2</sub>O → H<sub>3</sub>PO<sub>4</sub> + NO</div>
+    <div class="linha-ex" data-passo="1" style="position:absolute;left:0;width:1000px;top:270px;font-size:27px"><b>P:</b> 0 → +5 (oxida). <b>N:</b> +5 no HNO<sub>3</sub> → +2 no NO (reduz).</div>
+    <div class="contas" style="position:absolute;left:560px;top:370px;font-size:34px;row-gap:6px">
+      <div class="eq" data-passo="2"><span>\(e_{\mathrm{P}}\)</span><span>\(=\)</span><span>\(1 \cdot 5 = 5\)</span></div>
+      <div class="eq" data-passo="3"><span>\(e_{\mathrm{N}}\)</span><span>\(=\)</span><span>\(1 \cdot 3 = 3\)</span></div>
+      <div class="eq" data-passo="4"><span>\(\text{troca}\)</span><span>\(\to\)</span><span>\(3\,\mathrm{P},\ 5\,\mathrm{HNO_3}\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:1180px;top:370px;font-size:34px;row-gap:6px">
+      <div class="eq" data-passo="5"><span>\(5 + 2x\)</span><span>\(=\)</span><span>\(3 \cdot 3\)</span></div>
+      <div class="eq" data-passo="6"><span>\(2x\)</span><span>\(=\)</span><span>\(4\)</span></div>
+      <div class="eq final" data-passo="7"><span>\(x\)</span><span>\(=\)</span><span>\(2\)</span></div>
+    </div>
+    <div class="linha-ex" data-passo="8" style="position:absolute;left:560px;right:0;top:640px;font-size:28px"><b>3P + 5HNO<sub>3</sub> + 2H<sub>2</sub>O → 3H<sub>3</sub>PO<sub>4</sub> + 5NO</b> · O: 17 de cada lado.</div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Fósforo e ácido nítrico", a equação do gancho. Cliques 2 a 4: e = n · Δ e a troca (3 P perdem 15 elétrons, 5 N ganham 15).</p>
+    <p>Cliques 5 a 7: o hidrogênio com x para a água: 5 H do ácido mais 2x da água igualam os 9 H dos 3 H₃PO₄. Clique 8: a resposta e a conferência do oxigênio (15 + 2 = 12 + 5 = 17). Contas conferidas em Python.</p>
+  </aside>
+</section>
+
+<!-- 12. Atenção só conta quem muda -->
+<section class="slide" data-nome="Atenção: só conta quem muda de Nox">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Só conta quem muda de Nox</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:150px;padding:22px 34px">
+      <span class="rotulo">Na conta dos elétrons</span>
+      <div class="texto" style="font-size:31px">Use e = n · Δ só para os átomos que <b>realmente</b> mudam de Nox. No HNO<sub>3</sub>, H e O ficam como estão e <b>não entram</b> na conta.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:600px;right:0;top:400px;padding:20px 32px">
+      <div class="texto" style="font-size:30px">E use o n da fórmula escolhida: no P<sub>4</sub>, <b>4</b> átomos; no Cl<sub>2</sub>, <b>2</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Atenção "Só conta quem muda de Nox" da teoria. Os dois erros mais comuns: somar elétrons de átomos que não mudam e esquecer o índice da fórmula.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · zinco e ácido muriático">
+  <div class="conteudo larga compacta">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">O ácido muriático, solução de ácido clorídrico, é usado para limpar superfícies de zinco. Em contato com o metal, ocorre a reação:</p>
+      <p class="enunciado eq-centro">Zn(s) + 2HCl(aq) → ZnCl<sub>2</sub>(aq) + H<sub>2</sub>(g)</p>
+      <p class="enunciado">Sobre essa reação, assinale a alternativa <b>CORRETA</b>:</p>
+      <ol class="alternativas">
+        <li data-em="2:certo"><b>A</b><span>O agente oxidante é o HCl, porque o hidrogênio passa de +1 para 0.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>O agente oxidante é o Zn, porque o zinco passa de 0 para +2.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>O agente oxidante é o HCl, porque o cloro passa de −1 para 0.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>O agente oxidante é o H<sub>2</sub>, porque o hidrogênio passa de +1 para 0.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>O agente oxidante é o HCl, porque o hidrogênio passa de 0 para +1.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> Cl = −1 no HCl e no ZnCl<sub>2</sub>.</p>
+    <ol class="passos">
+      <li>HCl: H + (−1) = 0, H = +1</li>
+      <li>Zn: 0 → +2, oxida (redutor)</li>
+      <li>H: +1 → 0, reduz</li>
+      <li>Cl: −1 dos dois lados</li>
+      <li>Oxidante: o HCl (contém o H)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> o HCl é o agente oxidante, porque o H passa de +1 a 0. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Oxidante = substância que contém quem se reduz.</p>
+    <ul class="erros">
+      <li><b>B</b> O zinco se oxida: é o agente redutor.</li>
+      <li><b>C</b> O cloro fica em −1; quem muda é o H.</li>
+      <li><b>D</b> H<sub>2</sub> é produto; agente é sempre reagente.</li>
+      <li><b>E</b> Inverteu: o H vai de +1 para 0.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito A.</p>
+    <p>Modelo PISM III, lote pism3-quimica-oxirreducao-n1-a, a02. No banco: código QUI-8512. O banco não traz o comentário das alternativas erradas; o daqui saiu da conferência da questão.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · alumínio e ácido muriático">
+  <div class="conteudo larga compacta">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Ao se derramar ácido muriático (HCl) numa panela de alumínio, aparece uma efervescência: o metal é atacado e libera gás hidrogênio. A equação abaixo <b>NÃO</b> está balanceada:</p>
+      <p class="enunciado eq-centro">Al(s) + HCl(aq) → AlCl<sub>3</sub>(aq) + H<sub>2</sub>(g)</p>
+      <p class="enunciado">Depois do balanceamento, com os menores coeficientes inteiros, o coeficiente do HCl é:</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>2</span></li>
+        <li data-em="2:apaga"><b>B</b><span>3</span></li>
+        <li data-em="2:certo"><b>C</b><span>6</span></li>
+        <li data-em="2:apaga"><b>D</b><span>9</span></li>
+        <li data-em="2:apaga"><b>E</b><span>12</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> Al 0 → +3; H +1 → 0.</p>
+    <ol class="passos">
+      <li>e(Al) = 1 · 3 = 3</li>
+      <li>e(H<sub>2</sub>) = 2 · 1 = 2</li>
+      <li>Troca: 2 Al e 3 H<sub>2</sub></li>
+      <li>2 AlCl<sub>3</sub>: 6 Cl, então 6 HCl</li>
+      <li>6 H = 3 H<sub>2</sub>: confere</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 2Al + 6HCl → 2AlCl<sub>3</sub> + 3H<sub>2</sub>; coeficiente 6. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Calcule e no H<sub>2</sub> (2 átomos) e acerte o Cl pelos produtos.</p>
+    <ul class="erros">
+      <li><b>A</b> É o coeficiente do Al, não o do HCl.</li>
+      <li><b>B</b> É o coeficiente do H<sub>2</sub>.</li>
+      <li><b>D</b> Somou 6 + 3, sem sentido químico.</li>
+      <li><b>E</b> Dobrou a equação: não são os menores inteiros.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito C. É o passo a passo da teoria numa equação curta.</p>
+    <p>Modelo PISM III, lote pism3-quimica-oxirreducao-n1-a, a16. No banco: código QUI-8526. Comentário das erradas escrito a partir da conferência do banco. Contas conferidas em Python.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 3 (oficial) -->
+<section class="slide questao" data-nome="Questão 3 · PISM III 2026 · equação balanceada">
+  <div class="conteudo larga compacta">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · PISM III 2026</p>
+      <p class="enunciado">Durante a manutenção de estruturas metálicas expostas à umidade, uma equipe técnica observou a formação de oxidação em suas superfícies. Esse processo ocorre por uma reação de oxirredução, em que o metal doa elétrons ao reagir com espécies oxidantes, sendo convertido em íons.</p>
+      <p class="enunciado">Qual equação a seguir representa <b>CORRETAMENTE</b> uma reação de oxirredução balanceada?</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>Fe(s) + 2 O<sub>2</sub>(g) → FeO<sub>2</sub>(s)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>2 Fe(s) + 3 O<sub>2</sub>(g) → 2 Fe<sub>3</sub>O<sub>4</sub>(s)</span></li>
+        <li data-em="2:certo"><b>C</b><span>Fe(s) + Cu<sup>2+</sup>(aq) → Fe<sup>2+</sup>(aq) + Cu(s)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>Cu(s) + 2 H<sup>+</sup>(aq) → Cu<sup>2+</sup>(aq) + H<sub>2</sub>O(ℓ)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>Zn(s) + Cl<sub>2</sub>(g) → ZnCl(s)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> balanceada = átomos e cargas iguais.</p>
+    <ol class="passos">
+      <li>C: Fe 1 e 1; Cu 1 e 1</li>
+      <li>Carga: 0 + 2+ = 2+ + 0</li>
+      <li>Fe: 0 → +2, oxida</li>
+      <li>Cu: +2 → 0, reduz</li>
+      <li>2 e<sup>−</sup> cedidos = 2 recebidos</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> Fe + Cu<sup>2+</sup> → Fe<sup>2+</sup> + Cu. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Na equação iônica, confira também a carga total.</p>
+    <ul class="erros">
+      <li><b>A</b> 4 O nos reagentes e 2 no produto.</li>
+      <li><b>B</b> 2 Fe contra 6; 6 O contra 8.</li>
+      <li><b>D</b> Surge um O do nada; e o Cu não reage com H<sup>+</sup>.</li>
+      <li><b>E</b> 2 Cl contra 1; o certo é ZnCl<sub>2</sub>.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: gabarito C. A reação do prego no sulfato de cobre, que volta em Pilhas.</p>
+    <p>Oficial PISM III 2026, questão 7. No banco: código QUI-0093. Sobra do subcapítulo Oxirredução (fora dos blocos do capítulo). Na prova, a alternativa E traz "Cℓ₂"; aqui ficou Cl₂.</p>
+  </aside>
+</section>
+
+<!-- 16. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Agente redutor:</b> contém o elemento que se oxida. <b>Agente oxidante:</b> contém o que se reduz. São reagentes, pela espécie inteira.</div>
+      <div><b>Nox intermediário</b> (H<sub>2</sub>O<sub>2</sub>) permite os dois papéis.</div>
+      <div><b>Balanceamento:</b> e = n · Δ para quem oxida e para quem reduz; troque os valores como coeficientes.</div>
+      <div><b>Termine</b> por tentativas, H e O por último, e confira os átomos (e as cargas, se for iônica).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os dois primeiros itens do "O essencial" de 10.1. Os casos especiais (dois destinos, auto-oxirredução, iônica) vêm na Parte 2. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 17. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:200px">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">A seguir · Oxirredução · Parte 2 de 2</p>
+    <h1 style="font-size:100px;line-height:1">Casos especiais de balanceamento</h1>
+    <p class="sub">Dois destinos, auto-oxirredução e equação iônica</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="200" cy="330" r="110" fill="#D9D9E3" stroke="#fff" stroke-opacity=".7" stroke-width="5"/>
+    <circle cx="450" cy="330" r="90" fill="#9CC3E6" stroke="#fff" stroke-opacity=".7" stroke-width="5"/>
+    <circle cx="330" cy="215" r="18" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próximo arquivo: Oxirredução · Parte 2 de 2, Casos especiais de balanceamento.</p></aside>
+</section>

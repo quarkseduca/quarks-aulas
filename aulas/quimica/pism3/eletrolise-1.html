@@ -1,0 +1,449 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM III", "assunto": "Eletrólise", "parte": "Parte 1 de 2", "titulo": "Eletrólise ígnea e aquosa", "scripts": ["animacoes-eletrolise.js"]}
+-->
+<!-- Fonte: apostila PISM III, Química, cap. 10 Eletroquímica, 10.3 Eletrólise (cap10-eletroquimica.md, teoria vigente de 23/11/2026): blocos "Teoria: O que é eletrólise" (a bola morro acima; fundamental Eletrólise; gerador, cuba e eletrodos; cátion no polo negativo, ânion no positivo; ígnea e aquosa; tabela pilha × eletrólise; ddp de 4,07 V do NaCl e 1,10 V da pilha de Daniell; carregador; atenção "Sinais trocados, papéis iguais"), "Teoria: Eletrólise ígnea" (NaCl a 801 °C; figura cap10-eletrolise-ignea refeita como animação; reação Eletrólise ígnea do NaCl; cuba industrial, tela de aço, eletrodos inertes; metais muito reativos e o magnésio do MgCl2; flúor) e "Teoria: Eletrólise aquosa e prioridade de descarga" (a disputa com a água; figura v-eletrol-prioridade refeita em HTML; fundamental Prioridade de descarga; potenciais do Na+, Al3+, Cu2+ e Ag+; reação Descarga da água; formas em meio ácido e básico; passo "Prever uma eletrólise aquosa"; exemplo "Sulfato de cobre").
+     Questões: Modelo PISM III, lote pism3-quimica-eletrolise: m001 (QUI-0990, gabarito B) e m005 (QUI-0994, gabarito C); lote pism3-quimica-eletrolise-n1-a, a24 (QUI-8654, discursiva). Nenhuma oficial sobrando para esta parte (a sobra de Eletrólise, QUI-0211, está na Parte 2). Contas conferidas em Python (/tmp/claude-0/s/833791140277/scratchpad/qui3/el3/contas_el3.py).
+     Animações (animacoes-eletrolise.js, prefixo el3-): el3-cuba nos modos geral, ignea e cuso4. -->
+<style>
+.el3-cartoes { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.el3-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px; font-size: 27px; line-height: 1.32; }
+.el3-cartoes h3 { margin: 0 0 6px; font: 800 32px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.el3-cartoes b { color: var(--roxo-titulo); }
+.el3-cartoes p { margin: 0; }
+.el3-eqs { display: flex; flex-direction: column; gap: 14px; font-size: 34px; }
+.el3-eqs > div { display: flex; align-items: center; gap: 26px; }
+.el3-eqs .rot { font: 800 24px var(--fonte-titulo); color: var(--roxo-titulo); min-width: 150px; }
+.el3-tab { border-collapse: separate; border-spacing: 0; font-size: 27px; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 22px; overflow: hidden; }
+.el3-tab th { background: var(--d-clara); color: var(--d-forte); font-weight: 800; padding: 10px 26px; text-align: left; }
+.el3-tab td { padding: 9px 26px; border-top: 2px solid var(--lilas); }
+.el3-tab td:first-child { font-weight: 700; color: var(--roxo-titulo); }
+.el3-fila { display: flex; flex-direction: column; gap: 10px; }
+.el3-fila > div { display: flex; align-items: center; gap: 14px; font-size: 26px; }
+.el3-fila .chip { padding: 6px 16px; border-radius: 999px; background: var(--d-clara); font-weight: 700; color: var(--roxo-titulo); }
+.el3-fila .nao { background: #F4F2F8; color: #7A748F; text-decoration: line-through; }
+.el3-fila .agua { background: #DCEBFA; color: #1F4F86; }
+.el3-passos { margin: 0; padding-left: 40px; font-size: 28px; line-height: 1.4; }
+.el3-passos li { margin-bottom: 8px; }
+.texto sub, .caixa sub, .enunciado sub, .alternativas sub, .el3-cartoes sub, .resumo sub, .pilula sub, .el3-tab sub, .itens sub { font-size: .62em; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 22px; line-height: 1.35; }
+.painel-questao .itens b { color: var(--roxo-titulo); }
+.questao .conteudo.larga .painel-questao { left: 900px; }
+.questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+.questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+.compacta .painel-questao .alternativas li { font-size: 22px; line-height: 1.25; padding: 7px 14px; }
+.compacta .painel-questao .alternativas { gap: 7px; }
+.tab-q { border-collapse: collapse; margin: 0 auto; font-size: 20px; color: var(--carvao); }
+.tab-q td { padding: 2px 14px; border: 1.5px solid var(--lilas-2); background: #fff; text-align: center; }
+.tab-q tr:first-child td { font-weight: 800; color: var(--roxo-titulo); }
+.tab-q td.esq { text-align: left; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">Eletrólise · Parte 1 de 2</p>
+    <h1>Eletrólise ígnea e aquosa</h1>
+    <p class="sub">A corrente elétrica empurra a reação morro acima</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M140 210 V520 Q140 540 160 540 H480 Q500 540 500 520 V210" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+    <rect x="200" y="160" width="40" height="300" rx="8" fill="#fff" fill-opacity=".85"/>
+    <rect x="400" y="160" width="40" height="300" rx="8" fill="#fff" fill-opacity=".85"/>
+    <path d="M220 160 V90 H290 M350 90 H420 V160" fill="none" stroke="#fff" stroke-width="8"/>
+    <rect x="290" y="62" width="60" height="56" rx="12" fill="none" stroke="#FFD10C" stroke-width="8"/>
+    <circle cx="300" cy="360" r="22" fill="#FFD10C"/><circle cx="350" cy="430" r="18" fill="#FFD10C" fill-opacity=".7"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira das duas partes de Eletrólise: o que é, a montagem, a eletrólise ígnea (sal derretido) e a eletrólise aquosa com a prioridade de descarga. A Parte 2 traz o que muda na solução, a salmoura e os eletrodos ativos.</p>
+    <p>No PISM III a eletrólise cai quase sempre junto com galvanoplastia (2016 e 2019) ou com a salmoura (2024): as três questões oficiais de Eletrólise estão nos blocos e na Parte 2.</p>
+  </aside>
+</section>
+
+<!-- 2. O que é -->
+<section class="slide" data-nome="O que é eletrólise">
+  <div class="conteudo">
+    <p class="olho">O que é eletrólise</p>
+    <h2 class="titulo">Morro acima, só empurrando</h2>
+    <div class="el3-cartoes" style="position:absolute;left:0;right:0;top:160px">
+      <div>
+        <h3>Pilha</h3>
+        <p>A oxirredução acontece <b>sozinha</b> e gera corrente, como a bola que rola morro abaixo.</p>
+      </div>
+      <div data-passo="1">
+        <h3>Eletrólise</h3>
+        <p>O caminho contrário: a <b>corrente</b> empurra uma oxirredução que não aconteceria sozinha.</p>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:0;right:0;top:400px;padding:20px 32px">
+      <span class="rotulo">Fundamental</span>
+      <div class="texto" style="font-size:29px"><b>Eletrólise</b> é uma oxirredução <b>não espontânea</b>, provocada por corrente contínua. Ela consome energia elétrica e produz substâncias. O <b>cátodo</b> é o eletrodo da <b>redução</b>; o <b>ânodo</b>, o da <b>oxidação</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Abertura da apostila (a bola no morro e a água que sobe com a bomba). O nome vem do grego: elektron (eletricidade) e lýsis (quebra), "quebra pela eletricidade".</p>
+    <p>Clique 1: a eletrólise como caminho contrário. Clique 2: a definição, com os papéis do cátodo e do ânodo, que valem para pilha e eletrólise.</p>
+  </aside>
+</section>
+
+<!-- 3. Montagem -->
+<section class="slide" data-nome="A montagem">
+  <div class="conteudo">
+    <p class="olho">A montagem</p>
+    <h2 class="titulo">Gerador, cuba e dois eletrodos</h2>
+    <div data-anima="el3-cuba" data-modo="geral" role="img" aria-label="Cuba eletrolítica: os cátions vão para o eletrodo ligado ao polo negativo e os ânions para o ligado ao polo positivo; elétrons andam pelo fio" style="position:absolute;left:0;top:130px;width:720px;height:470px"></div>
+    <div class="el3-cartoes" style="position:absolute;left:800px;right:0;top:150px;grid-template-columns:1fr">
+      <div data-passo="1"><p>O <b>cátion</b> vai ao polo <b>negativo</b>, recebe elétrons e <b>se reduz</b>: esse eletrodo é o <b>cátodo</b>.</p></div>
+      <div data-passo="2"><p>O <b>ânion</b> vai ao polo <b>positivo</b>, entrega elétrons e <b>se oxida</b>: esse eletrodo é o <b>ânodo</b>.</p></div>
+      <div data-passo="3"><p>O gerador não cria elétrons: <b>empurra</b> pelo polo − e <b>puxa</b> pelo polo +.</p></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As três partes da montagem: gerador de corrente contínua, cuba eletrolítica com o eletrólito e dois eletrodos. A animação mostra cada íon indo ao eletrodo de carga oposta e os elétrons andando pelo fio.</p>
+    <p>Cliques 1 a 3: cátodo, ânodo e o papel do gerador. Para haver eletrólise, os íons precisam se mover: num sólido iônico eles estão presos. Dá para soltá-los derretendo o composto (ígnea) ou dissolvendo em água (aquosa).</p>
+  </aside>
+</section>
+
+<!-- 4. Pilha x eletrólise -->
+<section class="slide" data-nome="Pilha e eletrólise">
+  <div class="conteudo">
+    <p class="olho">O que é eletrólise</p>
+    <h2 class="titulo">Processos opostos</h2>
+    <table class="el3-tab" style="position:absolute;left:0;top:160px;width:1200px">
+      <tr><th></th><th>Pilha</th><th>Eletrólise</th></tr>
+      <tr><td>Reação</td><td>espontânea</td><td>não espontânea, forçada</td></tr>
+      <tr><td>Energia</td><td>química vira elétrica</td><td>elétrica vira química</td></tr>
+      <tr data-passo="1"><td>Cátodo (redução)</td><td>polo positivo</td><td>polo <b>negativo</b></td></tr>
+      <tr data-passo="1"><td>Ânodo (oxidação)</td><td>polo negativo</td><td>polo <b>positivo</b></td></tr>
+    </table>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:640px;right:0;top:470px;padding:18px 30px">
+      <span class="rotulo">Atenção</span>
+      <div class="texto" style="font-size:27px">Sinais trocados, papéis iguais: nos dois, <b>cátodo = redução</b> e <b>ânodo = oxidação</b>. Guarde os papéis, não os sinais.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A tabela da apostila. Clique 1: os polos, que se invertem. Clique 2: a atenção "Sinais trocados, papéis iguais": o sinal se deduz de quem empurra os elétrons (na eletrólise, o gerador).</p>
+  </aside>
+</section>
+
+<!-- 5. Força do gerador -->
+<section class="slide" data-nome="A força do gerador">
+  <div class="conteudo">
+    <p class="olho">O que é eletrólise</p>
+    <h2 class="titulo">Quanto o gerador precisa empurrar?</h2>
+    <p class="texto" style="position:absolute;left:0;width:780px;top:150px;margin:0;font-size:28px">Sódio e cloro formam o sal <b>sozinhos</b>. Tirar sódio e cloro do sal é o caminho inverso.</p>
+    <p class="texto" style="position:absolute;left:0;width:780px;top:290px;margin:0;font-size:27px"><b>Dados:</b> \(E^\circ(\ce{Na+}/\ce{Na}) = -2{,}71\ \text{V}\); \(E^\circ(\ce{Cl2}/\ce{Cl-}) = +1{,}36\ \text{V}\).</p>
+    <div class="contas" style="position:absolute;left:860px;top:150px;font-size:42px;row-gap:14px">
+      <div class="eq" data-passo="1"><span>\(\Delta E^\circ\)</span><span>\(=\)</span><span>\(E^\circ_{\text{maior}} - E^\circ_{\text{menor}}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\Delta E^\circ\)</span><span>\(=\)</span><span>\(+1{,}36 - (-2{,}71)\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(\Delta E^\circ\)</span><span>\(=\)</span><span>\(4{,}07\ \text{V}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:640px;right:0;top:460px;padding:18px 30px">
+      <div class="texto" style="font-size:27px">O gerador precisa de ddp <b>maior que 4,07 V</b> (e um pouco mais, pela resistência). Inverter a pilha de Daniell exige mais de 1,10 V: é o que faz o <b>carregador</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A conta da apostila (1,36 + 2,71 = 4,07, conferida). Cliques 1 a 3: a ddp da reação espontânea. Clique 4: para forçar o caminho inverso, a ddp do gerador tem de ser maior. Recarregar uma bateria é uma eletrólise.</p>
+  </aside>
+</section>
+
+<!-- 6. Eletrólise ígnea -->
+<section class="slide" data-nome="Eletrólise ígnea do NaCl">
+  <div class="conteudo">
+    <p class="olho">Eletrólise ígnea</p>
+    <h2 class="titulo">Sal derretido, sem água</h2>
+    <div data-anima="el3-cuba" data-modo="ignea" role="img" aria-label="Eletrólise ígnea do cloreto de sódio: Na+ vira sódio metálico no cátodo e Cl- vira gás cloro, em bolhas, no ânodo" style="position:absolute;left:0;top:130px;width:720px;height:470px"></div>
+    <p class="texto" style="position:absolute;left:800px;right:0;top:150px;margin:0;font-size:27px">O NaCl é derretido a <b>801 °C</b>: no líquido, só há \(\ce{Na+}\) e \(\ce{Cl-}\).</p>
+    <div class="el3-eqs" style="position:absolute;left:800px;right:0;top:260px">
+      <div data-passo="1"><span class="rot">cátodo</span><span>\(\ce{2Na+ + 2e- -> 2Na}\)</span></div>
+      <div data-passo="2"><span class="rot">ânodo</span><span>\(\ce{2Cl- -> Cl2 + 2e-}\)</span></div>
+      <div data-passo="3"><span class="rot">global</span><span>\(\ce{2NaCl -> 2Na + Cl2}\)</span></div>
+    </div>
+    <p class="texto" data-passo="3" style="position:absolute;left:800px;right:0;top:500px;margin:0;font-size:25px">A redução entrou 2 vezes para igualar os elétrons da oxidação.</p>
+  </div>
+  <aside class="notas">
+    <p>A figura da apostila (cap10-eletrolise-ignea) virou animação: o Na+ chega ao cátodo e forma sódio metálico; o Cl- chega ao ânodo, e os átomos de cloro se juntam em bolhas de Cl2. Ígnea vem do latim igneus, "de fogo".</p>
+    <p>Cliques 1 a 3: as semirreações e a global, somando e cancelando os elétrons.</p>
+  </aside>
+</section>
+
+<!-- 7. Na indústria -->
+<section class="slide" data-nome="A cuba industrial e os metais reativos">
+  <div class="conteudo">
+    <p class="olho">Eletrólise ígnea</p>
+    <h2 class="titulo">Para que tanto trabalho?</h2>
+    <div class="el3-cartoes" style="position:absolute;left:0;right:0;top:160px">
+      <div>
+        <h3>Produtos separados</h3>
+        <p>Sódio e cloro reagiriam de novo, e o sódio pega fogo no ar: uma <b>tela de aço</b> separa os lados. Os eletrodos são <b>inertes</b> (grafite e ferro).</p>
+      </div>
+      <div data-passo="1">
+        <h3>Metais muito reativos</h3>
+        <p>Na, K, Mg, Ca e Al não saem com carvão ou CO, como o ferro: o <b>redutor é o próprio cátodo</b>. O gás flúor também.</p>
+      </div>
+    </div>
+    <div class="el3-eqs" data-passo="2" style="position:absolute;left:640px;right:0;top:460px;font-size:32px">
+      <div><span class="rot">magnésio</span><span>\(\ce{Mg^2+ + 2e- -> Mg}\) · \(\ce{2Cl- -> Cl2 + 2e-}\)</span></div>
+      <div><span class="rot">global</span><span>\(\ce{MgCl2 -> Mg + Cl2}\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A cuba industrial da apostila: o sódio líquido é recolhido longe do ar e o cloro sai por um tubo próprio. Clique 1: por que os metais muito reativos só saem por eletrólise ígnea (o alumínio volta em Metalurgia). Clique 2: o magnésio do MgCl2 fundido.</p>
+  </aside>
+</section>
+
+<!-- 8. Eletrólise aquosa -->
+<section class="slide" data-nome="Eletrólise aquosa e prioridade de descarga">
+  <div class="conteudo">
+    <p class="olho">Eletrólise aquosa</p>
+    <h2 class="titulo">A água entra na disputa</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:27px">Corrente na água salgada: bolhas nos dois eletrodos, mas <b>nenhum sódio</b>. Em cada polo só <b>descarrega</b> quem faz isso com mais facilidade.</p>
+    <div class="el3-fila" style="position:absolute;left:0;width:860px;top:260px">
+      <div><b style="width:150px;color:#1F6FB2">Cátodo</b><span class="chip nao">grupos 1 e 2, Al³⁺</span><span>→ a água dá <b>H₂</b></span></div>
+      <div data-passo="1"><b style="width:150px"></b><span class="chip">Zn²⁺, Fe²⁺, Ni²⁺, Cu²⁺, Ag⁺</span><span>→ metal</span></div>
+      <div data-passo="2"><b style="width:150px;color:#C2412C">Ânodo</b><span class="chip nao">SO₄²⁻, NO₃⁻, F⁻</span><span>→ a água dá <b>O₂</b></span></div>
+      <div data-passo="3"><b style="width:150px"></b><span class="chip">Cl⁻, Br⁻, I⁻</span><span>→ halogênio</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:940px;right:0;top:260px;padding:18px 28px">
+      <span class="rotulo">Por quê</span>
+      <div class="texto" style="font-size:25px">\(\ce{Na+}\) (−2,71 V) e \(\ce{Al^3+}\) (−1,66 V) são difíceis de reduzir; \(\ce{Cu^2+}\) (+0,34 V) e \(\ce{Ag+}\) (+0,80 V), fáceis. Zn, Fe e Ni passam na frente da água porque formar bolhas de H₂ exige uma ddp extra.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A figura v-eletrol-prioridade da apostila, refeita como lista: em cada polo, quem está riscado não descarrega e a água descarrega no lugar. Cliques 1 a 3: os outros cátions e ânions. Clique 4: de onde vem a ordem (tabela de potenciais).</p>
+    <p>"Descarregar" é perder a carga ao receber ou entregar elétrons.</p>
+  </aside>
+</section>
+
+<!-- 9. Descarga da água -->
+<section class="slide" data-nome="Descarga da água">
+  <div class="conteudo">
+    <p class="olho">Eletrólise aquosa</p>
+    <h2 class="titulo">Quando a água descarrega</h2>
+    <div class="el3-eqs" style="position:absolute;left:0;right:0;top:170px">
+      <div><span class="rot" style="color:#1F6FB2">cátodo</span><span>\(\ce{2H2O + 2e- -> H2 + 2OH-}\)</span><span class="texto" style="font-size:25px">H₂ e a solução fica com OH⁻</span></div>
+      <div data-passo="1"><span class="rot" style="color:#C2412C">ânodo</span><span>\(\ce{2H2O -> O2 + 4H+ + 4e-}\)</span><span class="texto" style="font-size:25px">O₂ e a solução fica com H⁺</span></div>
+    </div>
+    <div class="caixa" data-passo="2" style="position:absolute;left:640px;right:0;top:420px;padding:18px 30px">
+      <div class="texto" style="font-size:26px">Formas equivalentes: em meio ácido, \(\ce{2H+ + 2e- -> H2}\); em meio básico, \(\ce{4OH- -> O2 + 2H2O + 4e-}\). O produto continua sendo <b>H₂ no cátodo</b> e <b>O₂ no ânodo</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A reação "Descarga da água" da apostila. Clique 1: a oxidação da água no ânodo. Clique 2: as formas equivalentes, que aparecem em provas (a questão de 2024 da salmoura usa a do cátodo com a água).</p>
+  </aside>
+</section>
+
+<!-- 10. Passo a passo -->
+<section class="slide" data-nome="Prever uma eletrólise aquosa">
+  <div class="conteudo">
+    <p class="olho">Passo a passo</p>
+    <h2 class="titulo">Prever uma eletrólise aquosa</h2>
+    <ol class="el3-passos" style="position:absolute;left:0;right:0;top:160px">
+      <li>Liste os íons do soluto e <b>lembre da água</b>.</li>
+      <li data-passo="1"><b>Cátodo:</b> pela prioridade, quem se reduz (um metal ou a água, que dá H₂).</li>
+      <li data-passo="2"><b>Ânodo:</b> quem se oxida (ânion sem oxigênio ou a água, que dá O₂).</li>
+      <li data-passo="3">Multiplique as semirreações para <b>igualar os elétrons</b> e some.</li>
+      <li data-passo="4">Veja o que <b>sobra na solução</b>: ácida, básica ou neutra.</li>
+    </ol>
+  </div>
+  <aside class="notas">
+    <p>O passo a passo da apostila, um clique por passo. O último passo prepara a Parte 2 ("O que acontece com a solução").</p>
+  </aside>
+</section>
+
+<!-- 11. Exemplo sulfato de cobre -->
+<section class="slide" data-nome="Exemplo: sulfato de cobre">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Sulfato de cobre</h2>
+    <p class="texto" style="position:absolute;left:0;width:720px;top:140px;margin:0;font-size:26px">Quais os produtos da eletrólise de \(\ce{CuSO4}\) aquoso com eletrodos de grafite?</p>
+    <div data-anima="el3-cuba" data-modo="cuso4" data-anima-passo="1" role="img" aria-label="Eletrólise do sulfato de cobre: cobre se deposita no cátodo, bolhas de oxigênio no ânodo e a solução perde o azul" style="position:absolute;left:0;top:226px;width:500px;height:330px"></div>
+    <div class="el3-eqs" style="position:absolute;left:780px;right:0;top:150px;font-size:30px">
+      <div data-passo="1"><span class="texto" style="font-size:25px"><b>Raciocínio:</b> Cu²⁺ se reduz antes da água; SO₄²⁻ (oxigenado) não se oxida: a água dá O₂.</span></div>
+      <div data-passo="2"><span class="rot">cátodo</span><span>\(\ce{2Cu^2+ + 4e- -> 2Cu}\)</span></div>
+      <div data-passo="3"><span class="rot">ânodo</span><span>\(\ce{2H2O -> O2 + 4H+ + 4e-}\)</span></div>
+      <div data-passo="4"><span class="rot">global</span><span style="font-size:27px">\(\ce{2CuSO4 + 2H2O -> 2Cu + O2 + 2H2SO4}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="5" style="position:absolute;right:0;top:560px">Cobre no cátodo, O₂ no ânodo; a solução perde o azul e fica ácida</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Sulfato de cobre" da apostila. Para 4 elétrons, o cobre entra 2 vezes (conferido em Python). Sobram H+ e SO4²-: forma-se H2SO4.</p>
+    <p>Clique 1: o raciocínio, e a animação começa (o cobre cobre o cátodo, as bolhas de O2 sobem e o azul desbota). Cliques 2 a 4: as semirreações e a global. Clique 5: a resposta.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 1 -->
+<section class="slide questao compacta" data-nome="Questão 1 · o sódio do sal derretido">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 1 · Modelo PISM III</p>
+      <p class="enunciado" style="font-size:22px">O sódio metálico não é encontrado na natureza, porque reage com a água e com o oxigênio do ar. Na indústria, ele é obtido pela eletrólise ígnea do cloreto de sódio: o sal é derretido e atravessado por uma corrente elétrica contínua, fornecida por um gerador.</p>
+      <p class="enunciado" style="font-size:22px">Sobre esse processo, assinale a alternativa <b>CORRETA</b>:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>O sódio metálico se forma no ânodo, pela oxidação dos íons \(\ce{Na+}\) do sal derretido.</span></li>
+        <li data-em="2:certo"><b>B</b><span>O sódio metálico se forma no cátodo, polo negativo, pela redução dos íons \(\ce{Na+}\).</span></li>
+        <li data-em="2:apaga"><b>C</b><span>O processo é espontâneo e converte energia química em energia elétrica, como numa pilha.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>O gás cloro se forma no cátodo, pela redução dos íons \(\ce{Cl-}\) do sal derretido.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>O cátodo é o polo positivo do gerador, como acontece numa pilha comum de lanterna.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> NaCl fundido: Na⁺ e Cl⁻; gerador externo.</p>
+    <ol class="passos">
+      <li>Na⁺ + e⁻ → Na: redução</li>
+      <li>Redução: no cátodo</li>
+      <li>Na eletrólise, cátodo é o polo −</li>
+      <li>2 Cl⁻ → Cl₂ + 2 e⁻: no ânodo</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> sódio no cátodo, polo negativo, por redução. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Cátodo = redução, sempre; na eletrólise ele é o polo −.</p>
+    <ul class="erros">
+      <li><b>A</b> Na⁺ vira Na recebendo elétron: é redução, no cátodo.</li>
+      <li><b>C</b> Eletrólise não é espontânea: consome energia elétrica.</li>
+      <li><b>D</b> Cl⁻ vira Cl₂ perdendo elétrons: oxidação, no ânodo.</li>
+      <li><b>E</b> Só na pilha o cátodo é positivo; na eletrólise é o negativo.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito B. Questão de reconhecimento: os papéis e os polos.</p>
+    <p>Modelo PISM III, lote pism3-quimica-eletrolise, m001. No banco: código QUI-0990.</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 2 -->
+<section class="slide questao compacta" data-nome="Questão 2 · metal e cloro ao mesmo tempo">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:9px">
+      <p class="olho">Questão 2 · Modelo PISM III</p>
+      <p class="enunciado" style="font-size:21px">Um técnico de laboratório tem cinco soluções aquosas, todas com a mesma concentração, e vai eletrolisar cada uma com dois eletrodos de grafite. Ele quer obter, ao mesmo tempo, um <b>metal</b> depositado no cátodo e <b>gás cloro</b> no ânodo.</p>
+      <table class="tab-q">
+        <tr><td>Solução</td><td>Sal dissolvido</td></tr>
+        <tr><td>A</td><td class="esq">cloreto de sódio, \(\ce{NaCl}\)</td></tr>
+        <tr><td>B</td><td class="esq">sulfato de cobre, \(\ce{CuSO4}\)</td></tr>
+        <tr><td>C</td><td class="esq">cloreto de zinco, \(\ce{ZnCl2}\)</td></tr>
+        <tr><td>D</td><td class="esq">nitrato de prata, \(\ce{AgNO3}\)</td></tr>
+        <tr><td>E</td><td class="esq">cloreto de magnésio, \(\ce{MgCl2}\)</td></tr>
+      </table>
+      <p class="enunciado" style="font-size:21px">A única solução que atende aos dois objetivos é a:</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>solução A.</span></li>
+        <li data-em="2:apaga"><b>B</b><span>solução B.</span></li>
+        <li data-em="2:certo"><b>C</b><span>solução C.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>solução D.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>solução E.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> quer metal no cátodo e Cl₂ no ânodo.</p>
+    <ol class="passos">
+      <li>Cátodo: Na⁺ e Mg²⁺ não se reduzem</li>
+      <li>Sobram Cu²⁺, Zn²⁺ e Ag⁺</li>
+      <li>Ânodo: precisa de Cl⁻</li>
+      <li>SO₄²⁻ e NO₃⁻ dão O₂</li>
+      <li>Só o ZnCl₂: Zn e Cl₂</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> cloreto de zinco. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Um filtro por polo: cátion que vira metal e ânion sem oxigênio.</p>
+    <ul class="erros">
+      <li><b>A</b> Dá Cl₂, mas Na⁺ (grupo 1) não se reduz: sai H₂.</li>
+      <li><b>B</b> Deposita cobre, mas SO₄²⁻ não se oxida: sai O₂.</li>
+      <li><b>D</b> Deposita prata, mas NO₃⁻ é oxigenado: sai O₂.</li>
+      <li><b>E</b> Dá Cl₂, mas Mg²⁺ (grupo 2) não se reduz: sai H₂.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito C. A tabela é a do banco.</p>
+    <p>Modelo PISM III, lote pism3-quimica-eletrolise, m005. No banco: código QUI-0994.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 3 (discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · 12,7 g de cobre">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:12px">
+      <p class="olho">Questão 3 · Modelo PISM III · discursiva</p>
+      <p class="enunciado" style="font-size:22px">Uma solução aquosa de sulfato de cobre (\(\ce{CuSO4}\)) foi eletrolisada com eletrodos de grafite, até que se depositaram 12,7 g de cobre no cátodo. No ânodo, a água se oxidou segundo a semirreação \(\ce{2H2O -> O2 + 4H+ + 4e-}\).</p>
+      <p class="enunciado" style="font-size:22px">Dados: massas molares (g/mol): O = 16; Cu = 63,5.</p>
+      <ul class="itens">
+        <li><b>a)</b> Quantos mol de elétrons passaram pelo circuito?</li>
+        <li><b>b)</b> Qual é a massa de gás oxigênio formada no ânodo?</li>
+        <li><b>c)</b> Quantos mol de \(\ce{H+}\) se formaram? Que ácido passou a existir na solução?</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) 0,4 mol · b) 3,2 g de O₂ · c) 0,4 mol de H⁺; ácido sulfúrico, H₂SO₄</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 12,7 g de Cu; Cu = 63,5; O₂ = 32 g/mol.</p>
+    <ol class="passos">
+      <li><b>a)</b> n(Cu) = 12,7/63,5 = 0,2 mol</li>
+      <li>Cu²⁺ + 2 e⁻ → Cu</li>
+      <li>n(e⁻) = 2 · 0,2 = 0,4 mol</li>
+      <li><b>b)</b> 4 e⁻ por O₂: 0,4/4 = 0,1 mol</li>
+      <li>m = 0,1 · 32 = 3,2 g</li>
+      <li><b>c)</b> 4 H⁺ por O₂: 0,4 mol</li>
+      <li>H⁺ com SO₄²⁻: H₂SO₄</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) 0,4 mol de elétrons; b) 3,2 g de O₂; c) 0,4 mol de H⁺, formando ácido sulfúrico (0,2 mol). <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Os elétrons do cátodo são os mesmos que saem do ânodo.</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: esquecer que cada Cu²⁺ recebe 2 elétrons (dá 0,2).</li>
+      <li><b>b)</b> Erro comum: usar 16 g/mol para o O₂ (dá 1,6 g).</li>
+      <li><b>c)</b> Erro comum: não ligar o H⁺ ao sulfato que sobrou.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os três itens na área. Clique 2: as respostas. Liga o exemplo do sulfato de cobre à estequiometria pelos elétrons.</p>
+    <p>Critério sugerido pelo Quarks (do banco): cada item vale um terço. a) metade por 0,2 mol de Cu, metade pelos 2 elétrons e 0,4 mol; b) metade por 0,1 mol de O2, metade por 3,2 g; c) metade por 0,4 mol de H+, metade por ácido sulfúrico.</p>
+    <p>Modelo PISM III, lote pism3-quimica-eletrolise-n1-a, a24 (discursiva). No banco: código QUI-8654.</p>
+  </aside>
+</section>
+
+<!-- 15. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Eletrólise:</b> oxirredução não espontânea, forçada por um gerador de corrente contínua.</div>
+      <div><b>Polos:</b> cátodo (−) = redução; ânodo (+) = oxidação. Os papéis são os da pilha; os sinais, não.</div>
+      <div><b>Gerador:</b> ddp maior que o ΔE° da reação inversa (4,07 V para tirar Na e Cl₂ do sal).</div>
+      <div><b>Ígnea:</b> composto fundido, sem água: 2 NaCl → 2 Na + Cl₂; dá os metais muito reativos.</div>
+      <div><b>Aquosa, cátodo:</b> grupos 1, 2 e Al³⁺ não se reduzem: a água dá H₂.</div>
+      <div><b>Aquosa, ânodo:</b> oxigenados e F⁻ não se oxidam: a água dá O₂.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os dois primeiros itens do "O essencial" de 10.3, abertos em seis linhas. A salmoura e o eletrodo ativo vêm na Parte 2.</p>
+  </aside>
+</section>
+
+<!-- 16. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">A seguir · Eletrólise · Parte 2 de 2</p>
+    <h1>Salmoura, eletrodos ativos e galvanoplastia</h1>
+    <p class="sub">O que muda na solução, a soda e o cloro, e a peça que ganha uma camada de metal</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M140 210 V520 Q140 540 160 540 H480 Q500 540 500 520 V210" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+    <path d="M190 170 V440 a40 40 0 1 0 60 0 V170 Z" fill="#fff" fill-opacity=".85"/>
+    <path d="M182 260 V440 a48 48 0 1 0 76 0 V260" fill="none" stroke="#FFD10C" stroke-width="12"/>
+    <rect x="390" y="170" width="70" height="290" rx="10" fill="#fff" fill-opacity=".6"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: o que acontece com a solução (três casos e a tabela), a eletrólise da salmoura (cloro-soda), os eletrodos ativos e a galvanoplastia.</p></aside>
+</section>
