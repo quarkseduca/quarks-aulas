@@ -470,9 +470,10 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     return M;
   }
   function poeMolecula(M, ang) {
-    var R = 120, cx = M.cx, cy = 190, Q = TET.map(function (p) {
-      var v = [M.esp ? -p[0] : p[0], p[1], p[2]];
-      return rotY(v, ang);
+    var R = 145, cx = M.cx, cy = 170, inc = -0.45, Q = TET.map(function (p) {
+      var v = rotY([M.esp ? -p[0] : p[0], p[1], p[2]], ang);
+      // inclina a vista (gira em torno do eixo x) para os três grupos de baixo não caírem atrás do carbono
+      return [v[0], v[1] * Math.cos(inc) - v[2] * Math.sin(inc), v[1] * Math.sin(inc) + v[2] * Math.cos(inc)];
     });
     var ordem = Q.map(function (q, i) { return [q[2], i]; }).sort(function (a, b) { return a[0] - b[0]; });
     pos(M.c, cx, cy);
@@ -514,7 +515,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     E.m = el("g", {}, svg);
     E.braco = [linha(E.m, { "stroke-width": 8 }), linha(E.m, { "stroke-width": 8 }), linha(E.m, { "stroke-width": 8 }), linha(E.m, { "stroke-width": 8 })];
     E.c = atomo(E.m, "C", 30, "C");
-    E.b = [atomo(E.m, "O", 30, ""), atomo(E.m, "Y", 30, ""), atomo(E.m, "Cl", 30, ""), atomo(E.m, "H", 22)];
+    E.b = [atomo(E.m, "O", 30, false), atomo(E.m, "Y", 30, false), atomo(E.m, "Cl", 30, false), atomo(E.m, "H", 22)];
     E.msg = txt(svg, 500, 40, "", { "text-anchor": "middle", "font-weight": 800, "font-size": 30, fill: "#3F2FA0" });
     return E;
   }, function (E, t, final) {
