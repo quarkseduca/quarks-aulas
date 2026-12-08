@@ -492,7 +492,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     linha(svg, { x1: 500, y1: 20, x2: 500, y2: 360, stroke: "#6551D1", "stroke-width": 5, "stroke-dasharray": "14 10" });
     txt(svg, 500, 392, "espelho", { "text-anchor": "middle", "font-weight": 800, "font-size": 26, fill: "#6551D1" });
     E.A = molecula(svg, E, 250, false); E.B = molecula(svg, E, 750, true);
-    E.msg = txt(svg, 750, 30, "", { "text-anchor": "middle", "font-weight": 800, "font-size": 26, fill: "#8E2115" });
+    E.msg = txt(svg, 790, 392, "", { "text-anchor": "middle", "font-weight": 800, "font-size": 26, fill: "#8E2115" });
     return E;
   }, function (E, t, final) {
     poeMolecula(E.A, 0.35);
