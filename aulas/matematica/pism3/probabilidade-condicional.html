@@ -1,0 +1,445 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM III", "assunto": "Combinatória e probabilidade", "parte": "Parte única", "titulo": "Probabilidade condicional", "scripts": ["animacoes-probabilidade.js"]}
+-->
+<!-- Fonte: apostila PISM III, Matemática, cap. 5, 5.5 Probabilidade condicional, blocos "Teoria: Probabilidade condicional" (consórcio de 10 participantes, fichas de 1 a 10, aviso "o número é par", A = {2, 4, 6, 8, 10}, maior que 4: 3/5; figura prob-condicional; fundamental "Probabilidade condicional"; a forma com probabilidades, P(A ∩ B)/P(A), com a dedução; turma de 40 alunos, 25 meninas e 15 meninos, 10 meninas e 5 meninos de óculos; exemplo "Óculos e meninas" (2/5 e 2/3); atenção "A condição tem lado"), "Teoria: Multiplicação de probabilidades" (dois 6: 1/36 pela definição e por 1/6 · 1/6; teorema da multiplicação isolando P(A ∩ B); fórmula "Teorema da multiplicação"; experimentos sucessivos e a árvore; figura prob-arvore-urna; exemplo "Urna sem reposição" (3 vermelhas e 2 azuis: VV = 3/10; cores diferentes 3/5); retirada simultânea C3,1 · C2,1 / C5,2 = 3/5, o mesmo resultado) e "Teoria: Eventos independentes" (moeda lançada duas vezes, P(B) = P(B | A) = 1/2, "a moeda não tem memória"; definição "Eventos independentes"; P(A ∩ B) = P(A) · P(B); cara e 6 = 1/12; com reposição VV = 9/25; sem reposição P(V2) = 3/5 e P(V2 | V1) = 1/2, dependentes; exemplo "Exatamente duas caras" (3/8); atenção "Independente não é exclusivo"), a dica "Resposta discursiva completa" e o resumo "O essencial" do 5.5. Subcapítulo de uma parte só (capa com o nome do capítulo, como Leis ponderais na Química do PISM II). Além do programa (nota nas notas): a fórmula da probabilidade condicional; o edital do Módulo III pede experimentos aleatórios sucessivos, e a multiplicação de probabilidades e a independência estão dentro dele (planejamento/estudo-pism3-matematica/estudo-edital.md). Questões: Modelo PISM III, lote pism3-matematica-probabilidade-n1-a, a28 (MAT-14111, gabarito C) e a38 (MAT-14121, discursiva); lote pism3-matematica-probabilidade-n2-a, a03 (MAT-13906, C). Este subcapítulo não tem sobra oficial. Contas conferidas num script de Python em 08/12/2026 (/tmp/claude-0/s/833791140277/scratchpad/mat3/pb/contas_probabilidade.py). Animações (animacoes-probabilidade.js, prefixo pb3-): pb3-condicional (as 10 fichas e o novo espaço amostral), pb3-arvore (urna sem e com reposição) e pb3-moedas (as 8 sequências de três lançamentos). -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .pequeno { font-size: 30px; line-height: 1.35; }
+  .props { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .props li { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 18px; padding: 12px 22px; font-size: 29px; line-height: 1.35; }
+  .props li b { color: var(--roxo-titulo); }
+  .painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 24px; line-height: 1.35; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM III</span>
+    <p class="aula">Combinatória e probabilidade</p>
+    <h1>Probabilidade condicional</h1>
+    <p class="sub">"Sabendo que", árvores e eventos independentes</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="140" cy="320" r="18" fill="#fff"/>
+    <g stroke="#fff" stroke-width="6" stroke-linecap="round"><line x1="140" y1="320" x2="330" y2="200"/><line x1="140" y1="320" x2="330" y2="440"/><line x1="330" y1="200" x2="510" y2="140"/><line x1="330" y1="200" x2="510" y2="260"/><line x1="330" y1="440" x2="510" y2="380"/><line x1="330" y1="440" x2="510" y2="500"/></g>
+    <g fill="#FFD10C"><circle cx="330" cy="200" r="24"/><circle cx="510" cy="260" r="20"/><circle cx="510" cy="380" r="20"/></g>
+    <g fill="#fff"><circle cx="330" cy="440" r="24"/><circle cx="510" cy="140" r="20"/><circle cx="510" cy="500" r="20"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Subcapítulo de uma parte só (apostila 5.5), o último antes dos blocos "Questões do PISM" de Combinatória e probabilidade: probabilidade condicional, multiplicação de probabilidades e eventos independentes.</p>
+    <p>Além do programa: a fórmula da probabilidade condicional. O edital do Módulo III pede experimentos aleatórios sucessivos; a multiplicação de probabilidades (a árvore) e a independência estão dentro dele. A apostila ensina a condicional porque é dela que sai o teorema da multiplicação.</p>
+  </aside>
+</section>
+
+<!-- 2. O consórcio -->
+<section class="slide" data-nome="O consórcio: a informação reduz o espaço">
+  <div class="conteudo">
+    <p class="olho">Probabilidade condicional</p>
+    <h2 class="titulo">Sabendo que saiu par</h2>
+    <div data-anima="pb3-condicional" role="img" aria-label="As 10 fichas do consórcio, de 1 a 10; com o aviso de que saiu par, as fichas ímpares apagam e os pares viram o novo total; os maiores que 4, 6, 8 e 10, acendem" style="position:absolute;left:0;top:130px;width:820px;height:330px"></div>
+    <p class="texto pequeno" style="position:absolute;left:920px;right:0;top:140px;margin:0">10 participantes, fichas de 1 a 10. Depois do sorteio, avisam só que o número é <b>par</b>. Qual a chance de ser maior que 4?</p>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:920px;right:0;top:330px;margin:0">A informação <b>reduziu o espaço</b>: sobrou \(A = \{2, 4, 6, 8, 10\}\).</p>
+    <div class="contas" style="position:absolute;left:920px;top:450px;font-size:40px">
+      <div class="eq" data-passo="2"><span>\(P\)</span><span>\(=\)</span><span>\(\dfrac{n(A \cap B)}{n(A)}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(P\)</span><span>\(=\)</span><span>\(\dfrac{3}{5}\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A abertura da apostila. Antes do aviso, Ω = {1, 2, ..., 10}; depois, só os pares. B é "maior que 4": entre os pares, 6, 8 e 10, os elementos de A ∩ B. A animação é a figura da apostila: A (pintado) vira o novo espaço amostral.</p>
+  </aside>
+</section>
+
+<!-- 3. Definição -->
+<section class="slide" data-nome="Probabilidade condicional: definição">
+  <div class="conteudo">
+    <p class="olho">Probabilidade condicional</p>
+    <h2 class="titulo">O que você já sabe vira o total</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:820px;top:150px;padding:18px 30px">
+      <span class="rotulo">Probabilidade condicional</span>
+      <div class="texto pequeno">Probabilidade de \(B\) <b>sabendo que</b> \(A\) ocorreu:</div>
+      <div class="texto" style="font-size:50px;text-align:center">\(P(B \mid A) = \dfrac{n(A \cap B)}{n(A)}\)</div>
+      <div class="texto pequeno">com \(A \ne \varnothing\). O evento dado, \(A\), vira o novo espaço amostral.</div>
+    </div>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:920px;right:0;top:150px;margin:0">Dividindo em cima e embaixo por \(n(\Omega)\):</p>
+    <div class="contas" style="position:absolute;left:920px;top:240px;font-size:36px">
+      <div class="eq" data-passo="2"><span>\(P(B \mid A)\)</span><span>\(=\)</span><span>\(\dfrac{n(A \cap B) / n(\Omega)}{n(A) / n(\Omega)}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(P(B \mid A)\)</span><span>\(=\)</span><span>\(\dfrac{P(A \cap B)}{P(A)}\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="4" style="position:absolute;left:920px;right:0;top:480px;margin:0">Contagens: forma de cima. Porcentagens: forma com \(P\).</p>
+  </div>
+  <aside class="notas">
+    <p>O fundamental da apostila e a dedução da forma com probabilidades, um clique por linha. Clique 4: a regra da apostila para escolher a forma.</p>
+    <p>Além do programa: a fórmula da condicional (o edital pede experimentos sucessivos). Ela está aqui porque dela sai o teorema da multiplicação, que é do edital.</p>
+  </aside>
+</section>
+
+<!-- 4. Exemplo: óculos e meninas -->
+<section class="slide" data-nome="Exemplo: óculos e meninas">
+  <div class="conteudo">
+    <p class="olho">Exemplo · óculos e meninas</p>
+    <h2 class="titulo">Turma de 40: 25 meninas, 15 meninos</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;right:0;top:150px;margin:0">10 meninas e 5 meninos usam óculos. Sorteia-se um aluno.</p>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:0;width:820px;top:230px;margin:0"><b>Óculos, sabendo que é menina:</b> o total são as 25 meninas.</p>
+    <div class="contas" style="position:absolute;left:0;top:330px;font-size:36px">
+      <div class="eq" data-passo="2"><span>\(P(\text{óculos} \mid \text{menina})\)</span><span>\(=\)</span><span>\(\dfrac{10}{25}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(P(\text{óculos} \mid \text{menina})\)</span><span>\(=\)</span><span>\(\dfrac{2}{5}\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="4" style="position:absolute;left:960px;right:0;top:230px;margin:0"><b>Menina, sabendo que usa óculos:</b> o total são os 15 de óculos.</p>
+    <div class="contas" style="position:absolute;left:960px;top:330px;font-size:36px">
+      <div class="eq" data-passo="5"><span>\(P(\text{menina} \mid \text{óculos})\)</span><span>\(=\)</span><span>\(\dfrac{10}{15}\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(P(\text{menina} \mid \text{óculos})\)</span><span>\(=\)</span><span>\(\dfrac{2}{3}\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Óculos e meninas" da apostila. O numerador é o mesmo nas duas (as 10 meninas de óculos); muda o total. Um clique por linha.</p>
+  </aside>
+</section>
+
+<!-- 5. Atenção: a condição tem lado -->
+<section class="slide" data-nome="Atenção: a condição tem lado">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">A condição tem lado</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:980px;top:150px;padding:18px 30px">
+      <div class="texto pequeno">\(P(\text{óculos} \mid \text{menina})\) e \(P(\text{menina} \mid \text{óculos})\): mesmo numerador, denominadores diferentes. O que vem <b>depois da barra</b> é o que você já sabe, e é ele que vira o total.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:1080px;right:0;top:150px;padding:18px 30px">
+      <div class="texto pequeno">Trocou os lados, mudou a resposta: \(\dfrac{2}{5}\) num caso, \(\dfrac{2}{3}\) no outro.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O atenção da apostila. É o erro da alternativa D da próxima questão.</p>
+  </aside>
+</section>
+
+<!-- 6. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · mais de 40 anos">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Em um grupo de 50 pessoas, 30 são mulheres e 20 são homens. Têm mais de 40 anos 12 das mulheres e 6 dos homens. Uma pessoa do grupo foi sorteada ao acaso, e sabe-se que ela tem mais de 40 anos.</p>
+      <p class="enunciado">Qual é a probabilidade de a pessoa sorteada ser mulher?</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>\(\dfrac{6}{25}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(\dfrac{9}{25}\)</span></li>
+        <li data-em="2:certo"><b>C</b><span>\(\dfrac{2}{3}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(\dfrac{2}{5}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(\dfrac{3}{5}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> mais de 40: 12 mulheres e 6 homens.</p>
+    <ol class="passos">
+      <li>Condição: mais de 40 anos</li>
+      <li>Novo total: \(12 + 6 = 18\)</li>
+      <li>Mulheres nele: 12</li>
+      <li>\(P = \dfrac{12}{18} = \dfrac{2}{3}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(\dfrac{2}{3}\). <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> o "sabe-se que" vira o total.</p>
+    <ul class="erros">
+      <li><b>A</b> Dividiu pelas 50 pessoas: 12/50.</li>
+      <li><b>B</b> Chance de ter mais de 40: 18/50.</li>
+      <li><b>D</b> Condição trocada: 12/30.</li>
+      <li><b>E</b> Ignorou a condição: 30/50.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C.</p>
+    <p>Modelo PISM III, lote pism3-matematica-probabilidade-n1-a, a28, MAT-14111. O banco não traz o comentário das erradas; os da resolução saíram da conferência do banco.</p>
+  </aside>
+</section>
+
+<!-- 7. Multiplicação -->
+<section class="slide" data-nome="Teorema da multiplicação">
+  <div class="conteudo">
+    <p class="olho">Multiplicação de probabilidades</p>
+    <h2 class="titulo">Dois 6: um em 36, de dois jeitos</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:820px;top:170px;margin:0">Pela definição: só (6, 6) entre os 36 pares. E também:</p>
+    <div class="contas" style="position:absolute;left:0;top:260px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(P\)</span><span>\(=\)</span><span>\(\dfrac{1}{6} \cdot \dfrac{1}{6}\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(P\)</span><span>\(=\)</span><span>\(\dfrac{1}{36}\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="3" style="position:absolute;left:920px;right:0;top:170px;margin:0">Não é coincidência. Isolando \(P(A \cap B)\) na condicional:</p>
+    <div class="contas" style="position:absolute;left:920px;top:270px;font-size:38px">
+      <div class="eq" data-passo="4"><span>\(P(B \mid A)\)</span><span>\(=\)</span><span>\(\dfrac{P(A \cap B)}{P(A)}\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(P(A \cap B)\)</span><span>\(=\)</span><span>\(P(A) \cdot P(B \mid A)\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="6" style="position:absolute;left:920px;right:0;top:500px;padding:16px 28px">
+      <div class="texto pequeno" style="font-size:28px">Chance de \(A\) <b>e</b> \(B\): a de \(A\) vezes a de \(B\) <b>depois</b> que \(A\) ocorreu.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A abertura do bloco "Multiplicação de probabilidades" da apostila e a dedução do teorema da multiplicação, um clique por linha. Clique 6: a fórmula "Teorema da multiplicação" e a leitura dela.</p>
+  </aside>
+</section>
+
+<!-- 8. Exemplo: urna sem reposição -->
+<section class="slide" data-nome="Exemplo: urna sem reposição">
+  <div class="conteudo">
+    <p class="olho">Exemplo · urna sem reposição</p>
+    <h2 class="titulo">Multiplique no caminho, some os caminhos</h2>
+    <div data-anima="pb3-arvore" data-modo="sem" role="img" aria-label="Árvore de duas retiradas sem reposição de uma urna com 3 vermelhas e 2 azuis: primeira retirada V com 3/5 ou A com 2/5; depois de V, V com 2/4 ou A com 2/4; depois de A, V com 3/4 ou A com 1/4; nos caminhos, VV 6/20, VA 6/20, AV 6/20 e AA 2/20; cores diferentes 6/20 + 6/20 = 3/5" style="position:absolute;left:0;top:120px;width:860px;height:480px"></div>
+    <p class="texto pequeno" style="position:absolute;left:960px;right:0;top:130px;margin:0">3 vermelhas e 2 azuis. Duas retiradas, uma depois da outra, <b>sem reposição</b>.</p>
+    <div class="contas" style="position:absolute;left:960px;top:260px;font-size:36px">
+      <div class="eq" data-passo="1"><span>\(P(VV)\)</span><span>\(=\)</span><span>\(P(V_1) \cdot P(V_2 \mid V_1)\)</span></div>
+      <div class="eq" data-passo="2"><span>\(P(VV)\)</span><span>\(=\)</span><span>\(\dfrac{3}{5} \cdot \dfrac{2}{4}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(P(VV)\)</span><span>\(=\)</span><span>\(\dfrac{3}{10}\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:960px;top:560px;font-size:36px">
+      <div class="eq final" data-passo="4"><span>\(P(VA) + P(AV)\)</span><span>\(=\)</span><span>\(\dfrac{6}{20} + \dfrac{6}{20} = \dfrac{3}{5}\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A apostila: nos experimentos sucessivos, desenhe a árvore, escreva em cada galho a probabilidade naquele momento, multiplique ao longo do caminho ("e") e some os caminhos que servem ("ou"). A animação é a árvore da apostila.</p>
+    <p>Exemplo "Urna sem reposição": duas vermelhas, 3 em 5 e depois 2 em 4 (cliques 1 a 3). Cores diferentes: dois caminhos, VA ou AV, que se somam (clique 4).</p>
+  </aside>
+</section>
+
+<!-- 9. Retirada simultânea -->
+<section class="slide" data-nome="Ao mesmo tempo ou uma a uma">
+  <div class="conteudo">
+    <p class="olho">Multiplicação de probabilidades</p>
+    <h2 class="titulo">E se tirar as duas ao mesmo tempo?</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:820px;top:150px;margin:0">O resultado é um <b>grupo</b> de 2 bolas, sem ordem: \(C_{5,2}\) grupos. Cores diferentes: uma das 3 vermelhas com uma das 2 azuis.</p>
+    <div class="contas" style="position:absolute;left:0;top:255px;font-size:35px">
+      <div class="eq" data-passo="1"><span>\(P\)</span><span>\(=\)</span><span>\(\dfrac{C_{3,1} \cdot C_{2,1}}{C_{5,2}}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(P\)</span><span>\(=\)</span><span>\(\dfrac{3 \cdot 2}{10} = \dfrac{6}{10}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(P\)</span><span>\(=\)</span><span>\(\dfrac{3}{5}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="4" style="position:absolute;left:920px;right:0;top:170px;padding:18px 30px">
+      <div class="texto pequeno">O mesmo da retirada sucessiva. Tirar \(k\) objetos <b>juntos</b> tem a mesma probabilidade que tirá-los <b>um a um, sem reposição</b>.</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="5" style="position:absolute;left:920px;right:0;top:420px;padding:18px 30px">
+      <div class="texto pequeno">Use o caminho mais curto. Na árvore, some <b>todas as ordens</b> (VA e AV).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A comparação da apostila entre a retirada simultânea (combinação, de Arranjos e combinações) e a sucessiva. Um clique por linha.</p>
+  </aside>
+</section>
+
+<!-- 10. Eventos independentes -->
+<section class="slide" data-nome="Eventos independentes">
+  <div class="conteudo">
+    <p class="olho">Eventos independentes</p>
+    <h2 class="titulo">A moeda não tem memória</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:860px;top:150px;margin:0">Moeda lançada duas vezes. \(A\): cara no 1º. \(B\): cara no 2º, \(B = \{(C, C), (K, C)\}\).</p>
+    <div class="contas" style="position:absolute;left:0;top:270px;font-size:38px">
+      <div class="eq" data-passo="1"><span>\(P(B)\)</span><span>\(=\)</span><span>\(\dfrac{2}{4} = \dfrac{1}{2}\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(P(B \mid A)\)</span><span>\(=\)</span><span>\(\dfrac{n(A \cap B)}{n(A)} = \dfrac{1}{2}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:960px;right:0;top:150px;padding:18px 30px">
+      <span class="rotulo">Eventos independentes</span>
+      <div class="texto pequeno">Um não altera a probabilidade do outro: \(P(B \mid A) = P(B)\) e \(P(A \mid B) = P(A)\). Basta conferir uma. Se não valem: <b>dependentes</b>.</div>
+    </div>
+    <div class="contas" style="position:absolute;left:960px;top:430px;font-size:36px">
+      <div class="eq final" data-passo="4"><span>\(P(A \cap B)\)</span><span>\(=\)</span><span>\(P(A) \cdot P(B)\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="5" style="position:absolute;left:960px;right:0;top:530px;margin:0">Moeda e dado: cara <b>e</b> 6 \(= \dfrac{1}{2} \cdot \dfrac{1}{6} = \dfrac{1}{12}\).</p>
+  </div>
+  <aside class="notas">
+    <p>A abertura do bloco "Eventos independentes" da apostila: com Ω = {(C, C), (C, K), (K, C), (K, K)} e A = {(C, C), (C, K)}, a informação não mudou nada (cliques 1 e 2). Se o primeiro tivesse dado coroa, a chance de cara no segundo também seria 1/2.</p>
+    <p>Clique 3: a definição. Clique 4: para independentes, o teorema da multiplicação fica mais simples, porque P(B | A) = P(B). Clique 5: o exemplo da moeda e do dado.</p>
+  </aside>
+</section>
+
+<!-- 11. Com e sem reposição -->
+<section class="slide" data-nome="Com reposição e sem reposição">
+  <div class="conteudo">
+    <p class="olho">Eventos independentes</p>
+    <h2 class="titulo">Tudo depende da reposição</h2>
+    <div data-anima="pb3-arvore" data-modo="com" role="img" aria-label="Árvore de duas retiradas com reposição da urna de 3 vermelhas e 2 azuis: nas duas retiradas, V com 3/5 e A com 2/5; nos caminhos, VV 9/25, VA 6/25, AV 6/25 e AA 4/25" style="position:absolute;left:0;top:120px;width:860px;height:480px"></div>
+    <div class="contas" style="position:absolute;left:960px;top:140px;font-size:36px">
+      <div class="eq final" data-passo="1"><span>Com: \(P(VV)\)</span><span>\(=\)</span><span>\(\dfrac{3}{5} \cdot \dfrac{3}{5} = \dfrac{9}{25}\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="2" style="position:absolute;left:960px;right:0;top:250px;margin:0">Sem reposição, a 2ª ser vermelha:</p>
+    <div class="contas" style="position:absolute;left:960px;top:320px;font-size:34px">
+      <div class="eq" data-passo="3"><span>\(P(V_2)\)</span><span>\(=\)</span><span>\(\dfrac{6}{20} + \dfrac{6}{20} = \dfrac{3}{5}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(P(V_2 \mid V_1)\)</span><span>\(=\)</span><span>\(\dfrac{2}{4} = \dfrac{1}{2}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="5" style="position:absolute;left:960px;right:0;top:520px;padding:16px 28px">
+      <div class="texto pequeno" style="font-size:28px">\(\frac{1}{2} \ne \frac{3}{5}\): dependentes. <b>Com</b> reposição, independentes; <b>sem</b>, dependentes.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A apostila: se a bola volta para a urna, a urna fica igual e as retiradas são independentes (a animação é a árvore com reposição). Sem reposição, a chance da 2ª ser vermelha, sem saber nada da 1ª, soma os caminhos VV e AV da árvore da tela "Urna sem reposição" (6/20 + 6/20); sabendo que a 1ª foi vermelha, sobram 2 vermelhas em 4. Um clique por linha.</p>
+  </aside>
+</section>
+
+<!-- 12. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · canetas com reposição">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Uma caixa tem 5 canetas azuis e 3 pretas, todas iguais ao toque. Lia retira uma caneta ao acaso, anota a cor e a devolve à caixa. Em seguida, retira outra caneta ao acaso. Qual é a probabilidade de as duas canetas retiradas serem pretas?</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>\(\dfrac{3}{28}\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(\dfrac{9}{56}\)</span></li>
+        <li data-em="2:certo"><b>C</b><span>\(\dfrac{9}{64}\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(\dfrac{3}{4}\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(\dfrac{3}{32}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 3 pretas em 8; <b>com</b> reposição.</p>
+    <ol class="passos">
+      <li>Devolveu: independentes</li>
+      <li>\(P(PP) = \dfrac{3}{8} \cdot \dfrac{3}{8}\)</li>
+      <li>\(P(PP) = \dfrac{9}{64}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(\dfrac{9}{64}\). <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> com reposição, a caixa fica igual.</p>
+    <ul class="erros">
+      <li><b>A</b> Sem reposição: \(\frac{3}{8} \cdot \frac{2}{7}\).</li>
+      <li><b>B</b> Tirou uma do total, mas não das pretas: \(\frac{3}{8} \cdot \frac{3}{7}\).</li>
+      <li><b>D</b> Somou em vez de multiplicar.</li>
+      <li><b>E</b> Errou a 2ª fração: \(\frac{3}{8} \cdot \frac{1}{4}\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C.</p>
+    <p>Modelo PISM III, lote pism3-matematica-probabilidade-n2-a, a03, MAT-13906. O banco não traz o comentário das erradas; os da resolução saíram da conferência do banco.</p>
+  </aside>
+</section>
+
+<!-- 13. Exemplo: exatamente duas caras -->
+<section class="slide" data-nome="Exemplo: exatamente duas caras">
+  <div class="conteudo">
+    <p class="olho">Exemplo · exatamente duas caras</p>
+    <h2 class="titulo">Moeda honesta, três lançamentos</h2>
+    <div data-anima="pb3-moedas" role="img" aria-label="As 8 sequências de três lançamentos, de CCC a KKK, cada uma com probabilidade 1/8; as três com exatamente duas caras, CCK, CKC e KCC, acendem" style="position:absolute;left:0;top:120px;width:470px;height:470px"></div>
+    <p class="texto pequeno" style="position:absolute;left:600px;right:0;top:140px;margin:0"><b>Uma sequência:</b> os lançamentos são independentes, multiplique.</p>
+    <div class="contas" style="position:absolute;left:600px;top:240px;font-size:38px">
+      <div class="eq" data-passo="1"><span>\(P(CCK)\)</span><span>\(=\)</span><span>\(\dfrac{1}{2} \cdot \dfrac{1}{2} \cdot \dfrac{1}{2} = \dfrac{1}{8}\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="2" style="position:absolute;left:600px;right:0;top:350px;margin:0"><b>Todas as sequências</b> com duas caras: CCK, CKC e KCC, os anagramas de CCK.</p>
+    <div class="contas" style="position:absolute;left:600px;top:470px;font-size:38px">
+      <div class="eq final" data-passo="3"><span>\(P\)</span><span>\(=\)</span><span>\(3 \cdot \dfrac{1}{8} = \dfrac{3}{8}\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Exatamente duas caras" da apostila. A animação mostra as 8 sequências, cada uma com 1/8, e acende as 3 que servem. As sequências são os anagramas de CCK (Permutações, Parte 2: 3!/2! = 3).</p>
+  </aside>
+</section>
+
+<!-- 14. Atenção: independente não é exclusivo -->
+<section class="slide" data-nome="Atenção: independente não é exclusivo">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Independente não é exclusivo</h2>
+    <div class="caixa" style="position:absolute;left:0;width:820px;top:150px;padding:18px 30px">
+      <span class="rotulo">Exclusivos</span>
+      <div class="texto pequeno"><b>Não podem</b> acontecer juntos. Cara e coroa no mesmo lançamento: se saiu cara, a chance de coroa cai a zero. Por isso são <b>dependentes</b>.</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:920px;right:0;top:150px;padding:18px 30px">
+      <span class="rotulo">Independentes</span>
+      <div class="texto pequeno"><b>Podem</b> acontecer juntos, e um não interfere no outro. Cara no 1º e cara no 2º: juntos em (C, C).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O atenção da apostila, que fecha o bloco "Eventos independentes".</p>
+  </aside>
+</section>
+
+<!-- 15. Dica discursiva -->
+<section class="slide" data-nome="Resposta discursiva completa">
+  <div class="conteudo">
+    <p class="olho">Dica</p>
+    <h2 class="titulo">Resposta discursiva completa</h2>
+    <ol class="props" style="position:absolute;left:0;width:1100px;top:150px">
+      <li data-passo="1">Descreva o <b>espaço amostral</b> (ou diga quantos elementos tem e por quê) e os <b>casos favoráveis</b>.</li>
+      <li data-passo="2">Diga se as retiradas são <b>com ou sem reposição</b>.</li>
+      <li data-passo="3">Mostre a <b>árvore</b> quando houver etapas.</li>
+      <li data-passo="4">Resposta como <b>fração simplificada</b> e, se pedido, em porcentagem.</li>
+    </ol>
+  </div>
+  <aside class="notas">
+    <p>A dica da apostila no fim do 5.5, um item por clique. É o roteiro da questão 3, discursiva.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 3 -->
+<section class="slide questao" data-nome="Questão 3 · pilhas descarregadas">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM · Discursiva</p>
+      <p class="enunciado">Em um lote de 10 pilhas, 3 estão descarregadas. Duas pilhas são testadas, uma depois da outra, sem reposição.</p>
+      <ul class="itens">
+        <li><b>a)</b> Qual é a probabilidade de as duas pilhas testadas estarem descarregadas?</li>
+        <li><b>b)</b> Qual é a probabilidade de pelo menos uma das duas estar descarregada?</li>
+        <li><b>c)</b> Sabendo que a primeira pilha testada estava carregada, qual é a probabilidade de a segunda estar descarregada?</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) \(\dfrac{1}{15}\) · b) \(\dfrac{8}{15}\) · c) \(\dfrac{1}{3}\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 3 descarregadas em 10; sem reposição.</p>
+    <ol class="passos">
+      <li><b>a)</b> \(\dfrac{3}{10} \cdot \dfrac{2}{9} = \dfrac{1}{15}\)</li>
+      <li><b>b)</b> Contrário: as duas carregadas</li>
+      <li>\(\dfrac{7}{10} \cdot \dfrac{6}{9} = \dfrac{7}{15}\)</li>
+      <li>\(1 - \dfrac{7}{15} = \dfrac{8}{15}\)</li>
+      <li><b>c)</b> Restam 9, com 3 descarregadas</li>
+      <li>\(\dfrac{3}{9} = \dfrac{1}{3}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) \(\dfrac{1}{15}\); b) \(\dfrac{8}{15}\); c) \(\dfrac{1}{3}\). <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> "pelo menos uma": use o complementar.</p>
+    <ul class="erros">
+      <li><b></b> Erro comum: usar \(\frac{3}{10} \cdot \frac{3}{10}\), como se houvesse reposição.</li>
+      <li><b></b> Erro comum: no b, calcular só "exatamente uma".</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os itens na área. Clique 2: as respostas finais. Discursiva: escreva a árvore e as contas.</p>
+    <p>Critério sugerido pelo Quarks (cada item vale 1/3): a) 1/6 multiplica 3/10 · 2/9 (sem reposição), 1/6 conclui 1/15; b) 1/6 usa o complementar (as duas carregadas), 1/6 conclui 8/15; c) 1/6 reconhece que restam 9 pilhas com 3 descarregadas, 1/6 conclui 1/3.</p>
+    <p>Modelo PISM III, lote pism3-matematica-probabilidade-n1-a, a38, MAT-14121.</p>
+  </aside>
+</section>
+
+<!-- 17. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo · Probabilidade condicional</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:140px;gap:18px 28px">
+      <div style="padding:16px 26px;font-size:29px"><b>Condicional:</b> \(P(B \mid A) = \dfrac{n(A \cap B)}{n(A)}\): o evento dado vira o novo total.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Multiplicação ("e"):</b> \(P(A \cap B) = P(A) \cdot P(B \mid A)\); na árvore, multiplique no caminho e some os caminhos.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Independentes:</b> \(P(A \cap B) = P(A) \cdot P(B)\); com reposição, independentes; sem reposição, dependentes.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O "O essencial" do 5.5 da apostila, completo. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 18. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM III</span>
+    <p class="aula" style="font-size:26px">A seguir · Combinatória e probabilidade · Questões do PISM · Parte 1 de 4</p>
+    <h1>Questões do PISM</h1>
+    <p class="sub">Contagem e probabilidade nas provas oficiais</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="150" y="110" width="340" height="420" rx="26" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-width="4"/>
+    <g fill="#fff" fill-opacity=".85"><rect x="200" y="180" width="240" height="18" rx="9"/><rect x="200" y="225" width="190" height="18" rx="9"/></g>
+    <rect x="220" y="320" width="110" height="110" rx="20" fill="#FFD10C"/>
+    <g fill="#292B2C"><circle cx="250" cy="350" r="11"/><circle cx="300" cy="400" r="11"/><circle cx="275" cy="375" r="11"/></g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Depois da última parte do capítulo vêm os blocos "Combinatória e probabilidade · Questões do PISM" (Parte 1 de 4 a Parte 4 de 4), só com questões oficiais, uma por tela.</p></aside>
+</section>

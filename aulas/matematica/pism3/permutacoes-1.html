@@ -1,0 +1,400 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM III", "assunto": "Permutações", "parte": "Parte 1 de 2", "titulo": "Fatorial e permutação simples", "scripts": ["animacoes-contagem.js"]}
+-->
+<!-- Fonte: apostila PISM III, Matemática, cap. 5, 5.2 Permutações, blocos "Teoria: Fatorial" (7 algarismos distintos: 7 · 6 · … · 1; definição de fatorial para n ≥ 2; 2! a 5!, 6! = 720, 7! = 5040, 10! = 3 628 800; 6! = 6 · 5!; 10! = 10 · 9! = 10 · 9 · 8!; fundamental "Propriedade fundamental"; 1! = 1 e 0! = 1 pela propriedade; 10!/8! = 90 e n!/(n − 2)! = n² − n; exemplo "Equação com fatoriais": (n + 1)!/(n − 1)! = 30, S = {5}; atenção "Fatorial não se distribui") e "Teoria: Permutação simples" (eleição ABC: 6 resultados; torneio de 4 times: P4 = 24; fundamental "Permutação simples" Pn = n!; blocos; exemplo "Livros juntos por área": 2! · 5! · 3! = 1440; atenção "Não esqueça a ordem dos blocos"). Questões: Modelo PISM III, lote pism3-matematica-permutacoes-n1-a, a02 (MAT-13845, gabarito B), a06 (MAT-13849, B) e a08 (MAT-13851, discursiva). Textos iguais aos do banco. Contas conferidas num script de Python (/tmp/claude-0/s/833791140277/scratchpad/mat3/contas_ct3.py). Animações: ct3-fila e ct3-blocos em animacoes-contagem.js. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .pequeno { font-size: 30px; line-height: 1.35; }
+  .fat { display: grid; grid-template-columns: repeat(4, auto); gap: 10px 34px; font-size: 34px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM III</span>
+    <p class="aula">Permutações · Parte 1 de 2</p>
+    <h1 style="font-size:96px;line-height:1.02">Fatorial e permutação simples</h1>
+    <p class="sub">Todos os elementos em fila, em todas as ordens</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" text-anchor="middle">
+      <rect x="110" y="240" width="120" height="120" rx="24" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-width="4"/>
+      <rect x="260" y="240" width="120" height="120" rx="24" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-width="4"/>
+      <rect x="410" y="240" width="120" height="120" rx="24" fill="#FFD10C" fill-opacity=".8" stroke="#fff" stroke-width="4"/>
+      <text x="170" y="322" font-size="64" fill="#fff">A</text><text x="320" y="322" font-size="64" fill="#fff">B</text><text x="470" y="322" font-size="64" fill="#292B2C">C</text>
+      <text x="320" y="470" font-size="54" fill="#fff">3! = 6</text>
+    </g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira das duas partes de Permutações: o fatorial (definição, propriedade fundamental, 0! e 1!, simplificação e equações) e a permutação simples, com elementos juntos em blocos. Na Parte 2: anagramas e permutação com repetição.</p>
+  </aside>
+</section>
+
+<!-- 2. Fatorial -->
+<section class="slide" data-nome="O fatorial">
+  <div class="conteudo">
+    <p class="olho">Fatorial</p>
+    <h2 class="titulo">Produtos que descem até 1 ganharam um símbolo</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:860px;top:150px;margin:0">Números de 7 algarismos distintos com 1, 3, 4, 5, 6, 8 e 9: \(7 \cdot 6 \cdot 5 \cdot 4 \cdot 3 \cdot 2 \cdot 1\).</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:860px;top:300px;padding:20px 32px">
+      <span class="rotulo">Fatorial (\(n \geq 2\))</span>
+      <div style="font-size:42px;text-align:center;margin-top:6px">\(n! = n \cdot (n - 1) \cdot (n - 2) \cdots 2 \cdot 1\)</div>
+    </div>
+    <div class="fat" data-passo="2" style="position:absolute;left:980px;top:160px">
+      <span>\(2! = 2\)</span><span>\(3! = 6\)</span><span>\(4! = 24\)</span><span>\(5! = 120\)</span>
+    </div>
+    <div class="fat" data-passo="3" style="position:absolute;left:980px;top:260px">
+      <span>\(6! = 720\)</span><span>\(7! = 5040\)</span>
+    </div>
+    <p class="texto pequeno" data-passo="4" style="position:absolute;left:980px;right:0;top:360px;margin:0">\(10! = 3\,628\,800\): cresce <b>muito depressa</b>.</p>
+  </div>
+  <aside class="notas">
+    <p>A abertura de Fatorial da apostila: lê-se "n fatorial". O exemplo dos 7 algarismos sai do princípio multiplicativo da parte anterior.</p>
+    <p>Cliques 2 a 4: os valores da apostila. Vale a pena o aluno decorar até 6! = 720.</p>
+  </aside>
+</section>
+
+<!-- 3. Propriedade fundamental -->
+<section class="slide" data-nome="A propriedade fundamental">
+  <div class="conteudo">
+    <p class="olho">Propriedade fundamental</p>
+    <h2 class="titulo">Depois do 6, o que sobra é 5!</h2>
+    <div class="contas" style="position:absolute;left:0;top:170px;font-size:40px">
+      <div class="eq"><span>\(6!\)</span><span>\(=\)</span><span>\(6 \cdot \underbrace{5 \cdot 4 \cdot 3 \cdot 2 \cdot 1}_{5!}\)</span></div>
+      <div class="eq final" data-passo="1"><span>\(6!\)</span><span>\(=\)</span><span>\(6 \cdot 5!\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="2" style="position:absolute;left:0;width:860px;top:430px;margin:0">Pare onde quiser: \(10! = 10 \cdot 9! = 10 \cdot 9 \cdot 8!\)</p>
+    <div class="caixa caixa-fundamental" data-passo="3" style="position:absolute;left:980px;right:0;top:170px;padding:20px 32px">
+      <span class="rotulo">Propriedade fundamental</span>
+      <div style="font-size:44px;text-align:center;margin:6px 0">\(n! = n \cdot (n - 1)!\)</div>
+      <div class="texto pequeno">Para simplificar, abra o fatorial <b>maior</b> até aparecer o menor e corte.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A observação da apostila com 6!: tirado o 6, o resto é 5!. O mesmo vale para qualquer n.</p>
+    <p>Clique 3: a propriedade e a regra de simplificar frações com fatoriais, a ferramenta de toda esta parte.</p>
+  </aside>
+</section>
+
+<!-- 4. 0! e 1! -->
+<section class="slide" data-nome="Quanto valem 1! e 0!">
+  <div class="conteudo">
+    <p class="olho">1! e 0!</p>
+    <h2 class="titulo">Definidos para a regra continuar valendo</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:1700px;top:150px;margin:0">A definição exige \(n \geq 2\), mas 1! e 0! aparecem nas fórmulas. Use a propriedade com \(n = 2\) e com \(n = 1\):</p>
+    <div class="contas" style="position:absolute;left:0;top:260px;font-size:42px">
+      <div class="eq" data-passo="1"><span>\(2!\)</span><span>\(=\)</span><span>\(2 \cdot 1!\)</span></div>
+      <div class="eq" data-passo="2"><span>\(2\)</span><span>\(=\)</span><span>\(2 \cdot 1!\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(1!\)</span><span>\(=\)</span><span>\(1\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:660px;top:260px;font-size:42px">
+      <div class="eq" data-passo="4"><span>\(1!\)</span><span>\(=\)</span><span>\(1 \cdot 0!\)</span></div>
+      <div class="eq" data-passo="5"><span>\(1\)</span><span>\(=\)</span><span>\(1 \cdot 0!\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(0!\)</span><span>\(=\)</span><span>\(1\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="7" style="position:absolute;left:1200px;right:0;top:260px;padding:20px 32px">
+      <div class="texto pequeno">\(1! = 1\) e \(0! = 1\). Não é capricho: é a <b>única escolha</b> que mantém \(n! = n \cdot (n - 1)!\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A dedução da apostila, um clique por linha. O 0! = 1 vai aparecer em A(n, n) = n!/0! e em C(n, 0).</p>
+  </aside>
+</section>
+
+<!-- 5. Simplificar -->
+<section class="slide" data-nome="Simplificando frações com fatoriais">
+  <div class="conteudo">
+    <p class="olho">Simplificar</p>
+    <h2 class="titulo">Abra o maior até o menor</h2>
+    <div class="contas" style="position:absolute;left:0;top:170px;font-size:40px">
+      <div class="eq"><span>\(\dfrac{10!}{8!}\)</span><span>\(=\)</span><span>\(\dfrac{10 \cdot 9 \cdot 8!}{8!}\)</span></div>
+      <div class="eq" data-passo="1"><span>\(\dfrac{10!}{8!}\)</span><span>\(=\)</span><span>\(10 \cdot 9\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(\dfrac{10!}{8!}\)</span><span>\(=\)</span><span>\(90\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:860px;top:170px;font-size:40px">
+      <div class="eq" data-passo="3"><span>\(\dfrac{n!}{(n - 2)!}\)</span><span>\(=\)</span><span>\(\dfrac{n \cdot (n - 1) \cdot (n - 2)!}{(n - 2)!}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(\dfrac{n!}{(n - 2)!}\)</span><span>\(=\)</span><span>\(n \cdot (n - 1)\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(\dfrac{n!}{(n - 2)!}\)</span><span>\(=\)</span><span>\(n^2 - n\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A propriedade em ação, com números e com letras, como na apostila. Na fração com letras, o maior fatorial é n! (para n ≥ 2).</p>
+  </aside>
+</section>
+
+<!-- 6. Exemplo: equação -->
+<section class="slide" data-nome="Exemplo: equação com fatoriais">
+  <div class="conteudo">
+    <p class="olho">Exemplo · equação com fatoriais</p>
+    <h2 class="titulo">\(\dfrac{(n + 1)!}{(n - 1)!} = 30\)</h2>
+    <div class="contas" style="position:absolute;left:0;top:190px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(\dfrac{(n + 1) \cdot n \cdot (n - 1)!}{(n - 1)!}\)</span><span>\(=\)</span><span>\(30\)</span></div>
+      <div class="eq" data-passo="2"><span>\((n + 1) \cdot n\)</span><span>\(=\)</span><span>\(30\)</span></div>
+      <div class="eq" data-passo="3"><span>\(n^2 + n - 30\)</span><span>\(=\)</span><span>\(0\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="4" style="position:absolute;left:980px;right:0;top:190px;margin:0">Raízes: \(n = 5\) e \(n = -6\). Com \(-6\) apareceria \((-7)!\), que <b>não existe</b>.</p>
+    <p class="texto pequeno" data-passo="5" style="position:absolute;left:980px;right:0;top:330px;margin:0">Teste: \(\dfrac{6!}{4!} = \dfrac{6 \cdot 5 \cdot 4!}{4!} = 30\). ✓</p>
+    <div class="caixa caixa-fundamental" data-passo="6" style="position:absolute;left:980px;right:0;top:470px;padding:14px 30px">
+      <div class="texto pequeno"><b>Resposta:</b> \(S = \{5\}\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Equação com fatoriais" da apostila. O raciocínio: abrir o maior fatorial, (n + 1)!, até chegar a (n − 1)!.</p>
+    <p>Bhaskara: Δ = 1 + 120 = 121, n = (−1 ± 11)/2. Fatorial só existe para número natural: −6 sai.</p>
+  </aside>
+</section>
+
+<!-- 7. Atenção -->
+<section class="slide" data-nome="Atenção: fatorial não se distribui">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Fatorial não se distribui</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:860px;top:160px;padding:20px 32px">
+      <div class="texto pequeno">\((2 + 3)! \neq 2! + 3!\): \(5! = 120\), mas \(2! + 3! = 8\).</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="1" style="position:absolute;left:0;width:860px;top:310px;padding:20px 32px">
+      <div class="texto pequeno">\(2! \cdot 3! \neq 6!\): \(2! \cdot 3! = 12\), mas \(6! = 720\).</div>
+    </div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:0;width:860px;top:460px;padding:20px 32px">
+      <div class="texto pequeno">\(\dfrac{10!}{5!}\) <b>não é</b> \(2!\).</div>
+    </div>
+    <p class="texto pequeno" data-passo="3" style="position:absolute;left:980px;right:0;top:180px;margin:0">Para simplificar, sempre: <b>abra o fatorial maior até chegar ao menor</b>.</p>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila, com os testes numéricos. O último é o erro de "dividir os números de dentro": 10!/5! = 10 · 9 · 8 · 7 · 6 = 30 240.</p>
+  </aside>
+</section>
+
+<!-- 8. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · simplificar (n + 2)!/n!">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado">Na revisão de fatorial, Caio precisa simplificar a expressão \(\dfrac{(n+2)!}{n!}\), em que \(n\) é um número natural.</p>
+      <p class="enunciado">A expressão simplificada é</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>\(n + 2\)</span></li>
+        <li data-em="2:certo"><b>B</b><span>\(n^2 + 3n + 2\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(n^2 + 2n\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(2\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(n^2 + n\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(\dfrac{(n+2)!}{n!}\), \(n\) natural.</p>
+    <ol class="passos">
+      <li>\(\dfrac{(n+2)(n+1)\,n!}{n!}\)</li>
+      <li>\((n+2)(n+1)\)</li>
+      <li>\(n^2 + 3n + 2\)</li>
+      <li>Teste \(n = 3\): \(5!/3! = 20\) ✓</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(n^2 + 3n + 2\). <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Abra o maior até aparecer o menor.</p>
+    <ul class="erros">
+      <li><b>A</b> Esqueceu o fator \((n+1)\).</li>
+      <li><b>C</b> Pulou o \((n+1)\): \((n+2) \cdot n\).</li>
+      <li><b>D</b> "Cortou o n" como fração comum.</li>
+      <li><b>E</b> Desceu um fator a mais: \((n+1) \cdot n\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B. Peça o teste com um número: com n = 3, só a B dá 20.</p>
+    <p>Modelo PISM III, lote pism3-matematica-permutacoes-n1-a, a02, MAT-13845.</p>
+  </aside>
+</section>
+
+<!-- 9. Permutação: as filas -->
+<section class="slide" data-nome="Permutar é trocar de lugar">
+  <div class="conteudo">
+    <p class="olho">Permutação simples</p>
+    <h2 class="titulo">Três candidatos, sem empate: quantos resultados?</h2>
+    <div data-anima="ct3-fila" role="img" aria-label="Fichas A, B e C trocam de lugar; as 6 ordens ABC, ACB, BAC, BCA, CAB e CBA vão para a lista; 3 vezes 2 vezes 1 igual a 6" style="position:absolute;left:0;top:130px;width:880px;height:500px"></div>
+    <p class="texto pequeno" style="position:absolute;left:1000px;right:0;top:160px;margin:0"><b>Permutar</b> = trocar de lugar. Permutar um grupo = pôr <b>todos</b> em fila, em todas as ordens.</p>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:1000px;right:0;top:330px;margin:0">As 6 filas têm os mesmos elementos: diferem <b>só pela ordem</b>.</p>
+  </div>
+  <aside class="notas">
+    <p>A eleição de A, B e C da apostila: os resultados (1º, 2º e 3º) são as 6 filas. A animação troca as fichas de lugar e cada ordem nova entra na lista.</p>
+    <p>Pelo princípio multiplicativo: 3 opções para o 1º lugar, 2 para o 2º, 1 para o 3º.</p>
+  </aside>
+</section>
+
+<!-- 10. Fundamental Pn -->
+<section class="slide" data-nome="Permutação simples: Pn = n!">
+  <div class="conteudo">
+    <p class="olho">Fundamental</p>
+    <h2 class="titulo">\(P_n = n!\)</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:900px;top:150px;padding:20px 32px">
+      <span class="rotulo">Permutação simples</span>
+      <div class="texto pequeno">Qualquer fila com <b>todos</b> os \(n\) elementos distintos. Duas permutações diferem só pela ordem.</div>
+      <div style="font-size:46px;text-align:center;margin-top:8px">\(P_n = n!\)</div>
+    </div>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:0;width:900px;top:440px;margin:0">Sai do multiplicativo: \(n\) opções para a 1ª posição, \(n - 1\) para a 2ª… até 1.</p>
+    <p class="texto pequeno" data-passo="2" style="position:absolute;left:1000px;right:0;top:150px;margin:0">Torneio de 4 times, sem empate na classificação:</p>
+    <div class="contas" style="position:absolute;left:1000px;top:260px;font-size:40px">
+      <div class="eq" data-passo="3"><span>\(P_4\)</span><span>\(=\)</span><span>\(4 \cdot 3 \cdot 2 \cdot 1\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(P_4\)</span><span>\(=\)</span><span>\(24\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O fundamental da apostila. O torneio de quatro times: as casas são o 1º, 2º, 3º e 4º lugares.</p>
+  </aside>
+</section>
+
+<!-- 11. Exemplo: livros por área -->
+<section class="slide" data-nome="Exemplo: livros juntos por área">
+  <div class="conteudo">
+    <p class="olho">Exemplo · elementos juntos</p>
+    <h2 class="titulo">5 livros de exatas e 3 de humanas, cada área junta</h2>
+    <div data-anima="ct3-blocos" role="img" aria-label="Bloco azul com 5 livros e bloco amarelo com 3; os livros mexem dentro do bloco e depois os blocos trocam de lugar; 2! vezes 5! vezes 3! igual a 1440" style="position:absolute;left:0;top:130px;width:840px;height:380px"></div>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:960px;right:0;top:150px;margin:0">Cada área é um <b>bloco</b>: os 2 blocos permutam; dentro, os livros permutam.</p>
+    <div class="contas" style="position:absolute;left:960px;top:280px;font-size:40px">
+      <div class="eq" data-passo="2"><span>\(n\)</span><span>\(=\)</span><span>\(P_2 \cdot P_5 \cdot P_3\)</span></div>
+      <div class="eq" data-passo="3"><span>\(n\)</span><span>\(=\)</span><span>\(2 \cdot 120 \cdot 6\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(n\)</span><span>\(=\)</span><span>\(1440\)</span></div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Livros juntos por área" da apostila. A ideia dos blocos: primeiro permute os blocos, depois os elementos dentro de cada um.</p>
+    <p>A animação mostra as duas coisas: os livros mexem dentro do bloco (5! e 3!) e os blocos trocam de lugar (2!).</p>
+  </aside>
+</section>
+
+<!-- 12. Atenção -->
+<section class="slide" data-nome="Atenção: a ordem dos blocos">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Não esqueça a ordem dos blocos</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;width:1000px;top:160px;padding:20px 32px">
+      <div class="texto pequeno">Calcular só \(5! \cdot 3! = 720\) conta apenas as arrumações com <b>exatas à esquerda</b>.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;width:1000px;top:330px;padding:20px 32px">
+      <div class="texto pequeno">Os blocos também trocam de lugar entre si: por isso entra o fator \(2!\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila. É a alternativa errada mais comum nessas questões (na Questão 2, a alternativa A).</p>
+  </aside>
+</section>
+
+<!-- 13. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · livros de Matemática e de Física">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado">Na estante de uma biblioteca de Juiz de Fora serão arrumados, em fila, 4 livros diferentes de Matemática e 3 livros diferentes de Física. Os livros da mesma disciplina devem ficar juntos.</p>
+      <p class="enunciado">De quantas maneiras diferentes os 7 livros podem ser arrumados?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(144\)</span></li>
+        <li data-em="2:certo"><b>B</b><span>\(288\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(5\,040\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(30\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(24\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 4 de Matemática, 3 de Física; cada disciplina junta.</p>
+    <ol class="passos">
+      <li>2 blocos: \(P_2 = 2\)</li>
+      <li>Dentro: \(P_4 = 24\) e \(P_3 = 6\)</li>
+      <li>\(n = 2 \cdot 24 \cdot 6\)</li>
+      <li>\(n = 288\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 288 maneiras. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Blocos: permute os blocos e depois dentro de cada um.</p>
+    <ul class="erros">
+      <li><b>A</b> Esqueceu o \(2!\) dos blocos.</li>
+      <li><b>C</b> \(7!\), sem exigir os livros juntos.</li>
+      <li><b>D</b> Somou \(4! + 3!\).</li>
+      <li><b>E</b> Só a ordem da Matemática, \(4!\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito B. É o exemplo dos livros por área com outros números.</p>
+    <p>Modelo PISM III, lote pism3-matematica-permutacoes-n1-a, a06, MAT-13849.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 3 · discursiva -->
+<section class="slide questao" data-nome="Questão 3 · dois itens de fatorial">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM · Discursiva</p>
+      <p class="enunciado">Na revisão de fatorial, Clara precisa resolver dois itens. Mostre os cálculos.</p>
+      <p class="enunciado">a) Calcule o valor de \(\dfrac{12!}{10! \cdot 2!}\).</p>
+      <p class="enunciado">b) Resolva a equação \(\dfrac{(n+1)!}{(n-1)!} = 56\), em que \(n\) é um número natural maior ou igual a 1.</p>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) \(66\); b) \(n = 7\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> a) \(\dfrac{12!}{10! \cdot 2!}\); b) \(\dfrac{(n+1)!}{(n-1)!} = 56\).</p>
+    <ol class="passos">
+      <li>a) \(\dfrac{12 \cdot 11 \cdot 10!}{10! \cdot 2}\)</li>
+      <li>\(\dfrac{132}{2} = 66\)</li>
+      <li>b) \((n+1) \cdot n = 56\)</li>
+      <li>\(n^2 + n - 56 = 0\)</li>
+      <li>\(n = 7\) ou \(n = -8\)</li>
+      <li>\(n\) natural: \(n = 7\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) 66; b) \(n = 7\) (\(-8\) não é natural; confere: \(8 \cdot 7 = 56\)). <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Abra o maior; descarte a raiz que não é natural.</p>
+    <ul class="erros">
+      <li><b>Erro 1</b> No a), esquecer o \(2!\) do denominador: 132.</li>
+      <li><b>Erro 2</b> No b), abrir só \((n+1)\) e esquecer o \(n\).</li>
+      <li><b>Erro 3</b> Manter \(n = -8\).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: a resposta final. Critério sugerido pelo Quarks (1 ponto): a) 0,25 abrir e cortar 10!, 0,25 concluir 66; b) 0,25 simplificar para (n + 1) · n = 56, 0,25 resolver, descartar −8 e concluir 7.</p>
+    <p>Δ = 1 + 224 = 225; n = (−1 ± 15)/2. Modelo PISM III, lote pism3-matematica-permutacoes-n1-a, a08, MAT-13851.</p>
+  </aside>
+</section>
+
+<!-- 15. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:140px;gap:18px 28px">
+      <div style="padding:16px 26px;font-size:29px">\(n! = n \cdot (n - 1) \cdots 1\).</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Propriedade:</b> \(n! = n \cdot (n - 1)!\); \(1! = 1\) e \(0! = 1\).</div>
+      <div style="padding:16px 26px;font-size:29px">Simplifique abrindo o fatorial <b>maior</b> até o menor.</div>
+      <div style="padding:16px 26px;font-size:29px">Fatorial <b>não se distribui</b> na soma nem no produto.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Permutação simples:</b> \(P_n = n!\) filas com \(n\) elementos distintos.</div>
+      <div style="padding:16px 26px;font-size:29px">Juntos: <b>blocos</b> permutados entre si e por dentro.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os três primeiros itens do "O essencial" de 5.2 da apostila. Anagramas e repetição ficam para a Parte 2. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 16. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM III</span>
+    <p class="aula">A seguir · Permutações · Parte 2 de 2</p>
+    <h1>Anagramas e permutação com repetição</h1>
+    <p class="sub">Fixar, colar e dividir pelas letras repetidas</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g font-family="Figtree,'Segoe UI',sans-serif" font-weight="800" text-anchor="middle">
+      <text x="320" y="290" font-size="96" fill="#fff" letter-spacing="8">BALA</text>
+      <text x="320" y="420" font-size="56" fill="#FFD10C">4! ÷ 2! = 12</text>
+    </g>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: Permutações · Parte 2 de 2 (anagramas com fixar e colar, permutação com repetição e os caminhos na malha).</p></aside>
+</section>

@@ -70,8 +70,10 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     for (var i = 0; i < 3; i++) {
       var y1 = 90 + i * 170, x1 = 300;
       var l1 = el("line", { x1: raiz.x, y1: raiz.y, x2: raiz.x, y2: raiz.y, stroke: COR.forte, "stroke-width": "4", "stroke-linecap": "round" }, svg);
-      var t1 = txt(svg, x1 + 14, y1 + 10, sand[i], { "font-size": "30", fill: COR.carvao, opacity: 0 });
-      e.g1.push({ l: l1, t: t1, x: x1, y: y1 });
+      var pos = [[x1 - 14, y1 - 14, "end"], [x1, y1 - 22, "middle"], [x1 - 14, y1 + 40, "end"]][i];
+      var t1 = txt(svg, pos[0], pos[1], sand[i], { "text-anchor": pos[2], "font-size": "30", fill: COR.carvao, opacity: 0 });
+      var c1 = el("circle", { cx: x1, cy: y1, r: 7, fill: COR.forte, opacity: 0 }, svg);
+      e.g1.push({ l: l1, t: t1, c: c1, x: x1, y: y1 });
       for (var j = 0; j < 2; j++) {
         var y2 = y1 - 42 + j * 84, x2 = 560;
         var l2 = el("line", { x1: x1, y1: y1, x2: x1, y2: y1, stroke: COR.d, "stroke-width": "3", "stroke-linecap": "round" }, svg);
@@ -79,13 +81,13 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
         e.g2.push({ l: l2, t: t2, x0: x1, y0: y1, x: x2, y: y2 });
       }
     }
-    e.tot = txt(svg, 410, 512, "3 · 2 = 6 lanches", { "text-anchor": "middle", "font-size": "34", fill: COR.vermelho, opacity: 0 });
+    e.tot = txt(svg, 40, 505, "3 · 2 = 6 lanches", { "font-size": "34", fill: COR.vermelho, opacity: 0 });
     return e;
   }, function (e, t) {
     e.g1.forEach(function (g, i) {
       var p = suave((t - 0.3 - i * 0.5) / 0.7);
       g.l.setAttribute("x2", lerp(70, g.x, p)); g.l.setAttribute("y2", lerp(260, g.y, p));
-      g.t.setAttribute("opacity", p > 0.95 ? 1 : 0);
+      g.t.setAttribute("opacity", p > 0.95 ? 1 : 0); g.c.setAttribute("opacity", p > 0.95 ? 1 : 0);
     });
     e.g2.forEach(function (g, k) {
       var p = suave((t - 2.0 - k * 0.45) / 0.6);
@@ -101,16 +103,16 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     function linha(y, rot, vals, arr, cor) {
       txt(svg, 0, y + 62, rot, { "font-size": "26", fill: COR.cinza });
       for (var i = 0; i < 4; i++) {
-        var x = 250 + i * 120;
+        var x = 190 + i * 130;
         el("rect", { x: x, y: y, width: 96, height: 96, rx: 16, fill: COR.branco, stroke: cor, "stroke-width": "4" }, svg);
-        if (i < 3) txt(svg, x + 108, y + 60, "·", { "text-anchor": "middle", "font-size": "40", fill: COR.carvao });
+        if (i < 3) txt(svg, x + 113, y + 60, "·", { "text-anchor": "middle", "font-size": "40", fill: COR.carvao });
         arr.push(txt(svg, x + 48, y + 64, String(vals[i]), { "text-anchor": "middle", "font-size": "44", fill: cor, opacity: 0 }));
       }
     }
     linha(30, "com repetição", [10, 10, 10, 10], e.a, COR.d);
     linha(230, "distintos", [10, 9, 8, 7], e.b, COR.vermelho);
-    e.ra = txt(svg, 740, 92, "= 10 000", { "font-size": "34", fill: COR.d, opacity: 0 });
-    e.rb = txt(svg, 740, 292, "= 5040", { "font-size": "34", fill: COR.vermelho, opacity: 0 });
+    e.ra = txt(svg, 705, 92, "= 10 000", { "font-size": "34", fill: COR.d, opacity: 0 });
+    e.rb = txt(svg, 705, 292, "= 5040", { "font-size": "34", fill: COR.vermelho, opacity: 0 });
     return e;
   }, function (e, t) {
     e.a.forEach(function (x, i) { x.setAttribute("opacity", suave((t - 0.3 - i * 0.5) / 0.4)); });

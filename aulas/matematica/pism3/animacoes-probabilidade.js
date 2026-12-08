@@ -67,7 +67,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
   /* ---------- 1. Os 36 pares de dois dados ---------- */
   laco("pb3-dados", function (box) {
     var modo = box.getAttribute("data-modo") || "soma7";
-    var W = 640, H = 600, svg = tela(box, W, H), x0 = 92, y0 = 86, L = 84, cel = [];
+    var W = 640, H = 650, svg = tela(box, W, H), x0 = 92, y0 = 86, L = 84, cel = [];
     txt(svg, x0 + 3 * L, 30, "dado vermelho", { "text-anchor": "middle", "font-size": "24", fill: COR.vermelho });
     txt(svg, 26, y0 + 3 * L, "dado azul", { "text-anchor": "middle", "font-size": "24", fill: COR.forte, transform: "rotate(-90 26 " + (y0 + 3 * L) + ")" });
     for (var k = 0; k < 6; k++) {
@@ -81,7 +81,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       var fav = modo === "nenhum6" ? (a === 6 || b === 6) : (a + b === 7);
       cel.push({ g: g, r: r, t: t, linha: a - 1, fav: fav });
     }
-    var rot = txt(svg, W / 2, H - 6, modo === "nenhum6" ? "com pelo menos um 6: 36 − 25 = 11" : "soma 7: 6 dos 36 pares", { "text-anchor": "middle", "font-size": "28", fill: COR.titulo, opacity: 0 });
+    var rot = txt(svg, x0 + 3 * L, H - 10, modo === "nenhum6" ? "com pelo menos um 6: 36 − 25 = 11" : "soma 7: 6 dos 36 pares", { "text-anchor": "middle", "font-size": "28", fill: COR.titulo, opacity: 0 });
     return { cel: cel, rot: rot, modo: modo };
   }, function (e, t) {
     e.cel.forEach(function (c, i) {
@@ -157,8 +157,8 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     txt(svg, 34, 74, "800 inscritos", { "font-size": "24", fill: COR.titulo });
     var cI = el("circle", { cx: 270, cy: 210, r: 120, fill: COR.d, "fill-opacity": "0.18", stroke: COR.forte, "stroke-width": "4", opacity: 0 }, svg);
     var cF = el("circle", { cx: 430, cy: 210, r: 120, fill: COR.vermelho, "fill-opacity": "0.15", stroke: COR.vermelho, "stroke-width": "4", opacity: 0 }, svg);
-    var tI = txt(svg, 215, 105, "I: 380", { "text-anchor": "middle", "font-size": "26", fill: COR.forte, opacity: 0 });
-    var tF = txt(svg, 485, 105, "Fr: 260", { "text-anchor": "middle", "font-size": "26", fill: COR.vermelho, opacity: 0 });
+    var tI = txt(svg, 88, 150, "I: 380", { "text-anchor": "middle", "font-size": "26", fill: COR.forte, opacity: 0 });
+    var tF = txt(svg, 615, 120, "Fr: 260", { "text-anchor": "middle", "font-size": "26", fill: COR.vermelho, opacity: 0 });
     var n1 = txt(svg, 215, 222, "240", { "text-anchor": "middle", "font-size": "34", fill: COR.carvao, opacity: 0 });
     var n2 = txt(svg, 350, 222, "140", { "text-anchor": "middle", "font-size": "34", fill: COR.titulo, opacity: 0 });
     var n3 = txt(svg, 485, 222, "120", { "text-anchor": "middle", "font-size": "34", fill: COR.carvao, opacity: 0 });
@@ -204,7 +204,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
   /* ---------- 6. Árvore da urna (3 vermelhas e 2 azuis) ---------- */
   laco("pb3-arvore", function (box) {
     var com = box.getAttribute("data-modo") === "com";
-    var W = 860, H = 470, svg = tela(box, W, H), gal = [], fol = [];
+    var W = 860, H = 480, svg = tela(box, W, H), gal = [], fol = [];
     var raiz = [60, 235], n1 = [[330, 120], [330, 350]], cor1 = ["V", "A"];
     var p1 = ["3/5", "2/5"];
     var p2 = com ? [["3/5", "2/5"], ["3/5", "2/5"]] : [["2/4", "2/4"], ["3/4", "1/4"]];
@@ -229,7 +229,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       fol.push({ f: f, dif: dif });
       k++;
     }
-    var fim = txt(svg, 40, 470, com ? "com reposição: a 2ª retirada não depende da 1ª" : "sem reposição: cores diferentes = 6/20 + 6/20 = 3/5", { "font-size": "26", fill: COR.titulo, opacity: 0 });
+    var fim = txt(svg, 20, 462, com ? "com reposição: a 2ª retirada não depende da 1ª" : "sem reposição: cores diferentes = 6/20 + 6/20 = 3/5", { "font-size": "26", fill: COR.titulo, opacity: 0 });
     return { gal: gal, fol: fol, fim: fim };
   }, function (e, t) {
     e.gal.forEach(function (g, i) {

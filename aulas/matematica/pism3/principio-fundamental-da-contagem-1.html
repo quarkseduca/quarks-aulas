@@ -1,0 +1,368 @@
+<!--aula
+{"disciplina": "matematica", "curso": "PISM III", "assunto": "Princípio fundamental da contagem", "parte": "Parte 1 de 2", "titulo": "Árvore e princípio multiplicativo", "scripts": ["animacoes-contagem.js"]}
+-->
+<!-- Fonte: apostila PISM III, Matemática, cap. 5, 5.1 Princípio fundamental da contagem, blocos "Teoria: Para que serve contar sem listar" (placas, Mega-Sena, duplas; teatro 15 · 20 = 300 e cubinhos 7 · 4 · 3 = 84), "Teoria: Árvore e matriz das possibilidades" (lanches de Bia: 3 sanduíches e 2 sucos, 6 lanches; matriz dos crachás 5 · 3 = 15 e 5 · 3 · 3 = 45; moeda 3 vezes, 8 resultados; atenção "A ordem diferencia resultados") e "Teoria: Princípio multiplicativo" (fundamental com n1 · n2 · … · nk; casas; senha 10 000 e 5040; exemplo "Números com e sem repetição": 125, 60 e 24; o zero na primeira casa: 300; atenção "Comece pela casa exigente"). Questões: Modelo PISM III, lote pism3-matematica-principio-fundamental-da-contagem-n1-a, a01 (MAT-14144, gabarito C; árvore redesenhada em SVG); lote pism3-matematica-principio-fundamental-da-contagem, m002 (MAT-0982, D); oficial PISM III 2021, discursiva 2 (MAT-0211), sobra do subcapítulo em planejamento/questoes-pism3-matematica.md. Textos iguais aos do banco. Contas conferidas num script de Python (/tmp/claude-0/s/833791140277/scratchpad/mat3/contas_ct3.py). Animações: ct3-arvore e ct3-casas em animacoes-contagem.js. -->
+<style>
+  .caixa { box-sizing: border-box; }
+  .pequeno { font-size: 30px; line-height: 1.35; }
+  .tab-ct { border-collapse: separate; border-spacing: 0; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 22px; overflow: hidden; font-size: 27px; text-align: center; }
+  .tab-ct td { padding: 7px 22px; border-top: 2px solid var(--lilas); }
+  .tab-ct tr:first-child td { border-top: 0; font-weight: 800; color: var(--roxo-titulo); }
+  .tab-ct td:first-child { font-weight: 800; color: var(--d-forte); }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Matemática · PISM III</span>
+    <p class="aula">Princípio fundamental da contagem · Parte 1 de 2</p>
+    <h1 style="font-size:96px;line-height:1.02">Árvore e princípio multiplicativo</h1>
+    <p class="sub">Contar sem escrever a lista inteira</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round">
+      <line x1="120" y1="320" x2="320" y2="160"/><line x1="120" y1="320" x2="320" y2="320"/><line x1="120" y1="320" x2="320" y2="480"/>
+      <line x1="320" y1="160" x2="520" y2="110"/><line x1="320" y1="160" x2="520" y2="210"/>
+      <line x1="320" y1="320" x2="520" y2="270"/><line x1="320" y1="320" x2="520" y2="370"/>
+      <line x1="320" y1="480" x2="520" y2="430"/><line x1="320" y1="480" x2="520" y2="530"/>
+    </g>
+    <g fill="#FFD10C"><circle cx="520" cy="110" r="14"/><circle cx="520" cy="210" r="14"/><circle cx="520" cy="270" r="14"/><circle cx="520" cy="370" r="14"/><circle cx="520" cy="430" r="14"/><circle cx="520" cy="530" r="14"/></g>
+    <circle cx="120" cy="320" r="16" fill="#fff"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Primeira das duas partes do Princípio fundamental da contagem: contar sem listar, árvore e matriz das possibilidades e o princípio multiplicativo. Na Parte 2: o princípio aditivo.</p>
+    <p>O emblema é uma árvore: 3 galhos, cada um com 2, dão 6 pontas.</p>
+  </aside>
+</section>
+
+<!-- 2. Para começar -->
+<section class="slide" data-nome="Para começar: contar sem listar">
+  <div class="conteudo">
+    <p class="olho">Para começar</p>
+    <h2 class="titulo">Quando contar um a um não dá</h2>
+    <div class="caixa" style="position:absolute;left:0;width:860px;top:150px;padding:20px 32px">
+      <div class="texto pequeno">Quantas <b>placas</b> com 3 letras e 4 algarismos? Quantos jogos de <b>6 dos 60</b> números da Mega-Sena? Quantas <b>duplas</b> numa turma de 40?</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:860px;top:370px;padding:20px 32px">
+      <span class="rotulo">Análise combinatória</span>
+      <div class="texto pequeno">Métodos para contar agrupamentos <b>sem escrever todos</b>.</div>
+    </div>
+    <p class="texto pequeno" data-passo="2" style="position:absolute;left:980px;right:0;top:150px;margin:0">Você já faz isso: ninguém conta poltrona por poltrona.</p>
+    <div class="contas" style="position:absolute;left:980px;top:260px;font-size:38px">
+      <div class="eq" data-passo="3"><span>\(\text{poltronas}\)</span><span>\(=\)</span><span>\(15 \cdot 20 = 300\)</span></div>
+      <div class="eq" data-passo="4"><span>\(\text{cubinhos}\)</span><span>\(=\)</span><span>\(7 \cdot 4 \cdot 3 = 84\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="5" style="position:absolute;left:980px;right:0;top:450px;margin:0">Uma <b>multiplicação</b> troca a contagem longa.</p>
+  </div>
+  <aside class="notas">
+    <p>As perguntas que abrem a apostila: as listas seriam enormes. Tudo na Análise combinatória se apoia numa ideia só, o princípio fundamental da contagem.</p>
+    <p>Cliques 3 e 4: o teatro com 15 fileiras de 20 poltronas e o bloco de cubinhos 7 por 4 por 3. A multiplicação já é o princípio, só falta dar nome.</p>
+  </aside>
+</section>
+
+<!-- 3. Árvore -->
+<section class="slide" data-nome="A árvore dos lanches">
+  <div class="conteudo">
+    <p class="olho">Árvore das possibilidades</p>
+    <h2 class="titulo">Sanduíche e suco: quantos lanches?</h2>
+    <div data-anima="ct3-arvore" role="img" aria-label="Árvore: da raiz saem 3 galhos (frango, queijo, atum); cada um se abre em 2 (laranja, uva); 6 pontas; 3 vezes 2 igual a 6" style="position:absolute;left:0;top:120px;width:740px;height:470px"></div>
+    <div class="caixa" style="position:absolute;left:960px;right:0;top:150px;padding:20px 32px">
+      <div class="texto pequeno">Bia escolhe <b>1 sanduíche</b> (frango, queijo ou atum) e <b>1 suco</b> (laranja ou uva).</div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:960px;right:0;top:330px;padding:20px 32px">
+      <div class="texto pequeno">Cada <b>caminho</b> da raiz até a ponta é um resultado. Cada galho do sanduíche se abre nos <b>mesmos 2</b> galhos: \(3 \cdot 2 = 6\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O diagrama de árvore da apostila: organizar em etapas para não esquecer nenhum lanche nem contar nenhum duas vezes. A animação abre os 3 galhos do sanduíche e depois os 2 do suco em cada um.</p>
+    <p>Clique 1: o coração da contagem. Três grupos de 2: 3 · 2.</p>
+  </aside>
+</section>
+
+<!-- 4. Matriz -->
+<section class="slide" data-nome="Matriz das possibilidades">
+  <div class="conteudo">
+    <p class="olho">Matriz das possibilidades</p>
+    <h2 class="titulo">Crachás: um algarismo e uma letra</h2>
+    <table class="tab-ct" style="position:absolute;left:0;top:140px">
+      <tr><td></td><td>A</td><td>B</td><td>C</td></tr>
+      <tr><td>1</td><td>(1, A)</td><td>(1, B)</td><td>(1, C)</td></tr>
+      <tr><td>2</td><td>(2, A)</td><td>(2, B)</td><td>(2, C)</td></tr>
+      <tr><td>3</td><td>(3, A)</td><td>(3, B)</td><td>(3, C)</td></tr>
+      <tr><td>4</td><td>(4, A)</td><td>(4, B)</td><td>(4, C)</td></tr>
+      <tr><td>5</td><td>(5, A)</td><td>(5, B)</td><td>(5, C)</td></tr>
+    </table>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:760px;right:0;top:150px;margin:0">5 linhas e 3 colunas. Na plateia, cada crachá ganha ainda <b>1 de 3 símbolos</b>.</p>
+    <div class="contas" style="position:absolute;left:760px;top:290px;font-size:38px">
+      <div class="eq" data-passo="2"><span>\(\text{palestrantes}\)</span><span>\(=\)</span><span>\(5 \cdot 3 = 15\)</span></div>
+      <div class="eq" data-passo="3"><span>\(\text{plateia}\)</span><span>\(=\)</span><span>\(5 \cdot 3 \cdot 3 = 45\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="4" style="position:absolute;left:760px;right:0;top:480px;margin:0">Cada resultado é um <b>par ordenado</b>: o algarismo vem primeiro.</p>
+  </div>
+  <aside class="notas">
+    <p>A outra forma de organizar da apostila: a matriz das possibilidades, com a 1ª etapa nas linhas e a 2ª nas colunas. Cada crachá é um par (algarismo, letra).</p>
+    <p>Clique 3: com a terceira marca, cada par se abre em 3 ternos. Árvore e matriz são ótimas para problemas pequenos.</p>
+  </aside>
+</section>
+
+<!-- 5. Moeda e atenção -->
+<section class="slide" data-nome="Atenção: a ordem diferencia resultados">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">A ordem diferencia resultados</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:1700px;top:150px;margin:0">Moeda lançada 3 vezes (C = cara, K = coroa): a árvore abre 2, depois 4, depois <b>8</b> pontas.</p>
+    <div class="caixa" data-passo="1" style="position:absolute;left:0;right:0;top:240px;padding:18px 32px;font-size:40px;letter-spacing:4px;text-align:center;font-weight:800;color:var(--d-forte)">CCC · CCK · CKC · CKK · KCC · KCK · KKC · KKK</div>
+    <div class="caixa caixa-atencao" data-passo="2" style="position:absolute;left:0;width:1000px;top:380px;padding:20px 32px">
+      <div class="texto pequeno"><b>CCK</b> e <b>KCC</b> são resultados <b>diferentes</b>: a coroa saiu em lançamentos diferentes.</div>
+    </div>
+    <p class="texto pequeno" data-passo="3" style="position:absolute;left:1100px;right:0;top:390px;margin:0">Antes de contar, decida <b>o que torna dois resultados diferentes</b>.</p>
+  </div>
+  <aside class="notas">
+    <p>A moeda lançada três vezes da apostila: 2 galhos, depois 4, depois 8 pontas.</p>
+    <p>Clique 2: a atenção da apostila. O mesmo vale para os crachás: o algarismo sempre na primeira posição. Essa decisão (o que diferencia dois resultados) volta com força em arranjos e combinações.</p>
+  </aside>
+</section>
+
+<!-- 6. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · camisa do uniforme">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 1 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:24px">Na secretaria de um colégio de Juiz de Fora, o aluno escolhe a cor da camisa do uniforme de educação física e, em seguida, o tamanho. A árvore de possibilidades abaixo mostra essas escolhas.</p>
+      <svg viewBox="0 0 420 250" width="380" style="display:block;margin:0 auto;font-family:Figtree,sans-serif" role="img" aria-label="Árvore: 3 cores (branca, verde, preta), cada uma com os tamanhos P, M, G e GG">
+        <g stroke="#1E4FD8" stroke-width="2.5">
+          <line x1="20" y1="125" x2="120" y2="40"/><line x1="20" y1="125" x2="120" y2="125"/><line x1="20" y1="125" x2="120" y2="210"/>
+          <g id="ramo"><line x1="185" y1="40" x2="280" y2="10"/><line x1="185" y1="40" x2="280" y2="30"/><line x1="185" y1="40" x2="280" y2="50"/><line x1="185" y1="40" x2="280" y2="70"/></g>
+          <line x1="185" y1="125" x2="280" y2="95"/><line x1="185" y1="125" x2="280" y2="115"/><line x1="185" y1="125" x2="280" y2="135"/><line x1="185" y1="125" x2="280" y2="155"/>
+          <line x1="185" y1="210" x2="280" y2="180"/><line x1="185" y1="210" x2="280" y2="200"/><line x1="185" y1="210" x2="280" y2="220"/><line x1="185" y1="210" x2="280" y2="240"/>
+        </g>
+        <circle cx="20" cy="125" r="6" fill="#1E4FD8"/>
+        <g font-size="18" font-weight="700" fill="#292B2C">
+          <text x="124" y="46">branca</text><text x="124" y="131">verde</text><text x="124" y="216">preta</text>
+        </g>
+        <g font-size="15" fill="#5E5A70">
+          <text x="285" y="15">P</text><text x="285" y="35">M</text><text x="285" y="55">G</text><text x="285" y="75">GG</text>
+          <text x="285" y="100">P</text><text x="285" y="120">M</text><text x="285" y="140">G</text><text x="285" y="160">GG</text>
+          <text x="285" y="185">P</text><text x="285" y="205">M</text><text x="285" y="225">G</text><text x="285" y="245">GG</text>
+        </g>
+      </svg>
+      <p class="enunciado" style="font-size:24px">Quantas camisas diferentes (cor e tamanho) o aluno pode escolher?</p>
+      <ol class="alternativas curtas">
+        <li data-em="2:apaga"><b>A</b><span>\(7\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(81\)</span></li>
+        <li data-em="2:certo"><b>C</b><span>\(12\)</span></li>
+        <li data-em="2:apaga"><b>D</b><span>\(64\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(4\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 3 cores; 4 tamanhos para cada cor.</p>
+    <ol class="passos">
+      <li>Cada caminho = 1 camisa</li>
+      <li>\(n = 3 \cdot 4\)</li>
+      <li>\(n = 12\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 12 camisas. <b>Gabarito C.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Cada galho abre os mesmos 4: multiplique, não some.</p>
+    <ul class="erros">
+      <li><b>A</b> Somou cores e tamanhos: \(3 + 4\).</li>
+      <li><b>B</b> Fez \(3^4\).</li>
+      <li><b>D</b> Fez \(4^3\).</li>
+      <li><b>E</b> Contou só os tamanhos.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito C. Conte as pontas da árvore: também dá 12.</p>
+    <p>Modelo PISM III, lote pism3-matematica-principio-fundamental-da-contagem-n1-a, a01, MAT-14144. A árvore foi redesenhada a partir da figura do banco.</p>
+  </aside>
+</section>
+
+<!-- 7. Princípio multiplicativo -->
+<section class="slide" data-nome="O princípio multiplicativo">
+  <div class="conteudo">
+    <p class="olho">Fundamental</p>
+    <h2 class="titulo">Cada etapa multiplica os caminhos</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:860px;top:150px;padding:20px 32px">
+      <span class="rotulo">Princípio multiplicativo</span>
+      <div class="texto pequeno">Decisão em \(k\) etapas, com \(n_1\) maneiras na 1ª, \(n_2\) na 2ª (para cada escolha da 1ª)…</div>
+      <div style="font-size:44px;margin-top:10px;text-align:center">\(n_1 \cdot n_2 \cdot n_3 \cdots n_k\)</div>
+    </div>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:0;width:860px;top:420px;margin:0">Desenhe uma <b>casa</b> por etapa e escreva quantas opções ela tem. Senha de 4 dígitos:</p>
+    <div data-anima="ct3-casas" data-anima-passo="1" role="img" aria-label="Quatro casas: com repetição 10, 10, 10, 10, igual a 10 000; com dígitos distintos 10, 9, 8, 7, igual a 5040" style="position:absolute;left:960px;right:0;top:140px;height:430px"></div>
+  </div>
+  <aside class="notas">
+    <p>O fundamental da apostila, também chamado de princípio fundamental da contagem. Na linguagem dos conjuntos: escolher um elemento de cada conjunto, nessa ordem, dá n(A1) · n(A2) · … · n(Ak).</p>
+    <p>Clique 1: a senha de celular. Com repetição, cada casa tem 10 opções; com dígitos distintos, cada casa tem uma a menos que a anterior: 10 000 e 5040.</p>
+  </aside>
+</section>
+
+<!-- 8. Exemplo -->
+<section class="slide" data-nome="Exemplo: números com e sem repetição">
+  <div class="conteudo">
+    <p class="olho">Exemplo · com e sem repetição</p>
+    <h2 class="titulo">Algarismos 1, 2, 3, 4 e 5; três algarismos</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:520px;top:150px;margin:0"><b>Com repetição:</b> cada casa aceita os 5.</p>
+    <div class="contas" style="position:absolute;left:0;top:260px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(n\)</span><span>\(=\)</span><span>\(5 \cdot 5 \cdot 5\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(n\)</span><span>\(=\)</span><span>\(125\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="3" style="position:absolute;left:600px;width:520px;top:150px;margin:0"><b>Distintos:</b> 5, depois 4, depois 3.</p>
+    <div class="contas" style="position:absolute;left:600px;top:260px;font-size:40px">
+      <div class="eq" data-passo="4"><span>\(n\)</span><span>\(=\)</span><span>\(5 \cdot 4 \cdot 3\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(n\)</span><span>\(=\)</span><span>\(60\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="6" style="position:absolute;left:1200px;right:0;top:150px;margin:0"><b>Pares e distintos:</b> comece pela unidade (2 ou 4).</p>
+    <div class="contas" style="position:absolute;left:1200px;top:260px;font-size:40px">
+      <div class="eq" data-passo="7"><span>\(n\)</span><span>\(=\)</span><span>\(2 \cdot 4 \cdot 3\)</span></div>
+      <div class="eq final" data-passo="8"><span>\(n\)</span><span>\(=\)</span><span>\(24\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="9" style="position:absolute;left:660px;right:0;top:480px;padding:16px 30px">
+      <div class="texto pequeno"><b>Resposta:</b> 125 números; 60 com algarismos distintos; 24 pares e distintos.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Números com e sem repetição" da apostila, um clique por linha. As casas são centena, dezena e unidade.</p>
+    <p>Cliques 6 a 8: a restrição (ser par) decide a unidade primeiro: 2 opções; sobram 4 para a centena e 3 para a dezena.</p>
+  </aside>
+</section>
+
+<!-- 9. O zero e a casa exigente -->
+<section class="slide" data-nome="O zero e a casa exigente">
+  <div class="conteudo">
+    <p class="olho">Cuidado com o zero</p>
+    <h2 class="titulo">O zero não abre um número</h2>
+    <p class="texto pequeno" style="position:absolute;left:0;width:860px;top:150px;margin:0">0372 é o 372, de três algarismos. Quatro algarismos distintos com <b>0, 2, 3, 7, 8 e 9</b>:</p>
+    <div class="contas" style="position:absolute;left:0;top:290px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(n\)</span><span>\(=\)</span><span>\(5 \cdot 5 \cdot 4 \cdot 3\)</span></div>
+      <div class="eq final" data-passo="2"><span>\(n\)</span><span>\(=\)</span><span>\(300\)</span></div>
+    </div>
+    <p class="texto pequeno" data-passo="1" style="position:absolute;left:0;width:860px;top:470px;margin:0">Milhar: todos menos o 0. Centena: o 0 volta, menos o já usado.</p>
+    <div class="caixa caixa-atencao" data-passo="3" style="position:absolute;left:960px;right:0;top:150px;padding:20px 32px">
+      <span class="rotulo">Comece pela casa exigente</span>
+      <div class="texto pequeno">Preencha primeiro as casas com <b>restrição</b> (o par no fim, o zero fora do começo). Depois, as livres.</div>
+    </div>
+    <p class="texto pequeno" data-passo="4" style="position:absolute;left:960px;right:0;top:420px;margin:0">Se preencher a centena antes, você não sabe quantos pares sobraram para a unidade.</p>
+  </div>
+  <aside class="notas">
+    <p>O caso do zero da apostila: milhares com 5 opções (todos menos o zero); centenas de novo com 5 (o zero volta, menos o já usado); depois 4 e 3.</p>
+    <p>Clique 3: a atenção da apostila. Essa é a regra que mais derruba aluno em prova.</p>
+  </aside>
+</section>
+
+<!-- 10. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · placas Mercosul">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM</p>
+      <p class="enunciado" style="font-size:25px">As placas de veículos no padrão Mercosul, usadas no Brasil, têm 7 símbolos na ordem: três letras, um algarismo, uma letra e dois algarismos, como em BRA2E19. Considere que qualquer uma das 26 letras e qualquer um dos 10 algarismos possam ocupar as posições correspondentes, com repetição.</p>
+      <p class="enunciado" style="font-size:25px">Uma expressão para o número de placas diferentes que podem ser formadas é</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>\(26^3 \cdot 10^3\)</span></li>
+        <li data-em="2:apaga"><b>B</b><span>\(26 \cdot 25 \cdot 24 \cdot 23 \cdot 10 \cdot 9 \cdot 8\)</span></li>
+        <li data-em="2:apaga"><b>C</b><span>\(4 \cdot 26 + 3 \cdot 10\)</span></li>
+        <li data-em="2:certo"><b>D</b><span>\(26^4 \cdot 10^3\)</span></li>
+        <li data-em="2:apaga"><b>E</b><span>\(36^7\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> L L L A L A A; com repetição.</p>
+    <ol class="passos">
+      <li>7 casas: 7 etapas</li>
+      <li>Letras: 4 casas de 26</li>
+      <li>Algarismos: 3 casas de 10</li>
+      <li>\(N = 26^4 \cdot 10^3\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> \(26^4 \cdot 10^3\). <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Conte as casas de cada tipo; com repetição, nenhuma perde opção.</p>
+    <ul class="erros">
+      <li><b>A</b> Esquece a letra do meio (o E de BRA2E19).</li>
+      <li><b>B</b> Tira opções como se fossem distintos.</li>
+      <li><b>C</b> Soma em vez de multiplicar.</li>
+      <li><b>E</b> Põe letra ou algarismo em qualquer casa.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área (D liga a caneta; E esconde o enunciado). Clique 2: gabarito D. Desenhe as 7 casas e marque L ou A em cada uma.</p>
+    <p>Modelo PISM III, lote pism3-matematica-principio-fundamental-da-contagem, m002, MAT-0982.</p>
+  </aside>
+</section>
+
+<!-- 11. Questão 3 · oficial -->
+<section class="slide questao" data-nome="Questão 3 · três algarismos distintos">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · PISM III 2021 · Discursiva</p>
+      <p class="enunciado">Quantos são os números formados por três algarismos distintos?</p>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>\(9 \cdot 9 \cdot 8 = 648\)</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> 3 algarismos distintos; o 0 não abre o número.</p>
+    <ol class="passos">
+      <li>Centenas: 1 a 9 → 9</li>
+      <li>Dezenas: 10 − 1 usado → 9</li>
+      <li>Unidades: 10 − 2 usados → 8</li>
+      <li>\(N = 9 \cdot 9 \cdot 8\)</li>
+      <li>\(N = 648\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 648 números. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Comece pela centena, a casa que não aceita o zero.</p>
+    <ul class="erros">
+      <li><b>Erro 1</b> \(10 \cdot 9 \cdot 8 = 720\): conta 012 como número de três algarismos.</li>
+      <li><b>Erro 2</b> \(9 \cdot 8 \cdot 7\): tira o zero também das dezenas e unidades.</li>
+      <li><b>Erro 3</b> \(9 \cdot 10 \cdot 10\): esquece que são distintos.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva na área. Clique 2: a resposta final. Na discursiva, justifique cada casa ("centena: 9 opções, porque não pode ser 0") e diga que usou o princípio multiplicativo. Critério sugerido pelo Quarks (a UFJF não publicou a pontuação): 1/3 tirar o zero da centena; 1/3 contar 9 e 8 nas outras casas; 1/3 multiplicar e concluir 648.</p>
+    <p>Oficial PISM III 2021, discursiva 2, MAT-0211 (sobra do subcapítulo, fora dos blocos).</p>
+  </aside>
+</section>
+
+<!-- 12. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:140px;gap:18px 28px">
+      <div style="padding:16px 26px;font-size:29px"><b>Árvore e matriz</b> listam todos os resultados.</div>
+      <div style="padding:16px 26px;font-size:29px">Cada resultado é uma <b>sequência ordenada</b>.</div>
+      <div style="padding:16px 26px;font-size:29px"><b>Etapas</b> ("e") multiplicam: \(n_1 \cdot n_2 \cdots n_k\).</div>
+      <div style="padding:16px 26px;font-size:29px">Uma <b>casa</b> por etapa, com o número de opções.</div>
+      <div style="padding:16px 26px;font-size:29px">Comece pela casa com <b>restrição</b> (zero, par).</div>
+      <div style="padding:16px 26px;font-size:29px">Distintos: cada casa tem <b>uma opção a menos</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os dois primeiros itens do "O essencial" da apostila, mais as regras das casas. O princípio aditivo e o "contar o contrário" ficam para a Parte 2. Peça o print.</p>
+  </aside>
+</section>
+
+<!-- 13. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:240px">
+    <span class="selo">Matemática · PISM III</span>
+    <p class="aula">A seguir · Princípio fundamental da contagem · Parte 2 de 2</p>
+    <h1>Princípio aditivo</h1>
+    <p class="sub">"E" multiplica; "ou" soma</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="250" cy="320" r="170" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-width="4"/>
+    <circle cx="400" cy="320" r="170" fill="#FFD10C" fill-opacity=".25" stroke="#FFD10C" stroke-width="4"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte do cronograma: Princípio fundamental da contagem · Parte 2 de 2 (Princípio aditivo: casos separados, intersecção, os dois princípios juntos e contar o contrário).</p></aside>
+</section>
