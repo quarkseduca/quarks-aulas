@@ -273,8 +273,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       }
       el("circle", { cx: X(s[1]), cy: Y(s[2]), r: 7, fill: i === SERIE.length - 1 ? "#2E9E6A" : ROXO_T }, g);
       var prevB = i > 0 && SERIE[i - 1][2] === s[2], nextB = i < SERIE.length - 1 && SERIE[i + 1][2] === s[2];
-      if (nextB && !prevB) txt(g, X(s[1]), Y(s[2]) + 28, s[0] + "-" + s[2], { "font-size": 15, "font-weight": 700, fill: CARVAO, "text-anchor": "middle" });
-      else if (prevB) txt(g, X(s[1]), Y(s[2]) - 14, s[0] + "-" + s[2], { "font-size": 15, "font-weight": 700, fill: CARVAO, "text-anchor": "middle" });
+      if (prevB || nextB) txt(g, X(s[1]), Y(s[2]) - 11, s[0], { "font-size": 16, "font-weight": 800, fill: CARVAO, "text-anchor": "middle" });
       else txt(g, X(s[1]) + 13, Y(s[2]) + 6, s[0] + "-" + s[2], { "font-size": 15, "font-weight": 700, fill: CARVAO });
       E.passos.push(g);
     }
