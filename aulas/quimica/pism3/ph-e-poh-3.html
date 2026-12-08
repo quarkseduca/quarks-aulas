@@ -1,0 +1,464 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM III", "assunto": "pH e pOH", "parte": "Parte 3 de 3", "titulo": "Cálculo de pH e indicadores", "scripts": ["animacoes-ph.js"]}
+-->
+<!-- Fonte: apostila PISM III, Química, cap. 9 Equilíbrio químico, 9.3 pH e pOH (cap09-equilibrio-quimico.md, versão de 23/11/2026): blocos "Teoria: Cálculo de pH e pOH" (Sørensen, 1909; fórmula "pH e pOH"; log 10⁻ˣ = −x; dedução de pH + pOH = 14; pKa; figura cap09-escala-ph refeita como animação com os mesmos materiais; cada unidade vale 10 vezes; chuva 5,6; pH abaixo de zero; exemplo "Ácido forte e base forte"; ácido fraco HA 0,1 mol/L a 1%: pH 3; acidez real e total; exemplo "Do pH à concentração"; atenção "pH menor, mais ácido") e "Teoria: Indicadores e a medida do pH" (peagâmetro; equilíbrio HIn; viragem; figura v-ph-indicadores refeita como animação com as faixas 3,1–4,4, 6,0–7,6 e 8,2–10,0; tabela de quatro indicadores; indicador universal e repolho-roxo; o indicador só diz o lado; bromotimol para a chuva; calagem e café da Zona da Mata; hortênsias; suco gástrico e leite de magnésia; saiba "O pH do sangue"; resumo "O essencial", itens 5 e 6).
+     Questões: oficial PISM III 2016 q07 (QUI-0256, gabarito B), sobra do subcapítulo (planejamento/questoes-pism3-quimica.md); Modelo PISM III, lote pism3-quimica-ph-e-poh-n2-a, a05 (QUI-9135, gabarito D), e lote pism3-quimica-ph-e-poh-n2-b, b06 (QUI-9149, discursiva). Contas conferidas em Python (/tmp/claude-0/s/833791140277/scratchpad/qui3/lcph/contas.py).
+     Animações (animacoes-ph.js): ph3-escala, ph3-indicador e ph3-faixas. -->
+<style>
+.ph-cartoes { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.ph-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px; font-size: 28px; line-height: 1.32; }
+.ph-cartoes h3 { margin: 0 0 6px; font: 800 32px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.ph-cartoes b { color: var(--roxo-titulo); }
+.ph-cartoes p { margin: 0; }
+.ph-eq { font-size: 34px; text-align: center; }
+.ph-lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 29px; line-height: 1.3; }
+.ph-lista b { color: var(--roxo-titulo); }
+.compacta .painel-questao { gap: 10px; }
+.compacta .painel-questao .alternativas { gap: 6px; }
+.compacta .painel-questao .alternativas li { font-size: 22px; line-height: 1.25; padding: 6px 14px; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 21px; line-height: 1.35; }
+.painel-questao .itens b { color: var(--roxo-titulo); }
+.tab-q { border-collapse: collapse; margin: 0 auto; font-size: 21px; color: var(--carvao); }
+.tab-q td { padding: 4px 18px; border: 1.5px solid var(--lilas-2); background: #fff; text-align: center; }
+.tab-q tr:first-child td { font-weight: 800; color: var(--roxo-titulo); }
+.questao .conteudo.larga .painel-questao { left: 900px; }
+.questao:not(.amplia) .conteudo.larga .area-resolucao { width: 860px; }
+.questao:not(.amplia) .conteudo.larga .pilula-pausa { left: 430px; }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">pH e pOH · Parte 3 de 3</p>
+    <h1>Cálculo de pH e indicadores</h1>
+    <p class="sub">Só o expoente, com o sinal trocado</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <g class="gira-lento"><ellipse cx="320" cy="320" rx="300" ry="128" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2" transform="rotate(-10 320 320)"/></g>
+    <rect x="80" y="270" width="480" height="100" rx="50" fill="#FFD10C"/>
+    <rect x="80" y="270" width="160" height="100" rx="50" fill="#fff" opacity=".9"/>
+    <text x="110" y="335" font-size="44" font-weight="800" fill="#292B2C" font-family="Figtree,sans-serif">0</text>
+    <text x="490" y="335" font-size="44" font-weight="800" fill="#292B2C" font-family="Figtree,sans-serif">14</text>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Última parte de pH e pOH: a escala de pH, o cálculo para ácido e base fortes e para ácido fraco, e os indicadores. Os logaritmos estão na Matemática do PISM III; aqui só aparecem potências de 10.</p>
+  </aside>
+</section>
+
+<!-- 2. pH e pOH -->
+<section class="slide" data-nome="pH e pOH">
+  <div class="conteudo">
+    <p class="olho">Cálculo de pH e pOH</p>
+    <h2 class="titulo">Só o expoente</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:29px">Concentrações como \(10^{-3}\) ou \(10^{-11}\) mol/L são incômodas. Em 1909, o dinamarquês Søren Sørensen propôs usar só o expoente, com o sinal trocado: a escala de <b>pH</b>.</p>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;right:0;top:290px;padding:22px 34px">
+      <span class="rotulo">pH e pOH</span>
+      <div class="ph-eq" style="font-size:40px">\(\text{pH} = -\log\,[\ce{H+}] \qquad \text{pOH} = -\log\,[\ce{OH-}]\)</div>
+      <div class="texto" style="font-size:28px">A 25 °C: \(\text{pH} + \text{pOH} = 14\). Se \([\ce{H+}] = 10^{-x}\) mol/L, o pH é \(x\).</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>pH é o potencial hidrogeniônico. Clique 1: a definição da apostila.</p>
+  </aside>
+</section>
+
+<!-- 3. Com potências de 10 -->
+<section class="slide" data-nome="Com potências de 10">
+  <div class="conteudo">
+    <p class="olho">Cálculo de pH e pOH</p>
+    <h2 class="titulo">Ida e volta</h2>
+    <ul class="ph-lista" style="position:absolute;left:0;right:0;top:150px">
+      <li>Pela definição de logaritmo, \(\log 10^{-x} = -x\): \([\ce{H+}] = 10^{-4}\) mol/L dá <b>pH 4</b>.</li>
+      <li data-passo="1">A volta: <b>pH 9</b> significa \([\ce{H+}] = 10^{-9}\) mol/L.</li>
+      <li data-passo="2">Entre duas potências: \(2 \cdot 10^{-3}\) mol/L tem pH <b>entre 2 e 3</b>.</li>
+    </ul>
+    <div class="contas" data-passo="3" style="position:absolute;left:880px;top:380px;font-size:32px;row-gap:8px">
+      <div class="eq"><span>\([\ce{H+}] \cdot [\ce{OH-}]\)</span><span>\(=\)</span><span>\(10^{-14}\)</span></div>
+      <div class="eq"><span>\(\log\,[\ce{H+}] + \log\,[\ce{OH-}]\)</span><span>\(=\)</span><span>\(-14\)</span></div>
+      <div class="eq final"><span>\(\text{pH} + \text{pOH}\)</span><span>\(=\)</span><span>\(14\)</span></div>
+    </div>
+    <p class="texto" data-passo="3" style="position:absolute;left:0;width:760px;top:400px;margin:0;font-size:27px">A soma 14 sai do \(K_w\): o logaritmo transforma o produto em soma; depois, é só trocar os sinais.</p>
+  </div>
+  <aside class="notas">
+    <p>Cliques 1 e 2: a volta e o caso entre potências (conferido: −log 2 · 10⁻³ ≈ 2,7). Clique 3: a dedução da apostila. Na água pura, pH = pOH = 7.</p>
+    <p>A letra p passou a significar "menos logaritmo": pKa = −log Ka; quanto menor o pKa, mais forte o ácido.</p>
+  </aside>
+</section>
+
+<!-- 4. A escala -->
+<section class="slide" data-nome="A escala de pH">
+  <div class="conteudo">
+    <p class="olho">Cálculo de pH e pOH</p>
+    <h2 class="titulo">Cada unidade vale 10 vezes</h2>
+    <div data-anima="ph3-escala" data-anima-passo="0" role="img" aria-label="Escala de pH de 0 a 14 com suco gástrico, vinagre, café, água pura, água do mar, leite de magnésia e água sanitária" style="position:absolute;left:0;right:0;top:130px;height:290px"></div>
+    <ul class="ph-lista" style="position:absolute;left:600px;right:0;top:450px;font-size:27px">
+      <li data-passo="1">Suco de pH 3: <b>10 vezes</b> mais \(\ce{H+}\) que o de pH 4, e <b>100 vezes</b> mais que o de pH 5.</li>
+      <li data-passo="2">Chuva sem poluição: pH perto de <b>5,6</b>, por causa do \(\ce{CO2}\) do ar. A ácida tem menos que isso.</li>
+    </ul>
+  </div>
+  <aside class="notas">
+    <p>A figura da escala da apostila (cap09-escala-ph), com os mesmos materiais e valores aproximados, aparecendo um a um. Abaixo de 7, ácido; acima, básico.</p>
+    <p>Cliques 1 e 2: a escala logarítmica e a chuva (que volta em Química ambiental). A escala de 0 a 14 cobre as soluções diluídas do dia a dia; um ácido muito concentrado pode ter pH abaixo de zero.</p>
+  </aside>
+</section>
+
+<!-- 5. Exemplo: forte e base forte -->
+<section class="slide" data-nome="Exemplo: ácido forte e base forte">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Ácido forte e base forte</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:130px;margin:0;font-size:27px">Calcule o pH de \(\ce{HCl}\) 0,01 mol/L e o de \(\ce{NaOH}\) 0,001 mol/L, a 25 °C. Os dois se ionizam ou se dissociam totalmente.</p>
+    <div class="contas" style="position:absolute;left:0;top:250px;font-size:36px;row-gap:10px">
+      <div class="eq" data-passo="1"><span>\([\ce{H+}]\)</span><span>\(=\)</span><span>\(10^{-2}\ \text{mol/L}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\text{pH}\)</span><span>\(=\)</span><span>\(-\log 10^{-2}\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(\text{pH}\)</span><span>\(=\)</span><span>\(2\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:880px;top:250px;font-size:36px;row-gap:10px">
+      <div class="eq" data-passo="4"><span>\([\ce{OH-}]\)</span><span>\(=\)</span><span>\(10^{-3}\ \text{mol/L}\)</span></div>
+      <div class="eq" data-passo="5"><span>\(\text{pOH}\)</span><span>\(=\)</span><span>\(3\)</span></div>
+      <div class="eq" data-passo="6"><span>\(\text{pH} + 3\)</span><span>\(=\)</span><span>\(14\)</span></div>
+      <div class="eq final" data-passo="7"><span>\(\text{pH}\)</span><span>\(=\)</span><span>\(11\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="8" style="position:absolute;right:0;top:600px">Ácido: pH 2 · Base: pH 11</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Ácido forte e base forte" da apostila. No ácido forte, [H⁺] é a concentração do ácido; na base, [OH⁻] é a da base: calcule o pOH e depois o pH. Uma linha por clique.</p>
+  </aside>
+</section>
+
+<!-- 6. Ácido fraco e acidez total -->
+<section class="slide" data-nome="Ácido fraco: acidez real e total">
+  <div class="conteudo">
+    <p class="olho">Cálculo de pH e pOH</p>
+    <h2 class="titulo">E o ácido fraco?</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:28px">No ácido fraco, a \([\ce{H+}]\) vem do grau de ionização. O HA 0,1 mol/L, 1% ionizado, da Parte 1: \([\ce{H+}] = 10^{-3}\) mol/L, <b>pH 3</b>. Um ácido forte 0,1 mol/L teria <b>pH 1</b>: cem vezes mais \(\ce{H+}\).</p>
+    <div class="ph-cartoes" data-passo="1" style="position:absolute;left:600px;right:0;top:330px">
+      <div>
+        <h3>Acidez real</h3>
+        <p>Só os \(\ce{H+}\) livres: é o que o pH mede.</p>
+      </div>
+      <div>
+        <h3>Acidez total</h3>
+        <p>Os 0,1 mol/L de HA, ionizado ou não: uma base forte consome tudo.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: acidez real e total. A base consome os H⁺, o equilíbrio se desloca para a direita (Le Chatelier) e todo o HA acaba reagindo: por isso uma base neutraliza a mesma quantidade em mol de um ácido fraco ou de um forte. É o item c da Questão 3 desta parte.</p>
+  </aside>
+</section>
+
+<!-- 7. Exemplo: refrigerante -->
+<section class="slide" data-nome="Exemplo: do pH à concentração">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Do pH à concentração</h2>
+    <p class="texto" style="position:absolute;left:0;width:760px;top:140px;margin:0;font-size:27px">Um refrigerante tem <b>pH 3</b>, a 25 °C. Calcule a \([\ce{H+}]\) e a \([\ce{OH-}]\) e diga quantas vezes a \([\ce{H+}]\) é maior que a da água pura.</p>
+    <div class="contas" style="position:absolute;left:860px;top:140px;font-size:34px;row-gap:10px">
+      <div class="eq" data-passo="1"><span>\([\ce{H+}]\)</span><span>\(=\)</span><span>\(10^{-3}\ \text{mol/L}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(\text{pOH}\)</span><span>\(=\)</span><span>\(14 - 3 = 11\)</span></div>
+      <div class="eq" data-passo="3"><span>\([\ce{OH-}]\)</span><span>\(=\)</span><span>\(10^{-11}\ \text{mol/L}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(\text{razão}\)</span><span>\(=\)</span><span>\(\dfrac{10^{-3}}{10^{-7}}\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(\text{razão}\)</span><span>\(=\)</span><span>\(10^{4}\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="6" style="position:absolute;right:0;top:600px">10 000 vezes mais H⁺ que a água pura</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Do pH à concentração" da apostila. A diferença de pH é 4, e 10⁴ é dez mil.</p>
+  </aside>
+</section>
+
+<!-- 8. Atenção -->
+<section class="slide" data-nome="pH menor, mais ácido">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">pH menor, mais ácido</h2>
+    <div class="caixa caixa-atencao" style="position:absolute;left:0;right:0;top:150px;padding:22px 34px">
+      <div class="texto" style="font-size:31px">Quanto <b>menor</b> o pH, <b>maior</b> a \([\ce{H+}]\). E a variação não é linear: do pH 2 para o pH 4, o \(\ce{H+}\) diminui <b>100 vezes</b>, não 2.</div>
+    </div>
+    <div class="caixa" data-passo="1" style="position:absolute;left:600px;right:0;top:380px;padding:18px 30px">
+      <div class="texto" style="font-size:28px">Diluir 10 vezes uma solução de ácido forte aumenta o pH em <b>só uma unidade</b>.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção da apostila. Conferido: 10⁻²/10⁻⁴ = 100.</p>
+  </aside>
+</section>
+
+<!-- 9. Indicadores -->
+<section class="slide" data-nome="Indicadores ácido-base">
+  <div class="conteudo">
+    <p class="olho">Indicadores e a medida do pH</p>
+    <h2 class="titulo">Uma cor para cada lado</h2>
+    <div data-anima="ph3-indicador" data-anima-passo="1" role="img" aria-label="Tubo com azul de bromotimol: o pH sobe de 4 a 10 e a cor vira de amarelo para verde e azul" style="position:absolute;left:1240px;top:20px;width:340px;height:500px"></div>
+    <ul class="ph-lista" style="position:absolute;left:0;width:1120px;top:150px;font-size:28px">
+      <li>O <b>peagâmetro</b> mede uma diferença de potencial que depende da \([\ce{H+}]\) e mostra o pH num visor.</li>
+      <li data-passo="1">O <b>indicador</b> é um ácido (ou base) orgânico fraco com duas cores: \(\ce{HIn <=> H+ + In-}\).</li>
+      <li data-passo="2">Meio ácido: o excesso de \(\ce{H+}\) leva para a esquerda, cor do HIn. Meio básico: o \(\ce{OH-}\) consome \(\ce{H+}\), cor do \(\ce{In-}\). É Le Chatelier visível.</li>
+      <li data-passo="3">A mudança de cor é a <b>viragem</b>, numa faixa de pH própria de cada indicador.</li>
+    </ul>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a animação do tubo com azul de bromotimol (amarelo abaixo de 6,0, azul acima de 7,6, verde no meio) enquanto o pH sobe com gotas de base. Além do programa: indicadores não estão no edital; a apostila manteve (e a oficial de 2016, Questão 1, cobra a leitura do pH).</p>
+  </aside>
+</section>
+
+<!-- 10. Faixas e tabela -->
+<section class="slide" data-nome="Faixas de viragem">
+  <div class="conteudo">
+    <p class="olho">Indicadores e a medida do pH</p>
+    <h2 class="titulo">Faixas de viragem</h2>
+    <div data-anima="ph3-faixas" data-anima-passo="0" role="img" aria-label="Faixas de viragem: alaranjado de metila de 3,1 a 4,4, azul de bromotimol de 6,0 a 7,6 e fenolftaleína de 8,2 a 10,0" style="position:absolute;left:400px;top:130px;width:1180px;height:320px"></div>
+    <table class="tabela" data-passo="1" style="position:absolute;left:600px;top:470px;font-size:23px">
+      <tr><th style="padding:8px 30px">Indicador</th><th style="padding:8px 30px">Meio ácido</th><th style="padding:8px 30px">Meio básico</th></tr>
+      <tr><td style="padding:6px 30px">tornassol</td><td style="padding:6px 30px">vermelho</td><td style="padding:6px 30px">azul</td></tr>
+      <tr><td style="padding:6px 30px">fenolftaleína</td><td style="padding:6px 30px">incolor</td><td style="padding:6px 30px">rosa, acima de 10</td></tr>
+    </table>
+  </div>
+  <aside class="notas">
+    <p>A figura v-ph-indicadores da apostila, animada: faixas aproximadas de alaranjado de metila (vermelho abaixo de 3,1, amarelo acima de 4,4), azul de bromotimol (amarelo abaixo de 6,0, azul acima de 7,6) e fenolftaleína (incolor até 8,2, rosa acima de 10). Clique 1: tornassol e fenolftaleína, da tabela da apostila.</p>
+  </aside>
+</section>
+
+<!-- 11. Universal e o lado -->
+<section class="slide" data-nome="O indicador só diz o lado">
+  <div class="conteudo">
+    <p class="olho">Indicadores e a medida do pH</p>
+    <h2 class="titulo">O indicador só diz o lado</h2>
+    <div class="ph-cartoes" style="position:absolute;left:0;right:0;top:150px">
+      <div>
+        <h3>Tornassol e universal</h3>
+        <p>O tornassol só diz se é <b>nitidamente</b> ácida ou básica. O <b>indicador universal</b> mistura vários: uma cor para cada pH, comparada com a escala da embalagem. O <b>repolho-roxo</b> fica vermelho no ácido, roxo perto do neutro e verde ou amarelo no básico.</p>
+      </div>
+      <div data-passo="1">
+        <h3>Qual escolher?</h3>
+        <p>Fenolftaleína incolor: pH abaixo de cerca de 8, sem separar ácida de neutra. Para ver se a <b>chuva</b> é ácida, o <b>azul de bromotimol</b>: amarelo abaixo de 6; a água pura o deixa esverdeado.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Clique 1: a escolha do indicador, como na apostila. O alaranjado de metila ficaria amarelo nas duas amostras (chuva e água pura): não serve.</p>
+  </aside>
+</section>
+
+<!-- 12. Controle do pH -->
+<section class="slide" data-nome="O pH no dia a dia">
+  <div class="conteudo">
+    <p class="olho">Indicadores e a medida do pH</p>
+    <h2 class="titulo">O controle do pH</h2>
+    <div class="ph-cartoes" style="position:absolute;left:0;right:0;top:150px;grid-template-columns:1fr 1fr 1fr">
+      <div>
+        <h3>Solo e café</h3>
+        <p>A maior parte dos solos brasileiros é ácida; o café da Zona da Mata cresce melhor em solo pouco ácido: <b>calagem</b>, \(\ce{CaCO3 + 2H+ -> Ca^2+ + H2O + CO2}\).</p>
+      </div>
+      <div data-passo="1">
+        <h3>Hortênsias</h3>
+        <p>Flores <b>azuis</b> em solo ácido e <b>rosadas</b> em solo alcalino.</p>
+      </div>
+      <div data-passo="2">
+        <h3>Estômago</h3>
+        <p>Suco gástrico com pH perto de 1,5; o leite de magnésia neutraliza o excesso: \(\ce{Mg(OH)2 + 2HCl -> MgCl2 + 2H2O}\).</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As aplicações da apostila. As hortênsias são a Questão 1 desta parte (PISM III 2016).</p>
+  </aside>
+</section>
+
+<!-- 13. Saiba: sangue -->
+<section class="slide" data-nome="Saiba: o pH do sangue">
+  <div class="conteudo">
+    <p class="olho">Saiba mais</p>
+    <h2 class="titulo">O pH do sangue</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:29px">O sangue fica entre <b>pH 7,35 e 7,45</b>, e sair dessa faixa é perigoso.</p>
+    <div class="ph-eq" style="position:absolute;left:0;right:0;top:230px">\(\ce{CO2 + H2O <=> H2CO3 <=> H+ + HCO3-}\)</div>
+    <div class="ph-cartoes" style="position:absolute;left:0;right:0;top:320px">
+      <div data-passo="1">
+        <h3>Acidose</h3>
+        <p>Respiração lenta: o \(\ce{CO2}\) se acumula, o equilíbrio vai para a direita e o pH <b>cai</b>.</p>
+      </div>
+      <div data-passo="2">
+        <h3>Alcalose</h3>
+        <p>Respiração rápida demais: perde \(\ce{CO2}\) e o pH <b>sobe</b>. Os <b>tampões</b> do corpo resistem a essas variações.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Saiba "O pH do sangue" da apostila. Tampões (misturas que mantêm o pH quase constante quando recebem um pouco de ácido ou de base) só aparecem pelo nome: além do programa.</p>
+  </aside>
+</section>
+
+<!-- 14. Questão 1 (oficial) -->
+<section class="slide questao compacta" data-nome="Questão 1 · as hortênsias">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · PISM III 2016</p>
+      <p class="enunciado" style="font-size:21px">No cultivo de plantas um dos aspectos mais importantes é o pH do solo, o qual pode afetar o comportamento delas. As hortênsias, por exemplo, quando cultivadas em solos de características ácidas apresentam flores azuis e em solos de características básicas flores rosas. Sabe-se que o pH do solo varia de acordo com a sua origem/composição como descrito na tabela abaixo. Em que tipos de solos as hortênsias produzirão flores azuis?</p>
+      <table class="tab-q">
+        <tr><td>Origem</td><td>pH</td></tr>
+        <tr><td>Solos humíferos</td><td>3,5</td></tr>
+        <tr><td>Solos arenosos</td><td>6,0</td></tr>
+        <tr><td>Solos vulcânicos</td><td>≥ 7,0</td></tr>
+        <tr><td>Solos calcários</td><td>9,0</td></tr>
+      </table>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>Apenas nos solos calcários.</span></li>
+        <li data-em="2:certo"><b>B</b><span>Nos solos humíferos e arenosos.</span></li>
+        <li data-em="2:apaga"><b>C</b><span>Apenas nos solos vulcânicos.</span></li>
+        <li data-em="2:apaga"><b>D</b><span>Apenas nos solos humíferos.</span></li>
+        <li data-em="2:apaga"><b>E</b><span>Nos solos vulcânicos e calcários.</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> flores azuis em solo ácido; 25 °C.</p>
+    <ol class="passos">
+      <li>Ácido: pH menor que 7</li>
+      <li>Humíferos 3,5: ácido</li>
+      <li>Arenosos 6,0: ácido</li>
+      <li>Vulcânicos ≥ 7 e calcários 9: não</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> solos humíferos e arenosos. <b>Gabarito B.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Pouco ácido ainda é ácido (6,0 &lt; 7).</p>
+    <ul class="erros">
+      <li><b>A</b> Calcário, pH 9: básico, flores rosas.</li>
+      <li><b>C</b> Vulcânico, pH ≥ 7: neutro ou básico.</li>
+      <li><b>D</b> Esqueceu o arenoso, pH 6,0, também ácido.</li>
+      <li><b>E</b> São justamente os que não dão azul.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito B. A banca classificou em Indicadores e escala de pH qualitativa; é a tela 12 (hortênsias) com a escala da tela 4.</p>
+    <p>Oficial PISM III 2016, questão 7 (sobra de pH e pOH; não está nos blocos do capítulo). No banco: código QUI-0256.</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 2 -->
+<section class="slide questao compacta" data-nome="Questão 2 · a cal hidratada">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM III</p>
+      <p class="enunciado" style="font-size:23px">A cal hidratada, Ca(OH)<sub>2</sub>, é usada em construções para fazer a caiação de muros. Uma solução aquosa de cal hidratada de concentração 5 · 10<sup>−3</sup> mol/L foi preparada a 25 °C. Considere que a base se dissocia totalmente. O pH dessa solução é</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>2</span></li>
+        <li data-em="2:apaga"><b>B</b><span>3</span></li>
+        <li data-em="2:apaga"><b>C</b><span>11</span></li>
+        <li data-em="2:certo"><b>D</b><span>12</span></li>
+        <li data-em="2:apaga"><b>E</b><span>10</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(\mathfrak{M} = 5 \cdot 10^{-3}\) mol/L; dissociação total.</p>
+    <ol class="passos">
+      <li>\(\ce{Ca(OH)2 -> Ca^2+ + 2OH-}\)</li>
+      <li>\([\ce{OH-}] = 2 \cdot 5 \cdot 10^{-3} = 10^{-2}\)</li>
+      <li>pOH = 2</li>
+      <li>pH = 14 − 2 = 12</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> pH 12. <b>Gabarito D.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Dois OH⁻ por fórmula: dobra a concentração.</p>
+    <ul class="erros">
+      <li><b>A</b> Deu o pOH como se fosse o pH.</li>
+      <li><b>B</b> Não dobrou e deu o pOH ≈ 3 como pH.</li>
+      <li><b>C</b> Esqueceu o fator 2: pOH 3 e pH 11.</li>
+      <li><b>E</b> Dobrou o pOH em vez da concentração.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito D. Conferido em Python: 2 · 5 · 10⁻³ = 10⁻²; 14 − 2 = 12.</p>
+    <p>Modelo PISM III, lote pism3-quimica-ph-e-poh-n2-a, a05. No banco: código QUI-9135.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 3 (discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · dois frascos com pH 3">
+  <div class="conteudo larga">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao" style="gap:10px">
+      <p class="olho">Questão 3 · Modelo PISM III · discursiva</p>
+      <p class="enunciado" style="font-size:20px">Num laboratório de química, há dois frascos, ambos com pH 3,0 a 25 °C. O frasco 1 tem uma solução de ácido clorídrico (HCl, ácido forte, totalmente ionizado). O frasco 2 tem uma solução de um ácido fraco monoprótico HA, com K<sub>a</sub> = 2,0 · 10<sup>−5</sup> a 25 °C:</p>
+      <p class="enunciado" style="font-size:21px;text-align:center">\(\ce{HA(aq) <=> H+(aq) + A-(aq)}\)</p>
+      <p class="enunciado" style="font-size:20px">Considere que, no frasco 2, a quantidade de HA que se ioniza é desprezível diante da concentração de HA.</p>
+      <ul class="itens">
+        <li><b>a)</b> Qual é a concentração de HCl, em mol/L, no frasco 1?</li>
+        <li><b>b)</b> Calcule a concentração de HA, em mol/L, no frasco 2 e o grau de ionização α do ácido HA, em porcentagem.</li>
+        <li><b>c)</b> Uma estudante retirou 50 mL de cada frasco e neutralizou cada amostra com solução de NaOH 0,10 mol/L. Calcule o volume de NaOH gasto em cada amostra e explique por que os volumes são diferentes, se as duas soluções têm o mesmo pH.</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span>a) 1,0 · 10<sup>−3</sup> mol/L · b) 0,050 mol/L; α = 2% · c) 0,50 mL e 25 mL: a base reage com todo o HA</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> pH 3; \(K_a = 2{,}0 \cdot 10^{-5}\); 50 mL; NaOH 0,10 mol/L.</p>
+    <ol class="passos">
+      <li><b>a)</b> \([\ce{HCl}] = [\ce{H+}] = 10^{-3}\)</li>
+      <li><b>b)</b> \([\ce{HA}] = \dfrac{(10^{-3})^2}{2{,}0 \cdot 10^{-5}}\)</li>
+      <li>\([\ce{HA}] = 0{,}050\ \text{mol/L}\)</li>
+      <li>\(\alpha = 10^{-3}/0{,}050 = 2\%\)</li>
+      <li><b>c)</b> \(n_1 = 10^{-3} \cdot 0{,}050 = 5 \cdot 10^{-5}\)</li>
+      <li>\(V_1 = 5 \cdot 10^{-5}/0{,}10 = 0{,}50\ \text{mL}\)</li>
+      <li>\(n_2 = 0{,}050 \cdot 0{,}050 = 2{,}5 \cdot 10^{-3}\)</li>
+      <li>\(V_2 = 2{,}5 \cdot 10^{-3}/0{,}10 = 25\ \text{mL}\)</li>
+      <li>O HA vai se ionizando: 50 vezes mais</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) 1,0 · 10<sup>−3</sup> mol/L; b) 0,050 mol/L e α = 2%; c) 0,50 mL e 25 mL: o pH mede só o H<sup>+</sup> livre, e a base reage com todo o ácido (o equilíbrio do HA se desloca para a direita). <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Mesmo pH não é mesma acidez total.</p>
+    <ul class="erros">
+      <li><b>b)</b> Erro comum: tomar [HA] = 10⁻³, como se fosse forte.</li>
+      <li><b>c)</b> Erro comum: dizer que os volumes são iguais porque o pH é igual.</li>
+      <li><b>c)</b> Erro comum: esquecer de passar 50 mL para 0,050 L.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa: resolva os três itens. Clique 2: as respostas. Junta a Parte 1 (Ka e α) com a acidez real e total da tela 6. Conferido em Python: [HA] = 10⁻⁶/2 · 10⁻⁵ = 0,05; V₁ = 0,5 mL; V₂ = 25 mL; razão 50.</p>
+    <p>Critério sugerido pelo Quarks (do banco): a) 1/5; b) 2/5 ([HA] e α, 1/5 cada); c) 2/5 (os dois volumes, 1/5; a explicação, 1/5). Não pontua dizer que os volumes são iguais.</p>
+    <p>Modelo PISM III, lote pism3-quimica-ph-e-poh-n2-b, b06 (discursiva). No banco: código QUI-9149.</p>
+  </aside>
+</section>
+
+<!-- 17. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>\(\text{pH} = -\log[\ce{H+}]\)</b> e \(\text{pH} + \text{pOH} = 14\) a 25 °C; ácido abaixo de 7, básico acima.</div>
+      <div><b>Cada unidade</b> de pH vale 10 vezes na \([\ce{H+}]\).</div>
+      <div><b>Fortes:</b> a concentração dá a \([\ce{H+}]\) (ou a \([\ce{OH-}]\)); <b>fraco:</b> \([\ce{H+}] = \alpha\mathfrak{M}\).</div>
+      <div><b>O pH</b> mede a acidez real; a base neutraliza a acidez total.</div>
+      <div><b>Indicadores</b> são ácidos ou bases fracos com duas cores e viram numa faixa própria de pH.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Os itens 5 e 6 do "O essencial" de 9.3, abertos em cinco linhas. Fecha pH e pOH e o capítulo de Cinética e equilíbrio; a seguir, os blocos de questões do PISM.</p>
+  </aside>
+</section>
+
+<!-- 18. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">A seguir · Cinética e equilíbrio · Questões do PISM · Parte 1 de 6</p>
+    <h1>Questões do PISM</h1>
+    <p class="sub">As questões oficiais do PISM III de Cinética e equilíbrio, uma por tela</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <rect x="170" y="110" width="300" height="400" rx="30" fill="none" stroke="#fff" stroke-width="10"/>
+    <path d="M220 200 H420 M220 270 H420 M220 340 H360" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="420" cy="440" r="54" fill="#FFD10C"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Fim de pH e pOH e do capítulo. A seguir, o primeiro dos seis blocos de questões oficiais do PISM III de Cinética e equilíbrio.</p></aside>
+</section>

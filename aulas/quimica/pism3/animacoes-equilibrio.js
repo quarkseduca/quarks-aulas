@@ -514,7 +514,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       var S = { g: [] }, r = sorte(5);
       [[40, 2], [420, 9]].forEach(function (f, j) {
         var x0 = f[0];
-        el("rect", { x: x0, y: 30, width: 300, height: 330, rx: 26, fill: "#F7F5FE", stroke: "#8C84B8", "stroke-width": 4 }, svg);
+        el("rect", { x: x0, y: 60, width: 300, height: 300, rx: 26, fill: "#F7F5FE", stroke: "#8C84B8", "stroke-width": 4 }, svg);
         // o sólido no fundo: poucos ou muitos blocos
         var cols = 6, linhas = Math.ceil(f[1] * 2 / cols);
         for (var i = 0; i < f[1] * 2; i++) {
@@ -526,7 +526,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
         for (var q = 0; q < 8; q++) {
           var g = el("g", {}, svg);
           atomo(g, id, "O", -13, 0, 9); atomo(g, id, "C", 0, 0, 10); atomo(g, id, "O", 13, 0, 9);
-          S.g.push({ g: g, x0: x0 + 30, x1: x0 + 270, y0: 50, y1: topo - 16, x: x0 + 40 + r() * 220, y: 60 + r() * (topo - 90), vx: (r() - .5) * 70, vy: (r() - .5) * 70 });
+          S.g.push({ g: g, x0: x0 + 30, x1: x0 + 270, y0: 82, y1: topo - 16, x: x0 + 40 + r() * 220, y: 90 + r() * (topo - 120), vx: (r() - .5) * 70, vy: (r() - .5) * 70 });
         }
       });
       S.rot = el("g", { opacity: 0 }, svg);

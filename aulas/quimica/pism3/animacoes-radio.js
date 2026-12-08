@@ -262,8 +262,8 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     [206, 214, 222, 230, 238].forEach(function (a) { txt(svg, 82, Y(a) + 6, a, { "font-size": 18, fill: CARVAO, "text-anchor": "end" }); });
     txt(svg, 860, 512, "Z", { "font-size": 22, "font-weight": 800, fill: CARVAO, "text-anchor": "end" });
     txt(svg, 100, 22, "A", { "font-size": 22, "font-weight": 800, fill: CARVAO });
-    E.contA = txt(svg, 860, 40, "", { "font-size": 26, "font-weight": 800, fill: ALFA, "text-anchor": "end" });
-    E.contB = txt(svg, 860, 76, "", { "font-size": 26, "font-weight": 800, fill: BETA, "text-anchor": "end" });
+    E.contA = txt(svg, 860, 420, "", { "font-size": 26, "font-weight": 800, fill: ALFA, "text-anchor": "end" });
+    E.contB = txt(svg, 860, 456, "", { "font-size": 26, "font-weight": 800, fill: BETA, "text-anchor": "end" });
     for (var i = 0; i < SERIE.length; i++) {
       var s = SERIE[i], g = el("g", {}, svg);
       if (i > 0) {
@@ -272,7 +272,10 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
         g._alfa = alfa;
       }
       el("circle", { cx: X(s[1]), cy: Y(s[2]), r: 7, fill: i === SERIE.length - 1 ? "#2E9E6A" : ROXO_T }, g);
-      txt(g, X(s[1]) + 10, Y(s[2]) - 10, s[0] + "-" + s[2], { "font-size": 17, "font-weight": 700, fill: CARVAO });
+      var prevB = i > 0 && SERIE[i - 1][2] === s[2], nextB = i < SERIE.length - 1 && SERIE[i + 1][2] === s[2];
+      if (nextB && !prevB) txt(g, X(s[1]), Y(s[2]) + 28, s[0] + "-" + s[2], { "font-size": 15, "font-weight": 700, fill: CARVAO, "text-anchor": "middle" });
+      else if (prevB) txt(g, X(s[1]), Y(s[2]) - 14, s[0] + "-" + s[2], { "font-size": 15, "font-weight": 700, fill: CARVAO, "text-anchor": "middle" });
+      else txt(g, X(s[1]) + 13, Y(s[2]) + 6, s[0] + "-" + s[2], { "font-size": 15, "font-weight": 700, fill: CARVAO });
       E.passos.push(g);
     }
     return E;

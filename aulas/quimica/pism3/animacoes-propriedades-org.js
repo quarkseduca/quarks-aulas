@@ -228,7 +228,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var ag = Math.sin(t * 9) * 6 * fase(t, 0.3, 0.6) * (1 - fase(t, 1.2, 1.6)); // agita
     S.pts.forEach(function (p) {
       var v = fase(t, p.t0, p.t0 + 1.3);
-      var ya = ytop + 10 + p.fy * (S.yb - 50 * S.mlpx - ytop - 20), yz = yi + 12 + p.fy * (S.yb - yi - 40);
+      var ya = ytop + 10 + p.fy * (S.yb - 50 * S.mlpx - ytop - 20), yz = yi + 12 + p.fy * (S.yb - yi - 80);
       p.c.setAttribute("cx", (S.x + p.fx * S.w + ag).toFixed(1)); p.c.setAttribute("cy", (ya + (yz - ya) * v).toFixed(1));
     });
     S.lgs.setAttribute("y", ((ytop + yi) / 2 + 6).toFixed(1));
@@ -242,7 +242,11 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var S = { gotas: [] }, x = W / 2 - 60, w = 120, yt = 30, yb = H - 30;
     S.x = x; S.w = w; S.yt = yt; S.yb = yb;
     var alt = (yb - yt - 20) / 3, cores = ["#F2C14E", "#BFD7F6", "#C9A7E8"], nomes = ["óleo 0,92 g/mL", "água 1,00 g/mL", "CCl₄ 1,59 g/mL"];
-    S.cam = [0, 1, 2].map(function (k) { return el("rect", { x: x, y: yt + 20 + k * alt, width: w, height: alt, fill: cores[k] }, svg); });
+    var cid = "po3cl" + Math.floor(sorteio(alt) * 1e6);
+    var cp = el("clipPath", { id: cid }, el("defs", {}, svg));
+    el("path", { d: "M" + x + " " + yt + " V" + (yb - 30) + " Q" + x + " " + yb + " " + (x + w / 2) + " " + yb + " Q" + (x + w) + " " + yb + " " + (x + w) + " " + (yb - 30) + " V" + yt + " Z" }, cp);
+    var gcam = el("g", { "clip-path": "url(#" + cid + ")" }, svg);
+    S.cam = [0, 1, 2].map(function (k) { return el("rect", { x: x, y: yt + 20 + k * alt, width: w, height: alt + (k === 2 ? 20 : 0), fill: cores[k] }, gcam); });
     S.rot = [0, 1, 2].map(function (k) { return T(svg, nomes[k], x + w + 20, yt + 20 + k * alt + alt / 2 + 7, { fill: k === 1 ? "#2A5FB8" : (k ? "#6A3FA0" : "#8A6A00"), "font-weight": 800, "font-size": 20 }); });
     el("path", { d: "M" + x + " " + yt + " V" + (yb - 30) + " Q" + x + " " + yb + " " + (x + w / 2) + " " + yb + " Q" + (x + w) + " " + yb + " " + (x + w) + " " + (yb - 30) + " V" + yt, fill: "none", stroke: ROXO, "stroke-width": 5 }, svg);
     for (var i = 0; i < 30; i++) {

@@ -171,9 +171,9 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       E.ligs.push(txt(svg, 196, y + 10, "O", { "text-anchor": "middle", "font-size": 32, "font-weight": 800, fill: "#D9402B" }));
       var a = el("g", {}, svg);
       txt(a, 0, 10, "C", { "text-anchor": "middle", "font-size": 30, "font-weight": 800, fill: "#292B2C" });
-      el("line", { x1: -6, y1: -16, x2: -6, y2: -46, stroke: "#292B2C", "stroke-width": 4 }, a);
-      el("line", { x1: 6, y1: -16, x2: 6, y2: -46, stroke: "#292B2C", "stroke-width": 4 }, a);
-      txt(a, 0, -54, "O", { "text-anchor": "middle", "font-size": 26, "font-weight": 800, fill: "#D9402B" });
+      el("line", { x1: -5, y1: 16, x2: -5, y2: 30, stroke: "#292B2C", "stroke-width": 3.5 }, a);
+      el("line", { x1: 5, y1: 16, x2: 5, y2: 30, stroke: "#292B2C", "stroke-width": 3.5 }, a);
+      txt(a, 0, 52, "O", { "text-anchor": "middle", "font-size": 22, "font-weight": 800, fill: "#D9402B" });
       zigue(a, 22, 2, 15, i === 1 ? "#B88A00" : "#292B2C");
       E.acidos.push({ g: a, y: y });
       E.aguas.push(agua(svg));
@@ -199,7 +199,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
   function cadeia(pai, tipo) {
     var p = [], x = 0, y = 0, ang = 0;
     for (var i = 0; i <= 16; i++) {
-      if (tipo === "cis" && i === 8) ang = -0.55;
+      if (tipo === "cis" && i === 8) ang = -0.52;
       if (tipo === "trans" && i === 8) ang = 0.06;
       x += 18 * Math.cos(ang); y += 18 * Math.sin(ang) + (i % 2 ? -6 : 6) * Math.cos(ang);
       p.push(x.toFixed(1) + "," + y.toFixed(1));
@@ -212,13 +212,13 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var W = trans ? 1500 : 1100, H = 420, svg = svgBase(box, W, H), E = { svg: svg, cad: [] };
     var nomes = { sat: ["saturada", "retas: empilham"], trans: ["trans", "quase retas: empilham"], cis: ["cis", "dobradas: afastadas"] };
     tipos.forEach(function (tp, j) {
-      var x0 = 60 + j * (trans ? 500 : 560), esp = tp === "cis" ? 62 : 36;
+      var x0 = 60 + j * (trans ? 500 : 560), esp = tp === "cis" ? 50 : 36;
       for (var i = 0; i < 6; i++) {
         var g = el("g", {}, svg);
         cadeia(g, tp === "sat" ? "sat" : tp);
-        E.cad.push({ g: g, x: x0 + (tp === "cis" ? (i % 2) * 30 : 0), y: 90 + i * esp, fase: i * 1.3 + j });
+        E.cad.push({ g: g, x: x0 + (tp === "cis" ? (i % 2) * 30 : 0), y: (tp === "cis" ? 130 : 90) + i * esp, fase: i * 1.3 + j });
       }
-      txt(svg, x0 + 150, 400, nomes[tp][0] + " · " + nomes[tp][1], { "text-anchor": "middle", "font-size": 27, "font-weight": 800, fill: "#3F2FA0", "font-family": TIT });
+      txt(svg, x0 + 150, 414, nomes[tp][0] + " · " + nomes[tp][1], { "text-anchor": "middle", "font-size": 27, "font-weight": 800, fill: "#3F2FA0", "font-family": TIT });
     });
     return E;
   }, function (E, t, final) {

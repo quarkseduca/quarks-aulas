@@ -1,0 +1,491 @@
+<!--aula
+{"disciplina": "quimica", "curso": "PISM III", "assunto": "Radioatividade", "parte": "Parte 2 de 4", "titulo": "Leis, séries e meia-vida", "scripts": ["animacoes-radio.js"]}
+-->
+<!-- Fonte: apostila PISM III, Química, cap. 12 Radioatividade, 12.1 Radioatividade (cap12-radioatividade.md, teoria de 09/11/2026): blocos "Teoria: Leis da radioatividade" (transmutação, núcleo-pai e núcleo-filho; Soddy, Fajans e Russell, 1913; fundamental "Conservação no núcleo", 1ª e 2ª leis; reação U-238 → Th-234 + α e Th-234 → Pa-234 + β com as somas; pai e filho isóbaros na beta; exemplo "Quem nasce do polônio-210", Pb-206), "Teoria: Séries radioativas" (definição; série do urânio-238, 14 passos até o chumbo-206; rádio-226 e radônio-222; figura v-nuclear-serie refeita como animação; Poços de Caldas; exemplo "Do urânio ao chumbo", 8 alfas e 6 betas) e "Teoria: Meia-vida" (imprevisível para um núcleo, fixo para a amostra; definição; atividade, becquerel; tabela de meias-vidas; não muda com temperatura, pressão, catalisador nem composto; fórmula m = m₀/2ⁿ e t = n·t½; figura cap12-meia-vida refeita como animação; exemplo "Iodo-131 no hospital", 5 mg; exemplo "Tecnécio no exame", 18 h; atenção "Meia-vida não muda com nada").
+     Além do programa (com nota): séries radioativas ("importância da descoberta" no edital; o estudo da Química do PISM III decidiu manter).
+     Questões (a única oficial de Radioatividade, QUI-0098, é sobra das Partes 3 e 4): Modelo PISM III, lote pism3-quimica-radioatividade-n1-a, a31 (QUI-9181, gabarito E); lote pism3-quimica-radioatividade-n2-a, a02 (QUI-9012, gabarito A) e a08 (QUI-9018, discursiva). Contas conferidas num script de Python (/tmp/claude-0/s/833791140277/scratchpad/qui3/q12/contas.py).
+     Animações (animacoes-radio.js, prefixo ra-): ra-alfa, ra-serie, ra-nucleos e ra-curva. -->
+<style>
+.ra-cartoes { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.ra-cartoes > div { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 26px; padding: 18px 26px; font-size: 28px; line-height: 1.32; }
+.ra-cartoes h3 { margin: 0 0 6px; font: 800 32px var(--fonte-titulo); color: var(--roxo-titulo); letter-spacing: -.01em; }
+.ra-cartoes b { color: var(--roxo-titulo); }
+.ra-cartoes p { margin: 0; }
+.ra-lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.ra-lista li { background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 20px; padding: 10px 22px; font-size: 25px; line-height: 1.3; }
+.ra-lista b { color: var(--roxo-titulo); }
+.ra-tab { border-collapse: separate; border-spacing: 0; font-size: 24px; background: var(--branco); border: 2px solid var(--lilas-2); border-radius: 22px; overflow: hidden; }
+.ra-tab th { background: var(--d-clara); color: var(--d-forte); font-weight: 800; padding: 8px 22px; text-align: left; }
+.ra-tab td { padding: 6px 22px; border-top: 2px solid var(--lilas); }
+.texto sub, .caixa sub, .enunciado sub, .alternativas sub, .ra-cartoes sub, .resumo sub, .ra-lista sub { font-size: .62em; }
+.painel-questao .itens { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 22px; line-height: 1.35; }
+.painel-questao .itens b { color: var(--roxo-titulo); }
+</style>
+
+<!-- 1. Capa -->
+<section class="slide capa" data-nome="Capa">
+  <div class="estrelas"></div>
+  <div class="texto-capa">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">Radioatividade · Parte 2 de 4</p>
+    <h1>Leis, séries e meia-vida</h1>
+    <p class="sub">Quem nasce de cada emissão e quanto resta</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <path d="M90 90 V540 H560" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+    <path d="M100 130 C200 340 330 450 550 500" fill="none" stroke="#FFD10C" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="100" cy="130" r="16" fill="#fff"/><circle cx="215" cy="330" r="16" fill="#fff"/><circle cx="330" cy="430" r="16" fill="#fff"/><circle cx="445" cy="478" r="16" fill="#fff"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas">
+    <p>Segunda das quatro partes de Radioatividade. Aqui: as leis da radioatividade (conservação de A e Z; alfa e beta), as séries radioativas e a meia-vida. Datação, transmutação artificial, fissão e usinas vêm na Parte 3.</p>
+  </aside>
+</section>
+
+<!-- 2. Transmutação -->
+<section class="slide" data-nome="Transmutação">
+  <div class="conteudo">
+    <p class="olho">Leis da radioatividade</p>
+    <h2 class="titulo">O núcleo vira outro elemento</h2>
+    <ul class="ra-lista" style="position:absolute;left:0;width:760px;top:150px">
+      <li>Emitindo alfa ou beta, o número de <b>prótons muda</b>: o núcleo vira <b>outro elemento</b>. É a <b>transmutação</b>, o velho sonho dos alquimistas.</li>
+      <li data-passo="1">O núcleo de partida é o <b>núcleo-pai</b>; o que se forma, o <b>núcleo-filho</b>.</li>
+      <li data-passo="2">Soddy, Fajans e Russell (por volta de 1913) resumiram as mudanças em duas leis que saem de <b>uma regra só</b>.</li>
+    </ul>
+    <div data-anima="ra-alfa" style="position:absolute;left:820px;width:940px;top:150px;height:340px"></div>
+  </div>
+  <aside class="notas">
+    <p>Da apostila. A animação mostra o urânio-238 lançando uma alfa e virando tório-234, com as somas de cima e de baixo; prepara a regra da próxima tela.</p>
+  </aside>
+</section>
+
+<!-- 3. Conservação e leis -->
+<section class="slide" data-nome="Conservação no núcleo">
+  <div class="conteudo">
+    <p class="olho">Leis da radioatividade</p>
+    <h2 class="titulo">Conservação no núcleo</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;right:0;top:140px;padding:20px 32px">
+      <div class="texto" style="font-size:29px">Numa reação nuclear, a soma dos <b>números de massa</b> (em cima) e a soma dos <b>números atômicos</b> (embaixo) são <b>iguais</b> antes e depois da seta.</div>
+    </div>
+    <div class="ra-cartoes" style="position:absolute;left:0;right:0;top:300px">
+      <div data-passo="1">
+        <h3>1ª lei · emissão alfa</h3>
+        <p>(Soddy) \(A\) diminui <b>4</b> e \(Z\) diminui <b>2</b>.</p>
+      </div>
+      <div data-passo="2">
+        <h3>2ª lei · emissão beta</h3>
+        <p>(Soddy, Fajans e Russell) \(A\) <b>não muda</b> e \(Z\) aumenta <b>1</b>.</p>
+      </div>
+    </div>
+    <div class="caixa" data-passo="3" style="position:absolute;left:600px;right:0;top:530px;padding:18px 28px">
+      <div class="texto" style="font-size:27px">Na beta, pai e filho têm o mesmo A: são <b>isóbaros</b>. O elemento novo se acha pelo <b>Z</b> na tabela periódica.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O fundamental "Conservação no núcleo" da apostila. As duas leis saem da conservação: a alfa leva 4 em cima e 2 embaixo; a beta leva 0 em cima e −1 embaixo (por isso Z sobe 1).</p>
+  </aside>
+</section>
+
+<!-- 4. As duas equações -->
+<section class="slide" data-nome="Emissões alfa e beta: as somas">
+  <div class="conteudo">
+    <p class="olho">Leis da radioatividade</p>
+    <h2 class="titulo">Confira as somas</h2>
+    <div class="caixa" style="position:absolute;left:0;right:0;top:140px;padding:18px 30px;text-align:center">
+      <div style="font-size:44px">\(\ce{^{238}_{92}U -> ^{234}_{90}Th + ^{4}_{2}\alpha}\)</div>
+      <div data-passo="5" style="font-size:44px;margin-top:10px">\(\ce{^{234}_{90}Th -> ^{234}_{91}Pa + ^{0}_{-1}\beta}\)</div>
+    </div>
+    <div class="contas" style="position:absolute;left:20px;top:380px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(A_{\text{antes}}\)</span><span>\(=\)</span><span>\(A_{\text{depois}}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(238\)</span><span>\(=\)</span><span>\(234 + 4\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:820px;top:380px;font-size:40px">
+      <div class="eq" data-passo="3"><span>\(Z_{\text{antes}}\)</span><span>\(=\)</span><span>\(Z_{\text{depois}}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(92\)</span><span>\(=\)</span><span>\(90 + 2\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="6" style="position:absolute;left:820px;right:0;top:560px;padding:16px 28px">
+      <div class="texto" style="font-size:26px">Na beta: em cima, 234 = 234; embaixo, \(90 = 91 + (-1)\). \(Z = 90\): tório; \(Z = 91\): protactínio.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>As duas equações da apostila (urânio → tório + alfa; tório → protactínio + beta), com as somas conferidas: 238 = 234 + 4 e 92 = 90 + 2; 234 = 234 e 90 = 91 − 1.</p>
+  </aside>
+</section>
+
+<!-- 5. Exemplo: polônio -->
+<section class="slide" data-nome="Exemplo: quem nasce do polônio-210">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Quem nasce do polônio-210</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:29px">O polônio-210, \(\ce{^{210}_{84}Po}\), emite uma partícula alfa: \(\ce{^{210}_{84}Po -> ^{A}_{Z}X + ^{4}_{2}\alpha}\). Qual é o núcleo formado?</p>
+    <div class="contas" style="position:absolute;left:20px;top:280px;font-size:42px">
+      <div class="eq" data-passo="1"><span>\(A_{\text{antes}}\)</span><span>\(=\)</span><span>\(A_{\text{depois}}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(210\)</span><span>\(=\)</span><span>\(A + 4\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(A\)</span><span>\(=\)</span><span>\(206\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:820px;top:280px;font-size:42px">
+      <div class="eq" data-passo="4"><span>\(Z_{\text{antes}}\)</span><span>\(=\)</span><span>\(Z_{\text{depois}}\)</span></div>
+      <div class="eq" data-passo="5"><span>\(84\)</span><span>\(=\)</span><span>\(Z + 2\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(Z\)</span><span>\(=\)</span><span>\(82\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="7" style="position:absolute;left:820px;top:620px">Z = 82: chumbo-206, \(\ce{^{206}_{82}Pb}\), estável</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Quem nasce do polônio-210" da apostila. Contas conferidas: 210 − 4 = 206; 84 − 2 = 82.</p>
+  </aside>
+</section>
+
+<!-- 6. Séries -->
+<section class="slide" data-nome="Séries radioativas">
+  <div class="conteudo">
+    <p class="olho">Séries radioativas</p>
+    <h2 class="titulo">Uma emissão atrás da outra</h2>
+    <ul class="ra-lista" style="position:absolute;left:0;width:800px;top:150px">
+      <li>O tório-234 também é radioativo, e o filho dele também: o urânio passa por uma sequência de alfas e betas até um núcleo estável.</li>
+      <li data-passo="1"><b>Série radioativa:</b> cada núcleo radioativo vira o seguinte, até um estável. Na natureza, terminam em isótopos estáveis do <b>chumbo</b>.</li>
+      <li data-passo="2">A série do urânio-238: <b>14 passos</b> até o chumbo-206. No caminho, o rádio-226 e o <b>radônio-222</b>, um gás.</li>
+    </ul>
+    <div data-anima="ra-serie" data-anima-passo="2" style="position:absolute;left:880px;width:880px;top:110px;height:550px"></div>
+  </div>
+  <aside class="notas">
+    <p>Da apostila (figura v-nuclear-serie): a série do urânio-238 desenhada passo a passo num gráfico A × Z; cada alfa desce 4 em A e volta 2 em Z (seta vermelha), cada beta avança 1 em Z (seta azul). Os contadores terminam em 8 alfas e 6 betas.</p>
+    <p>Além do programa: o edital fala da "importância da descoberta"; as séries ficam na apostila e caem em questões de contagem de partículas.</p>
+  </aside>
+</section>
+
+<!-- 7. Radônio e Poços de Caldas -->
+<section class="slide" data-nome="Radônio e Poços de Caldas">
+  <div class="conteudo">
+    <p class="olho">Séries radioativas</p>
+    <h2 class="titulo">Do subsolo para o porão</h2>
+    <div class="ra-cartoes" style="position:absolute;left:0;right:0;top:160px">
+      <div>
+        <h3>Radônio</h3>
+        <p>As rochas e o solo têm um pouco de urânio. O <b>radônio</b>, um gás, escapa e se acumula em porões mal ventilados: é a maior fonte natural de radiação que a maioria das pessoas recebe.</p>
+      </div>
+      <div data-passo="1">
+        <h3>Poços de Caldas (MG)</h3>
+        <p>A primeira mina de urânio do Brasil. No minério há também <b>tório, rádio e chumbo</b>, produzidos pela própria série em milhões de anos.</p>
+      </div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="2" style="position:absolute;left:600px;right:0;top:500px;padding:18px 28px">
+      <div class="texto" style="font-size:28px">Não é preciso decorar os passos. Basta saber <b>contar</b> quantas partículas saem entre o começo e o fim.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Da apostila: o radônio e Poços de Caldas, no sul de Minas. A conta das partículas vem no exemplo a seguir.</p>
+  </aside>
+</section>
+
+<!-- 8. Exemplo: urânio ao chumbo -->
+<section class="slide" data-nome="Exemplo: do urânio ao chumbo">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Do urânio ao chumbo</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:28px">\(\ce{^{238}_{92}U}\) termina como \(\ce{^{206}_{82}Pb}\). Quantas alfas (\(x\)) e betas (\(y\)) ele emite? Só a alfa muda o A: <b>comece por ele</b>.</p>
+    <div class="contas" style="position:absolute;left:20px;top:260px;font-size:40px">
+      <div class="eq" data-passo="1"><span>\(A_{\ce{U}}\)</span><span>\(=\)</span><span>\(A_{\ce{Pb}} + 4x\)</span></div>
+      <div class="eq" data-passo="2"><span>\(238\)</span><span>\(=\)</span><span>\(206 + 4x\)</span></div>
+      <div class="eq" data-passo="3"><span>\(4x\)</span><span>\(=\)</span><span>\(32\)</span></div>
+      <div class="eq final" data-passo="4"><span>\(x\)</span><span>\(=\)</span><span>\(8\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:820px;top:260px;font-size:40px">
+      <div class="eq" data-passo="5"><span>\(Z_{\ce{U}}\)</span><span>\(=\)</span><span>\(Z_{\ce{Pb}} + 2x - y\)</span></div>
+      <div class="eq" data-passo="6"><span>\(92\)</span><span>\(=\)</span><span>\(82 + 2 \cdot 8 - y\)</span></div>
+      <div class="eq" data-passo="7"><span>\(92\)</span><span>\(=\)</span><span>\(98 - y\)</span></div>
+      <div class="eq final" data-passo="8"><span>\(y\)</span><span>\(=\)</span><span>\(6\)</span></div>
+    </div>
+    <span class="pilula pilula-resposta" data-passo="9" style="position:absolute;left:820px;top:640px">8 partículas alfa e 6 partículas beta</span>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Do urânio ao chumbo" da apostila. Cada alfa tira 2 de Z e cada beta soma 1. Contas conferidas (e batem com os 14 passos da animação da série: 8 + 6).</p>
+  </aside>
+</section>
+
+<!-- 9. Meia-vida -->
+<section class="slide" data-nome="Meia-vida">
+  <div class="conteudo">
+    <p class="olho">Meia-vida</p>
+    <h2 class="titulo">Metade a cada período</h2>
+    <ul class="ra-lista" style="position:absolute;left:0;width:860px;top:150px">
+      <li>Um núcleo isolado: impossível prever quando vai se desintegrar. Bilhões de núcleos: <b>metade</b> se transforma num tempo <b>fixo</b>.</li>
+      <li data-passo="1"><b>Meia-vida</b> (\(t_{1/2}\)): o tempo para metade dos núcleos radioativos de uma amostra se desintegrar. Depois de uma, resta \(\frac{1}{2}\); de duas, \(\frac{1}{4}\); de três, \(\frac{1}{8}\).</li>
+      <li data-passo="2">A massa total quase não muda (os núcleos viram outro elemento). Cai pela metade o radioisótopo e a <b>atividade</b> (desintegrações por segundo, em <b>becquerel</b>, Bq).</li>
+    </ul>
+    <div data-anima="ra-nucleos" style="position:absolute;left:940px;width:780px;top:120px;height:530px"></div>
+  </div>
+  <aside class="notas">
+    <p>A definição da apostila. A animação: 64 núcleos; a cada "meia-vida", metade dos que restam se transforma (64, 32, 16, 8, 4). Quais se transformam é sorte; quantos, não.</p>
+  </aside>
+</section>
+
+<!-- 10. Tabela -->
+<section class="slide" data-nome="Meias-vidas">
+  <div class="conteudo">
+    <p class="olho">Meia-vida</p>
+    <h2 class="titulo">De horas a bilhões de anos</h2>
+    <table class="ra-tab" style="position:absolute;left:600px;top:140px">
+      <tr><th>Radioisótopo</th><th>Meia-vida</th><th>Onde aparece</th></tr>
+      <tr><td>tecnécio-99m</td><td>cerca de 6 horas</td><td>exames de imagem</td></tr>
+      <tr><td>iodo-131</td><td>8 dias</td><td>tratamento da tireoide</td></tr>
+      <tr><td>cobalto-60</td><td>5,3 anos</td><td>radioterapia, esterilização</td></tr>
+      <tr><td>césio-137</td><td>30 anos</td><td>acidente de Goiânia</td></tr>
+      <tr><td>carbono-14</td><td>5730 anos</td><td>datação</td></tr>
+      <tr><td>plutônio-239</td><td>24 mil anos</td><td>lixo de reatores</td></tr>
+      <tr><td>urânio-238</td><td>4,5 bilhões de anos</td><td>rochas, combustível</td></tr>
+    </table>
+    <div class="caixa caixa-fundamental" data-passo="1" style="position:absolute;left:0;width:500px;top:140px;padding:20px 28px">
+      <div class="texto" style="font-size:27px">A meia-vida é do <b>núcleo</b>: não muda com temperatura, pressão, catalisador nem com o composto.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A tabela da apostila. Vários desses isótopos voltam nas Partes 3 e 4 (datação, Goiânia, lixo nuclear).</p>
+  </aside>
+</section>
+
+<!-- 11. Fórmula e gráfico -->
+<section class="slide" data-nome="Quanto resta">
+  <div class="conteudo">
+    <p class="olho">Meia-vida</p>
+    <h2 class="titulo">Quanto resta</h2>
+    <div class="caixa caixa-fundamental" style="position:absolute;left:0;width:760px;top:140px;padding:22px 30px;text-align:center">
+      <div style="font-size:56px;color:var(--roxo-titulo)">\(m = \dfrac{m_0}{2^n} \qquad t = n \cdot t_{1/2}\)</div>
+      <div class="texto" style="font-size:24px;margin-top:8px">\(m_0\): massa inicial; \(m\): o que resta; \(n\): número de meias-vidas; \(t\): tempo decorrido. Vale também para o número de núcleos, a porcentagem e a atividade.</div>
+    </div>
+    <div data-anima="ra-curva" data-anima-passo="1" style="position:absolute;left:860px;width:760px;top:130px;height:460px"></div>
+  </div>
+  <aside class="notas">
+    <p>A fórmula da apostila. Clique 1: o gráfico (figura cap12-meia-vida): 40 mg de iodo-131, meia-vida de 8 dias, caindo para 20, 10, 5 e 2,5 mg a cada 8 dias. A curva nunca chega a zero.</p>
+  </aside>
+</section>
+
+<!-- 12. Exemplo iodo -->
+<section class="slide" data-nome="Exemplo: iodo-131 no hospital">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Iodo-131 no hospital</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:29px">Um hospital recebe <b>40 mg</b> de iodo-131, de meia-vida <b>8 dias</b>. Quanto resta depois de <b>24 dias</b>?</p>
+    <div class="contas" style="position:absolute;left:20px;top:260px;font-size:44px">
+      <div class="eq" data-passo="1"><span>\(t\)</span><span>\(=\)</span><span>\(n \cdot t_{1/2}\)</span></div>
+      <div class="eq" data-passo="2"><span>\(24\)</span><span>\(=\)</span><span>\(n \cdot 8\)</span></div>
+      <div class="eq final" data-passo="3"><span>\(n\)</span><span>\(=\)</span><span>\(3\)</span></div>
+    </div>
+    <div class="contas" style="position:absolute;left:820px;top:240px;font-size:44px">
+      <div class="eq" data-passo="4"><span>\(m\)</span><span>\(=\)</span><span>\(\dfrac{m_0}{2^n}\)</span></div>
+      <div class="eq" data-passo="5"><span>\(m\)</span><span>\(=\)</span><span>\(\dfrac{40}{2^3}\)</span></div>
+      <div class="eq final" data-passo="6"><span>\(m\)</span><span>\(=\)</span><span>\(5\ \text{mg}\)</span></div>
+    </div>
+    <div class="caixa" data-passo="7" style="position:absolute;left:820px;right:0;top:610px;padding:14px 26px">
+      <div class="texto" style="font-size:26px">Restam <b>5 mg</b>; os outros 35 mg viraram xenônio-131, estável.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Iodo-131 no hospital" da apostila. Contas conferidas: 24 ÷ 8 = 3; 40 ÷ 8 = 5; 40 − 5 = 35.</p>
+  </aside>
+</section>
+
+<!-- 13. Exemplo tecnécio -->
+<section class="slide" data-nome="Exemplo: tecnécio no exame">
+  <div class="conteudo">
+    <p class="olho">Exemplo</p>
+    <h2 class="titulo">Tecnécio no exame</h2>
+    <p class="texto" style="position:absolute;left:0;right:0;top:140px;margin:0;font-size:29px">O tecnécio-99m tem meia-vida de <b>6 h</b>. Depois de quanto tempo a atividade cai para <b>12,5%</b> da inicial?</p>
+    <div class="pilula" data-passo="1" style="position:absolute;left:0;top:260px;font-size:40px;background:var(--d-clara);color:var(--roxo-titulo);padding:12px 30px">100% → 50% → 25% → 12,5%</div>
+    <p class="texto" data-passo="2" style="position:absolute;left:0;width:720px;top:370px;margin:0;font-size:28px">Três divisões por 2: <b>3 meias-vidas</b>.</p>
+    <div class="contas" style="position:absolute;left:860px;top:260px;font-size:44px">
+      <div class="eq" data-passo="3"><span>\(t\)</span><span>\(=\)</span><span>\(n \cdot t_{1/2}\)</span></div>
+      <div class="eq" data-passo="4"><span>\(t\)</span><span>\(=\)</span><span>\(3 \cdot 6\)</span></div>
+      <div class="eq final" data-passo="5"><span>\(t\)</span><span>\(=\)</span><span>\(18\ \text{h}\)</span></div>
+    </div>
+    <div class="caixa caixa-fundamental" data-passo="6" style="position:absolute;left:860px;right:0;top:580px;padding:14px 26px">
+      <div class="texto" style="font-size:25px">A meia-vida curta é o que torna o tecnécio bom para exames: ele <b>some depressa</b> do corpo.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>Exemplo "Tecnécio no exame" da apostila. Conta conferida: 100 ÷ 2³ = 12,5; 3 × 6 = 18 h.</p>
+  </aside>
+</section>
+
+<!-- 14. Atenção -->
+<section class="slide" data-nome="Meia-vida não muda com nada">
+  <div class="conteudo">
+    <p class="olho">Atenção</p>
+    <h2 class="titulo">Meia-vida não muda com nada</h2>
+    <div class="ra-cartoes" style="position:absolute;left:0;right:0;top:160px">
+      <div>
+        <h3>Cinética × núcleo</h3>
+        <p>Em <b>Cinética química</b>, temperatura e catalisador mudam a velocidade das reações. O decaimento <b>não</b>: aquecer o iodo-131 ou combiná-lo não altera a meia-vida.</p>
+      </div>
+      <div data-passo="1">
+        <h3>Duas meias-vidas</h3>
+        <p>Não zeram a amostra: resta <b>um quarto</b> dela.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>A atenção "Meia-vida não muda com nada" da apostila, com a ponte para Cinética química (capítulo Cinética e equilíbrio deste curso). A Questão 3 tem um item que cobra exatamente isso de outro jeito (o que resta e o que se transformou).</p>
+  </aside>
+</section>
+
+<!-- 15. Questão 1 -->
+<section class="slide questao" data-nome="Questão 1 · do rádio ao chumbo">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 1 · Modelo PISM III</p>
+      <p class="enunciado" style="font-size:29px">O rádio-226, \(\ce{^{226}_{88}Ra}\), descoberto por Marie Curie, é o início de uma série radioativa que termina no chumbo-206, \(\ce{^{206}_{82}Pb}\), estável.</p>
+      <p class="enunciado" style="font-size:29px">Ao todo, nessa série o núcleo emite</p>
+      <ol class="alternativas">
+        <li data-em="2:apaga"><b>A</b><span>5 alfa e 6 beta</span></li>
+        <li data-em="2:apaga"><b>B</b><span>20 alfa e 34 beta</span></li>
+        <li data-em="2:apaga"><b>C</b><span>10 alfa e 14 beta</span></li>
+        <li data-em="2:apaga"><b>D</b><span>5 alfa e 16 beta</span></li>
+        <li data-em="2:certo"><b>E</b><span>5 alfa e 4 beta</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> Ra: A = 226, Z = 88; Pb: A = 206, Z = 82.</p>
+    <ol class="passos">
+      <li>\(226 = 206 + 4x\)</li>
+      <li>\(4x = 20 \Rightarrow x = 5\)</li>
+      <li>\(88 = 82 + 2 \cdot 5 - y\)</li>
+      <li>\(88 = 92 - y\)</li>
+      <li>\(y = 4\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 5 alfas e 4 betas. <b>Gabarito E.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Primeiro o A (só a alfa muda); depois o Z.</p>
+    <ul class="erros">
+      <li><b>A</b> Tomou as betas como 88 − 82 = 6, esquecendo as alfas.</li>
+      <li><b>B</b> Não dividiu por 4: x = 20, e daí y = 34.</li>
+      <li><b>C</b> Dividiu por 2 em vez de 4: x = 10, y = 14.</li>
+      <li><b>D</b> Somou 6 com o que as alfas tiram: 6 + 10 = 16.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito E. O mesmo roteiro do exemplo do urânio. Contas conferidas: 20 ÷ 4 = 5; 82 + 10 − 88 = 4.</p>
+    <p>Modelo PISM III, lote pism3-quimica-radioatividade-n1-a, a31. No banco: código QUI-9181.</p>
+  </aside>
+</section>
+
+<!-- 16. Questão 2 -->
+<section class="slide questao" data-nome="Questão 2 · o iodo depois de 24 dias">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 2 · Modelo PISM III</p>
+      <p class="enunciado" style="font-size:30px">Um hospital recebeu 96 mg de iodo-131, de meia-vida igual a 8 dias, para tratamentos da tireoide. Depois de 24 dias, a massa de iodo-131 que ainda não se transformou é de</p>
+      <ol class="alternativas">
+        <li data-em="2:certo"><b>A</b><span>12 mg</span></li>
+        <li data-em="2:apaga"><b>B</b><span>32 mg</span></li>
+        <li data-em="2:apaga"><b>C</b><span>24 mg</span></li>
+        <li data-em="2:apaga"><b>D</b><span>48 mg</span></li>
+        <li data-em="2:apaga"><b>E</b><span>6 mg</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(m_0 = 96\) mg; \(t_{1/2} = 8\) dias; \(t = 24\) dias.</p>
+    <ol class="passos">
+      <li>\(n = 24 / 8 = 3\)</li>
+      <li>\(m = 96 / 2^3\)</li>
+      <li>\(m = 96 / 8 = 12\ \text{mg}\)</li>
+      <li>Confere: 96 → 48 → 24 → 12</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> 12 mg. <b>Gabarito A.</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> Divide por 2 a cada meia-vida, não pelo número delas.</p>
+    <ul class="erros">
+      <li><b>B</b> Dividiu 96 por 3 (número de meias-vidas).</li>
+      <li><b>C</b> Contou só 2 meias-vidas.</li>
+      <li><b>D</b> Contou só 1 meia-vida.</li>
+      <li><b>E</b> Contou 4 meias-vidas.</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: gabarito A. É o exemplo do hospital com outra massa. Contas conferidas: 96 ÷ 8 = 12.</p>
+    <p>Modelo PISM III, lote pism3-quimica-radioatividade-n2-a, a02. No banco: código QUI-9012.</p>
+  </aside>
+</section>
+
+<!-- 17. Questão 3 (discursiva) -->
+<section class="slide questao" data-nome="Questão 3 · iodo e xenônio">
+  <div class="conteudo">
+    <div class="area-resolucao"></div>
+    <span class="pilula pilula-pausa" data-em="1:some">Pause o vídeo e tente</span>
+    <div class="painel-questao">
+      <p class="olho">Questão 3 · Modelo PISM III · discursiva</p>
+      <p class="enunciado" style="font-size:27px">O iodo-131 é usado para tratar doenças da tireoide. A sua meia-vida é de 8 dias, e ele se transforma em xenônio-131, que é estável. Um hospital recebeu 80 mg de iodo-131.</p>
+      <ul class="itens" style="font-size:26px">
+        <li><b>a)</b> O que significa dizer que a meia-vida do iodo-131 é de 8 dias?</li>
+        <li><b>b)</b> Que massa de iodo-131 restará, sem se transformar, depois de 32 dias?</li>
+        <li><b>c)</b> Que massa dessa amostra já terá se transformado em xenônio-131 nesse tempo?</li>
+      </ul>
+      <ol class="alternativas">
+        <li data-passo="2" data-em="2:certo"><b>✓</b><span style="font-size:23px">a) a cada 8 dias, metade dos núcleos se transforma · b) 5 mg · c) 75 mg</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="resolucao">
+    <p class="dados"><b>Dados:</b> \(m_0 = 80\) mg; \(t_{1/2} = 8\) dias; \(t = 32\) dias.</p>
+    <ol class="passos">
+      <li><b>a)</b> Tempo para metade se transformar</li>
+      <li><b>b)</b> \(n = 32 / 8 = 4\)</li>
+      <li>\(m = 80 / 2^4 = 80 / 16\)</li>
+      <li>\(m = 5\ \text{mg}\)</li>
+      <li><b>c)</b> \(80 - 5 = 75\ \text{mg}\)</li>
+    </ol>
+    <p class="resposta"><b>Resposta:</b> a) é o tempo para metade dos núcleos de iodo-131 se transformar: a cada 8 dias, a quantidade cai pela metade; b) 5 mg; c) 75 mg viraram xenônio-131. <b>(Discursiva: sem letra.)</b></p>
+    <p class="atencao"><b>Destaque no quadro:</b> O que não resta como iodo virou xenônio (mesmo A, 131).</p>
+    <ul class="erros">
+      <li><b>a)</b> Erro comum: dizer que em 8 dias a amostra "acaba" ou "perde metade da massa total".</li>
+      <li><b>b)</b> Erro comum: dividir 80 por 4.</li>
+      <li><b>c)</b> Erro comum: responder 5 mg no c) (é o que resta, não o que se transformou).</li>
+    </ul>
+  </aside>
+  <aside class="notas">
+    <p>Clique 1 tira o aviso de pausa. Clique 2: o resumo das respostas. Contas conferidas: 32 ÷ 8 = 4; 80 ÷ 16 = 5; 80 − 5 = 75.</p>
+    <p>Critério sugerido pelo Quarks (do banco): cada item vale um terço. a) metade pela ideia de tempo, metade por ligar a 8 dias; b) metade por n = 4, metade por 5 mg; c) metade pela subtração, metade por 75 mg.</p>
+    <p>Modelo PISM III, lote pism3-quimica-radioatividade-n2-a, a08 (discursiva). No banco: código QUI-9018.</p>
+  </aside>
+</section>
+
+<!-- 18. Resumo -->
+<section class="slide" data-nome="Resumo">
+  <div class="conteudo">
+    <p class="olho">Resumo</p>
+    <h2 class="titulo">O essencial</h2>
+    <div class="resumo" style="position:absolute;left:0;right:0;top:150px">
+      <div><b>Conservação:</b> as somas de A (em cima) e de Z (embaixo) se mantêm.</div>
+      <div><b>Alfa:</b> A − 4 e Z − 2. <b>Beta:</b> A igual e Z + 1.</div>
+      <div><b>Séries:</b> do urânio-238 ao chumbo-206, 8 alfas e 6 betas. Comece pelo A.</div>
+      <div><b>Meia-vida:</b> tempo para metade dos núcleos se transformar.</div>
+      <div><b>Conta:</b> \(m = m_0 / 2^n\) e \(t = n \cdot t_{1/2}\).</div>
+      <div><b>Não muda:</b> nem com temperatura, pressão, catalisador ou composto.</div>
+    </div>
+  </div>
+  <aside class="notas">
+    <p>O resumo das lições Leis, Séries e Meia-vida de 12.1.</p>
+  </aside>
+</section>
+
+<!-- 19. A seguir -->
+<section class="slide capa" data-nome="A seguir">
+  <div class="estrelas"></div>
+  <div class="texto-capa" style="top:250px">
+    <span class="selo">Química · PISM III</span>
+    <p class="aula">A seguir · Radioatividade · Parte 3 de 4</p>
+    <h1>Datação, transmutação e fissão</h1>
+    <p class="sub">O carbono-14, os núcleos bombardeados e o urânio que se parte</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 640 640" aria-hidden="true">
+    <circle cx="200" cy="320" r="60" fill="#fff"/>
+    <path d="M60 320 H120" stroke="#FFD10C" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="430" cy="220" r="46" fill="#FFD10C"/>
+    <circle cx="450" cy="430" r="40" fill="#FFD10C"/>
+    <circle cx="560" cy="320" r="12" fill="#fff"/><circle cx="560" cy="160" r="12" fill="#fff"/><circle cx="580" cy="500" r="12" fill="#fff"/>
+  </svg>
+  <img class="logo-capa" src="{{LOGO_BRANCO}}" alt="Quarks">
+  <aside class="notas"><p>Próxima parte: datação radioativa, transmutação artificial, fissão nuclear e usinas nucleares.</p></aside>
+</section>
