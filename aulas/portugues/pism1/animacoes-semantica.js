@@ -89,9 +89,9 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
                (as duas leituras de uma ambiguidade).
      Cada passo dura data-passo-s segundos (padrão 1,1). Fica parado no quadro final. */
   (function () {
-    function mede(box, x) {
-      var rb = box.getBoundingClientRect(), r = x.getBoundingClientRect();
-      var k = box.offsetWidth ? rb.width / box.offsetWidth : 1;
+    function mede(box, x, svg) {
+      var rb = svg.getBoundingClientRect(), r = x.getBoundingClientRect();
+      var k = box.offsetWidth ? box.getBoundingClientRect().width / box.offsetWidth : 1;
       if (!k) k = 1;
       return { x0: (r.left - rb.left) / k, y0: (r.top - rb.top) / k, x1: (r.right - rb.left) / k, y1: (r.bottom - rb.top) / k };
     }
@@ -105,7 +105,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
         var item = { el: x, k: +x.getAttribute("data-k"), faz: faz, w: 0 };
         if (faz.indexOf("marca") >= 0 || faz.indexOf("alvo") >= 0) { x.style.borderRadius = "8px"; x.style.boxDecorationBreak = "clone"; x.style.webkitBoxDecorationBreak = "clone"; }
         if (faz.indexOf("encolhe") >= 0 || faz.indexOf("cresce") >= 0) {
-          x.style.display = "inline-block"; x.style.whiteSpace = "nowrap"; x.style.overflow = "hidden"; x.style.verticalAlign = "bottom";
+          x.style.display = "inline-block"; x.style.whiteSpace = "nowrap"; x.style.overflow = "hidden"; x.style.verticalAlign = "top";
           x.style.maxWidth = "none";
           item.w = x.scrollWidth + 2;
         }
@@ -114,7 +114,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       var n = 0;
       itens.forEach(function (i) { n = Math.max(n, i.k); });
       var svg = el("svg", { "class": "se-setas", "aria-hidden": "true",
-        style: "position:absolute;left:0;top:0;width:" + box.offsetWidth + "px;height:" + box.offsetHeight + "px;overflow:visible;pointer-events:none;z-index:3;" + FONTE });
+        style: "position:absolute;left:0;top:0;width:" + box.clientWidth + "px;height:" + box.clientHeight + "px;overflow:visible;pointer-events:none;z-index:3;" + FONTE });
       box.appendChild(svg);
       var setas = [];
       itens.forEach(function (i) {
@@ -130,7 +130,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
           setas.push({ de: i.el, para: alvo, k: i.k, g: g, p: p, cab: cab, q: q, duvida: duvida, baixo: i.el.getAttribute("data-arco") === "baixo" });
         });
       });
-      return { box: box, itens: itens, setas: setas, P: P, n: n, fim: n * P + 0.6 };
+      return { box: box, svg: svg, itens: itens, setas: setas, P: P, n: n, fim: n * P + 0.6 };
     }, function (e, t) {
       e.itens.forEach(function (i) {
         var a = faixa(t, (i.k - 1) * e.P, (i.k - 1) * e.P + 0.7);
@@ -159,7 +159,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
         var a = faixa(t, t0, t0 + 0.75);
         if (a <= 0.001) { s.g.setAttribute("opacity", "0"); return; }
         s.g.setAttribute("opacity", "1");
-        var A = mede(e.box, s.de), B = mede(e.box, s.para);
+        var A = mede(e.box, s.de, e.svg), B = mede(e.box, s.para, e.svg);
         var xa = (A.x0 + A.x1) / 2, xb = (B.x0 + B.x1) / 2, ya, yb, yc, lift;
         lift = s.duvida ? Math.max(50, Math.min(150, 40 + 0.3 * Math.abs(xb - xa))) : Math.max(34, Math.min(110, 30 + 0.16 * Math.abs(xb - xa)));
         if (s.baixo) { ya = A.y1 + 4; yb = B.y1 + 6; yc = Math.max(ya, yb) + lift; }
