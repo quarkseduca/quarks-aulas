@@ -1,5 +1,4 @@
-/* Animações de Português do IF: 6.5 Classes gramaticais e sentido (Partes 1 e 2) e os blocos de questões
-   de Recursos expressivos e efeitos de sentido. Prefixo cg- para não colidir com as outras animações.
+/* Animações de Português do IF: 6.5 Classes gramaticais e sentido (Partes 1 a 4). Prefixo cg- para não colidir com as outras animações.
    Em Português, a figura que se move é o texto: a palavra que ganha a sua classe, a palavra que é trocada
    por outra, a frase que se reordena. Tudo se monta uma vez e fica parado no quadro final (nada pisca em laço).
    Com prefers-reduced-motion, cada figura aparece direto no quadro final. Só se move a tela aberta
@@ -14,8 +13,7 @@
        anda pela linha.
    - cg-aspecto: o pretérito perfeito ("li", uma ação que começa e termina) e o imperfeito ("lia", a ação
        que se repete noite após noite).
-   - cg-tapete: a charge da questão POR-0342 (IF 2018) redesenhada: a moça com a vassoura levanta o tapete e os
-       olhos escondidos aparecem embaixo dele. */
+   (A charge da POR-0342 não é redesenhada: o bloco de questões mostra a imagem da própria prova.) */
 window.QuarksAnimacoes = window.QuarksAnimacoes || {};
 
 (function () {
@@ -214,7 +212,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var ok = el("g", { opacity: 0 }, s);
     el("circle", { cx: 1000, cy: 90, r: 26, fill: COR.verde }, ok);
     el("path", { d: "M987 91 l9 9 l18 -20", fill: "none", stroke: "#fff", "stroke-width": 6, "stroke-linecap": "round", "stroke-linejoin": "round" }, ok);
-    var rot1 = txt(s, 640, 150, "ação concluída: começou e terminou", { "text-anchor": "middle", "font-size": 26, "font-weight": 700, fill: COR.cinza, opacity: 0 });
+    var rot1 = txt(s, 640, 150, "ação concluída: começou e terminou", { "text-anchor": "middle", "font-size": 30, "font-weight": 700, fill: COR.cinza, opacity: 0 });
     var noites = [];
     for (var i = 0; i < 6; i++) {
       var g = el("g", { opacity: 0 }, s);
@@ -222,7 +220,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       el("circle", { cx: 360 + i * 120, cy: 205, r: 9, fill: COR.amarelo }, g);
       noites.push(g);
     }
-    var rot2 = txt(s, 640, 310, "ação que se repetia: um hábito no passado", { "text-anchor": "middle", "font-size": 26, "font-weight": 700, fill: COR.cinza, opacity: 0 });
+    var rot2 = txt(s, 640, 310, "ação que se repetia: um hábito no passado", { "text-anchor": "middle", "font-size": 30, "font-weight": 700, fill: COR.cinza, opacity: 0 });
     return { barra: barra, ok: ok, rot1: rot1, noites: noites, rot2: rot2 };
   }, function (e, t) {
     e.barra.setAttribute("width", (640 * faixa(t, 0.2, 1.6)).toFixed(1));
@@ -231,41 +229,4 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     e.noites.forEach(function (g, i) { g.setAttribute("opacity", faixa(t, 2.6 + i * 0.35, 2.9 + i * 0.35).toFixed(3)); });
     e.rot2.setAttribute("opacity", faixa(t, 4.8, 5.3).toFixed(3));
   }, 5.4);
-
-  /* ---------- 6. A charge do tapete (POR-0342), redesenhada ---------- */
-  laco("cg-tapete", function (box) {
-    var s = tela(box, 600, 420);
-    el("rect", { x: 0, y: 0, width: 600, height: 420, rx: 24, fill: "#FFFBEA" }, s);
-    el("line", { x1: 0, y1: 360, x2: 600, y2: 360, stroke: COR.linha, "stroke-width": 3 }, s);
-    /* o tapete no chão */
-    el("rect", { x: 30, y: 344, width: 300, height: 16, rx: 4, fill: "#8E5BB8", stroke: "#6C3E96", "stroke-width": 3 }, s);
-    /* o que estava escondido: o monte escuro, olhos e uma garra */
-    var olhos = el("g", { opacity: 0 }, s);
-    el("path", { d: "M70 346 Q120 250 210 262 Q250 285 262 346 Z", fill: "#2B2440" }, olhos);
-    [[120, 300], [160, 286], [200, 296], [236, 316]].forEach(function (p, i) {
-      el("ellipse", { cx: p[0], cy: p[1], rx: 11, ry: 8, fill: i % 2 ? "#FF7A3D" : "#fff" }, olhos);
-      el("circle", { cx: p[0] + 2, cy: p[1], r: 4, fill: COR.carvao }, olhos);
-    });
-    el("path", { d: "M226 290 q30 -50 62 -44 q-20 14 -24 40", fill: "#4CB88A" }, olhos);
-    /* a ponta do tapete que a moça levanta */
-    var aba = el("path", { d: "", fill: "#9E6CC8", stroke: "#6C3E96", "stroke-width": 3 }, s);
-    /* a moça (simples): cabeça, lenço, avental, vassoura */
-    var moca = el("g", {}, s);
-    el("circle", { cx: 490, cy: 110, r: 34, fill: "#F6D3B5", stroke: COR.carvao, "stroke-width": 3 }, moca);
-    el("path", { d: "M456 100 q34 -44 68 0 z", fill: "#4BA3C7", stroke: COR.carvao, "stroke-width": 3 }, moca);
-    el("circle", { cx: 480, cy: 112, r: 5, fill: COR.carvao }, moca);
-    el("circle", { cx: 502, cy: 112, r: 5, fill: COR.carvao }, moca);
-    el("ellipse", { cx: 491, cy: 130, rx: 9, ry: 7, fill: COR.carvao }, moca);
-    el("path", { d: "M460 150 h62 l18 160 h-98 z", fill: "#4BA3C7", stroke: COR.carvao, "stroke-width": 3 }, moca);
-    el("path", { d: "M468 170 h46 l10 120 h-66 z", fill: "#fff", stroke: COR.carvao, "stroke-width": 2 }, moca);
-    el("line", { x1: 545, y1: 160, x2: 450, y2: 345, stroke: "#9A6A3A", "stroke-width": 8, "stroke-linecap": "round" }, moca);
-    el("path", { d: "M435 330 l40 22 l-28 28 l-36 -18 z", fill: COR.amarelo, stroke: COR.carvao, "stroke-width": 2 }, moca);
-    return { aba: aba, olhos: olhos };
-  }, function (e, t) {
-    var a = faixa(t, 0.3, 1.6);
-    /* a aba sai do chão (x 230 a 330) e gira para cima e para a direita */
-    var x2 = 330 + 60 * a, y2 = 344 - 170 * a, x3 = 230 + 150 * a, y3 = 344 - 200 * a;
-    e.aba.setAttribute("d", "M230 346 L330 346 L" + x2.toFixed(1) + " " + y2.toFixed(1) + " L" + x3.toFixed(1) + " " + y3.toFixed(1) + " Z");
-    e.olhos.setAttribute("opacity", faixa(t, 1.0, 1.8).toFixed(3));
-  }, 2.0);
 })();
