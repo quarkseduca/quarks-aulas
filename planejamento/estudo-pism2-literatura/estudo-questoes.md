@@ -114,7 +114,7 @@ Legenda: "Pal." = palavras do enunciado inteiro (texto-base, glossário e comand
 | PISM II 2027 | q02 | LIT-1206 | Terceira fase › Clarice Lispector | B | obj. | 3 | 392 | Clarice, *A hora da estrela* × canção "Boca de lobo" | válida: Terceira fase | bloco 10.4 |
 | PISM II 2027 | q03 | LIT-1207 | Terceira fase › Clarice Lispector | A | obj. | 3 | 386 | idem | válida: Terceira fase | bloco 10.4 |
 | PISM II 2027 | q04 | LIT-1208 | Realismo › Eça de Queirós | C | obj. | 3 | 530 | Eça, "Singularidades de uma rapariga loura" | válida: Realismo | bloco 7.2 |
-| PISM II 2027 | q05 | LIT-1209 | Realismo › Características | D | obj. | 2 | 671 | idem (Realismo e Naturalismo) | válida: Realismo | bloco 7.2 |
+| PISM II 2027 | q05 | LIT-1209 | Realismo › Características | D | obj. | 2 | 671 | Realismo × Romantismo (gabarito D) | válida: Realismo | bloco 7.2 |
 | PISM II 2027 | lit-a1 | LIT-1210 | Literatura indígena › Poesia indígena | — | disc. | 3 | 259 | Márcia Wayna Kambeba, "Índio eu não sou" | válida: Literatura indígena | sobra (parte) |
 | PISM II 2027 | lit-a2 | LIT-1211 | Realismo › Machado de Assis | — | disc. | 3 | 553 | Machado, "O alienista" | válida: Realismo | bloco 7.2 |
 
@@ -186,7 +186,7 @@ Só duas oficiais (LIT-0113 e LIT-0114, "Deprecação", 2023, as duas discursiva
 | **Parte 1 de 2**: Machado, o narrador | LIT-0167 (2020 q03, NÃO), LIT-0216 (2017 q04), LIT-0217 (2017 q05), LIT-0200 (2018 q04), LIT-0201 (2018 q05), LIT-0014 (PISM I 2025 lit-a2) | 1 | 5 ("A ópera" tem 665 palavras: 2 telas) |
 | **Parte 2 de 2**: Eça e os contos realistas | LIT-0043 (2026 q01), LIT-0044 (2026 q02), LIT-1208 (2027 q04), LIT-1209 (2027 q05), LIT-1211 (2027 lit-a2) | 1 | 5 ("Singularidades": 2 telas) |
 
-Naturalismo não tem oficial própria; a LIT-1209 ("Esses estilos de época são: Realismo e Naturalismo") e a LIT-1208 (um traço de cada) treinam a diferença.
+Naturalismo não tem oficial própria; só a LIT-1208 (determinismo hereditário) treina o Naturalismo. A LIT-1209 compara Realismo e Romantismo (gabarito D; corrigido em 12/12/2026).
 
 ### Modernismo (cap. 10): 4 blocos
 
