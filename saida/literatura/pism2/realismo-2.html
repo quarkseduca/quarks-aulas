@@ -500,7 +500,7 @@ Animações (animacoes-realismo.js, prefixo rz-): rz-marca (marca-texto creme), 
     <p class="olho">Machado e o defunto autor</p>
     <h2 class="titulo">Começar pela morte</h2>
     <p class="pt-texto" style="position:absolute;left:0;right:0;top:128px;font-size:30px"><b>Brás Cubas</b>, rico, nunca fez nada importante: não se casou, não teve filhos, não completou nenhum projeto. Morto, conta a própria vida, e abre o livro <b>pela morte</b>, desprezando o costume.</p>
-    <div data-anima="rz-avessas" role="img" aria-label="Uma linha da vida, do nascimento à morte. O primeiro capítulo é o óbito, na ponta da morte; uma seta tracejada volta ao nascimento: a memória volta ao começo. Depois o relato segue pela linha e sai dela três vezes, em laços: conversa com o leitor, comenta o próprio livro, pula de assunto." style="position:absolute;left:0;right:0;top:235px;height:470px"></div>
+    <div data-anima="rz-avessas" role="img" aria-label="Uma linha da vida, do nascimento à morte. O primeiro capítulo é o óbito, na ponta da morte; uma seta tracejada volta ao nascimento: a memória volta ao começo. Depois o relato segue pela linha e sai dela três vezes, em laços: conversa com o leitor, comenta o próprio livro, pula de assunto." style="position:absolute;left:0;right:0;top:222px;height:470px"></div>
   </div>
   <aside class="notas">
     <p>A apostila e o Portal: ser um defunto autor dá ao narrador uma liberdade especial. Ele abre o livro pela própria morte, e não pelo nascimento; mistura as épocas; interrompe a história. A figura: o primeiro capítulo é o óbito; a memória volta ao nascimento; o relato anda com desvios (as digressões, próxima tela).</p>
@@ -1357,7 +1357,11 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       el("rect", { x: 0, y: 0, width: W, height: VIS, rx: 26, fill: "#EAF3F7" }, s);
       var vis = el("g", { "clip-path": "url(#" + cp.id + ")" }, s);
       e.cena = el("g", {}, vis);
-      var g = e.cena;
+      /* a casa e a sala somem quando a câmera chega ao cuco; o corpo do cuco some quando chega ao mostrador */
+      e.casa = el("g", {}, e.cena);
+      e.corpoCuco = el("g", {}, e.cena);
+      e.mostrador = el("g", {}, e.cena);
+      var g = e.casa;
       /* a casa */
       el("rect", { x: 0, y: 470, width: W, height: 60, fill: "#C9C3DD" }, g);
       el("path", { d: "M130 170 L450 40 L770 170 Z", fill: COR.forte }, g);
@@ -1372,8 +1376,12 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       el("circle", { cx: 410, cy: 330, r: 9, fill: COR.branco, stroke: COR.cinza, "stroke-width": 2 }, g);
       el("circle", { cx: 490, cy: 330, r: 9, fill: COR.branco, stroke: COR.cinza, "stroke-width": 2 }, g);
       /* o cuco */
+      g = e.corpoCuco;
       el("path", { d: "M424 244 L450 226 L476 244 Z", fill: "#8A5A2B" }, g);
       el("rect", { x: 428, y: 244, width: 44, height: 40, rx: 4, fill: "#B07A3E" }, g);
+      el("line", { x1: 446, y1: 284, x2: 446, y2: 300, stroke: "#8A5A2B", "stroke-width": 1.5 }, g);
+      el("line", { x1: 454, y1: 284, x2: 454, y2: 304, stroke: "#8A5A2B", "stroke-width": 1.5 }, g);
+      g = e.mostrador;
       el("circle", { cx: ALVO[0], cy: ALVO[1], r: 15, fill: COR.branco, stroke: COR.carvao, "stroke-width": 1.5 }, g);
       for (var h = 0; h < 12; h++) {
         var a = h * Math.PI / 6;
@@ -1382,8 +1390,6 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       var a11 = -Math.PI / 6;
       e.ph = el("line", { x1: ALVO[0], y1: ALVO[1], x2: ALVO[0] + 8 * Math.sin(a11), y2: ALVO[1] - 8 * Math.cos(a11), stroke: COR.escura, "stroke-width": 2, "stroke-linecap": "round" }, g);
       e.pm = el("line", { x1: ALVO[0], y1: ALVO[1], x2: ALVO[0], y2: ALVO[1] - 12, stroke: COR.escura, "stroke-width": 1.4, "stroke-linecap": "round" }, g);
-      el("line", { x1: 446, y1: 284, x2: 446, y2: 300, stroke: "#8A5A2B", "stroke-width": 1.5 }, g);
-      el("line", { x1: 454, y1: 284, x2: 454, y2: 304, stroke: "#8A5A2B", "stroke-width": 1.5 }, g);
       /* o visor da câmera */
       e.visor = el("g", {}, s);
       [[24, 24, 1, 1], [W - 24, 24, -1, 1], [24, VIS - 24, 1, -1], [W - 24, VIS - 24, -1, -1]].forEach(function (c) {
@@ -1410,6 +1416,8 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       var z1 = faixa(t, 1.0, 2.2), z2 = faixa(t, 2.8, 4.2), z3 = faixa(t, 4.8, 6.0);
       var k = 1 * Math.pow(1.6, z1) * Math.pow(3.2, z2) * Math.pow(2.9, z3);
       zoom(e, k);
+      op(e.casa, 1 - faixa(t, 4.9, 5.7));
+      op(e.corpoCuco, 1 - faixa(t, 5.3, 6.0));
       var etapa = t < 1.0 ? 0 : (t < 2.8 ? 1 : (t < 4.8 ? 2 : 3));
       if (t >= 6.0) etapa = 3;
       e.et.forEach(function (g, i) {
@@ -1448,7 +1456,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       el("rect", { x: 960, y: 0, width: 800, height: H, rx: 28, fill: COR.verdeClaro, stroke: COR.verde, "stroke-width": 3 }, e.p2);
       txt(e.p2, 994, 52, "AS SERRAS · Tormes", { "font-size": 25, fill: COR.verde, "letter-spacing": "1" });
       e.serra = el("path", { d: "M990 440 L1130 260 L1230 350 L1390 190 L1560 360 L1640 300 L1730 440", fill: "none", stroke: COR.verde, "stroke-width": 7, "stroke-linejoin": "round" }, s);
-      e.vida = ["a terra", "a vida simples"].map(function (w, i) { return pilula(e.p2, 1010 + i * 210, 120, w, COR.verde, COR.branco, 26); });
+      e.vida = ["a terra", "a vida simples"].map(function (w, i) { return pilula(e.p2, 1000 + i * 150, 120, w, COR.verde, COR.branco, 26); });
       e.m2 = medidor(e.p2, 1420, 100, COR.verde);
       e.seta = el("path", { d: "M600 404 C 740 370, 860 370, 975 404", fill: "none", stroke: COR.ambar, "stroke-width": 6, "stroke-linecap": "round" }, s);
       e.setaP = el("path", { d: "M978 405 l-36 -4 l16 -26 z", fill: COR.ambar }, s);
