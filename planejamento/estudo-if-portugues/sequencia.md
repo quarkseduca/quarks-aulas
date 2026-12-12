@@ -23,7 +23,7 @@
 | 21 | periodo-composto-1.html | Período composto | Parte 1 de 2 | Coordenação | Justaposição e coordenação / Orações coordenadas |
 | 22 | periodo-composto-2.html | Período composto | Parte 2 de 2 | Subordinação | Subordinação / Orações subordinadas |
 | 23 | coerencia-questoes-if.html | Coerência e coesão | Questões do IF Sudeste · Parte 1 de 2 | Questões do IF Sudeste | POR-0282 / POR-0284 / POR-0521 / POR-0285 / POR-0286 / POR-0289 |
-| 24 | coerencia-questoes-if-2.html | Coerência e coesão | Questões do IF Sudeste · Parte 2 de 2 | Questões do IF Sudeste | LIT-0287 / LIT-0286 / POR-0499 / POR-0409 |
+| 24 | coerencia-questoes-if-2.html | Coerência e coesão | Questões do IF Sudeste · Parte 2 de 2 | Questões do IF Sudeste | POR-0499 / POR-0409 |
 | 25 | acentuacao-grafica-1.html | Acentuação gráfica | Parte 1 de 2 | Sílaba tônica e a regra das tônicas | Sílaba tônica / Oxítonas, paroxítonas e proparoxítonas |
 | 26 | acentuacao-grafica-2.html | Acentuação gráfica | Parte 2 de 2 | Ditongos, hiatos e o acento diferencial | Ditongos abertos e hiatos / Acento diferencial e o Novo Acordo |
 | 27 | ortografia.html | Norma-padrão no texto |  | Ortografia | Letras que confundem: S, Z, SS, Ç, X, CH, G e J / Porquês, mal e mau, a e há / Parônimos e homônimos |
@@ -42,7 +42,7 @@
 | 40 | escolha-e-ordem-das-palavras-2.html | Escolha e ordem das palavras | Parte 2 de 2 | A palavra escolhida e o lugar dela na frase | Escolha de uma palavra no lugar de outra / Deslocamento de palavras na frase |
 | 41 | classes-gramaticais-e-sentido-1.html | Classes gramaticais e sentido | Parte 1 de 2 | Gênero, número e as classes no texto | Gênero e número / Substantivo, adjetivo e pronome no texto |
 | 42 | classes-gramaticais-e-sentido-2.html | Classes gramaticais e sentido | Parte 2 de 2 | Tempo, modo, aspecto e voz verbal | Tempo, modo e aspecto verbal / Voz ativa e voz passiva |
-| 43 | recursos-questoes-if.html | Recursos expressivos e efeitos de sentido | Questões do IF Sudeste · Parte 1 de 2 | Questões do IF Sudeste | LIT-0255 / POR-0522 / POR-0524 / POR-0523 / POR-0342 |
+| 43 | recursos-questoes-if.html | Recursos expressivos e efeitos de sentido | Questões do IF Sudeste · Parte 1 de 2 | Questões do IF Sudeste | POR-0522 / POR-0524 / POR-0523 / POR-0342 |
 | 44 | recursos-questoes-if-2.html | Recursos expressivos e efeitos de sentido | Questões do IF Sudeste · Parte 2 de 2 | Questões do IF Sudeste | POR-0334 / POR-0474 / POR-0527 / POR-0510 |
 | 45 | variacao-linguistica-1.html | Variação linguística | Parte 1 de 2 | A língua varia | A língua varia / Variação geográfica, histórica, social e técnica |
 | 46 | variacao-linguistica-2.html | Variação linguística | Parte 2 de 2 | Registro formal e informal, fala e escrita | Registro formal e informal / Oralidade e escrita |
