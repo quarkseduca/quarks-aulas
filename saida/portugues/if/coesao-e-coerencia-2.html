@@ -925,7 +925,8 @@ Questões: 1) oficial IF Sudeste MG 2016-1 (extra) q11 (POR-0383, gabarito C; UN
    Com prefers-reduced-motion, cada figura aparece direto no quadro final.
    - cs-marca: cópia do lt-marca do piloto. Elementos com data-marca="1", "2"... acendem em ordem (marca-texto rosa);
        depois aparecem os elementos com data-surge (a conclusão).
-   - cs-retoma: setas de retomada (coesão referencial). Em volta de um texto, cada termo retomado leva data-alvo="k" (ou "k1 k2", se é retomado mais de uma vez)
+   - cs-retoma: setas de retomada (coesão referencial). Quando a retomada está numa linha abaixo do termo, a seta sobe pelo vão
+       entre as linhas e chega por baixo dele (não risca o texto; mesma lógica do cc-retoma do PISM I). Em volta de um texto, cada termo retomado leva data-alvo="k" (ou "k1 k2", se é retomado mais de uma vez)
        e cada retomada (pronome, sinônimo) leva data-ref="k". Em ordem, a retomada acende, uma seta curva sai dela e
        volta até o termo que ela retoma, e o termo acende também. Elementos data-surge aparecem no fim.
    - cs-graficos: os dois gráficos das bicicletas (apostila 3.2): mesmos números (1.000 e 1.050), eixo começando em 990
@@ -1075,8 +1076,15 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
         var x1 = (rr.left + rr.width / 2 - caixa.left) / esc, y1 = (rr.top - caixa.top) / esc - 2;
         var x2 = (ra.left + ra.width / 2 - caixa.left) / esc, y2 = (ra.top - caixa.top) / esc - 2;
         var mesmo = Math.abs(y1 - y2) < 8;
-        var alto = Math.min(y1, y2) - (mesmo ? 40 : 30) - 22 * ((+k - 1) % 4);
-        var d = "M" + x1.toFixed(1) + " " + y1.toFixed(1) + " C" + x1.toFixed(1) + " " + alto.toFixed(1) + " " + x2.toFixed(1) + " " + alto.toFixed(1) + " " + x2.toFixed(1) + " " + y2.toFixed(1);
+        var d;
+        if (mesmo || y1 < y2) {
+          var alto = Math.min(y1, y2) - (mesmo ? 40 : 30) - 22 * ((+k - 1) % 4);
+          d = "M" + x1.toFixed(1) + " " + y1.toFixed(1) + " C" + x1.toFixed(1) + " " + alto.toFixed(1) + " " + x2.toFixed(1) + " " + alto.toFixed(1) + " " + x2.toFixed(1) + " " + y2.toFixed(1);
+        } else {
+          /* retomada numa linha de baixo: a seta sobe pelo vão entre as linhas e chega por baixo do termo (não risca o texto) */
+          var yb = (ra.bottom - caixa.top) / esc + 4, meio = (y1 + yb) / 2;
+          d = "M" + x1.toFixed(1) + " " + y1.toFixed(1) + " C" + x1.toFixed(1) + " " + meio.toFixed(1) + " " + x2.toFixed(1) + " " + meio.toFixed(1) + " " + x2.toFixed(1) + " " + yb.toFixed(1);
+        }
         var p = el("path", { d: d, fill: "none", stroke: COR.forte, "stroke-width": "4", "stroke-linecap": "round", "marker-end": "url(#" + idm + ")" }, e.svg);
         var L = p.getTotalLength ? p.getTotalLength() : 400;
         p.setAttribute("stroke-dasharray", L.toFixed(1));

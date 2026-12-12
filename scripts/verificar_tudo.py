@@ -155,13 +155,13 @@ def regras_da_parte(a, plano, cores):
                         v.append(("resolucao", f"{onde}: a resolução não tem {o_que} (.{cls})"))
             # questão Modelo (Modelo PISM, Modelo IF, Modelo Livros…) é texto do Quarks: a palavra "aula" também não entra (06/12/2026)
             if re.search(r'class="olho"[^>]*>[^<]*\bModelo\b', sec):
-                t = re.search(r".{0,40}\baulas?\b.{0,30}", texto_visivel(sec), re.I | re.S)
+                t = re.search(r".{0,40}\baul(?:as?|ão|ões|inhas?)\b.{0,30}", texto_visivel(sec), re.I | re.S)
                 if t:
                     v.append(("palavra-aula", f'{onde}: a palavra "aula" aparece numa questão Modelo ("{" ".join(t.group(0).split())}")'))
         elif re.match(r'<section[^>]*\bdata-texto-oficial\b', sec):  # tela de leitura de texto de prova oficial: o texto vem como a prova trouxe (dono, 12/12/2026: "faça tudo que você julgar ser o melhor")
             pass
         else:  # no enunciado de uma questão oficial a palavra pode vir da prova; fora dele, nunca
-            t = re.search(r".{0,40}\baulas?\b.{0,30}", texto_visivel(sec), re.I | re.S)
+            t = re.search(r".{0,40}\baul(?:as?|ão|ões|inhas?)\b.{0,30}", texto_visivel(sec), re.I | re.S)
             if t:
                 v.append(("palavra-aula", f'{onde}: a palavra "aula" aparece no slide ("{" ".join(t.group(0).split())}")'))
     return v
