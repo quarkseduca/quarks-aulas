@@ -108,12 +108,12 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var W = 1180, H = 620;
     var s = tela(box, W, H);
     var lente = el("path", { d: "", fill: COR.creme, opacity: 0 }, s);
+    var R = 165;
     var C = [
-      { x: 420, y: 250, nome: "Lírico", quem: "um eu lírico", cor: COR.roxo, lx: 300, ly: 200 },
-      { x: 680, y: 250, nome: "Narrativo", quem: "um narrador", cor: COR.teal, lx: 800, ly: 200 },
-      { x: 550, y: 440, nome: "Dramático", quem: "as personagens", cor: COR.escura, lx: 550, ly: 520 }
+      { x: 300, y: 250, nome: "Lírico", quem: "um eu lírico", cor: COR.roxo, lx: 250, ly: 230 },
+      { x: 530, y: 250, nome: "Narrativo", quem: "um narrador", cor: COR.teal, lx: 585, ly: 230 },
+      { x: 415, y: 440, nome: "Dramático", quem: "as personagens", cor: COR.escura, lx: 415, ly: 520 }
     ];
-    var R = 190;
     /* lente entre lírico e narrativo: interseção de dois círculos */
     var dx = (C[1].x - C[0].x) / 2, hh = Math.sqrt(R * R - dx * dx), mx = (C[0].x + C[1].x) / 2;
     lente.setAttribute("d", "M" + mx + " " + (C[0].y - hh) + " A" + R + " " + R + " 0 0 1 " + mx + " " + (C[0].y + hh) +
@@ -121,20 +121,20 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     var circ = C.map(function (c) {
       var g = el("g", {}, s);
       el("circle", { cx: c.x, cy: c.y, r: R, fill: c.cor, "fill-opacity": 0.07, stroke: c.cor, "stroke-width": 5 }, g);
-      txt(g, c.lx, c.ly, c.nome, { "text-anchor": "middle", "font-size": 36, fill: c.cor });
-      txt(g, c.lx, c.ly + 38, c.quem, { "text-anchor": "middle", "font-size": 26, "font-weight": 600, fill: COR.cinza });
+      txt(g, c.lx, c.ly, c.nome, { "text-anchor": "middle", "font-size": 34, fill: c.cor });
+      txt(g, c.lx, c.ly + 36, c.quem, { "text-anchor": "middle", "font-size": 25, "font-weight": 600, fill: COR.cinza });
       return g;
     });
-    var rot = txt(s, mx, 150, "interface", { "text-anchor": "middle", "font-size": 28, fill: COR.ambarEsc });
-    var ponto = el("circle", { cx: mx, cy: 190, r: 12, fill: COR.ambar }, s);
+    var rot = txt(s, mx, 64, "interface", { "text-anchor": "middle", "font-size": 30, fill: COR.ambarEsc });
+    var ponto = el("circle", { cx: mx, cy: 170, r: 12, fill: COR.ambar }, s);
     var ex = ["poema que conta uma história", "crônica lírica", "canção que narra"];
     var chips = ex.map(function (x, i) {
-      var g = el("g", {}, s), w = largura(x, 26, 700) + 40, xx = 940, yy = 330 + i * 72;
+      var g = el("g", {}, s), w = largura(x, 26, 700) + 40, xx = 760, yy = 300 + i * 72;
       el("rect", { x: xx, y: yy, width: w, height: 52, rx: 26, fill: COR.cremeClaro, stroke: COR.ambar, "stroke-width": 2.5 }, g);
       txt(g, xx + 20, yy + 35, x, { "font-size": 26, fill: COR.carvao, "font-weight": 700 });
       return g;
     });
-    var fio = el("path", { d: "M" + (mx + 14) + " 196 C 820 210 880 300 936 352", fill: "none", stroke: COR.ambar, "stroke-width": 4, "stroke-dasharray": "8 8" }, s);
+    var fio = el("path", { d: "M" + (mx + 14) + " 176 C 640 150 720 220 756 320", fill: "none", stroke: COR.ambar, "stroke-width": 4, "stroke-dasharray": "8 8" }, s);
     return { circ: circ, lente: lente, rot: rot, ponto: ponto, chips: chips, fio: fio, fim: 5.4 };
   }, function (e, t) {
     e.circ.forEach(function (g, i) {

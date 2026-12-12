@@ -311,6 +311,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     e.hl1.setAttribute("opacity", faixa(t, 1.6, 2.1).toFixed(3));
     var a = faixa(t, 2.1, 3.4);
     e.seta.setAttribute("stroke-dashoffset", (e.L * (1 - a)).toFixed(1));
+    e.seta.setAttribute("opacity", a > 0.001 ? 1 : 0);
     e.ponta.setAttribute("opacity", a > 0.97 ? 1 : 0);
     e.hl2.setAttribute("opacity", faixa(t, 3.4, 3.9).toFixed(3));
     e.leg.setAttribute("opacity", faixa(t, 4.0, 4.6).toFixed(3));
@@ -399,6 +400,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       c.arcos.forEach(function (a, i) {
         var k = faixa(t, t0 + 1.0 + 0.35 * i, t0 + 1.6 + 0.35 * i);
         a.p.setAttribute("stroke-dashoffset", (a.L * (1 - k)).toFixed(1));
+        a.p.setAttribute("opacity", k > 0.001 ? 1 : 0);
       });
     });
   });

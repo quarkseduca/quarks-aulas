@@ -202,20 +202,20 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
   /* ---------- li-ordem: ordem da história × ordem do relato ---------- */
   (function () {
     function monta(box) {
-      var s = tela(box, 1100, 470);
+      var s = tela(box, 1100, 430);
       txt(s, 20, 50, "Na história", { "font-size": "28", "text-anchor": "start", fill: COR.cinza });
-      txt(s, 20, 280, "No relato", { "font-size": "28", "text-anchor": "start", fill: COR.cinza });
+      txt(s, 20, 250, "No relato", { "font-size": "28", "text-anchor": "start", fill: COR.cinza });
       el("path", { d: "M200 110 H1060", stroke: COR.linha, "stroke-width": "6", "stroke-linecap": "round" }, s);
       el("path", { d: "M1046 98 L1064 110 L1046 122", fill: "none", stroke: COR.linha, "stroke-width": "6", "stroke-linecap": "round" }, s);
       var h = [
-        rotulo(s, 330, 110, 250, 96, ["20 h da véspera:", "a ambulância chega"], { fs: 23 }),
-        rotulo(s, 630, 110, 250, 96, ["madrugada:", "o apito descompassado"], { fs: 23 }),
-        rotulo(s, 930, 110, 250, 96, ["3 h:", "o ritmo certo volta"], { fs: 23, borda: COR.d })
+        rotulo(s, 345, 110, 290, 96, ["20 h da véspera:", "a ambulância chega"], { fs: 24 }),
+        rotulo(s, 650, 110, 290, 96, ["os dez minutos:", "o apito descompassado"], { fs: 24 }),
+        rotulo(s, 955, 110, 290, 96, ["3 h:", "o ritmo certo volta"], { fs: 24, borda: COR.d })
       ];
-      var r1 = rotulo(s, 330, 330, 250, 96, ["começa às 3 h"], { fs: 25, fundo: COR.clara, borda: COR.d });
-      var volta = el("path", { d: "M460 330 Q640 430 820 340", fill: "none", stroke: COR.d, "stroke-width": "5", "stroke-linecap": "round", "stroke-dasharray": "420", "stroke-dashoffset": "420" }, s);
-      var r2 = rotulo(s, 930, 330, 250, 96, ["volta à véspera:", "“Tudo começara…”"], { fs: 23, fundo: COR.creme, borda: COR.ouro });
-      var leg = txt(s, 640, 455, "flashback: o relato começa adiantado e volta", { "font-size": "26", fill: COR.carvao, "font-weight": "700" });
+      var r1 = rotulo(s, 345, 300, 290, 90, ["começa às 3 h"], { fs: 26, fundo: COR.clara, borda: COR.d });
+      var volta = el("path", { d: "M495 300 Q650 390 805 310", fill: "none", stroke: COR.d, "stroke-width": "5", "stroke-linecap": "round", "stroke-dasharray": "420", "stroke-dashoffset": "420" }, s);
+      var r2 = rotulo(s, 955, 300, 290, 90, ["volta à véspera:", "\u201CTudo começara\u2026\u201D"], { fs: 24, fundo: COR.creme, borda: COR.ouro });
+      var leg = txt(s, 650, 412, "flashback: o relato começa adiantado e volta", { "font-size": "26", fill: COR.carvao, "font-weight": "700" });
       return { h: h, r1: r1, volta: volta, r2: r2, leg: leg };
     }
     function desenha(e, t) {
