@@ -221,6 +221,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       e.linhas.forEach(function (o) {
         var a = faixa(t, (o.p - 1) * PASSO + 0.2, (o.p - 1) * PASSO + 0.9);
         o.l.setAttribute("stroke-dashoffset", (o.comp * (1 - a)).toFixed(1));
+        o.l.setAttribute("opacity", a > 0.01 ? 1 : 0);
       });
       var t1 = e.n * PASSO + 0.2;
       e.surgem.forEach(function (s, i) {

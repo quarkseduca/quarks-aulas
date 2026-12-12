@@ -117,7 +117,9 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       return { modo: "metafora", ponte: ponte, como: como, tracos: tracos, leg: leg };
     }
     function desenhaMetafora(e, t) {
-      e.ponte.setAttribute("stroke-dashoffset", (520 * (1 - faixa(t, 0.3, 1.3))).toFixed(1));
+      var ap = faixa(t, 0.3, 1.3);
+      e.ponte.setAttribute("stroke-dashoffset", (520 * (1 - ap)).toFixed(1));
+      e.ponte.setAttribute("opacity", ap > 0.01 ? 1 : 0); /* sem o ponto solto da ponta redonda */
       e.tracos.forEach(function (c, i) {
         var a = faixa(t, 1.5 + i * 1.0, 2.5 + i * 1.0);
         /* da borboleta (190) ao luar (810), subindo pela ponte */
@@ -203,6 +205,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       e.linhas.forEach(function (L, i) {
         var a = faixa(t, 0.4 + i * 1.8, 1.4 + i * 1.8);
         L.l.setAttribute("stroke-dashoffset", (600 * (1 - a)).toFixed(1));
+        L.l.setAttribute("opacity", a > 0.01 ? 1 : 0);
         L.g.setAttribute("opacity", faixa(t, 1.2 + i * 1.8, 1.7 + i * 1.8).toFixed(3));
         if (a > 0.05) { ativos[L.a] = true; ativos[L.b] = true; }
       });

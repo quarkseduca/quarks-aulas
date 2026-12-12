@@ -135,7 +135,9 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
       e.linhas.forEach(function (L, i) {
         var t0 = 0.3 + i * 1.2;
         L.a.setAttribute("opacity", faixa(t, t0, t0 + 0.4).toFixed(3));
-        L.l.setAttribute("stroke-dashoffset", (280 * (1 - faixa(t, t0 + 0.3, t0 + 0.9))).toFixed(1));
+        var al = faixa(t, t0 + 0.3, t0 + 0.9);
+        L.l.setAttribute("stroke-dashoffset", (280 * (1 - al)).toFixed(1));
+        L.l.setAttribute("opacity", al > 0.01 ? 1 : 0);
         L.b.setAttribute("opacity", faixa(t, t0 + 0.7, t0 + 1.1).toFixed(3));
         L.rot.setAttribute("opacity", faixa(t, t0 + 0.7, t0 + 1.0).toFixed(3));
         if (L.muda) L.b._rect.setAttribute("fill", faixa(t, t0 + 0.9, t0 + 1.2) > 0.5 ? COR.creme : COR.branco);
@@ -170,7 +172,9 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     function desenha(e, t) {
       e.ramos.forEach(function (R, i) {
         var t0 = 0.5 + i * 1.1;
-        R.seta.setAttribute("stroke-dashoffset", (300 * (1 - faixa(t, t0, t0 + 0.6))).toFixed(1));
+        var as = faixa(t, t0, t0 + 0.6);
+        R.seta.setAttribute("stroke-dashoffset", (300 * (1 - as)).toFixed(1));
+        R.seta.setAttribute("opacity", as > 0.01 ? 1 : 0);
         R.g.setAttribute("opacity", faixa(t, t0 + 0.4, t0 + 0.9).toFixed(3));
       });
     }

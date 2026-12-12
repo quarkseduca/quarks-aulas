@@ -148,7 +148,9 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     function desenha(e, t) {
       e.n1.setAttribute("opacity", faixa(t, 0.4, 1.0).toFixed(3));
       e.g2.setAttribute("opacity", faixa(t, 1.8, 2.4).toFixed(3));
-      e.l2.setAttribute("stroke-dashoffset", (170 * (1 - faixa(t, 2.2, 3.0))).toFixed(1));
+      var a2 = faixa(t, 2.2, 3.0);
+      e.l2.setAttribute("stroke-dashoffset", (170 * (1 - a2)).toFixed(1));
+      e.l2.setAttribute("opacity", a2 > 0.01 ? 1 : 0);
       e.g3.setAttribute("opacity", faixa(t, 3.6, 4.2).toFixed(3));
       e.tracos.forEach(function (p, i) { p.setAttribute("opacity", faixa(t, 4.0 + i * 0.14, 4.2 + i * 0.14).toFixed(3)); });
     }
@@ -221,7 +223,9 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     function desenha(e, t) {
       e.h.forEach(function (g, i) { g.setAttribute("opacity", faixa(t, 0.3 + i * 0.6, 0.8 + i * 0.6).toFixed(3)); });
       e.r1.setAttribute("opacity", faixa(t, 2.4, 2.9).toFixed(3));
-      e.volta.setAttribute("stroke-dashoffset", (420 * (1 - faixa(t, 3.0, 4.0))).toFixed(1));
+      var av = faixa(t, 3.0, 4.0);
+      e.volta.setAttribute("stroke-dashoffset", (420 * (1 - av)).toFixed(1));
+      e.volta.setAttribute("opacity", av > 0.01 ? 1 : 0);
       e.r2.setAttribute("opacity", faixa(t, 3.9, 4.4).toFixed(3));
       e.leg.setAttribute("opacity", faixa(t, 4.6, 5.2).toFixed(3));
     }
@@ -261,6 +265,7 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
     function desenha(e, t) {
       var a = faixa(t, 0.3, 4.8);
       e.curva.setAttribute("stroke-dashoffset", (e.L * (1 - a)).toFixed(1));
+      e.curva.setAttribute("opacity", a > 0.01 ? 1 : 0);
       var p = e.curva.getPointAtLength ? e.curva.getPointAtLength(e.L * a) : { x: 110, y: 360 };
       e.bola.setAttribute("cx", p.x.toFixed(1)); e.bola.setAttribute("cy", p.y.toFixed(1));
       var marcos = [0.0, 0.27, 0.6, 1.0];
