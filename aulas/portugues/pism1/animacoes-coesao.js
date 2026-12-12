@@ -6,11 +6,15 @@
    Com prefers-reduced-motion, cada figura aparece direto no quadro final.
    - cc-marca: cópia do cs-marca do Português do IF. Elementos com data-marca="1", "2"... acendem em ordem (marca-texto
        rosa); depois aparecem os elementos com data-surge.
-   - cc-retoma: cópia do cs-retoma do Português do IF (setas de retomada). Cada termo retomado leva data-alvo="k" (ou
+   - cc-retoma: cópia do cs-retoma do Português do IF (setas de retomada), com uma mudança: quando a retomada está numa
+       linha abaixo do termo, a seta sobe pelo vão entre as linhas e chega por baixo dele (não corta o texto). Cada termo retomado leva data-alvo="k" (ou
        "k1 k2", se é retomado mais de uma vez) e cada retomada (pronome, sinônimo, hiperônimo, expressão nominal) leva
        data-ref="k". Em ordem, a retomada acende, uma seta curva volta até o termo que ela retoma, e o termo acende.
        Com vários data-ref para o mesmo termo, a figura mostra a cadeia de retomada (Portal, animação lpcoesao).
        Elementos data-surge aparecem no fim.
+   - cc-cadeia: as cadeias de retomada como figura (Portal, animação lpcoesao): data-cadeias="Marina>Ela|pronome|2>a dona|expressão nominal|6;..."
+       (o referente, depois cada retomada com o recurso e a ordem em que aparece no texto). Em ordem, cada retomada entra
+       na fila do seu referente, com a seta que aponta para trás.
    - cc-progressao: a progressão textual (Portal, "Progressão textual e coerência"). data-frases="dado|novo;dado|novo;..."
        Em data-modo="escada", o novo de uma frase desce e vira o dado da frase seguinte (a escada sobe para a direita);
        em data-modo="tema", o mesmo dado fica à esquerda e cada frase acrescenta um novo a ele. data-w, data-h (tamanho
@@ -133,8 +137,15 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
         var x1 = (rr.left + rr.width / 2 - caixa.left) / esc, y1 = (rr.top - caixa.top) / esc - 2;
         var x2 = (ra.left + ra.width / 2 - caixa.left) / esc, y2 = (ra.top - caixa.top) / esc - 2;
         var mesmo = Math.abs(y1 - y2) < 8;
-        var alto = Math.min(y1, y2) - (mesmo ? 40 : 30) - 22 * ((+k - 1) % 4);
-        var d = "M" + x1.toFixed(1) + " " + y1.toFixed(1) + " C" + x1.toFixed(1) + " " + alto.toFixed(1) + " " + x2.toFixed(1) + " " + alto.toFixed(1) + " " + x2.toFixed(1) + " " + y2.toFixed(1);
+        var d;
+        if (mesmo || y1 < y2) {
+          var alto = Math.min(y1, y2) - (mesmo ? 40 : 30) - 22 * ((+k - 1) % 4);
+          d = "M" + x1.toFixed(1) + " " + y1.toFixed(1) + " C" + x1.toFixed(1) + " " + alto.toFixed(1) + " " + x2.toFixed(1) + " " + alto.toFixed(1) + " " + x2.toFixed(1) + " " + y2.toFixed(1);
+        } else {
+          /* PISM I: retomada numa linha de baixo: a seta sobe pelo vão entre as linhas e chega por baixo do termo */
+          var yb = (ra.bottom - caixa.top) / esc + 4, meio = (y1 + yb) / 2;
+          d = "M" + x1.toFixed(1) + " " + y1.toFixed(1) + " C" + x1.toFixed(1) + " " + meio.toFixed(1) + " " + x2.toFixed(1) + " " + meio.toFixed(1) + " " + x2.toFixed(1) + " " + yb.toFixed(1);
+        }
         var p = el("path", { d: d, fill: "none", stroke: COR.forte, "stroke-width": "4", "stroke-linecap": "round", "marker-end": "url(#" + idm + ")" }, e.svg);
         var L = p.getTotalLength ? p.getTotalLength() : 400;
         p.setAttribute("stroke-dasharray", L.toFixed(1));
@@ -271,6 +282,53 @@ window.QuarksAnimacoes = window.QuarksAnimacoes || {};
         var as = e.modo === "tema" ? faixa(t, t0 + 0.3, t0 + 0.8) : faixa(t, t0 - 0.4, t0 + 0.1);
         l.seta.setAttribute("stroke-dashoffset", (l.seta._L * (1 - as)).toFixed(1));
         l.seta.style.opacity = as > 0 ? 1 : 0;
+      }
+    });
+  });
+
+  /* ---------- 4. As cadeias de retomada (Portal, animação lpcoesao) ---------- */
+  laco("cc-cadeia", function (box) {
+    var W = +(box.getAttribute("data-w") || 1760), H = +(box.getAttribute("data-h") || 300);
+    var s = tela(box, W, H);
+    var fs = +(box.getAttribute("data-fs") || 28);
+    var cad = (box.getAttribute("data-cadeias") || "").split(";").map(function (c) {
+      return c.split(">").map(function (it, i) {
+        var p = it.split("|"), k = i === 0 ? 0 : +(p[2] || i);
+        return { t: p[0], r: p[1] || "", k: k };
+      });
+    });
+    var bh = fs + 26, dy = bh + 52, gap = 64, pad = 16;
+    var n = 0, itens = [];
+    cad.forEach(function (c, j) {
+      var x = 0, y = 4 + j * dy;
+      c.forEach(function (it, i) {
+        var w = Math.max(largura(it.t, fs, 800), it.r ? largura(it.r, 22, 600) : 0) + 2 * pad;
+        var g = el("g", {}, s);
+        el("rect", { x: x, y: y, width: w, height: bh, rx: 14, fill: i === 0 ? COR.lilas : COR.clara, stroke: i === 0 ? COR.roxo : COR.forte, "stroke-width": 2 }, g);
+        txt(g, x + w / 2, y + bh / 2 + fs * 0.36, it.t, { "font-size": fs, "font-weight": "800", fill: i === 0 ? COR.titulo : COR.carvao, "text-anchor": "middle" });
+        if (it.r) txt(g, x + w / 2, y + bh + 26, it.r, { "font-size": "22", "font-weight": "600", fill: COR.cinza, "text-anchor": "middle" });
+        var seta = null;
+        if (i > 0) {
+          seta = el("path", { d: "M" + (x - 8) + " " + (y + bh / 2) + " L" + (x - gap + 10) + " " + (y + bh / 2), stroke: COR.forte, "stroke-width": 4, fill: "none", "stroke-linecap": "round" }, s);
+          el("path", { d: "M" + (x - gap + 22) + " " + (y + bh / 2 - 10) + " L" + (x - gap + 8) + " " + (y + bh / 2) + " L" + (x - gap + 22) + " " + (y + bh / 2 + 10), stroke: COR.forte, "stroke-width": 4, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round", "class": "ponta" }, s);
+          seta = { linha: seta, ponta: s.lastChild };
+        }
+        itens.push({ g: g, seta: seta, k: it.k });
+        n = Math.max(n, it.k);
+        x += w + gap;
+      });
+    });
+    return { itens: itens, fim: 0.5 + n * 0.9 + 0.6 };
+  }, function (e, t) {
+    e.itens.forEach(function (it) {
+      var t0 = it.k === 0 ? 0 : 0.5 + (it.k - 1) * 0.9;
+      var a = faixa(t, t0, t0 + 0.5);
+      it.g.style.opacity = a.toFixed(3);
+      it.g.setAttribute("transform", "translate(" + (14 * (1 - a)).toFixed(1) + " 0)");
+      if (it.seta) {
+        var b = faixa(t, t0 + 0.3, t0 + 0.7);
+        it.seta.linha.style.opacity = b.toFixed(3);
+        it.seta.ponta.style.opacity = b.toFixed(3);
       }
     });
   });
