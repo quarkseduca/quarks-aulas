@@ -1,0 +1,243 @@
+/* Animações do Português do PISM I: Semântica (Semântica e estilística, 6.1; Partes 1 e 2). Prefixo se-.
+   Em Português, a "figura que se move" mostra a operação de leitura, nunca enfeite. Aqui, o sentido das palavras: a
+   mesma palavra que vale ao pé da letra numa frase e em sentido figurado na outra; a troca de uma palavra que mantém
+   ou estraga o sentido; as palavras que cabem umas dentro das outras (hiperônimo e hipônimos); o termo geral que
+   retoma uma lista; a frase ambígua com duas ligações possíveis.
+   Regras do repositório: só se move a tela aberta e depois que a figura aparece; ao sair, o motor chama zera.
+   Cada figura roda uma vez e fica parada no quadro final (nada de piscar em laço).
+   Com prefers-reduced-motion, cada figura aparece direto no quadro final.
+   - se-cena: as palavras de um trecho de HTML fazem, passo a passo, o que diz data-faz (marca, alvo, risca, some,
+       encolhe, surge, cresce, seta); data-duvida faz a seta tracejada da ambiguidade. Detalhes abaixo.
+   - se-marca: marca-texto rosa (data-marca="1", "2"...), depois os data-surge.
+   - se-arvore: a cadeia do mais geral ao mais específico (data-cadeia="ser vivo|animal|..."), em caixas que nascem
+       umas dentro das outras: a relação de inclusão. */
+window.QuarksAnimacoes = window.QuarksAnimacoes || {};
+
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var FONTE = "font-family:Figtree,'Segoe UI',sans-serif";
+  var COR = { d: "#E8408A", forte: "#CC2A72", escura: "#4A0F2B", clara: "#FFE8F1", media: "#F7B8D2",
+              roxo: "#6551D1", titulo: "#3F2FA0", lilas: "#F1EEFD", lilas2: "#E4DEFB", linha: "#BFB6E6", amarelo: "#FFD10C",
+              carvao: "#292B2C", cinza: "#5E5A70", apagado: "#9A96AA", branco: "#FFFFFF", teal: "#0F8B8D", verde: "#1F9D62" };
+
+  function el(tag, at, pai) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in at) e.setAttribute(k, at[k]);
+    if (pai) pai.appendChild(e);
+    return e;
+  }
+  function txt(pai, x, y, s, at) {
+    var t = el("text", Object.assign({ x: x, y: y, "font-weight": "700", "font-size": "26", fill: COR.carvao }, at || {}), pai);
+    t.textContent = s;
+    return t;
+  }
+  function reduz() { return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  function suave(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+  function faixa(t, a, b) { return suave((t - a) / (b - a)); }
+  function mix(a, b, k) { return a + (b - a) * k; }
+  function rgba(hex, a) {
+    var n = parseInt(hex.slice(1), 16);
+    return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + Math.max(0, Math.min(1, a)).toFixed(3) + ")";
+  }
+  function tela(box, w, h) {
+    box.innerHTML = "";
+    return el("svg", { viewBox: "0 0 " + w + " " + h, width: "100%", height: "100%", style: "display:block;overflow:visible;" + FONTE, "aria-hidden": "true" }, box);
+  }
+  var regua = null;
+  function largura(s, fs, peso) {
+    try {
+      if (!regua) regua = document.createElement("canvas").getContext("2d");
+      regua.font = (peso || 700) + " " + fs + "px Figtree, 'Segoe UI', sans-serif";
+      return regua.measureText(s).width;
+    } catch (e) { return s.length * fs * 0.56; }
+  }
+
+  /* Fábrica: monta(box) devolve o estado (com e.fim, a duração); desenha(estado, t em segundos). */
+  function laco(nome, monta, desenha) {
+    window.QuarksAnimacoes[nome] = {
+      inicia: function (box) { box._estado = monta(box); desenha(box._estado, box._estado.fim); },
+      zera: function (box) { box._estado = monta(box); desenha(box._estado, box._estado.fim); },
+      roda: function (box) {
+        var e = box._estado = monta(box);
+        if (reduz()) { desenha(e, e.fim); return; }
+        desenha(e, 0);
+        var t0 = null;
+        function quadro(agora) {
+          if (box._estado !== e) return;
+          if (t0 === null) t0 = agora;
+          var t = (agora - t0) / 1000;
+          desenha(e, Math.min(t, e.fim));
+          if (t < e.fim) requestAnimationFrame(quadro);
+        }
+        requestAnimationFrame(quadro);
+      }
+    };
+  }
+
+  /* ---------- Cena de texto: o que acontece com as palavras, passo a passo ----------
+     Dentro do contêiner (data-anima="se-cena"), cada elemento com data-k="n" (n = 1, 2, 3... ou 1.5) faz, no passo n,
+     o que diz data-faz (uma ou mais ações, separadas por espaço):
+       marca   marca-texto rosa (a pista, o pronome, a palavra que retoma);
+       alvo    fundo lilás com risco roxo (o termo retomado, o antecedente);
+       risca   a palavra é riscada e fica cinza (o que sai: apagamento, repetição);
+       some    a palavra desaparece; com encolhe, o espaço dela fecha e o texto se junta;
+       encolhe a largura vai a zero (use em trechos curtos, numa linha só);
+       surge   aparece (comece o elemento com style="opacity:0"); com cresce, abre espaço no meio da frase;
+       cresce  a largura vai de zero ao tamanho do elemento;
+       seta    uma seta sai deste elemento e vai até o(s) elemento(s) com data-id igual a data-para (vários: separados
+               por espaço); data-arco="baixo" faz a curva por baixo; data-duvida desenha a seta tracejada com "?"
+               (as duas leituras de uma ambiguidade).
+     Cada passo dura data-passo-s segundos (padrão 1,1). Fica parado no quadro final. */
+  (function () {
+    function mede(box, x) {
+      var rb = box.getBoundingClientRect(), r = x.getBoundingClientRect();
+      var k = box.offsetWidth ? rb.width / box.offsetWidth : 1;
+      if (!k) k = 1;
+      return { x0: (r.left - rb.left) / k, y0: (r.top - rb.top) / k, x1: (r.right - rb.left) / k, y1: (r.bottom - rb.top) / k };
+    }
+    laco("se-cena", function (box) {
+      var velho = box.querySelector("svg.se-setas");
+      if (velho) velho.remove();
+      var P = +(box.getAttribute("data-passo-s") || 1.1);
+      var itens = [].slice.call(box.querySelectorAll("[data-k]")).map(function (x) {
+        var faz = (x.getAttribute("data-faz") || "").split(/\s+/);
+        x.style.transition = "none";
+        var item = { el: x, k: +x.getAttribute("data-k"), faz: faz, w: 0 };
+        if (faz.indexOf("marca") >= 0 || faz.indexOf("alvo") >= 0) { x.style.borderRadius = "8px"; x.style.boxDecorationBreak = "clone"; x.style.webkitBoxDecorationBreak = "clone"; }
+        if (faz.indexOf("encolhe") >= 0 || faz.indexOf("cresce") >= 0) {
+          x.style.display = "inline-block"; x.style.whiteSpace = "nowrap"; x.style.overflow = "hidden"; x.style.verticalAlign = "bottom";
+          x.style.maxWidth = "none";
+          item.w = x.scrollWidth + 2;
+        }
+        return item;
+      });
+      var n = 0;
+      itens.forEach(function (i) { n = Math.max(n, i.k); });
+      var svg = el("svg", { "class": "se-setas", "aria-hidden": "true",
+        style: "position:absolute;left:0;top:0;width:" + box.offsetWidth + "px;height:" + box.offsetHeight + "px;overflow:visible;pointer-events:none;z-index:3;" + FONTE });
+      box.appendChild(svg);
+      var setas = [];
+      itens.forEach(function (i) {
+        if (i.faz.indexOf("seta") < 0) return;
+        (i.el.getAttribute("data-para") || "").split(/\s+/).forEach(function (id) {
+          var alvo = box.querySelector('[data-id="' + id + '"]');
+          if (!alvo) return;
+          var duvida = i.el.hasAttribute("data-duvida");
+          var g = el("g", {}, svg);
+          var p = el("path", { fill: "none", stroke: duvida ? COR.roxo : COR.forte, "stroke-width": 4, "stroke-linecap": "round" }, g);
+          var cab = el("path", { d: "M0 0 L-16 -9 L-16 9 Z", fill: duvida ? COR.roxo : COR.forte }, g);
+          var q = duvida ? txt(g, 0, 0, "?", { "font-size": "34", "font-weight": "800", fill: COR.roxo, "text-anchor": "middle" }) : null;
+          setas.push({ de: i.el, para: alvo, k: i.k, g: g, p: p, cab: cab, q: q, duvida: duvida, baixo: i.el.getAttribute("data-arco") === "baixo" });
+        });
+      });
+      return { box: box, itens: itens, setas: setas, P: P, n: n, fim: n * P + 0.6 };
+    }, function (e, t) {
+      e.itens.forEach(function (i) {
+        var a = faixa(t, (i.k - 1) * e.P, (i.k - 1) * e.P + 0.7);
+        var s = i.el.style, f = i.faz;
+        if (f.indexOf("marca") >= 0) {
+          s.backgroundColor = "rgba(247,184,210," + (0.95 * a).toFixed(3) + ")";
+          s.boxShadow = a > 0 ? "0 3px 0 0 rgba(204,42,114," + (0.9 * a).toFixed(3) + ")" : "none";
+        }
+        if (f.indexOf("alvo") >= 0) {
+          s.backgroundColor = rgba("#E4DEFB", a);
+          s.boxShadow = a > 0 ? "0 3px 0 0 " + rgba("#6551D1", 0.9 * a) : "none";
+        }
+        if (f.indexOf("risca") >= 0) {
+          s.textDecorationLine = a > 0.05 ? "line-through" : "none";
+          s.textDecorationColor = rgba(COR.forte, a);
+          s.textDecorationThickness = "4px";
+          s.color = a > 0 ? rgba("#8E8A9E", 0.4 + 0.6 * a) : "";
+        }
+        if (f.indexOf("some") >= 0) s.opacity = (1 - a).toFixed(3);
+        if (f.indexOf("surge") >= 0) s.opacity = a.toFixed(3);
+        if (f.indexOf("encolhe") >= 0) s.maxWidth = (i.w * (1 - a)).toFixed(1) + "px";
+        if (f.indexOf("cresce") >= 0) s.maxWidth = (i.w * a).toFixed(1) + "px";
+      });
+      e.setas.forEach(function (s) {
+        var t0 = (s.k - 1) * e.P + 0.25;
+        var a = faixa(t, t0, t0 + 0.75);
+        if (a <= 0.001) { s.g.setAttribute("opacity", "0"); return; }
+        s.g.setAttribute("opacity", "1");
+        var A = mede(e.box, s.de), B = mede(e.box, s.para);
+        var xa = (A.x0 + A.x1) / 2, xb = (B.x0 + B.x1) / 2, ya, yb, yc, lift;
+        lift = s.duvida ? Math.max(50, Math.min(150, 40 + 0.3 * Math.abs(xb - xa))) : Math.max(34, Math.min(110, 30 + 0.16 * Math.abs(xb - xa)));
+        if (s.baixo) { ya = A.y1 + 4; yb = B.y1 + 6; yc = Math.max(ya, yb) + lift; }
+        else { ya = A.y0 - 2; yb = B.y0 - 4; yc = Math.min(ya, yb) - lift; }
+        var d = "M" + xa.toFixed(1) + " " + ya.toFixed(1) + " C" + xa.toFixed(1) + " " + yc.toFixed(1) + " " + xb.toFixed(1) + " " + yc.toFixed(1) + " " + xb.toFixed(1) + " " + yb.toFixed(1);
+        s.p.setAttribute("d", d);
+        var L = s.p.getTotalLength ? s.p.getTotalLength() : 400;
+        if (s.duvida) {
+          s.p.setAttribute("stroke-dasharray", "12 9");
+          s.p.removeAttribute("stroke-dashoffset");
+          s.g.setAttribute("opacity", a.toFixed(3));
+        } else {
+          s.p.setAttribute("stroke-dasharray", L.toFixed(1) + " " + (L + 10).toFixed(1));
+          s.p.setAttribute("stroke-dashoffset", (L * (1 - a)).toFixed(1));
+        }
+        var ang = s.baixo ? -90 : 90;
+        s.cab.setAttribute("transform", "translate(" + xb.toFixed(1) + " " + yb.toFixed(1) + ") rotate(" + ang + ")");
+        s.cab.setAttribute("opacity", s.duvida ? "1" : faixa(a, 0.85, 1).toFixed(3));
+        if (s.q) { s.q.setAttribute("x", ((xa + xb) / 2).toFixed(1)); s.q.setAttribute("y", (0.125 * ya + 0.75 * yc + 0.125 * yb + (s.baixo ? 34 : -12)).toFixed(1)); }
+      });
+    });
+  })();
+
+  /* ---------- Marca-texto rosa: pistas que acendem no próprio texto (como o cs-marca do Português do IF) ----------
+     data-marca="1", "2"... acendem em ordem; depois aparecem os data-surge (comece-os com style="opacity:0"). */
+  (function () {
+    var PASSO = 1.1;
+    laco("se-marca", function (box) {
+      var marcas = [].slice.call(box.querySelectorAll("[data-marca]"));
+      var surge = [].slice.call(box.querySelectorAll("[data-surge]"));
+      var n = 0;
+      marcas.forEach(function (m) {
+        n = Math.max(n, +m.getAttribute("data-marca"));
+        m.style.borderRadius = "8px";
+        m.style.padding = "0 4px";
+        m.style.transition = "none";
+        m.style.boxDecorationBreak = "clone";
+        m.style.webkitBoxDecorationBreak = "clone";
+      });
+      surge.forEach(function (s) { s.style.transition = "none"; });
+      return { marcas: marcas, surge: surge, n: n, fim: n * PASSO + 0.2 + surge.length * 0.7 + 0.8 };
+    }, function (e, t) {
+      e.marcas.forEach(function (m) {
+        var k = +m.getAttribute("data-marca");
+        var a = faixa(t, (k - 1) * PASSO, (k - 1) * PASSO + 0.6);
+        m.style.backgroundColor = "rgba(247,184,210," + (0.95 * a).toFixed(3) + ")";
+        m.style.boxShadow = a > 0 ? "0 3px 0 0 rgba(204,42,114," + (0.9 * a).toFixed(3) + ")" : "none";
+      });
+      var t1 = e.n * PASSO + 0.2;
+      e.surge.forEach(function (s, i) {
+        var a = faixa(t, t1 + i * 0.7, t1 + i * 0.7 + 0.7);
+        s.style.opacity = a.toFixed(3);
+        s.style.transform = "translateY(" + (12 * (1 - a)).toFixed(1) + "px)";
+      });
+    });
+  })();
+
+  /* ---------- Hiperônimo e hipônimos: caixas que cabem umas dentro das outras ----------
+     data-cadeia="ser vivo|animal|mamífero|cão|vira-lata" (do mais geral ao mais específico). A caixa mais geral aparece
+     primeiro; cada palavra seguinte nasce dentro da anterior: toda palavra de dentro está incluída na de fora. */
+  laco("se-arvore", function (box) {
+    var cad = (box.getAttribute("data-cadeia") || "ser vivo|animal|mamífero|cão|vira-lata").split("|");
+    var W = 1200, H = 470, svg = tela(box, W, H);
+    var FUN = ["#F1EEFD", "#E9E4FC", "#E1DAFA", "#F9D3E3", "#F7B8D2"], BOR = ["#BFB6E6", "#A99DE0", "#8E80D8", "#E07AA8", "#CC2A72"];
+    var caixas = cad.map(function (s, i) {
+      var x = 20 + i * 50, y = 14 + i * 74, w = 1160 - i * 100, h = 442 - i * 88;
+      var g = el("g", {}, svg);
+      el("rect", { x: x, y: y, width: w, height: h, rx: 26, fill: FUN[i % 5], stroke: BOR[i % 5], "stroke-width": 3 }, g);
+      var ult = i === cad.length - 1;
+      txt(g, ult ? x + w / 2 : x + 26, ult ? y + h / 2 + 11 : y + 46, s, { "font-size": "32", "font-weight": "800", fill: i >= 3 ? COR.escura : COR.titulo, "text-anchor": ult ? "middle" : "start" });
+      return g;
+    });
+    return { caixas: caixas, fim: cad.length * 0.9 + 0.6 };
+  }, function (e, t) {
+    e.caixas.forEach(function (g, i) {
+      var a = faixa(t, i * 0.9, i * 0.9 + 0.7);
+      g.setAttribute("opacity", a.toFixed(3));
+      g.setAttribute("transform", "translate(0 " + (10 * (1 - a)).toFixed(1) + ")");
+    });
+  });
+})();
