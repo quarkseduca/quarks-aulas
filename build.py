@@ -25,7 +25,7 @@ MOTOR = RAIZ / "motor"
 MARCA = RAIZ / "marca"
 VENDOR = RAIZ / "vendor"
 
-DISCIPLINAS = {"fisica": "Física", "quimica": "Química", "matematica": "Matemática", "portugues": "Português"}  # sem Literatura: os slides do IF não trazem literatura (dono, 12/12/2026)
+DISCIPLINAS = {"fisica": "Física", "quimica": "Química", "matematica": "Matemática", "portugues": "Português", "literatura": "Literatura"}  # Literatura fica disponível (ex.: PISM); no IF não entra (dono, 12/12/2026)
 
 FONTES = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
           '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
@@ -332,7 +332,8 @@ def sistema(destino):
     vend.mkdir(parents=True, exist_ok=True)
     (vend / "fontes.css").write_text(fontes_css(), encoding="utf-8")
     (vend / "tex-svg-full.js").write_bytes((VENDOR / "tex-svg-full.js").read_bytes())
-    corpo = json.dumps({"disciplinas": DISCIPLINAS, "cursos": NOME_CURSO, "planos": cursos, "partes": partes},
+    usadas = {d for cs in cursos.values() for d in cs} | {p["disc"] for p in partes.values()}  # a biblioteca só mostra disciplina com plano ou parte (dono, 12/12/2026)
+    corpo = json.dumps({"disciplinas": {k: v for k, v in DISCIPLINAS.items() if k in usadas}, "cursos": NOME_CURSO, "planos": cursos, "partes": partes},
                        ensure_ascii=False, sort_keys=True)
     versao = hashlib.sha1(corpo.encode() + (vend / "fontes.css").read_bytes() + (vend / "tex-svg-full.js").read_bytes()).hexdigest()[:10]  # muda junto com fontes e MathJax (cache do navegador)
     (destino / "catalogo.json").write_text(json.dumps({"versao": versao, **json.loads(corpo)}, ensure_ascii=False, indent=1), encoding="utf-8")
