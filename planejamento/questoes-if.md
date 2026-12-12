@@ -1,5 +1,7 @@
 # Questões do IF Sudeste no fim de cada capítulo
 
+> **Literatura fora dos slides (dono, 12/12/2026):** os slides do IF não trazem literatura. Saíram as questões de Literatura do banco (LIT-0287 e LIT-0286 de Coerência e coesão, LIT-0255 de Recursos expressivos e a sobra LIT-0274 de Elementos da narrativa) e o curso if/literatura do cronograma. Não usar questão LIT- nos slides do IF.
+
 Plano de 02/11/2026, a pedido do dono: **um ou dois blocos de questões oficiais do IF no fim de cada capítulo**, com pelo menos uma questão de cada subcapítulo quando a prova tiver, **sem repetir questão usada nas partes** (os slides de conteúdo).
 
 - A lista fica gravada em `cronograma.json` (campo `questoes` de cada capítulo) e aparece na aba Slides como "Questões do IF Sudeste · Parte 1 de 2" (em breve até o arquivo existir).
@@ -286,8 +288,6 @@ Sobras para as partes: Intertextualidade: 2017-1 q10, 2017-1-extra q09, 2017-2 q
 
 | Subcapítulo | Prova | Questão | Código | Assunto |
 |---|---|---|---|---|
-| Elementos da narrativa | 2026-1 | 12 | LIT-0287 | Abraço Caudaloso Por Gregorio Duvivier Amizade entre cronistas é um perigo: todo papo esba… |
-| Elementos da narrativa | 2018-2 | 2 | LIT-0286 | Começou, ele disse 1 Acordou com o primeiro tiro sem saber por que tinha acordado. Trazia … |
 | Período composto | 2020-1 | 7 | POR-0499 | É proibido achar 1 Chego em casa à noite, exausto. A mesa vazia. Nada sobre o fogão. Nem n… |
 | Período composto | 2019-1 | 3 | POR-0409 | A bola 1 O pai deu uma bola de presente ao filho. Lembrando o prazer que sentira ao ganhar… |
 
@@ -313,7 +313,6 @@ Sobras para as partes: Acentuação gráfica: 2015-1-extra q11, 2014-1 q11, 2014
 
 | Subcapítulo | Prova | Questão | Código | Assunto |
 |---|---|---|---|---|
-| Estrutura do poema | 2024-1 | 3 | LIT-0255 | Morte e Vida Severina: auto de natal pernambucano - Somos muitos Severinos iguais em tudo … |
 | Figuras de linguagem | 2026-1 | 6 | POR-0522 | Debaixo da Ponte Moravam debaixo da ponte. Oficialmente, não é lugar onde se more, porém e… |
 | Figuras de linguagem | 2026-1 | 8 | POR-0524 | Abraço Caudaloso Por Gregorio Duvivier Amizade entre cronistas é um perigo: todo papo esba… |
 | Ironia e humor | 2026-1 | 7 | POR-0523 | Debaixo da Ponte Moravam debaixo da ponte. Oficialmente, não é lugar onde se more, porém e… |
